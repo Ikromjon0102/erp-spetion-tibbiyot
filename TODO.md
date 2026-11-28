@@ -56,4 +56,6 @@ Qaror (yangilandi): **bitta tizim, bitta baza, ko'p tashkilot** (multi-tenant). 
 - [ ] Terminallarni panelga qayta qo'shish: Tibbiyot 4, Asosiy maktab 4 (192.168.1.190–193)
 - [ ] **ISUP server** (`docs/isup-server.md`): founder ISUP SDK (Linux64) ni o'z hisobi bilan yuklab oladi → M0 faceURL sinovi (LAN) → M1 CMS + pass-through → M2 hodisalar → M3 Django (`Device.transport`, `RemoteClient`) → M4 terminallarni o'tkazish (Tibbiyot, keyin Asosiy maktab). Asosiy maktab: httpHosts 2-slotini hoziroq bizga yo'naltirish mumkin
 - [ ] Exam platformasidagi sinov o'quvchilarini tozalash (ERP tomonidagi bog'lanishlar o'chirildi)
+- [x] Exam: maktab admini (direktor) — ko'rinish va boshqaruv o'z maktabi bilan cheklangan; parallel/maktab reytingi bitta tashkilot ichida (2026-11-29, spetion-exam `bc7cc12`, `71684e3`; exam-new'da API e2e 31/31)
+- [ ] Exam: haqiqiy bazani eski serverdan (exam.spetion.uz: 217 o'quvchi, 923 natija, 58 imtihon) ko'chirish, Tibbiyot/Asosiy maktablarga bo'lish, sinf nomlarini ERP'dagidek qilish, ERP bilan bog'lash; direktorlarga `create_admin --school`; sinov direktorlari (`exam_test_credentials.csv`) o'chiriladi
 - [ ] Ko'chirish kuni: med.spetion.uz sertifikatini nusxalash → DNS → `nginx-med-legacy.conf`; ALLOWED_HOSTS ga med.spetion.uz; BOT_TOKEN va webhook; SITE_URL=my.spetion.uz; terminal tekshiruvi
