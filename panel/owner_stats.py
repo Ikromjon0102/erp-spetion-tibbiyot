@@ -71,12 +71,17 @@ def build_report(user, month, today):
         return out
 
     pay = Payment.objects.filter(voided=False, student__in=sub)
+    # tushum — kassaga haqiqatan kirgan pul: oy ichida ketgan (nofaol) o'quvchining to'lovi ham (To'lovlar sahifasi bilan bir xil)
+    from accounts.models import Student
+    from org.scope import scope_students
+    sub_all = scope_students(Student.objects.exclude(user__username__startswith='sinov_'), user).values('pk')
+    pay_all = Payment.objects.filter(voided=False, student__in=sub_all)
     exp = scope_by_branch(Expense.objects.all(), user)
     n_students = per_branch(students, 'branch_id', n=Count('pk'))
     charges_m = Charge.objects.filter(month=month, cancelled=False, student__in=sub)
     expected = per_branch(charges_m, 'student__branch_id', s=Sum('amount'))
-    income_m = per_branch(pay.filter(paid_on__year=month.year, paid_on__month=month.month), 'student__branch_id', s=Sum('amount'))
-    income_y = per_branch(pay.filter(paid_on__gte=ytd_from, paid_on__lte=today), 'student__branch_id', s=Sum('amount'))
+    income_m = per_branch(pay_all.filter(paid_on__year=month.year, paid_on__month=month.month), 'student__branch_id', s=Sum('amount'))
+    income_y = per_branch(pay_all.filter(paid_on__gte=ytd_from, paid_on__lte=today), 'student__branch_id', s=Sum('amount'))
     exp_m = per_branch(exp.filter(date__year=month.year, date__month=month.month), 'branch_id', s=Sum('amount'))
     exp_y = per_branch(exp.filter(date__gte=ytd_from, date__lte=today), 'branch_id', s=Sum('amount'))
     sal_m = per_branch(exp.filter(date__year=month.year, date__month=month.month, salary_payment__isnull=False), 'branch_id', s=Sum('amount'))
@@ -91,6 +96,15 @@ def build_report(user, month, today):
         left = (total or ZERO) - (paid.get(sid) or ZERO)
         if left > 0:
             debt[branch_of.get(sid)] += left
+
+    # shu oy to'lanmagani — har o'quvchi alohida: birovning avansi (ortiqcha to'lovi) boshqaning qarzini yopmaydi
+    ch_by = dict(charges_m.values_list('student_id').annotate(s=Sum('amount')))
+    pd_by = dict(pay.filter(paid_on__year=month.year, paid_on__month=month.month).values_list('student_id').annotate(s=Sum('amount')))
+    left_by = defaultdict(Decimal)
+    for sid, total in ch_by.items():
+        rest = (total or ZERO) - (pd_by.get(sid) or ZERO)
+        if rest > 0:
+            left_by[branch_of.get(sid)] += rest
 
     # to'lanmagan oyliklar (shu oy hisoblangan, hali to'lanmagan qismi)
     unpaid = defaultdict(Decimal)
@@ -116,7 +130,7 @@ def build_report(user, month, today):
             'income_y': income_y[i]['s'], 'expense_y': exp_y[i]['s'], 'profit_y': income_y[i]['s'] - exp_y[i]['s'],
             'debt': debt[i], 'unpaid_payroll': unpaid[i],
             'pct': round(100 * inc / expected[i]['s']) if expected[i]['s'] else None,
-            'forecast': expected[i]['s'] - ex - unpaid[i], 'left': max(expected[i]['s'] - inc, ZERO),
+            'forecast': expected[i]['s'] - ex - unpaid[i], 'left': left_by[i],
         }
 
     def merge(rows):

@@ -75,6 +75,18 @@ class OwnerDashboardTests(TestCase):
         self.assertEqual(o['left'], o['expected'] - 3_000_000)
         self.assertTrue(voided.voided)
 
+    def test_left_student_income_counts_and_advance_does_not_cover_others(self):
+        """Tibbiyot holati: oy ichida ketgan o'quvchining to'lovi tushumda; birovning ortiqcha to'lovi boshqaning qarzini yopmaydi —
+        «To'lanmagan» qarzdorlar ro'yxatidagi summa bilan bir xil bo'ladi."""
+        Payment.objects.create(student=self.students[0], amount=2_450_000, paid_on=self.today)        # 450 000 ortiqcha
+        gone = self.students[1]
+        Payment.objects.create(student=gone, amount=1_000_000, paid_on=self.today)
+        gone.leave()
+        o = self.org_row(self.report())['total']
+        self.assertEqual(o['income_m'], 3_450_000)                                         # ketgan o'quvchiniki ham
+        self.assertEqual(o['left'], o['debt'])                                             # avans boshqalarni yopmaydi
+        self.assertEqual(o['left'], 4 * 2_000_000 + 2 * 1_800_000 + 1_500_000)
+
     def test_debt_is_charged_minus_paid(self):
         Payment.objects.create(student=self.students[0], amount=500_000, paid_on=self.today)
         o = self.org_row(self.report())['total']

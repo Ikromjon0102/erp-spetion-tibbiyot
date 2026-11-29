@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Rahbariyat raqamlari: tushum va «To'lanmagan» To'lovlar sahifasi bilan bir xil (2026-11-29)
+- Tushum (oy va o'quv yili) — kassaga kirgan hamma pul, oy ichida ketgan o'quvchining to'lovi ham (Tibbiyot: 21.11 da ketgan 3 o'quvchining 3 590 000 so'mi tushmay qolgan edi).
+- «To'lanmagan (hali to'lanishi kerak)» — har o'quvchi bo'yicha alohida: birovning ortiqcha/oldindan to'lovi boshqaning qarzini yopmaydi (Tibbiyot: 4 o'quvchining 465 000 so'm ortiqcha to'lovi farq qilardi). Endi qarzdorlar ro'yxatidagi summa bilan bir xil.
+
 ## Tibbiyot maktabi ma'lumotlari my.spetion.uz ga ko'chirildi (2026-11-29, 16:07 holati)
 - Yangi buyruq `import_old_med --sqlite <eski baza nusxasi> --branch N [--media] [--map] [--commit]` (`org/management/commands/import_old_med.py`): eski med.spetion.uz (SQLite, eski kod) ma'lumotini mavjud bazaga **qo'shadi** (Asosiy maktabga tegmaydi). Telefon bo'yicha birlashtirish (ikki maktabda farzandi bor ota-ona, ikkala maktabda dars beruvchi ustoz), parollar saqlanadi, Face ID yangidan (eski 9001/7001/8001 Asosiy bilan to'qnashardi), kirish-chiqish tarixidagi raqamlar ham almashtirildi, terminallar eski tokeni bilan. Superuser/demo, sessiya, faoliyat jurnali ko'chirilmaydi. --commit siz — faqat sanaydi.
 - Natija (filial 1): 6 sinf, 129 o'quvchi (117 faol, 114 rasmli), 19 ustoz, 8 xodim (direktor, zam, reception panelga kiradi), 276 dars, 11 281 kirish-chiqish, 4 467 davomat, 1 295 baho, 56 uy vazifa, 82 to'lov, 129 oylik hisob, 4 e'lon, 39 Telegram ulanishi. 18 hisob mavjudga birlashtirildi (4 ustoz ikkala maktabda, 13 ota-ona). Zaxira: `/var/backups/erp/erp-before-tibbiyot-import-20261129.dump` (+ media tgz); xarita `/var/www/erp/import_med_map_20261129.json`.
