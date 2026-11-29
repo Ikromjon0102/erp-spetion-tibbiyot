@@ -106,11 +106,11 @@ def presence(student, now=None):
     now = now or timezone.localtime()
     today = now.date()
     row = next((r for r in day_summaries(student, days=1) if r['date'] == today), None)
-    if row and row['arrived'] and not row['left']:
+    if row and row['arrived'] and not row['out']:
         return {'state': 'in', 'text': f"Maktabda · {row['arrived']:%H:%M} dan beri", 'arrived': row['arrived'], 'left': None}
-    if row and row['left'] and is_break_time(now, student.branch.organization if student.branch_id else None):      # chiqish xabarlari vaqtidan oldin: tanaffus, uyga ketmagan
+    if row and row['out'] and not row['left']:      # chiqish xabarlari vaqtidan oldingi chiqish: tanaffus, uyga ketmagan
         sub = f"Kelgan: {row['arrived']:%H:%M}" if row['arrived'] else ''
-        return {'state': 'out', 'text': f"Tashqarida · {row['left']:%H:%M} dan", 'sub': sub,
+        return {'state': 'out', 'text': f"Tashqarida · {row['out']:%H:%M} dan", 'sub': sub,
                 'arrived': row['arrived'], 'left': None}
     if row and row['left']:
         sub = f"Kelgan: {row['arrived']:%H:%M}" if row['arrived'] else ''

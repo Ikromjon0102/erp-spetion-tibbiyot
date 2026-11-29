@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Kelish-ketish: «Ketdi» faqat chiqish xabarlari vaqtidan keyin (2026-11-29)
+- Founder (Tibbiyot): tanaffusdagi chiqish skani ota-ona ilovasida «Ketdi» vaqti bo'lib qolardi. Endi `day_summaries`: `left` — faqat chiqish xabarlari vaqtidan (tashkilot sozlamasi, standart 16:00) keyingi chiqish skani; `out` — oxirgi chiqish (tanaffus ham). Kelgan vaqt darhol ko'rinadi.
+- Ilova holati: tanaffusda chiqqan — «Tashqarida · HH:MM dan» (kechqurun ham, 16:00 dan keyin chiqish skani bo'lmasa); 16:00 dan keyin chiqqan — «Uyga ketdi · HH:MM». Kelish-ketish tarixi (ilova va panel) shu qoidada. Telegram «chiqdi» xabari avvaldan 16:00 dan keyin yuboriladi; bot «Bugun» javobi ham shu qoidada.
+
 ## Ilova ikonkasi: «Dark liquid glass» (2026-11-28)
 - Founder tanlovi: qorong'i shisha fonda 4 rangli belgi (yuqoridan yumshoq nur va yaltiroq, chekka nuri, logo ostida soya va rangli nur). Koddan yasaladi: `python tools/brand/make_app_icon.py` (fon chetigacha to'liq — iOS/Android o'zi burchaklaydi; maskable variantda logo xavfsiz zona ichida). 1024 px nusxa: `static/brand/logo/spetion-ilova-ikonka-1024.png`. Ochilish ekrani foni qorong'i, `?v=4`.
 

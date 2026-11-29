@@ -93,7 +93,12 @@ class HikvisionPushTests(TestCase):
                                        occurred_at=today + timedelta(minutes=delta))
         (row,) = day_summaries(self.student)
         self.assertEqual(row['arrived'].strftime('%H:%M'), '08:01')  # birinchi kirish
-        self.assertEqual(row['left'].strftime('%H:%M'), '15:00')     # oxirgi chiqish
+        self.assertEqual(row['out'].strftime('%H:%M'), '15:00')      # oxirgi chiqish
+        self.assertIsNone(row['left'])                               # 16:00 dan oldin — «ketdi» emas
+        AccessEvent.objects.create(device=self.exit, student=self.student, employee_no='1001', direction='out',
+                                   occurred_at=today.replace(hour=16, minute=20))
+        (row,) = day_summaries(self.student)
+        self.assertEqual(row['left'].strftime('%H:%M'), '16:20')     # chiqish xabarlari vaqtidan keyin — uyga ketdi
 
 
 class RepeatedScanTests(TestCase):
@@ -123,7 +128,8 @@ class RepeatedScanTests(TestCase):
     def test_last_scan_out_means_left(self):
         for dev, m in ((self.entry, 0), (self.exit, 1), (self.entry, 2), (self.exit, 5)):
             self.scan(dev, m)
-        self.assertEqual(self.row()['left'].minute, 5)
+        self.assertEqual(self.row()['out'].minute, 5)
+        self.assertIsNone(self.row()['left'])        # 09:05 — tanaffus, ota-onaga «ketdi» ko'rinmaydi
 
 
 class HikvisionClientListTests(TestCase):

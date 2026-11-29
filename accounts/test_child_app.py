@@ -81,7 +81,11 @@ class ChildAppTests(TestCase):
         p = presence(self.kid, now)
         self.assertEqual((p['state'], p['text']), ('out', 'Tashqarida · 10:05 dan'))      # 16:00 dan oldin: tanaffus
         p = presence(self.kid, now.replace(hour=17))
-        self.assertEqual((p['state'], p['text']), ('out', 'Uyga ketdi · 10:05'))          # 16:00 dan keyin: uyga ketdi
+        self.assertEqual((p['state'], p['text']), ('out', 'Tashqarida · 10:05 dan'))      # skan 16:00 dan oldin — «ketdi» emas
+        make(din, 11)
+        make(dout, 16)                                                                     # 16:05 — chiqish xabarlari vaqtidan keyin
+        p = presence(self.kid, now.replace(hour=17))
+        self.assertEqual((p['state'], p['text']), ('out', 'Uyga ketdi · 16:05'))
 
     # --- ruxsatlar va ko'rinish
     def test_payments_visible_only_to_parent_and_admin(self):
