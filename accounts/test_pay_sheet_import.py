@@ -210,3 +210,41 @@ class TelegramPhotoTests(TestCase):
             self.assertTrue(st.access_id)
             self.assertIn('7-Blue: 1 / 2 rasmsiz', out.getvalue())
             self.assertIn('Valiyev Ali', out.getvalue())
+
+
+class TerminalFacesTests(TestCase):
+    """Terminaldan olingan (eduschool) yuzlar: ism bo'yicha rasmsiz ustoz/o'quvchiga; rasmi borga tegilmaydi."""
+
+    def test_attach(self):
+        import json
+        from io import StringIO
+
+        from django.core.management import call_command
+        from PIL import Image
+
+        from academics.models import Group
+        branch = Branch.objects.create(organization=Organization.objects.create(name='Asosiy maktab'), name='Asosiy')
+        t = User.objects.create(username='t1', last_name="Toshpo'latov", first_name='Jaloliddin', role=User.Role.TEACHER)
+        t.branches.set([branch])
+        g = Group.objects.create(name='7-Blue', branch=branch)
+        su = User.objects.create(username='s1', last_name='Turdiyev', first_name='Xumoyun', role=User.Role.STUDENT)
+        Student.objects.create(user=su, group=g, branch=branch)
+        folder = Path(tempfile.mkdtemp())
+        for no in ('aa01', 'aa02', 'aa03'):
+            Image.new('RGB', (400, 500), (180, 150, 130)).save(folder / f'{no}.jpg')
+        (folder / 'index.json').write_text(json.dumps([
+            {'employee_no': 'aa01', 'file': 'aa01.jpg', 'name': 'TOSHPULATOV JALOLIDDIN'},
+            {'employee_no': 'aa02', 'file': 'aa02.jpg', 'name': 'Турдиев Хумоюн'},
+            {'employee_no': 'aa03', 'file': 'aa03.jpg', 'name': 'Begona Odam'}]), encoding='utf-8')
+        out = StringIO()
+        with self.settings(MEDIA_ROOT=tempfile.mkdtemp()):
+            call_command('attach_terminal_faces', branch=branch.pk, folder=str(folder), stdout=out)
+            t.refresh_from_db()
+            su.refresh_from_db()
+            self.assertTrue(t.photo and su.photo, out.getvalue())
+            self.assertIn("ustoz 1, o'quvchi 1", out.getvalue())
+            self.assertIn('Begona Odam', out.getvalue())
+            before = t.photo.name
+            call_command('attach_terminal_faces', branch=branch.pk, folder=str(folder), stdout=StringIO())
+            t.refresh_from_db()
+            self.assertEqual(t.photo.name, before)                       # rasmi bor — tegilmadi
