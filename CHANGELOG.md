@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Asosiy maktab terminallari: eduschool yuzlari olindi; voqea yuborish cheklovi (2026-11-29)
+- `tools/pull_terminal_faces.py` (faqat o'qiydi) — terminaldagi eduschool kiritgan 123 yuz va ism; `manage.py attach_terminal_faces` — ism bo'yicha rasmsiz ustoz/o'quvchiga. Natija: 17 ustoz + 2 o'quvchi avtomatik, qo'lda tekshirilgan 2 ustoz, 1 o'quvchi, 3 xodim (direktor, administrator, qorovul). Ustozlar 44/48, o'quvchilar 308/415 rasmli. Zaxira: `/var/backups/erp/erp-before-terminal-faces-20261129.dump`.
+- **Topildi:** DS-K1T341CM (V3.3) bir vaqtda faqat bitta HTTP voqea manzilini ushlaydi — 2-slotga `my.spetion.uz` yozilganda eduschool (1-slot) o'chdi; bir necha daqiqada to'rtala terminalda asl holiga qaytarildi. Kelish-ketishni olish uchun qaror kerak: eduschool'ni o'chirib bizga yo'naltirish yoki agent terminal jurnalidan o'qib uzatishi (docs/isup-server.md).
+
 ## Kelish-ketish: «Ketdi» faqat chiqish xabarlari vaqtidan keyin (2026-11-29)
 - Founder (Tibbiyot): tanaffusdagi chiqish skani ota-ona ilovasida «Ketdi» vaqti bo'lib qolardi. Endi `day_summaries`: `left` — faqat chiqish xabarlari vaqtidan (tashkilot sozlamasi, standart 16:00) keyingi chiqish skani; `out` — oxirgi chiqish (tanaffus ham). Kelgan vaqt darhol ko'rinadi.
 - Ilova holati: tanaffusda chiqqan — «Tashqarida · HH:MM dan» (kechqurun ham, 16:00 dan keyin chiqish skani bo'lmasa); 16:00 dan keyin chiqqan — «Uyga ketdi · HH:MM». Kelish-ketish tarixi (ilova va panel) shu qoidada. Telegram «chiqdi» xabari avvaldan 16:00 dan keyin yuboriladi; bot «Bugun» javobi ham shu qoidada.
