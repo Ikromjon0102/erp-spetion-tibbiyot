@@ -45,6 +45,18 @@ class HikvisionPushTests(TestCase):
             self.push(self.entry, payload(when='2026-11-16T09:00:00+05:00'))
         self.assertEqual(AccessEvent.objects.count(), 1)
 
+    def test_foreign_id_alias_maps_to_our_person(self):
+        """eduschool kiritgan yozuv (24 belgili ID) bilan kelgan skan bizdagi o'quvchiga tushadi; oldingi egasiz voqea ham bog'lanadi."""
+        from .models import AccessAlias
+        foreign = '6ab2869eafb5c2032a874e69'
+        self.push(self.entry, payload(employee_no=foreign))
+        self.assertIsNone(AccessEvent.objects.get().student)
+        self.assertEqual(AccessAlias.link(foreign, '1001', note='terminal'), 1)          # oldingisi bog'landi
+        self.assertEqual(AccessEvent.objects.get().student, self.student)
+        self.push(self.exit, payload(employee_no=foreign, when='2026-11-14T16:40:00+05:00'))
+        e = AccessEvent.objects.get(direction='out')
+        self.assertEqual((e.employee_no, e.student), ('1001', self.student))
+
     def test_multipart_event_log(self):
         self.push(self.exit, payload(when='2026-11-14T15:40:00+05:00'), multipart=True)
         self.assertEqual(AccessEvent.objects.get().direction, 'out')

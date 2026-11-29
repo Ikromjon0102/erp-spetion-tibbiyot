@@ -11,7 +11,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.models import Student
 
-from .models import AccessEvent, Device
+from .models import AccessAlias, AccessEvent, Device
 
 log = logging.getLogger(__name__)
 
@@ -62,6 +62,7 @@ def hikvision_push(request, token):
     employee_no = str(ev.get('employeeNoString') or ev.get('employeeNo') or '').strip()
     if not employee_no:  # heartbeat yoki shaxs aniqlanmagan hodisa
         return JsonResponse({'ok': True, 'ignored': True})
+    employee_no = AccessAlias.canonical(employee_no)     # eduschool kabi begona yozuv -> bizdagi Face ID
 
     occurred_at = _parse_time(data.get('dateTime'))
     cutoff = getattr(settings, 'ACCESS_IGNORE_EVENTS_BEFORE', None)

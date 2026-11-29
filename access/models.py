@@ -52,6 +52,39 @@ class Device(models.Model):
         return f'{self.name} ({self.get_direction_display()})'
 
 
+class AccessAlias(models.Model):
+    """Terminalda boshqa tizim (masalan eduschool.uz) kiritgan yozuv -> bizdagi odamning Face ID si.
+
+    Bir odam terminalda ikki marta (ularniki va bizniki) turganda terminal skan qilganda istalganini qaytarishi mumkin:
+    voqea qabul qilinganda begona raqam shu jadval orqali bizning Face ID ga almashtiriladi (asl raqam `raw` da qoladi)."""
+    employee_no = models.CharField('Terminaldagi begona ID', max_length=64, unique=True)
+    access_id = models.CharField('Bizdagi Face ID', max_length=32)
+    note = models.CharField('Izoh', max_length=150, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Terminal ID taxallusi'
+        verbose_name_plural = 'Terminal ID taxalluslari'
+
+    def __str__(self):
+        return f'{self.employee_no} -> {self.access_id}'
+
+    @classmethod
+    def canonical(cls, employee_no):
+        """Begona ID bo'lsa — bizdagi Face ID, aks holda o'zi."""
+        if not employee_no or len(employee_no) < 8:          # bizning ID lar qisqa (9001, 7001...) — so'rovsiz
+            return employee_no
+        return cls.objects.filter(employee_no=employee_no).values_list('access_id', flat=True).first() or employee_no
+
+    @classmethod
+    def link(cls, employee_no, access_id, note=''):
+        """Taxallus yozadi va shu ID bilan oldin kelgan egasiz voqealarni bizning odamga o'tkazadi."""
+        from accounts.models import Student
+        cls.objects.update_or_create(employee_no=employee_no, defaults={'access_id': access_id, 'note': note[:150]})
+        student = Student.objects.filter(access_id=access_id).first()
+        return AccessEvent.objects.filter(employee_no=employee_no).update(employee_no=access_id, student=student)
+
+
 class AccessEvent(models.Model):
     device = models.ForeignKey(Device, on_delete=models.CASCADE, related_name='events', verbose_name='Qurilma')
     student = models.ForeignKey('accounts.Student', on_delete=models.SET_NULL, null=True, blank=True,

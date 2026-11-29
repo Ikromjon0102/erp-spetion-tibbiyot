@@ -17,8 +17,10 @@ class Command(BaseCommand):
         parser.add_argument('--branch', type=int, required=True)
         parser.add_argument('--folder', required=True)
         parser.add_argument('--dry-run', action='store_true')
+        parser.add_argument('--no-alias', action='store_true',
+                            help="Terminal ID taxallusini yozmaslik (odatda kerak: skan begona ID bilan kelsa ham bizdagi odamga tushadi)")
 
-    def handle(self, branch, folder, dry_run, **opts):
+    def handle(self, branch, folder, dry_run, no_alias=False, **opts):
         branch = Branch.objects.filter(pk=branch).first() or None
         if branch is None:
             raise CommandError('Filial topilmadi')
@@ -34,9 +36,14 @@ class Command(BaseCommand):
         out = self.stdout.write
         out(f"Terminal rasmlari: {len(entries)}; mos keldi {len(r['matched'])}, mos kelmadi {len(r['unmatched'])}, "
             f"ikkilangan {len(r['ambiguous'])}{' (dry-run)' if dry_run else ''}")
-        done, kept = {'t': [], 's': []}, 0
+        done, kept, aliases, relinked = {'t': [], 's': []}, 0, 0, 0
         for key, ((path, name, _l, no, _d), who, score) in sorted(r['matched'].items(), key=lambda x: x[1][1]):
             user = users[key]
+            our_id = (Student.objects.get(pk=key[1]).access_id if key[0] == 's' else user.access_id)
+            if our_id and not no_alias and not dry_run:
+                from access.models import AccessAlias
+                relinked += AccessAlias.link(no, our_id, note=f'terminal: {name}')
+                aliases += 1
             if user.photo:
                 kept += 1
                 continue
@@ -52,7 +59,8 @@ class Command(BaseCommand):
                     if not st.access_id:
                         st.save()
             done[key[0]].append(f'{name} -> {who} ({score})')
-        out(self.style.SUCCESS(f"Biriktirildi: ustoz {len(done['t'])}, o'quvchi {len(done['s'])}; rasmi oldindan bor: {kept}"))
+        out(self.style.SUCCESS(f"Biriktirildi: ustoz {len(done['t'])}, o'quvchi {len(done['s'])}; rasmi oldindan bor: {kept}; "
+                               f"ID taxallusi: {aliases} (oldingi voqealardan bog'landi: {relinked})"))
         for kind, title in (('t', 'Ustozlar'), ('s', "O'quvchilar")):
             if done[kind]:
                 out(f'{title}:')
