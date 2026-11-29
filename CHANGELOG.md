@@ -5,6 +5,8 @@ Yangi o'zgarishlar yuqoridan qo'shiladi.
 ## Asosiy maktab terminallari: eduschool yuzlari olindi; voqea yuborish cheklovi (2026-11-29)
 - `tools/pull_terminal_faces.py` (faqat o'qiydi) — terminaldagi eduschool kiritgan 123 yuz va ism; `manage.py attach_terminal_faces` — ism bo'yicha rasmsiz ustoz/o'quvchiga. Natija: 17 ustoz + 2 o'quvchi avtomatik, qo'lda tekshirilgan 2 ustoz, 1 o'quvchi, 3 xodim (direktor, administrator, qorovul). Ustozlar 44/48, o'quvchilar 308/415 rasmli. Zaxira: `/var/backups/erp/erp-before-terminal-faces-20261129.dump`.
 - **Topildi:** DS-K1T341CM (V3.3) bir vaqtda faqat bitta HTTP voqea manzilini ushlaydi — 2-slotga `my.spetion.uz` yozilganda eduschool (1-slot) o'chdi; bir necha daqiqada to'rtala terminalda asl holiga qaytarildi. Kelish-ketishni olish uchun qaror kerak: eduschool'ni o'chirib bizga yo'naltirish yoki agent terminal jurnalidan o'qib uzatishi (docs/isup-server.md).
+- Founder qarori (1-yo'l): to'rtala terminal voqealari endi faqat `my.spetion.uz` ga (eduschool olmaydi). Jonli sinov: 14:57 da skanlar 4 terminaldan keldi.
+- `AccessAlias` (migratsiya 0008): terminaldagi begona (eduschool) ID -> bizdagi Face ID; bir odam terminalda ikki marta turganda skan qaysi yozuv bilan kelsa ham to'g'ri odamga tushadi, oldingi egasiz voqealar ham bog'lanadi. `attach_terminal_faces` moslikdan taxallus yozadi: 93 avtomatik + 7 qo'lda.
 
 ## Kelish-ketish: «Ketdi» faqat chiqish xabarlari vaqtidan keyin (2026-11-29)
 - Founder (Tibbiyot): tanaffusdagi chiqish skani ota-ona ilovasida «Ketdi» vaqti bo'lib qolardi. Endi `day_summaries`: `left` — faqat chiqish xabarlari vaqtidan (tashkilot sozlamasi, standart 16:00) keyingi chiqish skani; `out` — oxirgi chiqish (tanaffus ham). Kelgan vaqt darhol ko'rinadi.
