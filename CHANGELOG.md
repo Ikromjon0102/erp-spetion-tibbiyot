@@ -2,6 +2,11 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Ustoz va xodimlar davomati (2026-11-29)
+- Panel → «Xodimlar davomati» (`/panel/xodimlar-davomati/`, ruxsat `staff.view`): ish vaqti belgilanmaydi — faqat kim nechida kelib-ketgani (Face ID skanlaridan). Kun: birinchi kirish — keldi; kunning oxirgi skani chiqish bo'lsa — ketdi (oxirgi skan kirish — «—»). Faqat tanlangan filial terminallari.
+- Joriy oyda «Bugun»: kelgan / hozir binoda / ketgan, kelish vaqti bo'yicha ro'yxat, skan qilmaganlar.
+- Oylik jurnal: qatorlar — ustoz va xodimlar (avval ustozlar), ustunlar — kunlar (yakshanba soya), katakda «keldi / ketdi», «Kelgan kunlar». **Excel** — chop etish uchun: A4 albom, bir sahifa kengligida, sarlavha har sahifada, oxirida «Direktor: ____ (imzo)» va tuzilgan sana.
+
 ## Asosiy maktab terminallari: eduschool yuzlari olindi; voqea yuborish cheklovi (2026-11-29)
 - `tools/pull_terminal_faces.py` (faqat o'qiydi) — terminaldagi eduschool kiritgan 123 yuz va ism; `manage.py attach_terminal_faces` — ism bo'yicha rasmsiz ustoz/o'quvchiga. Natija: 17 ustoz + 2 o'quvchi avtomatik, qo'lda tekshirilgan 2 ustoz, 1 o'quvchi, 3 xodim (direktor, administrator, qorovul). Ustozlar 44/48, o'quvchilar 308/415 rasmli. Zaxira: `/var/backups/erp/erp-before-terminal-faces-20261129.dump`.
 - **Topildi:** DS-K1T341CM (V3.3) bir vaqtda faqat bitta HTTP voqea manzilini ushlaydi — 2-slotga `my.spetion.uz` yozilganda eduschool (1-slot) o'chdi; bir necha daqiqada to'rtala terminalda asl holiga qaytarildi. Kelish-ketishni olish uchun qaror kerak: eduschool'ni o'chirib bizga yo'naltirish yoki agent terminal jurnalidan o'qib uzatishi (docs/isup-server.md).

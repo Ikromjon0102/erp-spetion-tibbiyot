@@ -1,0 +1,69 @@
+{% extends 'panel/base.html' %}
+{% block title %}Xodimlar davomati{% endblock %}
+{% block heading %}Ustoz va xodimlar davomati{% endblock %}
+{% block actions %}
+{% if branch and people %}<a class="btn" href="?oy={{ month|date:'Y-m' }}&filial={{ branch.pk }}&export=xlsx"><svg class="ic"><use href="#p-download"/></svg>Excel (chop etish uchun)</a>{% endif %}
+{% endblock %}
+{% block content %}
+<style>
+  .sa-today { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:12px; }
+  .sa-today .k { font-size:12.5px; color:var(--dim); } .sa-today b { font-size:22px; display:block; }
+  .sa-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:6px 16px; }
+  .sa-list .r { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .sa-list .r small { color:var(--dim); }
+  .sa-grid { border-collapse:collapse; font-size:12px; }
+  .sa-grid th, .sa-grid td { border:1px solid var(--line); padding:3px 4px; text-align:center; white-space:nowrap; }
+  .sa-grid th { background:var(--tint, #f3f5f8); font-weight:700; }
+  .sa-grid td.nm, .sa-grid th.nm { position:sticky; left:0; background:var(--card, #fff); text-align:left; z-index:1; min-width:170px; }
+  .sa-grid td.nm small { display:block; color:var(--dim); font-size:11px; }
+  .sa-grid .sun { background:rgba(127,127,127,.09); }
+  .sa-grid .td { outline:2px solid var(--accent); outline-offset:-2px; }
+  .sa-grid .cell { line-height:1.25; font-family:'Space Mono',monospace; font-size:11px; }
+  .sa-grid .cell .o { color:var(--dim); }
+  .sa-grid th small { display:block; font-weight:400; color:var(--dim); font-size:10px; }
+</style>
+
+<form method="get" class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 14px">
+  <a class="btn" href="?oy={{ prev_month|date:'Y-m' }}{% if branch %}&filial={{ branch.pk }}{% endif %}" aria-label="Oldingi oy">‹</a>
+  <b style="min-width:120px;text-align:center">{{ month_label }}</b>
+  <a class="btn" href="?oy={{ next_month|date:'Y-m' }}{% if branch %}&filial={{ branch.pk }}{% endif %}" aria-label="Keyingi oy">›</a>
+  <input type="hidden" name="oy" value="{{ month|date:'Y-m' }}">
+  {% if branches|length > 1 %}<select name="filial" onchange="this.form.submit()">{% for b in branches %}<option value="{{ b.pk }}"{% if branch and b.pk == branch.pk %} selected{% endif %}>{{ b.organization.label }} · {{ b.name }}</option>{% endfor %}</select>{% elif branch %}<span class="muted">{{ branch }}</span>{% endif %}
+</form>
+
+{% if today_stats %}
+<div class="sa-today">
+  <div class="card"><span class="k">Bugun kelgan</span><b>{{ today_stats.came }} / {{ today_stats.total }}</b></div>
+  <div class="card"><span class="k">Hozir binoda</span><b>{{ today_stats.inside }}</b></div>
+  <div class="card"><span class="k">Ketgan</span><b>{{ today_stats.left }}</b></div>
+</div>
+{% if today_rows %}
+<div class="card" style="margin-bottom:12px">
+  <h3 style="margin:0 0 8px">Bugun, {{ today|date:"d.m.Y" }}</h3>
+  <div class="sa-list">
+    {% for p in today_rows %}<div class="r"><span>{{ p.name }} <small>· {{ p.role }}</small></span><span class="mono">{{ p.today.in|time:"H:i" }} → {% if p.today.out %}{{ p.today.out|time:"H:i" }}{% else %}<small>binoda</small>{% endif %}</span></div>{% endfor %}
+  </div>
+  {% if absent %}<details style="margin-top:10px"><summary class="muted">Bugun skan qilmaganlar: {{ absent|length }}</summary>
+    <p class="muted" style="font-size:13.5px">{% for p in absent %}{{ p.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p></details>{% endif %}
+</div>
+{% endif %}
+{% endif %}
+
+<div class="card" style="padding:8px">
+  {% if people %}
+  <div class="tbl-wrap" style="overflow-x:auto">
+    <table class="sa-grid">
+      <thead><tr><th class="nm">F.I.Sh.</th>{% for d in days %}<th class="{% if d.sunday %}sun{% endif %}{% if d.today %} td{% endif %}">{{ d.n }}<small>{{ d.wd }}</small></th>{% endfor %}<th>Kun</th></tr></thead>
+      <tbody>
+      {% for p in people %}<tr>
+        <td class="nm">{{ p.name }}<small>{{ p.role }}</small></td>
+        {% for x in p.cells %}<td class="cell{% if x.d.sunday %} sun{% endif %}{% if x.d.today %} td{% endif %}">{% with c=x.c %}{% if c and c.in %}{{ c.in|time:"H:i" }}<br><span class="o">{% if c.out %}{{ c.out|time:"H:i" }}{% else %}—{% endif %}</span>{% elif c and c.out %}—<br><span class="o">{{ c.out|time:"H:i" }}</span>{% endif %}{% endwith %}</td>{% endfor %}
+        <td><b>{{ p.present }}</b></td>
+      </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint" style="margin:8px 4px 0">Har katakda: yuqorida kelgan, pastda ketgan vaqt. «—» — chiqishda skan qilinmagan. Faqat Face ID si bor ustoz va xodimlar ko'rsatiladi.</p>
+  {% else %}<div class="empty">Bu filialda Face ID si bor ustoz yoki xodim yo'q.</div>{% endif %}
+</div>
+{% endblock %}

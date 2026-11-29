@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import branch_assign, salary, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox
+from . import branch_assign, salary, views_staff_attendance, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox
 
 app_name = 'panel'
 urlpatterns = [
@@ -44,6 +44,7 @@ urlpatterns = [
     path('ota-onalar/<int:pk>/farzand/<int:student_id>/', views_parents.parent_link, name='parent_link'),
     path('ota-onalar/<int:pk>/farzand/<int:student_id>/ajratish/', views_parents.parent_unlink, name='parent_unlink'),
 
+    path('xodimlar-davomati/', views_staff_attendance.staff_attendance, name='staff_attendance'),
     path('qurilmalar/', views_devices.devices, name='devices'),
     path('qurilmalar/chiqish-vaqti/', views_devices.access_settings, name='access_settings'),
     path('qurilmalar/yangi/', views_devices.device_edit, name='device_add'),
