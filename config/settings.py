@@ -207,6 +207,10 @@ AGENT_RELEASE_DIR = Path(os.environ.get('AGENT_RELEASE_DIR') or BASE_DIR.parent 
 EXAM_API_URL = os.environ.get('EXAM_API_URL', '')
 EXAM_API_KEY = os.environ.get('EXAM_API_KEY', '')
 
+# O'quv markaz ustozlari o'z guruhi o'quvchilarini o'zi kiritadi/tahrirlaydi — vaqtinchalik (ma'lumot shakllantirish haftasi,
+# founder 2026-11-30). Shu sanadan keyin (kun oxiri) bo'lim o'zi yopiladi; bo'sh qiymat — o'chiq.
+TEACHER_ROSTER_UNTIL = os.environ.get('TEACHER_ROSTER_UNTIL', '2026-12-07')
+
 
 # Jurnal: ogohlantirish va xatolar stderr'ga (serverda journald: `journalctl -u erp`), 500 xatolar Telegramga ham (config/alerts.py)
 LOGGING = {

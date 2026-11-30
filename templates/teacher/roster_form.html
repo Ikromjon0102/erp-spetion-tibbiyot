@@ -1,0 +1,51 @@
+{% extends 'app/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block content %}
+<form method="post" class="card one">{% csrf_token %}
+  <div class="hint" style="margin:0 0 12px">Guruh: <b>{{ group.name }}</b>{% if others %} · boshqa guruhlari: {{ others|join:", " }}{% endif %}</div>
+  {% for f in form %}
+  <div class="field">
+    <label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
+    {% for e in f.errors %}<div class="hint" style="color:#C2410C">{{ e }}</div>{% endfor %}
+  </div>
+  {% endfor %}
+  {% if not student %}<p class="hint" style="margin:-4px 0 14px">Bola markazning boshqa guruhida ham o'qisa (ism va telefon bir xil), yangi o'quvchi ochilmaydi — shu guruhga ham yoziladi.</p>{% endif %}
+  <button class="btn" name="save">Saqlash</button>
+  {% if not student %}<button class="btn ghost" name="again" style="margin-top:8px">Saqlash va yana qo'shish</button>{% endif %}
+</form>
+
+{% if student %}
+<div class="sec">Boshqa guruhga o'tkazish</div>
+<form method="post" action="{% url 'journal:roster_move' group.pk student.pk %}" class="card one">{% csrf_token %}
+  <div class="field"><select name="to" required>
+    <option value="">— guruhni tanlang —</option>
+    {% for g in targets %}<option value="{{ g.pk }}">{{ g.name }} · {{ g.branch.name }}</option>{% endfor %}
+  </select></div>
+  <button class="btn ghost">O'tkazish</button>
+</form>
+
+<div class="sec">Guruhdan chiqarish</div>
+<form method="post" action="{% url 'journal:roster_remove' group.pk student.pk %}" class="card one"
+      onsubmit="return confirm('{{ student.user.get_full_name|escapejs }} — {{ group.name|escapejs }} guruhidan chiqarilsinmi?')">{% csrf_token %}
+  <p class="hint" style="margin:0 0 12px">Ketgan yoki xato kiritilgan o'quvchi. {% if others %}Boshqa guruhlarida qoladi.{% else %}Boshqa guruhi yo'q — «Chiqqanlar»ga o'tadi, rahbar qaytara oladi.{% endif %}</p>
+  <button class="btn danger">Guruhdan chiqarish</button>
+</form>
+{% endif %}
+<style>
+  .field select { width:100%; font:500 16px 'Inter',sans-serif; padding:13px; border-radius:14px; border:1.5px solid var(--line-strong); background:var(--card); color:var(--ink); }
+  .btn.ghost { background:var(--tint); color:var(--accent-deep); }
+  .btn.danger { background:var(--bad-tint); color:var(--bad); }
+</style>
+<script>
+document.querySelectorAll('form.one').forEach(function (f) {
+  f.addEventListener('submit', function (ev) {
+    if (ev.defaultPrevented) return;
+    if (f.dataset.sent) { ev.preventDefault(); return; }       // ikki marta bosilmasin (sekin internet)
+    f.dataset.sent = 1;
+    var b = ev.submitter || f.querySelector('button');
+    if (b) { setTimeout(function () { f.querySelectorAll('button').forEach(function (x) { x.disabled = true; }); b.textContent = 'Saqlanmoqda…'; }, 0); }
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'app/base.html' %}
+{% block title %}{{ group.name }}{% endblock %}
+{% block heading %}{{ group.name }}{% endblock %}
+{% block content %}
+<a class="btn" href="{% url 'journal:roster_add' group.pk %}" style="margin-bottom:8px">+ O'quvchi qo'shish</a>
+<p class="hint" style="margin:0 4px 14px">{{ group.branch.name }} · {{ rows|length }} ta o'quvchi. Tuzatish, chiqarish yoki boshqa guruhga o'tkazish uchun ismini bosing. Bo'lim {{ until|date:"j F" }} gacha ochiq.</p>
+{% for r in rows %}
+<a class="card st" href="{% url 'journal:roster_edit' group.pk r.s.pk %}">
+  <span class="i">{{ forloop.counter }}</span>
+  <span class="tx"><b>{{ r.name }}</b>
+    <small>{% if r.phones %}{{ r.phones|join:", " }}{% else %}<em>telefon yo'q</em>{% endif %}</small></span>
+</a>
+{% empty %}
+<div class="empty">Ro'yxat bo'sh. «O'quvchi qo'shish» tugmasini bosing.</div>
+{% endfor %}
+<style>
+  .st { display:flex; gap:12px; align-items:center; color:inherit; text-decoration:none; padding:11px 14px; margin-bottom:8px; }
+  .st .i { width:26px; text-align:right; color:var(--dim); font-weight:700; font-size:13px; flex-shrink:0; }
+  .st .tx { display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .st small { color:var(--dim); font-size:13px; } .st em { color:#C2410C; font-style:normal; font-weight:700; }
+</style>
+{% endblock %}

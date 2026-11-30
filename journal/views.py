@@ -74,7 +74,9 @@ def teacher_home(request):
         'csrf': get_token(request),
     }
     from gallery.services import teacher_groups
-    return render(request, 'teacher/schedule.html', {'school': school, 'gallery': teacher_groups(user).exists()})
+    from . import roster
+    return render(request, 'teacher/schedule.html', {'school': school, 'gallery': teacher_groups(user).exists(),
+                                                     'roster': roster.roster_open() and roster.teacher_groups(user).exists()})
 
 
 # ---------------------------------------------------------------- davomat va baho API (kirgan ustoz uchun)

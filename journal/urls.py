@@ -1,10 +1,16 @@
 from django.urls import path
 
-from . import views
+from . import views, views_roster
 
 app_name = 'journal'
 urlpatterns = [
     path('', views.teacher_home, name='teacher_home'),
+    path('oquvchilar/', views_roster.home, name='roster'),
+    path('oquvchilar/<int:gid>/', views_roster.group_view, name='roster_group'),
+    path('oquvchilar/<int:gid>/yangi/', views_roster.add, name='roster_add'),
+    path('oquvchilar/<int:gid>/<int:sid>/', views_roster.edit, name='roster_edit'),
+    path('oquvchilar/<int:gid>/<int:sid>/chiqarish/', views_roster.remove, name='roster_remove'),
+    path('oquvchilar/<int:gid>/<int:sid>/otkazish/', views_roster.move, name='roster_move'),
     path('api/status/', views.api_status, name='api_status'),
     path('api/taomnoma/', views.api_menus, name='api_menus'),
     path('api/elonlar/', views.api_news, name='api_news'),
