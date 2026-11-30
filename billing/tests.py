@@ -134,6 +134,18 @@ class ViewTests(TestCase):
         self.assertEqual((p.amount, p.method, p.received_by), (400000, 'card', self.rec))
         self.assertContains(self.client.get(f'/oquvchi/{self.s.pk}/chek/{p.pk}/'), p.receipt_no)
 
+    def test_double_click_does_not_record_payment_twice(self):
+        self.login('rec')
+        data = {'amount': 400000, 'method': 'cash', 'paid_on': TODAY.isoformat(), 'note': ''}
+        url = f'/panel/tolovlar/oquvchi/{self.s.pk}/'
+        first = self.client.post(url, data)
+        second = self.client.post(url, data)                 # sekin internetda tugma ikkinchi marta bosildi
+        p = Payment.objects.get()
+        self.assertEqual(first.url, second.url)
+        self.assertEqual(second.url, f'/oquvchi/{self.s.pk}/chek/{p.pk}/')
+        self.client.post(url, {**data, 'amount': 100000})    # boshqa summa — alohida to'lov
+        self.assertEqual(Payment.objects.count(), 2)
+
     def test_amount_with_spaces_and_receipt_leads_back_to_lists_not_to_the_form(self):
         self.login('rec')
         url = f'/panel/tolovlar/oquvchi/{self.s.pk}/'

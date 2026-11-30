@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Yuklanish holati va ikki marta bosishdan himoya (2026-11-30)
+- Dastur sekin javob berganda tugmalar bir necha marta bosilardi. Endi (`templates/ui/_busy.html`, panel va ilovalar — login ham): forma yuborilgach tugmada aylanuvchi belgi chiqadi va forma qayta yuborilmaydi; sahifa almashayotganda yuqorida yashil chiziq yuradi. Javob 20 soniyada kelmasa (fayl yuklab olindi yoki xato) — tugma yana bosiladigan bo'ladi; «orqaga» qaytilganda ham. `data-nobusy` — istisno.
+- Server tomonda ham: bir xil to'lov (o'quvchi, summa, usul, sana, qabul qilgan xodim) 30 soniya ichida qayta kelsa — ikkinchisi yozilmaydi, avvalgi chek ochiladi. Oylik to'lovi ham xuddi shunday (ikki marta xarajat yozilmaydi).
+
 ## Ota-onani tahrirlash: raqam boshqa ota-onaniki bo'lsa — birlashtirish (2026-11-30)
 - Avval «Bu raqam boshqa hisobda» xatosi chiqardi (opa-singillarni bitta ota-onaga o'tkazib bo'lmasdi). Endi so'raydi: «Bu raqam X hisobida — farzandlari: ... Bir odammi?» → «Ha, birlashtirish»: farzandlar shu ota-onaga o'tadi (bitta login — hamma farzandlar), eski hisob (faqat ota-ona bo'lsa) faolsizlanadi, Telegram chatlari ko'chadi, jurnalga yoziladi. O'quvchi va texnik admin raqamiga birlashtirilmaydi.
 

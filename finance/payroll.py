@@ -5,10 +5,12 @@
   Guruhda bir nechta ustoz dars bersa, o'quvchining to'lovi ustozlar o'rtasida teng bo'linadi (markazda odatda bitta ustoz).
 """
 from collections import defaultdict
+from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.db import transaction
 from django.db.models import Count
+from django.utils import timezone
 
 from academics.models import Teaching
 from billing.models import Payment
@@ -109,7 +111,13 @@ def salary_category(employee=None, kind=None):
 
 @transaction.atomic
 def pay(payslip, amount, kind, paid_on, method, user):
-    """Oylikdan to'lov yozadi va avtomatik oylik xarajatini yaratadi (ustoz avansi/oyligi yoki texnik xodimlar oyligi)."""
+    """Oylikdan to'lov yozadi va avtomatik oylik xarajatini yaratadi (ustoz avansi/oyligi yoki texnik xodimlar oyligi).
+    Aynan shu to'lov 30 soniya ichida qayta kelsa (tugma ikki marta bosilgan) — yangisi yozilmaydi, avvalgisi qaytadi."""
+    Payslip.objects.select_for_update().filter(pk=payslip.pk).first()
+    dup = SalaryPayment.objects.filter(payslip=payslip, amount=amount, kind=kind, paid_on=paid_on, method=method, created_by=user,
+                                       created_at__gte=timezone.now() - timedelta(seconds=30)).first()
+    if dup:
+        return dup
     name = payslip.employee.get_full_name() or payslip.employee.username
     label = 'Avans' if kind == SalaryPayment.Kind.ADVANCE else 'Oylik'
     expense = Expense.objects.create(branch=payslip.branch, category=salary_category(payslip.employee, kind), date=paid_on, amount=amount, payee=name,

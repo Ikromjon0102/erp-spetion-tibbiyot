@@ -1,9 +1,10 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django import forms
 from django.contrib import messages
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Q, Sum
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -149,6 +150,9 @@ def debtors(request):
         'show_phone': 'sensitive.phones' in granted, 'can_accept': 'payments.accept' in granted, 'can_reports': 'payments.reports' in granted})
 
 
+DUP_SECONDS = 30      # shu vaqt ichida aynan bir xil to'lov qayta kelsa — takror deb hisoblanadi
+
+
 @panel_required('payments.accept')
 def pay(request, pk):
     student = get_object_or_404(real_students(request.user), pk=pk)
@@ -156,8 +160,15 @@ def pay(request, pk):
     form = PaymentForm(request.POST or None, initial={'amount': int(bill['debt']) or None, 'method': 'cash', 'paid_on': timezone.localdate()})
     if request.method == 'POST' and form.is_valid():
         d = form.cleaned_data
-        p = Payment.objects.create(student=student, amount=d['amount'], method=d['method'], paid_on=d['paid_on'], note=d['note'],
-                                   received_by=request.user)
+        with transaction.atomic():
+            Student.objects.select_for_update().filter(pk=student.pk).first()   # bir o'quvchiga parallel to'lovlar navbat bilan
+            dup = Payment.objects.filter(student=student, amount=d['amount'], method=d['method'], paid_on=d['paid_on'], received_by=request.user,
+                                         voided=False, created_at__gte=timezone.now() - timedelta(seconds=DUP_SECONDS)).first()
+            if dup:     # sekin internetda tugma ikki marta bosilgan yoki so'rov qayta yuborilgan — ikkinchi to'lov yozilmaydi
+                messages.info(request, f"Bu to'lov allaqachon qabul qilingan. Chek: {dup.receipt_no}")
+                return redirect('receipt', pk=student.pk, pay=dup.pk)
+            p = Payment.objects.create(student=student, amount=d['amount'], method=d['method'], paid_on=d['paid_on'], note=d['note'],
+                                       received_by=request.user)
         audit.log(request, "To'lov qabul qildi", student, label=f'{student} — {p.receipt_no}',
                   details={'summa': f'{p.amount:,}'.replace(',', ' '), 'usul': p.get_method_display(), 'chek': p.receipt_no},
                   target_type='student')

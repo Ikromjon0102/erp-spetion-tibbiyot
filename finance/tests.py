@@ -256,6 +256,15 @@ class PayrollTests(TestCase):
         self.assertEqual((slip.base_amount, slip.total, slip.paid, slip.remaining), (3_500_000, 3_650_000, 1_000_000, 2_650_000))
         self.assertEqual(Payslip.objects.count(), 1)
 
+    def test_double_submit_does_not_pay_salary_twice(self):
+        SalaryRule.objects.create(employee=self.t_fixed, branch=self.med, kind='fixed', amount=3_000_000, effective_from=MONTH)
+        payroll.ensure_payslips(self.med, MONTH)
+        slip = Payslip.objects.get()
+        a = payroll.pay(slip, 1_000_000, 'advance', TODAY, 'cash', self.acc)
+        b = payroll.pay(slip, 1_000_000, 'advance', TODAY, 'cash', self.acc)
+        self.assertEqual(a.pk, b.pk)
+        self.assertEqual((SalaryPayment.objects.count(), Expense.objects.count()), (1, 1))
+
     def test_paying_salary_creates_expense_and_cancel_removes_it(self):
         SalaryRule.objects.create(employee=self.t_fixed, branch=self.med, kind='fixed', amount=3_000_000, effective_from=MONTH)
         payroll.ensure_payslips(self.med, MONTH)

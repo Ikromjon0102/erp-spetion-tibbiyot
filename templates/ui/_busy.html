@@ -1,0 +1,64 @@
+<style>
+/* Yuklanish holati: sahifa almashayotganda yuqorida chiziq, forma yuborilganda tugma aylanadi va qayta bosilmaydi */
+#busyBar { position:fixed; top:0; left:0; z-index:300; height:3px; width:0; opacity:0; pointer-events:none;
+  background:var(--accent-deep); box-shadow:0 0 8px var(--accent); transition:width .25s ease, opacity .3s ease; }
+#busyBar.on { opacity:1; }
+.is-busy { pointer-events:none; opacity:.7; cursor:progress; }
+.is-busy .busy-spin { display:inline-block; width:15px; height:15px; margin-right:6px; vertical-align:-2px; flex-shrink:0;
+  border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:busySpin .7s linear infinite; }
+.is-busy .busy-spin + .ic { display:none; }
+@keyframes busySpin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce){ .is-busy .busy-spin { animation-duration:2s; } #busyBar { transition:none; } }
+</style>
+<div id="busyBar" role="progressbar" aria-hidden="true"></div>
+<script>
+(function(){
+  var bar = document.getElementById('busyBar'), tick = null, stopT = null, w = 0;
+  function start(){
+    clearInterval(tick); clearTimeout(stopT); w = 8; bar.style.width = w + '%'; bar.classList.add('on');
+    // asta-sekin 90% gacha yuradi; javob kelib sahifa almashganda o'zi yo'qoladi
+    tick = setInterval(function(){ w += (90 - w) * 0.08; bar.style.width = w + '%'; }, 200);
+    stopT = setTimeout(stop, 20000);                       // fayl yuklab olish kabi sahifa almashmaydigan holatlar uchun
+  }
+  function stop(){ clearInterval(tick); clearTimeout(stopT); bar.style.width = '100%'; setTimeout(function(){ bar.classList.remove('on'); bar.style.width = 0; }, 250); }
+  function unlock(form){
+    delete form.dataset.busy;
+    form.querySelectorAll('.is-busy').forEach(function(b){ b.classList.remove('is-busy'); b.removeAttribute('aria-busy'); var s = b.querySelector('.busy-spin'); if(s) s.remove(); });
+  }
+  window.__busy = {start: start, stop: stop};
+
+  // Forma: birinchi yuborishdan keyin qayta yuborilmaydi (sekin internetda ikki marta to'lov/yozuv bo'lmasin)
+  document.addEventListener('submit', function(e){
+    var form = e.target;
+    if(e.defaultPrevented || form.dataset.nobusy !== undefined || form.target === '_blank') return;
+    if(form.dataset.busy){ e.preventDefault(); return; }
+    var post = (form.getAttribute('method') || 'get').toLowerCase() === 'post';
+    if(post){
+      form.dataset.busy = '1';
+      var b = e.submitter || form.querySelector('button:not([type=button]), input[type=submit]');
+      if(b && b.tagName === 'BUTTON'){
+        b.classList.add('is-busy'); b.setAttribute('aria-busy', 'true');
+        var s = document.createElement('span'); s.className = 'busy-spin'; s.setAttribute('aria-hidden', 'true'); b.insertBefore(s, b.firstChild);
+      }
+      setTimeout(function(){ unlock(form); }, 20000);      // javob kelmasa (fayl yuklab olindi yoki xato) — yana bosish mumkin
+    }
+    start();
+  });
+
+  // Havola: shu saytning boshqa sahifasiga o'tishda chiziq yuradi
+  document.addEventListener('click', function(e){
+    if(e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href]');
+    if(!a || a.target || a.hasAttribute('download') || a.dataset.modal !== undefined || a.dataset.nobusy !== undefined) return;
+    var href = a.getAttribute('href');
+    if(!href || href.charAt(0) === '#' || /^(javascript|mailto|tel|sms):/i.test(href)) return;
+    if(a.origin !== location.origin) return;
+    if(/\/(xlsx|pdf|csv)\/?(\?|$)|\.(xlsx|pdf|csv|zip)(\?|$)|[?&](format|export)=/i.test(href)) return;
+    if(a.pathname === location.pathname && a.search === location.search && a.hash) return;
+    start();
+  });
+
+  // Orqaga qaytilganda (bfcache) — hammasi joyiga
+  window.addEventListener('pageshow', function(e){ if(e.persisted){ stop(); document.querySelectorAll('form[data-busy]').forEach(unlock); } });
+})();
+</script>
