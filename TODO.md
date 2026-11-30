@@ -27,7 +27,7 @@ Qaror (yangilandi): **bitta tizim, bitta baza, ko'p tashkilot** (multi-tenant). 
 - [x] 7a. (asosi bajarildi 2026-11-22: exam'da maktab yaratish, sinf maktabga bog'lanadi; qolgan: ustoz/admin ko'rinishini maktab bo'yicha cheklash, ERP tashkiloti ↔ exam maktabi moslashtirish) Exam: ko'p tashkilotli (maktab/markaz), ERP o'quvchisi bilan bog'lash (sinf+ism, tasdiqlash ekrani), o'zlashtirish dinamikasi; chiqib ketganlarni founder o'zi o'chiradi
 - [ ] 8. (tayyorlov bajarildi 2026-11-22: `deploy/droplet/` setup.sh, push.sh, MIGRATE_DATA.md; serverda hali ishga tushirilmagan, droplet kerak) Deploy: hozir yangi DO droplet (vaqtincha), ota-ona/ustozlarga berishdan oldin founderning yakuniy serveriga ko'chish (pg_dump + media); boshqa loyihalar eski VPS'da qoladi; haftalik backup
 
-## Tezlik va yuklanish holati (2026-11-30)
+## Tezlik va yuklanish holati (2026-11-30) — bugun 22:00 dan keyin (hech kim foydalanmayotganda)
 
 - [ ] **Loading holati**: dastur sekin javob berganda tugmalar bir necha marta bosilmoqda, login ham sekin (birinchi auth). Har formada yuborilgach tugmani o'chirish + spinner («Yuborilmoqda...»), sahifa o'tishlarida yuqorida progress chizig'i; login tugmasida ham. Ikki marta bosish — ikki marta to'lov/yozuv bo'lmasin (server tomonda ham tekshirish)
 - [ ] Sekinlik sababini o'lchash: login (parol hash vaqti), og'ir sahifalar (SQL so'rovlar soni), gunicorn worker soni / server xotirasi
