@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## O'quv markaz: ma'lumotlarni kiritish va ustozlar ro'yxatni o'zi shakllantiradi (2026-11-30)
+- `import_centre` (`org/centre_import.py`): `datalar/o'quv markaz` dagi 46 fayl (15 xil ko'rinish, Excel + Word) — bloklarga ajratiladi (sarlavha, ustunlar, qatorlar). Natija (sinov): 118 guruh, ~1230 o'quvchi (73 tasi bir nechta guruhda — qo'shimcha guruh), ~1060 ota-ona hisobi, 47 ustoz, 8 xodim (4 filial rahbari, 2 reception, 2 tozalovchi). Ketganlar («out», «kemadi», «topshirdi», «...ga o'tdi», «muzlatilgan») kiritilmaydi. Xodimlar telefon bo'yicha mavjud hisobga (maktabda ham ishlasa) — faqat filial qo'shiladi. Narx darajaga qarab (IELTS/CEFR 495 000, Upper 345 000, Advanced 395 000, qolgani 295 000); SAT — narx kutilmoqda. Sukut bo'yicha sinov, `--commit` bilan yoziladi.
+- Ustoz ilovasi «O'quvchilar» (`journal/roster.py`, vaqtinchalik — `TEACHER_ROSTER_UNTIL`, 07.12.2026 kun oxirigacha): o'quv markaz ustozi o'z guruhlarida o'quvchi qo'shadi (ism + ota-ona telefoni bir xil bo'lsa — yangi ochilmaydi, shu guruhga ham yoziladi), ism/telefonni tuzatadi, guruhdan chiqaradi (boshqa guruhi bo'lmasa — «Chiqqanlar», rahbar qaytaradi), boshqa guruhga o'tkazadi. Joriy oy hisobi guruhlarga moslanadi; har amal faoliyat jurnalida «(ustoz)» belgisi bilan. Tugmalar ikki marta bosilmaydi.
+
 ## Kelish-ketish qoidasi (founder, 2026-11-30): ota-onaga «Tashqarida» yo'q
 - Kunning birinchi skani (qaysi terminal bo'lmasin) — «keldi» (ilova, Telegram, xodimlar davomati).
 - Ota-ona ilovasi va bot: 16:00 gacha chiqish skanlari ko'rsatilmaydi — «Maktabda · HH:MM dan beri»; chiqish vaqtidan keyingi chiqish — darhol «Uyga ketdi · HH:MM» (keyingi skanlar vaqtni yangilaydi, Telegram kuniga bitta); keyin qaytib kirsa — yana «Maktabda». 18:00 dan keyin ham ketish skani bo'lmasa — «Ketish qayd etilmagan».

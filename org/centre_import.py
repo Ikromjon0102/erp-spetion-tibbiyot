@@ -539,8 +539,13 @@ def apply(root, commit=False):
     branches = {b.name: b for b in org.branches.all()}
     groups, notes = collect(root)
     report['notes'] = dict(notes)
+    from contextlib import nullcontext
+
+    from django.test.utils import override_settings
+    # Sinovda (hammasi bekor qilinadi) parollar tez usulda: ~1100 ta PBKDF2 serverni 10 daqiqa band qiladi
+    fast = nullcontext() if commit else override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
     try:
-        with transaction.atomic():
+        with fast, transaction.atomic():
             parents_before = User.objects.filter(role=User.Role.PARENT).count()
             people = _staff(read_staff(root), branches, report)
             for g in groups:

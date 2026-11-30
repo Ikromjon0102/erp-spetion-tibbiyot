@@ -31,6 +31,16 @@ Qaror (yangilandi): **bitta tizim, bitta baza, ko'p tashkilot** (multi-tenant). 
 
 - [ ] **Loading holati**: dastur sekin javob berganda tugmalar bir necha marta bosilmoqda, login ham sekin (birinchi auth). Har formada yuborilgach tugmani o'chirish + spinner («Yuborilmoqda...»), sahifa o'tishlarida yuqorida progress chizig'i; login tugmasida ham. Ikki marta bosish — ikki marta to'lov/yozuv bo'lmasin (server tomonda ham tekshirish)
 - [ ] Sekinlik sababini o'lchash: login (parol hash vaqti), og'ir sahifalar (SQL so'rovlar soni), gunicorn worker soni / server xotirasi
+- [ ] Deploy (ustoz «O'quvchilar» bo'limi + import_centre) va `import_centre --commit` (zaxira oldin; ~1100 parol — 22:00 dan keyin)
+
+## O'quv markaz (2026-11-30)
+
+- [ ] SAT narxi (7 guruh: IELTS zone) — founder yozadi; keyin guruh narxi + dekabr hisoblarini moslash
+- [ ] Ustozi yozilmagan 14 guruh (Markaz: ABSENCE 5, elementary, intermediate, pre-intermediate, «royhat speshion markaz») — Abdurasul panelda ustoz biriktiradi, shundan keyin ustoz ro'yxatni tuzata oladi
+- [ ] SAT DCHJ fayli (6 guruh) Bexruz Abdullajanovga biriktirildi (IELTS zone'da faylsiz yagona ustoz) — tasdiqlash
+- [ ] Munisa ustozning 4 guruhi (36 o'quvchi) telefonsiz — ustoz o'zi to'ldiradi
+- [ ] 07.12 dan keyin: ustoz «O'quvchilar» bo'limi o'zi yopiladi; kodini olib tashlash yoki muddatni uzaytirish (`TEACHER_ROSTER_UNTIL`)
+- [ ] Markaz guruhlari dars jadvali (Lesson) — jurnal/davomat uchun (M = Du-Chor-Ju, T = Se-Pay-Sha, vaqt guruh nomida)
 
 ## Taqdimot takliflari (2026-11-26)
 
