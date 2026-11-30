@@ -13,7 +13,8 @@ from django.db.models import Count
 from academics.models import Teaching
 from billing.models import Payment
 
-from .models import SALARY_CATEGORY, Expense, ExpenseCategory, Payslip, SalaryPayment, SalaryRule
+from .models import (SALARY_CATEGORY, STAFF_SALARY_CATEGORY, TEACHER_ADVANCE_CATEGORY, Expense, ExpenseCategory, Payslip,
+                     SalaryPayment, SalaryRule)
 
 ZERO = Decimal(0)
 
@@ -95,16 +96,23 @@ def ensure_payslips(branch, month):
     return done
 
 
-def salary_category():
-    return ExpenseCategory.objects.get_or_create(name=SALARY_CATEGORY, defaults={'order': 8, 'is_system': True})[0]
+def salary_category(employee=None, kind=None):
+    """Ustoz: avans — «Ustozlarga avans», oylik — «Ustozlarga oylik»; boshqa xodimlar — «Texnik xodimlar oyligi»."""
+    if employee is not None and not employee.is_teacher:
+        name = STAFF_SALARY_CATEGORY
+    elif kind == SalaryPayment.Kind.ADVANCE:
+        name = TEACHER_ADVANCE_CATEGORY
+    else:
+        name = SALARY_CATEGORY
+    return ExpenseCategory.objects.get_or_create(name=name, defaults={'order': 5, 'is_system': True})[0]
 
 
 @transaction.atomic
 def pay(payslip, amount, kind, paid_on, method, user):
-    """Oylikdan to'lov yozadi va avtomatik «Maosh» xarajatini yaratadi."""
+    """Oylikdan to'lov yozadi va avtomatik oylik xarajatini yaratadi (ustoz avansi/oyligi yoki texnik xodimlar oyligi)."""
     name = payslip.employee.get_full_name() or payslip.employee.username
     label = 'Avans' if kind == SalaryPayment.Kind.ADVANCE else 'Oylik'
-    expense = Expense.objects.create(branch=payslip.branch, category=salary_category(), date=paid_on, amount=amount, payee=name,
+    expense = Expense.objects.create(branch=payslip.branch, category=salary_category(payslip.employee, kind), date=paid_on, amount=amount, payee=name,
                                      method=method, created_by=user, note=f'{label} · {payslip.month:%m.%Y}')
     return SalaryPayment.objects.create(payslip=payslip, amount=amount, kind=kind, paid_on=paid_on, method=method,
                                         expense=expense, created_by=user)
@@ -112,7 +120,7 @@ def pay(payslip, amount, kind, paid_on, method, user):
 
 @transaction.atomic
 def delete_payment(payment):
-    """To'lovni bekor qiladi: bog'langan «Maosh» xarajati ham o'chadi."""
+    """To'lovni bekor qiladi: bog'langan oylik xarajati ham o'chadi."""
     expense = payment.expense
     payment.delete()
     if expense is not None:

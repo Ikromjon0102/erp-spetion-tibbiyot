@@ -1,5 +1,5 @@
 """Oyliklar: qoidalar (qat'iy yoki foiz), oy hisobi, avans/oylik to'lash. Ruxsat: `payroll.*` — faqat hisobchi va founder
-(boshqalarga founder alohida beradi). Oylik to'langanda avtomatik «Maosh» xarajati yoziladi."""
+(boshqalarga founder alohida beradi). Oylik to'langanda avtomatik oylik xarajati yoziladi (ustoz avansi/oyligi, texnik xodimlar oyligi)."""
 from decimal import Decimal
 
 from django import forms
@@ -153,7 +153,7 @@ def payslip_pay(request, pk):
         p = payroll.pay(slip, d['amount'], d['kind'], d['paid_on'], d['method'], request.user)
         audit.log(request, "Oylik to'ladi", slip, label=f'{slip.employee.get_full_name()} · {slip.month:%m.%Y}',
                   details={'summa': _money(p.amount), 'turi': p.get_kind_display()}, target_type='payroll')
-        messages.success(request, f"{_money(p.amount)} so'm to'landi (xarajatlarga «Maosh» sifatida yozildi)")
+        messages.success(request, f"{_money(p.amount)} so'm to'landi (xarajatlarga «{p.expense.category.name}» sifatida yozildi)")
         return redirect(f"{reverse('panel:payroll')}?oy={slip.month:%Y-%m}&filial={slip.branch_id}")
     return render(request, 'panel/payslip_pay.html', {'nav': 'payroll', 'form': form, 'slip': slip, 'payments': slip.payments.all(), 'st': st,
                                                       'adv_date': salary.advance_date(slip.branch.organization, slip.month),
@@ -167,7 +167,7 @@ def payment_delete(request, pk):
     slip = p.payslip
     audit.log(request, "Oylik to'lovini bekor qildi", slip, label=f'{slip.employee.get_full_name()} · {_money(p.amount)}', target_type='payroll')
     payroll.delete_payment(p)
-    messages.success(request, "To'lov bekor qilindi, «Maosh» xarajati ham o'chirildi")
+    messages.success(request, "To'lov bekor qilindi, oylik xarajati ham o'chirildi")
     return redirect('panel:payslip_pay', pk=slip.pk)
 
 

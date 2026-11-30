@@ -2,6 +2,11 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Xarajat kategoriyalari — founder ro'yxati (2026-11-30)
+- 30 kategoriya, hamma tashkilot uchun bir xil (migratsiya `finance/0003`): oziq-ovqat, oshxona buyumlari, non va sut, ustozlarga avans/oylik, texnik xodimlar oyligi, ish haqi soliqlari, mukofot, svet, suv, gaz, ichimlik suvi, internet, chiqindi, kanselyariya, darsliklar, sport, ko'rgazmali qurollar, maishiy texnika, mebel, tozalash, ta'mirlash, xavfsizlik, ijara, reklama, transport, bayramlar, bank/litsenziya, asoschi xarajatlari, ehtimoliy xarajatlar.
+- «Ustozlarga avans», «Ustozlarga oylik», «Texnik xodimlar oyligi» — Oyliklar bo'limida to'langanda avtomatik yoziladi (ustoz: avans/oylik turiga qarab; boshqa xodimlar — texnik xodimlar oyligi), xarajatlar sahifasida qo'lda tanlanmaydi (ikki marta yozilmasin). Eski «Maosh» o'rniga.
+- Eski kategoriyalardagi xarajatlar yangisiga o'tkaziladi (Ijara → Bino ijarasi, Maosh → Ustozlarga oylik, Boshqa → Ehtimoliy...). Serverda hozircha xarajat yo'q.
+
 ## O'quv markaz: ma'lumotlarni kiritish va ustozlar ro'yxatni o'zi shakllantiradi (2026-11-30)
 - `import_centre` (`org/centre_import.py`): `datalar/o'quv markaz` dagi 46 fayl (15 xil ko'rinish, Excel + Word) — bloklarga ajratiladi (sarlavha, ustunlar, qatorlar). Natija (sinov): 118 guruh, ~1230 o'quvchi (73 tasi bir nechta guruhda — qo'shimcha guruh), ~1060 ota-ona hisobi, 47 ustoz, 8 xodim (4 filial rahbari, 2 reception, 2 tozalovchi). Ketganlar («out», «kemadi», «topshirdi», «...ga o'tdi», «muzlatilgan») kiritilmaydi. Xodimlar telefon bo'yicha mavjud hisobga (maktabda ham ishlasa) — faqat filial qo'shiladi. Narx darajaga qarab (IELTS/CEFR 495 000, Upper 345 000, Advanced 395 000, qolgani 295 000); SAT — narx kutilmoqda. Sukut bo'yicha sinov, `--commit` bilan yoziladi.
 - Ustoz ilovasi «O'quvchilar» (`journal/roster.py`, vaqtinchalik — `TEACHER_ROSTER_UNTIL`, 07.12.2026 kun oxirigacha): o'quv markaz ustozi o'z guruhlarida o'quvchi qo'shadi (ism + ota-ona telefoni bir xil bo'lsa — yangi ochilmaydi, shu guruhga ham yoziladi), ism/telefonni tuzatadi, guruhdan chiqaradi (boshqa guruhi bo'lmasa — «Chiqqanlar», rahbar qaytaradi), boshqa guruhga o'tkazadi. Joriy oy hisobi guruhlarga moslanadi; har amal faoliyat jurnalida «(ustoz)» belgisi bilan. Tugmalar ikki marta bosilmaydi.

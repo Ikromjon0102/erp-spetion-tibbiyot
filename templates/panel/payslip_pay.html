@@ -17,7 +17,7 @@
 <div class="card" style="max-width:520px;padding:6px 10px"><div class="muted" style="padding:6px 8px 0">To'lovlar</div>
   <div class="tbl-wrap"><table class="tbl stack"><tbody>
   {% for p in payments %}<tr><td>{{ p.paid_on|date:"d.m.Y" }}</td><td>{{ p.get_kind_display }}</td><td style="text-align:right"><b>{{ p.amount|floatformat:0 }}</b></td>
-    <td style="text-align:right"><form method="post" action="{% url 'panel:salary_payment_delete' p.pk %}" style="display:inline" data-confirm="To'lov bekor qilinsinmi? «Maosh» xarajati ham o'chadi." data-confirm-ok="Bekor qilish" data-confirm-danger>{% csrf_token %}<button class="btn"><svg class="ic"><use href="#p-trash"/></svg></button></form></td></tr>{% endfor %}
+    <td style="text-align:right"><form method="post" action="{% url 'panel:salary_payment_delete' p.pk %}" style="display:inline" data-confirm="To'lov bekor qilinsinmi? oylik xarajati ham o'chadi." data-confirm-ok="Bekor qilish" data-confirm-danger>{% csrf_token %}<button class="btn"><svg class="ic"><use href="#p-trash"/></svg></button></form></td></tr>{% endfor %}
   </tbody></table></div></div>
 {% endif %}
 {% endblock %}

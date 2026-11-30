@@ -63,8 +63,8 @@ class OwnerDashboardTests(TestCase):
         Payment.objects.create(student=self.students[0], amount=2_000_000, paid_on=self.today)
         Payment.objects.create(student=self.students[1], amount=1_000_000, paid_on=self.today)
         voided = Payment.objects.create(student=self.students[2], amount=9_000_000, paid_on=self.today, voided=True)
-        cat, _ = ExpenseCategory.objects.get_or_create(name='Ijara')
-        sal, _ = ExpenseCategory.objects.get_or_create(name='Maosh')
+        cat, _ = ExpenseCategory.objects.get_or_create(name='Bino ijarasi')
+        sal, _ = ExpenseCategory.objects.get_or_create(name='Ustozlarga oylik')
         Expense.objects.create(branch=self.branch, category=cat, date=self.today, amount=500_000)
         Expense.objects.create(branch=self.branch, category=sal, date=self.today, amount=700_000)
         o = self.org_row(self.report())['total']

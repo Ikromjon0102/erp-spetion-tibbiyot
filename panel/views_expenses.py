@@ -94,7 +94,7 @@ class ExpenseForm(forms.ModelForm):
         self.fields['branch'].queryset = branches_for(user)
         self.fields['branch'].empty_label = None
         self.fields['category'].queryset = ExpenseCategory.objects.filter(is_system=False)
-        if self.instance.pk and self.instance.category.is_system:       # «Maosh» xarajati oyliklar bo'limidan boshqariladi
+        if self.instance.pk and self.instance.category.is_system:       # oylik xarajati (ustoz avansi/oyligi, texnik xodimlar) oyliklar bo'limidan boshqariladi
             self.fields['category'].queryset = ExpenseCategory.objects.all()
 
     def clean_date(self):

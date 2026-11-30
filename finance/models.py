@@ -6,7 +6,11 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 
-SALARY_CATEGORY = 'Maosh'
+# Oyliklar bo'limida to'langanda avtomatik yoziladigan kategoriyalar (tizim kategoriyasi, migratsiya 0003)
+TEACHER_ADVANCE_CATEGORY = 'Ustozlarga avans'
+TEACHER_SALARY_CATEGORY = 'Ustozlarga oylik'
+STAFF_SALARY_CATEGORY = 'Texnik xodimlar oyligi (oshpaz, farrosh, qorovul)'
+SALARY_CATEGORY = TEACHER_SALARY_CATEGORY
 
 
 class Method(models.TextChoices):

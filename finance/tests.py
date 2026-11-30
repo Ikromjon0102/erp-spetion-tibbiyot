@@ -96,7 +96,7 @@ class ExpenseTests(TestCase):
         self.owner = staff('egasi', 'Maktab egasi', self.med)
         self.acc_med = staff('hmed', 'Hisobchi', self.med)
         self.acc_c = staff('hc', 'Hisobchi', self.center)
-        self.cat = ExpenseCategory.objects.get(name='Ijara')
+        self.cat = ExpenseCategory.objects.get(name='Bino ijarasi')
 
     def add(self, user, **kw):
         self.client.force_login(user)
@@ -121,7 +121,7 @@ class ExpenseTests(TestCase):
 
     def test_future_date_and_system_category_rejected(self):
         self.assertEqual(self.add(self.acc_med, date=date(TODAY.year + 1, 1, 1).isoformat()).status_code, 200)
-        maosh = ExpenseCategory.objects.get(name='Maosh')
+        maosh = ExpenseCategory.objects.get(name='Ustozlarga oylik')
         self.assertEqual(self.add(self.acc_med, category=maosh.pk).status_code, 200)
         self.assertFalse(Expense.objects.exists())
 
@@ -262,7 +262,7 @@ class PayrollTests(TestCase):
         slip = Payslip.objects.get()
         p = payroll.pay(slip, 3_000_000, 'salary', TODAY, 'transfer', self.acc)
         e = Expense.objects.get()
-        self.assertEqual((e.category.name, e.amount, e.branch), ('Maosh', 3_000_000, self.med))
+        self.assertEqual((e.category.name, e.amount, e.branch), ('Ustozlarga oylik', 3_000_000, self.med))
         self.assertEqual(slip.remaining, 0)
         payroll.delete_payment(p)
         self.assertFalse(Expense.objects.exists())
@@ -278,8 +278,8 @@ class PayrollTests(TestCase):
         self.assertIn('Iy', self.client.get(reverse('panel:payroll')).content.decode())
         self.client.post(reverse('panel:payslip_pay', args=[slip.pk]), {'amount': '1 000 000', 'kind': 'advance', 'paid_on': TODAY.isoformat(), 'method': 'cash'})
         self.assertEqual(slip.paid, 1_000_000)
-        self.assertEqual(Expense.objects.filter(category__name='Maosh').count(), 1)
-        # "Maosh" xarajatini xarajatlar sahifasidan tahrirlab/o'chirib bo'lmaydi
+        self.assertEqual(Expense.objects.filter(category__name='Ustozlarga avans').count(), 1)
+        # oylik xarajatini xarajatlar sahifasidan tahrirlab/o'chirib bo'lmaydi
         e = Expense.objects.get()
         self.client.post(reverse('panel:expense_delete', args=[e.pk]))
         self.assertTrue(Expense.objects.filter(pk=e.pk).exists())
@@ -315,3 +315,21 @@ class PayrollTests(TestCase):
         self.client.force_login(self.acc)
         self.assertEqual(self.client.post(reverse('panel:salary_payment_delete', args=[p.pk])).status_code, 404)
         self.assertTrue(SalaryPayment.objects.filter(pk=p.pk).exists())
+
+
+class ExpenseCategoryListTests(TestCase):
+    """Founder ro'yxati (2026-11-30): 30 kategoriya, hamma tashkilot uchun bir xil; oylik kategoriyalari — tizimniki."""
+
+    def test_categories_and_salary_mapping(self):
+        from .payroll import salary_category
+        names = list(ExpenseCategory.objects.values_list('name', flat=True))
+        self.assertEqual(len(names), 30)
+        self.assertEqual(names[0], 'Oziq-ovqat mahsulotlari')
+        self.assertEqual(set(ExpenseCategory.objects.filter(is_system=True).values_list('name', flat=True)),
+                         {'Ustozlarga avans', 'Ustozlarga oylik', 'Texnik xodimlar oyligi (oshpaz, farrosh, qorovul)'})
+        teacher = User.objects.create(username='t', role='teacher')
+        cook = User.objects.create(username='c', role='staff')
+        self.assertEqual(salary_category(teacher, 'advance').name, 'Ustozlarga avans')
+        self.assertEqual(salary_category(teacher, 'salary').name, 'Ustozlarga oylik')
+        self.assertEqual(salary_category(cook, 'salary').name, 'Texnik xodimlar oyligi (oshpaz, farrosh, qorovul)')
+        self.assertEqual(ExpenseCategory.objects.count(), 30)
