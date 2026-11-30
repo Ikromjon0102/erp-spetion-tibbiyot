@@ -2,6 +2,13 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Kelish-ketish qoidasi (founder, 2026-11-30): ota-onaga «Tashqarida» yo'q
+- Kunning birinchi skani (qaysi terminal bo'lmasin) — «keldi» (ilova, Telegram, xodimlar davomati).
+- Ota-ona ilovasi va bot: 16:00 gacha chiqish skanlari ko'rsatilmaydi — «Maktabda · HH:MM dan beri»; chiqish vaqtidan keyingi chiqish — darhol «Uyga ketdi · HH:MM» (keyingi skanlar vaqtni yangilaydi, Telegram kuniga bitta); keyin qaytib kirsa — yana «Maktabda». 18:00 dan keyin ham ketish skani bo'lmasa — «Ketish qayd etilmagan».
+- 16:00 buyrug'i endi 16:00 dan oldingi chiqish uchun «chiqdi» yubormaydi (tanaffusda chiqib, kirishda skan qilmay qaytgan bolaga noto'g'ri xabar ketmasin).
+- Panel (xodimlar) — nazorat saqlanadi: tanaffusda «Tashqarida · HH:MM», chiqish vaqti o'tib qaytmagan — «Erta chiqqan? · HH:MM», keyin — «Ketdi».
+- Asosiy maktab chiqish terminallari (192.168.1.192/.193): tanish masofasi auto -> 1 m, burilish burchagi 45° -> 25° (ertalab kirib kelayotganlarni ushlamasin). Kirish terminallari o'zgarmadi.
+
 ## Ertalabki chiqish skani — «keldi» (2026-11-30)
 - Asosiy maktab, 1-kun: 07:44–08:05 da chiqish terminallari kirib kelayotgan bolalarni ham ushladi (23 o'quvchi «Tashqarida» bo'lib qoldi, 11 tasida faqat chiqish skani). 16:00 dagi `send_leave_notices` ularga ertalabki vaqt bilan «chiqdi» yuborardi.
 - `access.models.effective_direction`: 10:00 gacha chiqish terminalidagi skan — kelish. Qo'llanadi: kelish-ketish xulosasi (ilova holati, tarix), «keldi» xabari, 16:00 «chiqdi» buyrug'i, panel o'quvchilar holati, xodimlar davomati. Soatga bog'liq testlar chegarani o'chirib ishlaydi.

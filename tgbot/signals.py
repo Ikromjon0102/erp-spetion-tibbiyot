@@ -41,10 +41,11 @@ def on_access(sender, instance, created, **kw):
     if not created or not instance.student_id or instance.occurred_at < timezone.now() - timedelta(minutes=30):
         return
     local = timezone.localtime(instance.occurred_at)
-    if effective_direction(instance.direction, local) == 'in':      # ertalabki chiqish skani ham — keldi
-        kind = 'in'
-    elif local.time() >= leave_from(org_of_student(instance.student)):
+    after = local.time() >= leave_from(org_of_student(instance.student))
+    if instance.direction == 'out' and after:
         kind = 'left'
+    elif not after or effective_direction(instance.direction, local) == 'in':
+        kind = 'in'               # kunning birinchi skani — keldi (xabar kuniga bitta; keyingilari jim)
     else:
         return
     notify_presence(instance.student, kind, instance.occurred_at, local.date())

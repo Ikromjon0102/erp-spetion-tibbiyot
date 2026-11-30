@@ -50,8 +50,8 @@ def month_grid(branch, month, people):
     for no, direction, at in events:
         local = timezone.localtime(at)
         cell = days[no][local.day]
+        cell['in'] = cell['in'] or local.time()                       # birinchi skan — keldi
         if effective_direction(direction, local) == Device.Direction.IN:
-            cell['in'] = cell['in'] or local.time()
             cell['last'] = 'in'
         else:
             cell['out'] = local.time()

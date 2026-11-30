@@ -79,9 +79,11 @@ class ChildAppTests(TestCase):
         self.assertIn('08:05 dan beri', presence(self.kid, now)['text'])
         make(dout, 10)
         p = presence(self.kid, now)
-        self.assertEqual((p['state'], p['text']), ('out', 'Tashqarida · 10:05 dan'))      # 16:00 dan oldin: tanaffus
+        self.assertEqual((p['state'], p['text']), ('in', 'Maktabda · 08:05 dan beri'))   # 16:00 gacha chiqish ota-onaga ko'rinmaydi
         p = presence(self.kid, now.replace(hour=17))
-        self.assertEqual((p['state'], p['text']), ('out', 'Tashqarida · 10:05 dan'))      # skan 16:00 dan oldin — «ketdi» emas
+        self.assertEqual(p['state'], 'in')                                                 # skan 16:00 dan oldin — «ketdi» emas
+        p = presence(self.kid, now.replace(hour=18, minute=30))
+        self.assertEqual((p['state'], p['text']), ('none', 'Ketish qayd etilmagan'))      # kechqurun ham ketish skani yo'q
         make(din, 11)
         make(dout, 16)                                                                     # 16:05 — chiqish xabarlari vaqtidan keyin
         p = presence(self.kid, now.replace(hour=17))

@@ -6,18 +6,20 @@ from .models import Device, effective_direction, leave_from, org_of_student
 
 
 def day_summaries(student, days=14):
-    """So'nggi `days` kun uchun: kelgan (birinchi kirish), `out` — oxirgi skan chiqish bo'lsa o'sha vaqt (tanaffus ham),
-    `left` — uyga ketgan vaqt: faqat chiqish xabarlari vaqtidan (masalan 16:00) keyingi chiqish skani. Tanaffusdagi chiqish
-    «ketdi» bo'lib ko'rinmasin (founder, 2026-11-29)."""
+    """So'nggi `days` kun uchun (founder qoidasi, 2026-11-30):
+    - `arrived` — kunning birinchi skani, qaysi terminal bo'lmasin (chiqish terminali kirib kelayotganni ham ushlaydi);
+    - `left` — uyga ketdi: chiqish xabarlari vaqtidan (masalan 16:00) keyingi oxirgi chiqish skani; undan keyin qaytib kirsa — bekor;
+    - `out` — oxirgi skan chiqish bo'lsa o'sha vaqt (faqat xodimlar uchun: panelda «Tashqarida» / «erta chiqqan bo'lishi mumkin»).
+    Ota-onaga 16:00 gacha chiqish ko'rsatilmaydi — holat «Maktabda»."""
     since = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=days - 1)
     leave_at = leave_from(org_of_student(student))
     result = {}
     for e in student.access_events.filter(occurred_at__gte=since).order_by('occurred_at'):
         local = timezone.localtime(e.occurred_at)
         row = result.setdefault(local.date(), {'date': local.date(), 'arrived': None, 'out': None, 'left': None})
+        row['arrived'] = row['arrived'] or local                      # birinchi skan — keldi
         if effective_direction(e.direction, local) == Device.Direction.IN:
-            row['arrived'] = row['arrived'] or local
-            row['out'] = row['left'] = None   # chiqqandan keyin yana kirish skani — o'quvchi maktabda (oxirgi skan hal qiladi)
+            row['out'] = row['left'] = None   # qaytib kirdi — maktabda (oxirgi skan hal qiladi)
         else:
             row['out'] = local
             row['left'] = local if local.time() >= leave_at else None

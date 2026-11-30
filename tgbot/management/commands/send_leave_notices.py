@@ -21,8 +21,9 @@ class Command(BaseCommand):
         done = set(PresenceNotice.objects.filter(date=today, kind='left').values_list('student_id', flat=True))
         sent = 0
         for sid, e in last.items():
-            if (effective_direction(e.direction, timezone.localtime(e.occurred_at)) == 'out' and sid not in done
-                    and now.time() >= leave_from(org_of_student(e.student))):   # ertalabki chiqish skani — ketish emas
+            leave_at = leave_from(org_of_student(e.student))
+            if (e.direction == 'out' and sid not in done and now.time() >= leave_at
+                    and timezone.localtime(e.occurred_at).time() >= leave_at):   # 16:00 dan oldingi chiqish — ota-onaga emas
                 sent += notify_presence(e.student, 'left', e.occurred_at, today)
         if sent:
             self.stdout.write(f'Chiqish xabari: {sent} ta')

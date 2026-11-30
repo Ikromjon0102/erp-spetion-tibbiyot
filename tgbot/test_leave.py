@@ -45,7 +45,7 @@ class LeaveNoticeTests(TestCase):
             self.scan(self.entry); self.notify.reset_mock()
             self.scan(self.exit, 1); self.scan(self.exit, 2)
             self.assertEqual(self.notify.call_count, 0)
-            self.assertEqual(presence(self.s)['text'].split(' · ')[0], 'Tashqarida')
+            self.assertEqual(presence(self.s)['text'].split(' · ')[0], 'Maktabda')   # ota-onaga 16:00 gacha chiqish ko'rsatilmaydi
 
     def test_exit_after_leave_time_notifies_once(self):
         with mock.patch('tgbot.signals.leave_from', return_value=EARLY), mock.patch('access.services.leave_from', return_value=EARLY):
@@ -71,11 +71,14 @@ class LeaveNoticeTests(TestCase):
 
     def test_morning_exit_scan_is_arrival_not_leaving(self):
         """Ertalab (10:00 gacha) chiqish terminalidagi skan — «keldi»; 16:00 dagi buyruq «chiqdi» yubormaydi."""
+        from types import SimpleNamespace
         morning = timezone.localtime().replace(hour=7, minute=53, second=0, microsecond=0)
+        real = timezone.localtime
+        evening = SimpleNamespace(localtime=lambda *a, **k: real(*a, **k) if a else morning.replace(hour=17))   # buyruq 17:00 da
         with mock.patch('access.models.ARRIVAL_UNTIL', time(10, 0)):
             AccessEvent.objects.create(device=self.exit, employee_no='1', student=self.s, direction='out', occurred_at=morning)
             self.notify.reset_mock()
-            with mock.patch('tgbot.management.commands.send_leave_notices.leave_from', return_value=EARLY),                     mock.patch('tgbot.management.commands.send_leave_notices.earliest_leave_from', return_value=EARLY):
+            with mock.patch('tgbot.management.commands.send_leave_notices.leave_from', return_value=time(16, 0)),                     mock.patch('tgbot.management.commands.send_leave_notices.earliest_leave_from', return_value=time(16, 0)),                     mock.patch('tgbot.management.commands.send_leave_notices.timezone', evening):
                 call_command('send_leave_notices', stdout=StringIO())
             self.assertEqual(self.notify.call_count, 0)
             self.assertFalse(PresenceNotice.objects.filter(kind='left').exists())

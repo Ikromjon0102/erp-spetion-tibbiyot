@@ -137,8 +137,6 @@ def today(chat_id, user):
             s = f"✅ keldi {row['arrived']:%H:%M}"
             if row['left']:
                 s += f", 🚪 chiqdi {row['left']:%H:%M}"
-            elif row['out']:
-                s += f", 🚶 tashqarida {row['out']:%H:%M} dan"
         lines.append(f'<b>{esc(k.user.get_full_name())}</b>: {s}')
     send(chat_id, '\n'.join(lines) or 'Farzand topilmadi')
 

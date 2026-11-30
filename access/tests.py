@@ -134,7 +134,7 @@ class RepeatedScanTests(TestCase):
         for dev, m in ((self.exit, 0), (self.entry, 1), (self.entry, 2), (self.exit, 3), (self.entry, 4)):
             self.scan(dev, m)
         r = self.row()
-        self.assertEqual(r['arrived'].minute, 1)
+        self.assertEqual(r['arrived'].minute, 0)       # birinchi skan (chiqish terminalida bo'lsa ham) — keldi
         self.assertIsNone(r['left'])
 
     def test_last_scan_out_means_left(self):

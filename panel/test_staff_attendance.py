@@ -70,3 +70,21 @@ class StaffAttendanceTests(TestCase):
         make_staff('kassa', 'Direktor', perms=['payments.view'])
         self.client.login(username='kassa', password='x')
         self.assertNotEqual(self.client.get('/panel/xodimlar-davomati/').status_code, 200)
+
+
+class PanelPresenceStateTests(TestCase):
+    """Panel (xodimlar) uchun: tanaffusda «Tashqarida», chiqish vaqti o'tib qaytmagan — «Erta chiqqan?», keyin — «Ketdi»."""
+
+    def test_states(self):
+        from unittest import mock
+        from .views_students import _presence_state
+        today = timezone.localdate()
+        at = lambda h, m: timezone.make_aware(datetime.combine(today, time(h, m)))
+        p = {'in': at(8, 0), 'out': at(11, 30)}
+        with mock.patch('access.models.leave_from', return_value=time(16, 0)), \
+                mock.patch('panel.views_students.is_break_time', return_value=True):
+            self.assertEqual(_presence_state(p, today, 'Kelmagan')[1], 'Tashqarida · 11:30')
+        with mock.patch('access.models.leave_from', return_value=time(16, 0)), \
+                mock.patch('panel.views_students.is_break_time', return_value=False):
+            self.assertEqual(_presence_state(p, today, 'Kelmagan')[1], 'Erta chiqqan? · 11:30')
+            self.assertEqual(_presence_state({'in': at(8, 0), 'out': at(16, 20)}, today, 'Kelmagan')[1], 'Ketdi')

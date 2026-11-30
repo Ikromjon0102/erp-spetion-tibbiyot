@@ -1,6 +1,6 @@
 """Bola sahifasi (ota-ona / o'quvchi) uchun ma'lumotlarni tayyorlash: baholar, davomat, jadval, to'lov, holat."""
 from collections import Counter, defaultdict
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 
 from django.utils import timezone
 
@@ -103,17 +103,21 @@ def grade_class(avg):
     return 'g5' if avg >= 4.5 else 'g4' if avg >= 3.5 else 'g3' if avg >= 2.5 else 'g2'
 
 
+LATE_EVENING = time(18, 0)
+
+
 def presence(student, now=None):
     """Bugungi holat: maktabdami, ketdimi yoki hali kelmaganmi (Hikvision kirish-chiqishidan)."""
     now = now or timezone.localtime()
     today = now.date()
     row = next((r for r in day_summaries(student, days=1) if r['date'] == today), None)
-    if row and row['arrived'] and not row['out']:
+    if row and row['arrived'] and not row['left']:
+        # 16:00 gacha chiqish skanlari ota-onaga ko'rsatilmaydi (tanaffus, terminal yonidan o'tish); kechqurun ham ketish skani
+        # bo'lmasa — «qayd etilmagan» (erta ketgan yoki chiqishda skan qilmagan bo'lishi mumkin)
+        if now.time() >= LATE_EVENING:
+            return {'state': 'none', 'text': 'Ketish qayd etilmagan', 'sub': f"Kelgan: {row['arrived']:%H:%M}",
+                    'arrived': row['arrived'], 'left': None}
         return {'state': 'in', 'text': f"Maktabda · {row['arrived']:%H:%M} dan beri", 'arrived': row['arrived'], 'left': None}
-    if row and row['out'] and not row['left']:      # chiqish xabarlari vaqtidan oldingi chiqish: tanaffus, uyga ketmagan
-        sub = f"Kelgan: {row['arrived']:%H:%M}" if row['arrived'] else ''
-        return {'state': 'out', 'text': f"Tashqarida · {row['out']:%H:%M} dan", 'sub': sub,
-                'arrived': row['arrived'], 'left': None}
     if row and row['left']:
         sub = f"Kelgan: {row['arrived']:%H:%M}" if row['arrived'] else ''
         return {'state': 'out', 'text': f"Uyga ketdi · {row['left']:%H:%M}", 'sub': sub,

@@ -79,7 +79,11 @@ def _presence_state(p, today, wait_label, org=None):
     if p and p['in'] and not p['out']:
         return 'in', 'Maktabda'
     if p and p['out']:
-        return 'out', 'Tashqarida' if is_break_time(org=org) else 'Ketdi'
+        from access.models import leave_from
+        if p['out'].time() >= leave_from(org):
+            return 'out', 'Ketdi'
+        # chiqish vaqtidan oldin chiqqan: hozir hali vaqt bo'lmasa — tanaffus; vaqt o'tib qaytmagan — erta ketgan bo'lishi mumkin
+        return 'out', f"Tashqarida · {p['out']:%H:%M}" if is_break_time(org=org) else f"Erta chiqqan? · {p['out']:%H:%M}"
     if today.weekday() > 5:
         return 'off', 'Dam olish kuni'
     return 'wait', wait_label
@@ -90,8 +94,8 @@ def _presence_map(student_ids, today):
     for e in AccessEvent.objects.filter(student_id__in=student_ids, occurred_at__date=today).order_by('occurred_at'):
         s = state.setdefault(e.student_id, {'in': None, 'out': None})
         from access.models import effective_direction
+        s['in'] = s['in'] or timezone.localtime(e.occurred_at)                              # birinchi skan — keldi
         if effective_direction(e.direction, timezone.localtime(e.occurred_at)) == 'in':   # ertalabki chiqish skani — kelish
-            s['in'] = s['in'] or timezone.localtime(e.occurred_at)
             s['out'] = None     # oxirgi skan kirish bo'lsa — maktabda
         else:
             s['out'] = timezone.localtime(e.occurred_at)
