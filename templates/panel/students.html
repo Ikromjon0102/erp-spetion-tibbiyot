@@ -27,13 +27,14 @@
   {% if q or sinf or holat %}<a class="btn" href="{% url 'panel:students' %}">Tozalash</a>{% endif %}
 </form>
 
+<div class="muted" style="margin:-4px 2px 10px;font-weight:600">{% if q or sinf or holat %}Topildi{% else %}Jami{% endif %}: {{ page.paginator.count }} ta o'quvchi{% if page.paginator.num_pages > 1 %} <span style="font-weight:500">· {{ page.start_index }}–{{ page.end_index }} ko'rsatilmoqda</span>{% endif %}</div>
 <div class="card" style="padding:6px 10px">
   <div class="tbl-wrap"><table class="tbl stack people">
-    <thead><tr><th>O'quvchi</th><th>Sinf</th><th>Ota-ona</th>{% if show_state %}<th>Bugun</th>{% endif %}{% if show_debt %}<th>Qarz</th>{% endif %}</tr></thead>
+    <thead><tr><th><span style="display:inline-block;min-width:30px">№</span>O'quvchi</th><th>Sinf</th><th>Ota-ona</th>{% if show_state %}<th>Bugun</th>{% endif %}{% if show_debt %}<th>Qarz</th>{% endif %}</tr></thead>
     <tbody>
     {% for r in rows %}
       <tr>
-        <td class="c-name">{% avatar r.s.user %}<a class="name" href="{% url 'panel:student' r.s.pk %}">{{ r.s.user.last_name }} {{ r.s.user.first_name }}</a></td>
+        <td class="c-name"><span class="muted mono" style="display:inline-block;min-width:30px;font-size:13px">{{ page.start_index|add:forloop.counter0 }}</span>{% avatar r.s.user %}<a class="name" href="{% url 'panel:student' r.s.pk %}">{{ r.s.user.last_name }} {{ r.s.user.first_name }}</a></td>
         <td class="c-group">{% if r.s.left_at %}{{ r.s.left_group_name|default:"—" }} <span class="muted">· chiqqan {{ r.s.left_at|date:"d.m.Y" }}</span>{% else %}{{ r.s.group|default:"sinfsiz" }}{% endif %}</td>
         <td class="c-parent">{% if r.parent %}{{ r.parent.get_full_name|default:r.parent.username }}{% if show_phone and r.parent.phone %} <span class="muted mono">{{ r.parent.phone }}</span>{% endif %}{% if r.extra_parents %} <span class="badge gray">+{{ r.extra_parents }}</span>{% endif %}{% else %}<span class="badge warn">ota-ona yo'q</span>{% endif %}</td>
         {% if show_state %}<td class="c-state">{% if r.state %}<span class="dot {{ r.state.0 }}"></span>{{ r.state.1 }}{% endif %}</td>{% endif %}

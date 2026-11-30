@@ -35,9 +35,9 @@ Qaror (yangilandi): **bitta tizim, bitta baza, ko'p tashkilot** (multi-tenant). 
 
 ## O'quv markaz (2026-11-30)
 
-- [ ] SAT narxi (7 guruh: IELTS zone) — founder yozadi; keyin guruh narxi + dekabr hisoblarini moslash
+- [x] SAT narxi — 499 000 (2026-11-30). (7 guruh: IELTS zone) — founder yozadi; keyin guruh narxi + dekabr hisoblarini moslash
 - [ ] Ustozi yozilmagan 14 guruh (Markaz: ABSENCE 5, elementary, intermediate, pre-intermediate, «royhat speshion markaz») — Abdurasul panelda ustoz biriktiradi, shundan keyin ustoz ro'yxatni tuzata oladi
-- [ ] SAT DCHJ fayli (6 guruh) Bexruz Abdullajanovga biriktirildi (IELTS zone'da faylsiz yagona ustoz) — tasdiqlash
+- [x] SAT DCHJ fayli (6 guruh) Bexruz Abdullajanovga biriktirildi (IELTS zone'da faylsiz yagona ustoz) — tasdiqlash
 - [ ] Munisa ustozning 4 guruhi (36 o'quvchi) telefonsiz — ustoz o'zi to'ldiradi
 - [ ] 07.12 dan keyin: ustoz «O'quvchilar» bo'limi o'zi yopiladi; kodini olib tashlash yoki muddatni uzaytirish (`TEACHER_ROSTER_UNTIL`)
 - [ ] Markaz guruhlari dars jadvali (Lesson) — jurnal/davomat uchun (M = Du-Chor-Ju, T = Se-Pay-Sha, vaqt guruh nomida)

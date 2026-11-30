@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## O'quvchilar ro'yxatida tartib raqami va topilganlar soni (2026-11-30)
+- Panel «O'quvchilar»: har qatorda tartib raqami (sahifalar bo'yicha davom etadi), jadval ustida «Jami / Topildi: N ta o'quvchi» — sinf tanlanganda yoki qidirilganda o'zi yangilanadi (avval son faqat sarlavhada edi va filtrda yangilanmasdi — sanab chiqishga to'g'ri kelardi).
+- Markaz: SAT guruhlari (7 ta) narxi 499 000 so'm (founder); keyin panelda guruh kartasidan o'zgartirsa bo'ladi. SAT DCHJ — Bexruz Abdullajanov (tasdiqlandi).
+
 ## Bekor qilingan to'lov ota-onaga ko'rinmaydi; chekda tashkilot nomi (2026-11-30)
 - Ota-ona sahifasida «Bekor qilingan» to'lovlar chiqardi va chekda «BEKOR QILINGAN» shtampi turardi — ota-ona «to'lovim nega bekor bo'ldi» deb tushunishi mumkin edi. Bekor qilish — kassaning tuzatishi (xato summa, boshqa o'quvchiga yozilgan, ikki marta yozilgan), shuning uchun endi ota-onaga umuman ko'rinmaydi: to'lovlar tarixida faqat haqiqiy to'lovlar. Eski havola bilan ochsa — shtamp, summa va sabab o'rniga «Chek tuzatilgan… to'g'ri to'lovlaringiz «To'lovlar» bo'limida, savol bo'lsa buxgalteriyaga» izohi. Xodimlar (panel) avvalgidek to'liq ko'radi.
 - Chekda maktab nomi qattiq yozilgan edi («Tibbiyotga ixtisoslashgan…») — endi o'quvchining tashkiloti nomi.
