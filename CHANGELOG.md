@@ -2,6 +2,11 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Bekor qilingan to'lov ota-onaga ko'rinmaydi; chekda tashkilot nomi (2026-11-30)
+- Ota-ona sahifasida «Bekor qilingan» to'lovlar chiqardi va chekda «BEKOR QILINGAN» shtampi turardi — ota-ona «to'lovim nega bekor bo'ldi» deb tushunishi mumkin edi. Bekor qilish — kassaning tuzatishi (xato summa, boshqa o'quvchiga yozilgan, ikki marta yozilgan), shuning uchun endi ota-onaga umuman ko'rinmaydi: to'lovlar tarixida faqat haqiqiy to'lovlar. Eski havola bilan ochsa — shtamp, summa va sabab o'rniga «Chek tuzatilgan… to'g'ri to'lovlaringiz «To'lovlar» bo'limida, savol bo'lsa buxgalteriyaga» izohi. Xodimlar (panel) avvalgidek to'liq ko'radi.
+- Chekda maktab nomi qattiq yozilgan edi («Tibbiyotga ixtisoslashgan…») — endi o'quvchining tashkiloti nomi.
+- Asosiy maktab: Telegram eksportidan yana 23 o'quvchi rasmi biriktirildi (25 tadan, 2 tasida rasm bor edi); rasmsiz qoldi 84/416.
+
 ## Login tezligi (2026-11-30)
 - O'lchov (server, 2 yadro): parol tekshirish 1.43 s (Django 6 standarti — PBKDF2 1 500 000 iteratsiya). Ertalab ko'p odam bir vaqtda kirganda navbat cho'zilardi — «login sekin» shikoyatining asosiy sababi. Sahifalar o'zi tez: o'quvchilar, to'lovlar, ota-onalar, jadval 0.05–0.07 s; qarzdorlar 0.23 s; bosh sahifa 0.9 s (88 SQL).
 - Endi 600 000 iteratsiya (OWASP tavsiyasi, `config/hashers.py`) — ~2.5 barobar tez. Eski parollar ishlayveradi, egasi keyingi kirganda avtomatik qayta hashlanadi.

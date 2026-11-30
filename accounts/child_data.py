@@ -229,6 +229,10 @@ def child_context(student, viewer):
         from billing.services import account
         bill = account(student)
         payments, debt = bill['rows'], bill['debt']
+        if not viewer.is_school_admin:
+            # bekor qilingan to'lov — kassaning tuzatishi (xato summa, boshqa o'quvchi, ikki marta yozilgan); ota-onaga ko'rinmaydi.
+            # Qarz/avans hisobiga u baribir kirmaydi
+            bill['payments'] = [p for p in bill['payments'] if not p.voided]
 
     # --- e'lonlar va aka-uka almashtirgich
     news = []

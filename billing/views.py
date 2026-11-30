@@ -21,6 +21,10 @@ def receipt(request, pk, pay):
     if not allowed:
         raise PermissionDenied
     p = get_object_or_404(Payment.objects.select_related('received_by'), pk=pay, student=student)
+    if p.voided and not staff_ok:
+        # ota-ona eski havola bilan bekor qilingan chekni ochdi — «bekor qilingan» shtampi o'rniga betaraf izoh
+        return render(request, 'billing/receipt.html', {'p': p, 'student': student, 'back': request.META.get('HTTP_REFERER') or '/',
+                                                        'corrected': True})
     back = request.META.get('HTTP_REFERER') or '/'
     debtors = None
     if can(user, 'payments.view') and '/panel/' in back:

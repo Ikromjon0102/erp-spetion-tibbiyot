@@ -134,6 +134,23 @@ class ViewTests(TestCase):
         self.assertEqual((p.amount, p.method, p.received_by), (400000, 'card', self.rec))
         self.assertContains(self.client.get(f'/oquvchi/{self.s.pk}/chek/{p.pk}/'), p.receipt_no)
 
+    def test_parent_does_not_see_voided_payment(self):
+        ok = Payment.objects.create(student=self.s, amount=300000, received_by=self.rec)
+        bad = Payment.objects.create(student=self.s, amount=777000, received_by=self.rec, voided=True, void_reason='xato summa')
+        self.login('ota')
+        page = self.client.get(f'/oquvchi/{self.s.pk}/')
+        self.assertContains(page, ok.receipt_no)
+        self.assertNotContains(page, bad.receipt_no)
+        self.assertNotContains(page, 'Bekor qilingan')
+        r = self.client.get(f'/oquvchi/{self.s.pk}/chek/{bad.pk}/')        # eski havola bilan ochsa — shtamp emas, izoh
+        self.assertContains(r, 'Chek tuzatilgan')
+        self.assertNotContains(r, 'BEKOR')
+        self.assertNotContains(r, 'xato summa')
+        self.assertNotContains(r, '777')
+        self.client.logout()
+        self.login('hisob')                                                 # xodim — to'liq ko'radi
+        self.assertContains(self.client.get(f'/oquvchi/{self.s.pk}/chek/{bad.pk}/'), 'BEKOR QILINGAN')
+
     def test_double_click_does_not_record_payment_twice(self):
         self.login('rec')
         data = {'amount': 400000, 'method': 'cash', 'paid_on': TODAY.isoformat(), 'note': ''}

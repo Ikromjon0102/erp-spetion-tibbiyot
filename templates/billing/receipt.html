@@ -25,7 +25,11 @@
 <body>
 <div class="rc">
   <div class="brand">{% include 'teacher/_logo.svg' %}</div>
-  <div class="school">Tibbiyotga ixtisoslashgan Spetion xususiy maktabi</div>
+  <div class="school">{{ student.branch.organization.name|default:"Spetion" }}</div>
+  {% if corrected %}
+  <h1>Chek tuzatilgan</h1>
+  <div class="foot" style="font-size:15px;line-height:1.55">Bu yozuv kassada tuzatilgan (masalan, summa yoki sana qayta yozilgan). To'g'ri to'lovlaringiz va cheklaringiz farzandingiz sahifasidagi «To'lovlar» bo'limida.<br><br>Savolingiz bo'lsa, maktab buxgalteriyasiga murojaat qiling.</div>
+  {% else %}
   <h1>To'lov cheki</h1>
   <div class="no">{{ p.receipt_no }}</div>
   <div class="amount">{{ p.amount|money }} so'm</div>
@@ -40,7 +44,8 @@
   {% if p.voided %}<div class="stamp">BEKOR QILINGAN</div>
   <div class="foot">Bekor qilingan: {{ p.voided_at|date:"d.m.Y H:i" }}{% if p.void_reason %} · {{ p.void_reason }}{% endif %}</div>
   {% else %}<div class="foot">Rahmat! Bu chek to'lov qabul qilinganini tasdiqlaydi.</div>{% endif %}
+  {% endif %}
 </div>
-<div class="actions"><a href="{{ back }}">← Orqaga</a>{% if debtors %}<a href="{{ debtors }}">Qarzdorlar</a>{% endif %}<button class="primary" onclick="window.print()">Chop etish / PDF</button></div>
+<div class="actions"><a href="{{ back }}">← Orqaga</a>{% if debtors %}<a href="{{ debtors }}">Qarzdorlar</a>{% endif %}{% if not corrected %}<button class="primary" onclick="window.print()">Chop etish / PDF</button>{% endif %}</div>
 </body>
 </html>
