@@ -1,5 +1,19 @@
 # Qilinadigan ishlar
 
+## ▶ Shu yerdan davom (2026-12-01 holati)
+
+Oxirgi deploy: `6dab297` (2026-11-30 kechqurun), my.spetion.uz ishlayapti. Zaxira: `/var/backups/erp/` (import_centre oldidan).
+
+**Founderdan javob kutilmoqda:**
+- [ ] **«Ish haqiga yozilsin»** — xarajat turlarida sof «Ish haqi» yo'q. Taklif: (a) «Texnik xodimlar oyligi»ni «Xodimlar ish haqi» deb qayta nomlash (filial rahbari, reception ham shunga tushadi) — tavsiya; yoki (b) yangi «Ma'muriyat ish haqi». Javobdan keyin `finance/payroll.salary_category` va kategoriyani moslash.
+- [ ] **Markazdagi ustozsiz 14 guruh** — hammasi ingliz tili (SPEC ENG). Founder ustozlarni aytadi → biriktirish; «royhat speshion markaz»dagi 6 ta «Guruh M/T …» ning darajasi ham noma'lum — nomini to'g'rilash.
+
+**Rasmsizlar (Asosiy maktab):** 84/416 o'quvchi + 2 ustoz (Odilbekov Ixtiyor, Tadjibayev Nozimjon) + 13 xodim. Ro'yxat: `Downloads/Rasmsizlar_Asosiy_maktab_2026-11-30.xlsx`. Yangi Telegram eksporti kelsa — `accounts/telegram_photos.py` (`read_export` + `match`) bilan biriktiriladi; agent yangi rasmni terminalga o'zi yuboradi.
+
+**Keyingi texnik ishlar:** bosh sahifa 0.9 s / 59–88 SQL optimallashtirish; markaz guruhlari dars jadvali; 07.12 dan keyin ustoz «O'quvchilar» bo'limi; Tibbiyot ko'chirish; exam haqiqiy bazasi; ISUP SDK.
+
+**Qoida:** deploy faqat founder roziligi bilan yoki 22:00 dan keyin (ustozlar ishlayotganda emas); taklif so'ralsa — avval taklif, keyin «ha»dan so'ng deploy.
+
 ## Ustoz sahifasi: baho qo'yish
 
 - [x] **Kelmagan o'quvchiga baho qo'yishni taqiqlash.** Hozir darsda "kelmagan" deb belgilangan o'quvchiga ham baho qo'yib bo'ladi. Buni interfeysda ham (tugmalar o'chirilgan bo'lsin), serverda ham (so'rov rad etilsin) taqiqlash kerak.
@@ -36,7 +50,7 @@ Qaror (yangilandi): **bitta tizim, bitta baza, ko'p tashkilot** (multi-tenant). 
 ## O'quv markaz (2026-11-30)
 
 - [x] SAT narxi — 499 000 (2026-11-30). (7 guruh: IELTS zone) — founder yozadi; keyin guruh narxi + dekabr hisoblarini moslash
-- [ ] Ustozi yozilmagan 14 guruh (Markaz: ABSENCE 5, elementary, intermediate, pre-intermediate, «royhat speshion markaz») — Abdurasul panelda ustoz biriktiradi, shundan keyin ustoz ro'yxatni tuzata oladi
+- [ ] Ustozi yozilmagan 14 guruh — hammasi ingliz tili (Markaz: ABSENCE 5, elementary, intermediate, pre-intermediate, «royhat speshion markaz») — Abdurasul panelda ustoz biriktiradi, shundan keyin ustoz ro'yxatni tuzata oladi
 - [x] SAT DCHJ fayli (6 guruh) Bexruz Abdullajanovga biriktirildi (IELTS zone'da faylsiz yagona ustoz) — tasdiqlash
 - [ ] Munisa ustozning 4 guruhi (36 o'quvchi) telefonsiz — ustoz o'zi to'ldiradi
 - [ ] 07.12 dan keyin: ustoz «O'quvchilar» bo'limi o'zi yopiladi; kodini olib tashlash yoki muddatni uzaytirish (`TEACHER_ROSTER_UNTIL`)
@@ -65,7 +79,7 @@ Qaror (yangilandi): **bitta tizim, bitta baza, ko'p tashkilot** (multi-tenant). 
 - [x] Asosiy maktab: oylik badal, chegirma, grant, Free, sentabr–noyabr to'lovlari (2026-11-28)
 - [ ] Asosiy maktab: `korib_chiqish.txt` dagi 30 holat (badalsiz 20, bol-y/spravka 4, «Shoxsanam opa», «25-da», «100$», 200 000)
 - [x] Asosiy maktab: dars jadvali (1000 dars, 2026-11-28); o'quvchi rasmlari Telegramdan 305 / 415, ustozlar 25 / 47
-- [ ] Asosiy maktab: dushanba (30.11) 110 o'quvchi va 22 ustoz suratga olinadi (`datalar/asosiy maktab/rasmsizlar_dushanba.txt`); dushanba: Abdullayeva Xilola (Mental arifmetika, hisobi ochilgan, telefonsiz) telefoni; 8-Ingliz va 8-Med rus sinf rahbarlari
+- [ ] (30.11 dan keyin qolgani: 84 o'quvchi, 15 ustoz/xodim — Excel ro'yxat bor) Asosiy maktab: dushanba (30.11) 110 o'quvchi va 22 ustoz suratga olinadi (`datalar/asosiy maktab/rasmsizlar_dushanba.txt`); dushanba: Abdullayeva Xilola (Mental arifmetika, hisobi ochilgan, telefonsiz) telefoni; 8-Ingliz va 8-Med rus sinf rahbarlari
 - [ ] Tibbiyot ko'chirilganda: «Ra'no Madaminova», «Yakubova Nigora» rasmlari (`datalar/asosiy maktab/ustozlar rasmi`)
 - [ ] Asl ma'lumotlarni `datalar/` ga yig'ish va kiritish: Tibbiyot (eski serverdan), Asosiy maktab (Excel + terminaldagi 190 kishi/123 yuz), bog'cha, markaz
 - [ ] Terminallarni panelga qayta qo'shish: Tibbiyot 4, Asosiy maktab 4 (192.168.1.190–193)
