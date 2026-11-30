@@ -2,6 +2,9 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Ota-onani tahrirlash: raqam boshqa ota-onaniki bo'lsa — birlashtirish (2026-11-30)
+- Avval «Bu raqam boshqa hisobda» xatosi chiqardi (opa-singillarni bitta ota-onaga o'tkazib bo'lmasdi). Endi so'raydi: «Bu raqam X hisobida — farzandlari: ... Bir odammi?» → «Ha, birlashtirish»: farzandlar shu ota-onaga o'tadi (bitta login — hamma farzandlar), eski hisob (faqat ota-ona bo'lsa) faolsizlanadi, Telegram chatlari ko'chadi, jurnalga yoziladi. O'quvchi va texnik admin raqamiga birlashtirilmaydi.
+
 ## Dars jadvali: 9-soat va undan keyingi darslar (2026-11-30)
 - Paneldagi dars formasi 1–8 soat bilan cheklangan edi (9-soatga dars qo'yib bo'lmasdi). Endi 1–15. Panel jadvali, ustoz va ota-ona ilovalari darsni o'z vaqti bilan ko'rsatadi.
 

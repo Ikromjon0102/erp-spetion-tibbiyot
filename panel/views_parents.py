@@ -43,15 +43,45 @@ class ParentForm(forms.Form):
             kwargs['initial'] = {'last_name': instance.last_name, 'first_name': instance.first_name, 'phone': instance.phone}
         super().__init__(*args, **kwargs)
 
+    merge_into = None      # tahrirda: raqam boshqa ota-onaniki — birlashtirishni so'raymiz (opa-singillar bitta ota-onada)
+
     def clean_phone(self):
         phone = self.cleaned_data['phone']
         clash = User.objects.filter(phone_digits=to_digits(phone))
         if self.instance is not None:
             clash = clash.exclude(pk=self.instance.pk)
-        other = clash.first()
+        other = clash.order_by('id').first()
         if other:
+            if self.instance is not None and _mergeable(other):
+                self.merge_into = other
+                return phone
             raise forms.ValidationError(f"Bu raqam boshqa hisobda: {other.get_full_name() or other.username} ({other.get_role_display()})")
         return phone
+
+
+def _mergeable(user):
+    """Farzandlarni shu hisobga o'tkazish mumkinmi: ota-ona yoki ustoz/xodim (ular ham ota-ona bo'lishi mumkin); o'quvchi va
+    texnik admin — yo'q."""
+    return user.is_active and not user.is_superuser and user.role != User.Role.STUDENT
+
+
+def merge_parent(request, source, target):
+    """`source` farzandlari `target` ga o'tadi (bir odam — ikki hisob). `source` faqat ota-ona bo'lsa va farzandi qolmasa — o'chiriladi
+    emas, faolsizlantiriladi; Telegram chatlari ham `target` ga o'tadi (shu odamning chati)."""
+    from tgbot.models import TelegramLink
+    moved = []
+    for s in source.children.select_related('user'):
+        s.parents.add(target)
+        s.parents.remove(source)
+        moved.append(s.user.get_full_name())
+    deactivated = _can_reset(source) and not source.children.exists()
+    if deactivated:
+        TelegramLink.objects.filter(user=source).update(user=target)
+        source.is_active = False
+        source.save(update_fields=['is_active'])
+    audit.log(request, "Ota-onalarni birlashtirdi", target, label=f"{source.get_full_name() or source.username} → {target.get_full_name() or target.username}",
+              details={'farzandlar': moved, 'telefon': target.phone, 'eski hisob': 'faolsiz' if deactivated else 'qoldi'}, target_type='parent')
+    return moved
 
 
 def _secret(request, text):
@@ -126,6 +156,17 @@ def parent_edit(request, pk):
     parent = get_object_or_404(parents_qs(request.user), pk=pk)
     before = {'Familiya': parent.last_name, 'Ism': parent.first_name, 'Telefon': parent.phone}
     form = ParentForm(request.POST or None, instance=parent)
+    if request.method == 'POST' and form.is_valid() and form.merge_into is not None:
+        target = form.merge_into
+        if request.POST.get('merge') != str(target.pk):          # avval so'raymiz
+            return render(request, 'panel/parent_form.html', {
+                'nav': 'parents', 'form': form, 'title': 'Ota-onani tahrirlash', 'p': parent, 'merge': target,
+                'merge_children': list(target.children.select_related('user', 'group')),
+                'my_children': list(parent.children.select_related('user', 'group'))})
+        moved = merge_parent(request, parent, target)
+        messages.success(request, f"{', '.join(moved) or 'Farzandlar'} — endi {target.get_full_name() or target.username} "
+                                  f"({target.phone}) ota-onasida. Bitta login bilan hamma farzandlarini ko'radi.")
+        return redirect('panel:parent', pk=target.pk)
     if request.method == 'POST' and form.is_valid():
         d = form.cleaned_data
         parent.last_name, parent.first_name, parent.phone = d['last_name'], d['first_name'], d['phone']

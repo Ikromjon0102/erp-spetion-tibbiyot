@@ -3,6 +3,16 @@
 {% block heading %}<a class="muted" href="{% url 'panel:parents' %}" style="font-weight:600">Ota-onalar</a> <span class="muted">/</span> {{ title }}{% endblock %}
 {% block content %}
 <form method="post" class="card" style="max-width:520px">{% csrf_token %}
+  {% if merge %}
+  <div class="msg" style="margin-bottom:14px">
+    <b>Bu raqam {{ merge.get_full_name|default:merge.username }} hisobida</b> ({{ merge.phone }}){% if merge_children %} — farzandlari:
+    {% for c in merge_children %}{{ c.user.last_name }} {{ c.user.first_name }}{% if c.group %} ({{ c.group }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}.
+    <div style="margin-top:8px">Bir odammi? «Ha» desangiz, {% for c in my_children %}<b>{{ c.user.last_name }} {{ c.user.first_name }}</b>{% if not forloop.last %}, {% endif %}{% empty %}farzandlar{% endfor %}
+    ham shu ota-onaga biriktiriladi — bitta login bilan hamma farzandlarini ko'radi. {{ p.get_full_name|default:p.username }} hisobi yopiladi.</div>
+    <div style="margin-top:10px"><button class="btn primary" name="merge" value="{{ merge.pk }}"><svg class="ic"><use href="#p-check"/></svg>Ha, birlashtirish</button>
+      <a class="btn" href="{% url 'panel:parent' p.pk %}">Yo'q</a></div>
+  </div>
+  {% endif %}
   {% include 'panel/_field.html' with f=form.last_name %}
   {% include 'panel/_field.html' with f=form.first_name %}
   {% include 'panel/_field.html' with f=form.phone %}
