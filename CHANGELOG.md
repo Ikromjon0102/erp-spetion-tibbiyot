@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Ertalabki chiqish skani — «keldi» (2026-11-30)
+- Asosiy maktab, 1-kun: 07:44–08:05 da chiqish terminallari kirib kelayotgan bolalarni ham ushladi (23 o'quvchi «Tashqarida» bo'lib qoldi, 11 tasida faqat chiqish skani). 16:00 dagi `send_leave_notices` ularga ertalabki vaqt bilan «chiqdi» yuborardi.
+- `access.models.effective_direction`: 10:00 gacha chiqish terminalidagi skan — kelish. Qo'llanadi: kelish-ketish xulosasi (ilova holati, tarix), «keldi» xabari, 16:00 «chiqdi» buyrug'i, panel o'quvchilar holati, xodimlar davomati. Soatga bog'liq testlar chegarani o'chirib ishlaydi.
+
 ## 01.12.2026 dan yangi hisob; markaz filiallari; texnik admin (2026-11-30)
 - Founder qarori: Asosiy maktab, O'quv markaz va Bog'cha 01.12.2026 dan nol balans bilan (oldingi qarz/haqlar qog'ozda). Hisob boshi 2026-12-01. Asosiy maktabning Excel'dan kiritilgan 880 to'lovi (1 614 800 000) va sentabr–noyabr 1256 hisobi o'chirilmadi — «bekor qilingan» (sabab yozilgan, qaytarish mumkin). Chegirma, grant, Free qoladi. Tibbiyot — eski balans bilan.
 - O'quv markaz: umumiy narx 295 000 (kurs/daraja narxlari guruhda); filiallar papka nomi bilan: Markaz, Junior, IELTS zone, Qo'g'ay. Rahbar — Abdurasul Abduraxmonov (lavozim «O'quv markaz rahbari», 4 filial, panel).

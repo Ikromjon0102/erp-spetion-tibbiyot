@@ -12,7 +12,7 @@ from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 
-from access.models import AccessEvent, Device
+from access.models import AccessEvent, Device, effective_direction
 from accounts.child_data import MONTHS
 from accounts.models import User
 from finance.salary import employees_qs
@@ -50,7 +50,7 @@ def month_grid(branch, month, people):
     for no, direction, at in events:
         local = timezone.localtime(at)
         cell = days[no][local.day]
-        if direction == Device.Direction.IN:
+        if effective_direction(direction, local) == Device.Direction.IN:
             cell['in'] = cell['in'] or local.time()
             cell['last'] = 'in'
         else:

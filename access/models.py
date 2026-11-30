@@ -158,6 +158,17 @@ def leave_from(org=None):
     return value
 
 
+ARRIVAL_UNTIL = time(10, 0)
+
+
+def effective_direction(direction, local_dt):
+    """Ertalab (10:00 gacha) chiqish terminalidagi skan — kelish: bola chiqish tomondan kirgan yoki kirib kelayotganda
+    chiqish terminali yuzini ham ushlab qolgan (Asosiy maktab, 2026-11-30). Ertalab hech kim uyga ketmaydi."""
+    if direction == Device.Direction.OUT and local_dt.time() < ARRIVAL_UNTIL:
+        return Device.Direction.IN
+    return direction
+
+
 def org_of_student(student):
     """O'quvchining tashkiloti (filial orqali) yoki None."""
     return student.branch.organization if getattr(student, 'branch_id', None) else None

@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from .models import Device, leave_from, org_of_student
+from .models import Device, effective_direction, leave_from, org_of_student
 
 
 def day_summaries(student, days=14):
@@ -15,7 +15,7 @@ def day_summaries(student, days=14):
     for e in student.access_events.filter(occurred_at__gte=since).order_by('occurred_at'):
         local = timezone.localtime(e.occurred_at)
         row = result.setdefault(local.date(), {'date': local.date(), 'arrived': None, 'out': None, 'left': None})
-        if e.direction == Device.Direction.IN:
+        if effective_direction(e.direction, local) == Device.Direction.IN:
             row['arrived'] = row['arrived'] or local
             row['out'] = row['left'] = None   # chiqqandan keyin yana kirish skani — o'quvchi maktabda (oxirgi skan hal qiladi)
         else:

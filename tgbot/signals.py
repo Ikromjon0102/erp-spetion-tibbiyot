@@ -5,7 +5,7 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.utils import timezone
 
-from access.models import AccessEvent, PresenceNotice, leave_from, org_of_student
+from access.models import AccessEvent, PresenceNotice, effective_direction, leave_from, org_of_student
 from journal.models import Grade, Homework
 from notices.models import Announcement
 
@@ -41,7 +41,7 @@ def on_access(sender, instance, created, **kw):
     if not created or not instance.student_id or instance.occurred_at < timezone.now() - timedelta(minutes=30):
         return
     local = timezone.localtime(instance.occurred_at)
-    if instance.direction == 'in':
+    if effective_direction(instance.direction, local) == 'in':      # ertalabki chiqish skani ham — keldi
         kind = 'in'
     elif local.time() >= leave_from(org_of_student(instance.student)):
         kind = 'left'

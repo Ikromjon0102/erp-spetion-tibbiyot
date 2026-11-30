@@ -125,7 +125,7 @@ class RepeatedScanTests(TestCase):
 
     def scan(self, device, minute):
         AccessEvent.objects.create(device=device, employee_no='1002', student=self.student, direction=device.direction,
-                                   occurred_at=self.day + timedelta(hours=9, minutes=minute))
+                                   occurred_at=self.day + timedelta(hours=11, minutes=minute))
 
     def row(self):
         return day_summaries(self.student, days=1)[0]
@@ -141,7 +141,22 @@ class RepeatedScanTests(TestCase):
         for dev, m in ((self.entry, 0), (self.exit, 1), (self.entry, 2), (self.exit, 5)):
             self.scan(dev, m)
         self.assertEqual(self.row()['out'].minute, 5)
-        self.assertIsNone(self.row()['left'])        # 09:05 — tanaffus, ota-onaga «ketdi» ko'rinmaydi
+        self.assertIsNone(self.row()['left'])        # 11:05 — tanaffus, ota-onaga «ketdi» ko'rinmaydi
+
+    def test_morning_exit_scan_counts_as_arrival(self):
+        """Ertalab chiqish terminali kirib kelayotgan bolani ham ushlaydi (yoki chiqish tomondan kirgan): 10:00 gacha — kelish."""
+        AccessEvent.objects.create(device=self.entry, employee_no='1002', student=self.student, direction='in',
+                                   occurred_at=self.day + timedelta(hours=7, minutes=44))
+        AccessEvent.objects.create(device=self.exit, employee_no='1002', student=self.student, direction='out',
+                                   occurred_at=self.day + timedelta(hours=7, minutes=44, seconds=6))
+        r = self.row()
+        self.assertEqual(r['arrived'].strftime('%H:%M'), '07:44')
+        self.assertIsNone(r['out'])                  # «Tashqarida» emas
+        other = Student.objects.create(user=User.objects.create(username='s3', role='student'), group=self.student.group, access_id='1003')
+        AccessEvent.objects.create(device=self.exit, employee_no='1003', student=other, direction='out',
+                                   occurred_at=self.day + timedelta(hours=7, minutes=53))
+        r = day_summaries(other, days=1)[0]
+        self.assertEqual(r['arrived'].strftime('%H:%M'), '07:53')   # faqat chiqish skani bor — baribir keldi
 
 
 class HikvisionClientListTests(TestCase):

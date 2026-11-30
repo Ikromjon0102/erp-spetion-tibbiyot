@@ -89,7 +89,8 @@ def _presence_map(student_ids, today):
     state = {}
     for e in AccessEvent.objects.filter(student_id__in=student_ids, occurred_at__date=today).order_by('occurred_at'):
         s = state.setdefault(e.student_id, {'in': None, 'out': None})
-        if e.direction == 'in':
+        from access.models import effective_direction
+        if effective_direction(e.direction, timezone.localtime(e.occurred_at)) == 'in':   # ertalabki chiqish skani — kelish
             s['in'] = s['in'] or timezone.localtime(e.occurred_at)
             s['out'] = None     # oxirgi skan kirish bo'lsa — maktabda
         else:

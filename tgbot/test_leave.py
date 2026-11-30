@@ -25,6 +25,7 @@ class LeaveNoticeTests(TestCase):
         self.parent = User.objects.create(username='p', role='parent')
         self.s.parents.add(self.parent)
         p = mock.patch('tgbot.signals.notify'); self.notify = p.start(); self.addCleanup(p.stop)
+        a = mock.patch('access.models.ARRIVAL_UNTIL', time(0, 0)); a.start(); self.addCleanup(a.stop)   # testlar soatga bog'liq bo'lmasin
 
     def scan(self, device, seconds=0):
         return AccessEvent.objects.create(device=device, employee_no='1', student=self.s, direction=device.direction,
@@ -68,6 +69,19 @@ class LeaveNoticeTests(TestCase):
         self.assertEqual(len(self.texts()), 1)
         self.assertEqual(PresenceNotice.objects.filter(kind='left').count(), 1)
 
+    def test_morning_exit_scan_is_arrival_not_leaving(self):
+        """Ertalab (10:00 gacha) chiqish terminalidagi skan — «keldi»; 16:00 dagi buyruq «chiqdi» yubormaydi."""
+        morning = timezone.localtime().replace(hour=7, minute=53, second=0, microsecond=0)
+        with mock.patch('access.models.ARRIVAL_UNTIL', time(10, 0)):
+            AccessEvent.objects.create(device=self.exit, employee_no='1', student=self.s, direction='out', occurred_at=morning)
+            self.notify.reset_mock()
+            with mock.patch('tgbot.management.commands.send_leave_notices.leave_from', return_value=EARLY),                     mock.patch('tgbot.management.commands.send_leave_notices.earliest_leave_from', return_value=EARLY):
+                call_command('send_leave_notices', stdout=StringIO())
+            self.assertEqual(self.notify.call_count, 0)
+            self.assertFalse(PresenceNotice.objects.filter(kind='left').exists())
+            with mock.patch('access.services.leave_from', return_value=EARLY):
+                self.assertTrue(presence(self.s, morning.replace(hour=17))['text'].startswith('Maktabda'))
+
     def test_command_skips_student_who_came_back(self):
         with mock.patch('tgbot.signals.leave_from', return_value=LATE):
             self.scan(self.entry); self.scan(self.exit, 1); self.scan(self.entry, 2)
@@ -97,6 +111,7 @@ class OrgLeaveTimeTests(TestCase):
         self.s = Student.objects.create(user=u, group=Group.objects.create(name='Quyosh'), access_id='2')
         self.s.parents.add(User.objects.create(username='p2', role='parent'))
         p = mock.patch('tgbot.signals.notify'); self.notify = p.start(); self.addCleanup(p.stop)
+        a = mock.patch('access.models.ARRIVAL_UNTIL', time(0, 0)); a.start(); self.addCleanup(a.stop)
 
     def test_org_override_and_fallback(self):
         s = AccessSettings.get(); s.leave_notify_from = time(16, 0); s.save()
