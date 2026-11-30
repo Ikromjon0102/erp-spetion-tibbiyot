@@ -21,12 +21,12 @@ class ParentViewTests(TestCase):
         lesson = Lesson.objects.create(teaching=teaching, weekday=0, period=2, start=time(9, 20), end=time(10, 5))
         Attendance.objects.create(student=self.child, lesson=lesson, status='absent')
         morning = timezone.localtime().replace(hour=8, minute=12, second=0, microsecond=0)
-        for name, direction, dt in [('Kirish-1', 'in', morning), ('Chiqish-1', 'out', morning + timedelta(hours=7, minutes=28))]:
+        for name, direction, dt in [('Kirish-1', 'in', morning), ('Chiqish-1', 'out', morning + timedelta(hours=8, minutes=28))]:
             dev = Device.objects.create(name=name, direction=direction)
             AccessEvent.objects.create(device=dev, student=self.child, employee_no='1001', direction=direction, occurred_at=dt)
 
     def test_parent_home_shows_today_arrival_and_departure(self):
-        # vaqt qat'iy 18:00 (aks holda test 15:40 dan oldin yiqilardi: chiqish hali «kelajakda» bo'ladi)
+        # vaqt qat'iy 18:00 (aks holda test 16:40 dan oldin yiqilardi: chiqish hali «kelajakda» bo'ladi); 16:00 dan keyingi chiqish — «Uyga ketdi»
         from types import SimpleNamespace
         from unittest import mock
         real = timezone.localtime
@@ -36,7 +36,7 @@ class ParentViewTests(TestCase):
         with mock.patch('accounts.child_data.timezone', fake):
             r = self.client.get('/', follow=True)  # bitta farzand: to'g'ridan-to'g'ri uning sahifasi
         self.assertRedirects(r, f'/oquvchi/{self.child.pk}/')
-        self.assertContains(r, 'Uyga ketdi · 15:40')
+        self.assertContains(r, 'Uyga ketdi · 16:40')
         self.assertContains(r, 'Kelgan: 08:12')
 
     def test_child_page_shows_access_log_and_lesson_attendance(self):
