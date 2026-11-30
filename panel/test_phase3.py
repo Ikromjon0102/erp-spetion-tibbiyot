@@ -74,6 +74,12 @@ class ScheduleTests(TestCase):
         self.assertIn('Karimov', self.client.get(f'/panel/jadval/?ustoz={self.t.pk}&sinf=').content.decode() or 'Karimov')
         self.assertTrue(AuditLog.objects.filter(verb="Dars qo'shdi").exists())
 
+    def test_ninth_and_tenth_period_allowed(self):
+        self.post(period=9, start='15:35', end='16:20')
+        self.post(period=10, start='16:25', end='17:10', weekday=1)
+        self.assertEqual(sorted(Lesson.objects.values_list('period', flat=True)), [9, 10])
+        self.assertIn('Matematika', self.client.get(f'/panel/jadval/?sinf={self.g1.pk}').content.decode())
+
     def test_new_subject_by_name(self):
         self.post(subject='', new_subject='Biologiya')
         self.assertTrue(Subject.objects.filter(name='Biologiya').exists())

@@ -34,7 +34,7 @@ class LessonForm(forms.Form):
     new_subject = forms.CharField(label='Yoki yangi fan nomi', max_length=100, required=False)
     teacher = forms.ModelChoiceField(label='Ustoz', queryset=User.objects.none(), required=False, empty_label='— ustozsiz —')
     weekday = forms.TypedChoiceField(label='Hafta kuni', choices=DAYS, coerce=int)
-    period = forms.IntegerField(label='Dars soati (1–8)', min_value=1, max_value=8)
+    period = forms.IntegerField(label='Dars soati', min_value=1, max_value=15)   # 9-, 10-soat ham bo'ladi (founder, 2026-11-30)
     start = forms.TimeField(label='Boshlanishi', widget=TIME)
     end = forms.TimeField(label='Tugashi', widget=TIME)
     room = forms.CharField(label='Xona', max_length=30, required=False)

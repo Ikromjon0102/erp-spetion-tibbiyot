@@ -2,6 +2,9 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Dars jadvali: 9-soat va undan keyingi darslar (2026-11-30)
+- Paneldagi dars formasi 1–8 soat bilan cheklangan edi (9-soatga dars qo'yib bo'lmasdi). Endi 1–15. Panel jadvali, ustoz va ota-ona ilovalari darsni o'z vaqti bilan ko'rsatadi.
+
 ## Xarajat kategoriyalari — founder ro'yxati (2026-11-30)
 - 30 kategoriya, hamma tashkilot uchun bir xil (migratsiya `finance/0003`): oziq-ovqat, oshxona buyumlari, non va sut, ustozlarga avans/oylik, texnik xodimlar oyligi, ish haqi soliqlari, mukofot, svet, suv, gaz, ichimlik suvi, internet, chiqindi, kanselyariya, darsliklar, sport, ko'rgazmali qurollar, maishiy texnika, mebel, tozalash, ta'mirlash, xavfsizlik, ijara, reklama, transport, bayramlar, bank/litsenziya, asoschi xarajatlari, ehtimoliy xarajatlar.
 - «Ustozlarga avans», «Ustozlarga oylik», «Texnik xodimlar oyligi» — Oyliklar bo'limida to'langanda avtomatik yoziladi (ustoz: avans/oylik turiga qarab; boshqa xodimlar — texnik xodimlar oyligi), xarajatlar sahifasida qo'lda tanlanmaydi (ikki marta yozilmasin). Eski «Maosh» o'rniga.
