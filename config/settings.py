@@ -111,6 +111,8 @@ if os.environ.get('DB_NAME'):
             'PASSWORD': os.environ.get('DB_PASSWORD', ''),
             'HOST': os.environ.get('DB_HOST', 'localhost'),
             'PORT': os.environ.get('DB_PORT', '5432'),
+            'CONN_MAX_AGE': 60,           # ulanish qayta ishlatiladi (har so'rovda yangi ulanish ochilmaydi)
+            'CONN_HEALTH_CHECKS': True,
         }
     }
 else:  # PostgreSQL sozlanmaguncha lokal SQLite
@@ -120,6 +122,17 @@ else:  # PostgreSQL sozlanmaguncha lokal SQLite
             'NAME': os.environ.get('SQLITE_PATH', BASE_DIR / 'db.sqlite3'),
         }
     }
+
+
+# Parol hash: 600k iteratsiya (config/hashers.py — nega). Ikkinchisi — eski hashlarni tanish uchun.
+PASSWORD_HASHERS = [
+    'config.hashers.PBKDF2Hasher',
+    'django.contrib.auth.hashers.PBKDF2PasswordHasher',
+    'django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher',
+    'django.contrib.auth.hashers.Argon2PasswordHasher',
+    'django.contrib.auth.hashers.BCryptSHA256PasswordHasher',
+    'django.contrib.auth.hashers.ScryptPasswordHasher',
+]
 
 
 # Password validation

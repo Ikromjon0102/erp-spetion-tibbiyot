@@ -2,6 +2,11 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Login tezligi (2026-11-30)
+- O'lchov (server, 2 yadro): parol tekshirish 1.43 s (Django 6 standarti — PBKDF2 1 500 000 iteratsiya). Ertalab ko'p odam bir vaqtda kirganda navbat cho'zilardi — «login sekin» shikoyatining asosiy sababi. Sahifalar o'zi tez: o'quvchilar, to'lovlar, ota-onalar, jadval 0.05–0.07 s; qarzdorlar 0.23 s; bosh sahifa 0.9 s (88 SQL).
+- Endi 600 000 iteratsiya (OWASP tavsiyasi, `config/hashers.py`) — ~2.5 barobar tez. Eski parollar ishlayveradi, egasi keyingi kirganda avtomatik qayta hashlanadi.
+- PostgreSQL ulanishi qayta ishlatiladi (`CONN_MAX_AGE=60`, health check) — har so'rovda yangi ulanish ochilmaydi.
+
 ## Yuklanish holati va ikki marta bosishdan himoya (2026-11-30)
 - Dastur sekin javob berganda tugmalar bir necha marta bosilardi. Endi (`templates/ui/_busy.html`, panel va ilovalar — login ham): forma yuborilgach tugmada aylanuvchi belgi chiqadi va forma qayta yuborilmaydi; sahifa almashayotganda yuqorida yashil chiziq yuradi. Javob 20 soniyada kelmasa (fayl yuklab olindi yoki xato) — tugma yana bosiladigan bo'ladi; «orqaga» qaytilganda ham. `data-nobusy` — istisno.
 - Server tomonda ham: bir xil to'lov (o'quvchi, summa, usul, sana, qabul qilgan xodim) 30 soniya ichida qayta kelsa — ikkinchisi yozilmaydi, avvalgi chek ochiladi. Oylik to'lovi ham xuddi shunday (ikki marta xarajat yozilmaydi).
