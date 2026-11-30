@@ -23,10 +23,12 @@ HW_PER_SUBJECT = 10
 
 def homework_for(student, viewer, is_guardian):
     """Sinfdagi vazifalar fan bo'yicha. O'qilmaganlar (ota-ona/o'quvchi uchun) qizil nuqta bilan ko'rsatiladi."""
-    if not student.group_id:
+    from academics.enrollment import student_group_ids
+    gids = student_group_ids(student)          # asosiy + qo'shimcha guruhlar (o'quv markaz)
+    if not gids:
         return {}, 0
     today = timezone.localdate()
-    items = list(Homework.objects.filter(teaching__group_id=student.group_id,
+    items = list(Homework.objects.filter(teaching__group_id__in=gids,
                                          due_date__gte=today - timedelta(days=HW_KEEP_DAYS))
                  .select_related('teaching__subject', 'teaching__teacher').order_by('-assigned_on', '-id'))
     track = is_guardian or viewer.is_student   # ustoz/admin ko'rganda nuqta kerak emas
@@ -188,8 +190,10 @@ def child_context(student, viewer):
     days = [{'idx': i, 'code': c, 'name': n, 'lessons': [], 'is_today': i == today.weekday(), 'date': monday + timedelta(days=i)}
             for i, (c, n) in enumerate(zip(DAY_CODES, DAY_NAMES))]
     week_label = _week_label(days[0]['date'], days[-1]['date'])
-    if student.group_id:
-        lessons = (Lesson.objects.filter(teaching__group=student.group_id, active=True)
+    from academics.enrollment import student_group_ids
+    gids = student_group_ids(student)
+    if gids:
+        lessons = (Lesson.objects.filter(teaching__group_id__in=gids, active=True)
                    .select_related('teaching__subject', 'teaching__teacher').order_by('weekday', 'period'))
         for l in lessons:
             if l.weekday >= len(days):

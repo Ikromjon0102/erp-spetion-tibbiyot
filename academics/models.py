@@ -81,3 +81,27 @@ class Lesson(models.Model):
 
     def __str__(self):
         return f'{self.get_weekday_display()} {self.period}-soat — {self.teaching}'
+
+
+class Enrollment(models.Model):
+    """O'quvchining QO'SHIMCHA guruhi (o'quv markazda bir o'quvchi bir nechta kursda: ingliz tili + matematika).
+
+    Asosiy guruh — `Student.group` (maktabda sinf); bu yerda faqat qo'shimchalari. Har yozilishning o'z oylik hisobi
+    (guruh narxi bo'yicha), jadvali, jurnali bor. Chiqqanda `left_on` qo'yiladi — tarix saqlanadi."""
+    student = models.ForeignKey('accounts.Student', on_delete=models.CASCADE, related_name='enrollments', verbose_name="O'quvchi")
+    group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name='enrollments', verbose_name='Guruh')
+    joined_on = models.DateField("Qo'shilgan sana", null=True, blank=True)
+    left_on = models.DateField('Chiqqan sana', null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Qo'shimcha guruh"
+        verbose_name_plural = "Qo'shimcha guruhlar"
+        constraints = [models.UniqueConstraint(fields=['student', 'group'], name='uniq_enrollment')]
+
+    def __str__(self):
+        return f'{self.student} — {self.group}'
+
+    @property
+    def active(self):
+        return self.left_on is None

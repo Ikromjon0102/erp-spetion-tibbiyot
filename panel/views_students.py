@@ -62,7 +62,8 @@ def _filtered(request, granted):
         qs = qs.filter(cond).distinct()
     group = request.GET.get('sinf', '')
     if group.isdigit():
-        qs = qs.filter(group_id=int(group))
+        from academics.enrollment import member_q
+        qs = qs.filter(member_q([int(group)])).distinct()
     today = timezone.localdate()
     if holat == 'kelmagan' and 'monitoring.view' in granted:
         arrived = AccessEvent.objects.filter(direction='in', occurred_at__date=today, student__isnull=False).values('student_id')
@@ -177,7 +178,59 @@ def student_detail(request, pk):
         ctx['payments'] = ctx['bill']['rows']
         ctx['debt'] = ctx['bill']['debt']
         ctx['all_discounts'] = Discount.objects.filter(is_active=True)
+    # qo'shimcha guruhlar (o'quv markaz: bir o'quvchi bir nechta kursda)
+    from academics.models import Enrollment
+    ctx['enrollments'] = list(Enrollment.objects.filter(student=student).select_related('group').order_by('left_on', 'group__name'))
+    if ctx['can_change'] and student.branch_id:
+        taken = {e.group_id for e in ctx['enrollments'] if e.left_on is None} | {student.group_id}
+        ctx['enroll_choices'] = [g for g in Group.objects.filter(branch_id=student.branch_id).order_by('name') if g.pk not in taken]
     return render(request, 'panel/student_detail.html', ctx)
+
+
+@require_POST
+@panel_required('students.change')
+def enrollment_add(request, pk):
+    """O'quvchini qo'shimcha guruhga yozish (asosiy guruhi o'zgarmaydi). Oylik hisob shu guruh narxi bo'yicha alohida yoziladi."""
+    from academics.models import Enrollment
+    student = get_object_or_404(scope_students(Student.objects.select_related('user'), request.user), pk=pk)
+    group = Group.objects.filter(pk=request.POST.get('group') or 0, branch_id=student.branch_id).first()
+    if group is None or group.pk == student.group_id:
+        messages.error(request, 'Guruh tanlanmadi')
+        return redirect('panel:student', pk=pk)
+    joined = parse_date_or_today(request.POST.get('joined_on'))
+    e, created = Enrollment.objects.get_or_create(student=student, group=group, defaults={'joined_on': joined})
+    if not created and e.left_on:
+        e.left_on, e.joined_on = None, joined
+        e.save(update_fields=['left_on', 'joined_on'])
+    audit.log(request, "Qo'shimcha guruhga yozdi", student.user, label=f'{student.user.get_full_name()} → {group.name}', target_type='student')
+    messages.success(request, f"{group.name} guruhiga qo'shildi")
+    return redirect('panel:student', pk=pk)
+
+
+@require_POST
+@panel_required('students.change')
+def enrollment_leave(request, pk, eid):
+    """Qo'shimcha guruhdan chiqarish: shu oydan keyin hisob yozilmaydi, tarix (davomat, to'lov) saqlanadi."""
+    from academics.models import Enrollment
+    student = get_object_or_404(scope_students(Student.objects.select_related('user'), request.user), pk=pk)
+    e = get_object_or_404(Enrollment.objects.select_related('group'), pk=eid, student=student)
+    if e.left_on is None:
+        e.left_on = timezone.localdate()
+        e.save(update_fields=['left_on'])
+        from billing.services import first_of_month
+        student.charges.filter(group=e.group, month__gt=first_of_month(e.left_on), cancelled=False) \
+            .update(cancelled=True, cancel_reason="Guruhdan chiqdi")
+        audit.log(request, "Qo'shimcha guruhdan chiqardi", student.user, label=f'{student.user.get_full_name()} ← {e.group.name}', target_type='student')
+        messages.success(request, f"{e.group.name} guruhidan chiqarildi")
+    return redirect('panel:student', pk=pk)
+
+
+def parse_date_or_today(raw):
+    from django.utils.dateparse import parse_date
+    try:
+        return parse_date(raw or '') or timezone.localdate()
+    except ValueError:
+        return timezone.localdate()
 
 
 _STUDENT_LABELS = {'last_name': 'Familiya', 'first_name': 'Ism', 'group': 'Sinf', 'birth_date': "Tug'ilgan sana", 'access_id': 'Face ID'}

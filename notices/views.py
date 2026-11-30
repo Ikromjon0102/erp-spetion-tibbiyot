@@ -22,12 +22,14 @@ def announcements_for(user):
         branches |= set(user.branches.values_list('pk', flat=True))
     if hasattr(user, 'student'):
         audiences.add('students')
-        groups.add(user.student.group_id)
+        from academics.enrollment import student_group_ids
+        groups |= student_group_ids(user.student)
         branches.add(user.student.branch_id)
     if user.is_parent or user.has_children:
         audiences.add('parents')
+        from academics.enrollment import group_ids_of
         kids = list(user.children.filter(user__is_active=True).values_list('group_id', 'branch_id'))
-        groups |= {g for g, _ in kids}
+        groups |= group_ids_of(user.children.filter(user__is_active=True))
         branches |= {b for _, b in kids}
     # e'lon faqat o'z filialiga: guruhsiz e'lon — shu filialning hammasiga
     return (qs.filter(audience__in=audiences, branch_id__in=branches)

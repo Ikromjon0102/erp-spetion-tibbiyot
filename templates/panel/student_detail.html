@@ -30,9 +30,23 @@
 
 <section class="tabpane" id="tab-info"><div class="card"><dl class="kv">
   <dt>Familiya</dt><dd>{{ s.user.last_name }}</dd><dt>Ism</dt><dd>{{ s.user.first_name }}</dd>
-  <dt>Sinf</dt><dd>{{ s.group|default:"—" }}</dd><dt>Tug'ilgan sana</dt><dd>{{ s.birth_date|date:"d.m.Y"|default:"—" }}</dd>
+  <dt>Sinf</dt><dd>{{ s.group|default:"—" }}{% for e in enrollments %}{% if not e.left_on %}, {{ e.group.name }}{% endif %}{% endfor %}</dd><dt>Tug'ilgan sana</dt><dd>{{ s.birth_date|date:"d.m.Y"|default:"—" }}</dd>
   <dt>Face ID</dt><dd class="mono">{{ s.access_id|default:"— (kiritilmagan)" }}</dd>
 </dl></div>
+{% if enrollments or enroll_choices %}
+<div class="card" style="margin-top:14px"><h2>Qo'shimcha guruhlar <small class="muted">bir o'quvchi bir nechta kursda — har birining hisobi alohida</small></h2>
+  {% if enrollments %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Guruh</th><th>Qo'shilgan</th><th>Holat</th><th></th></tr></thead><tbody>
+  {% for e in enrollments %}<tr><td><b>{{ e.group.name }}</b>{% if e.group.monthly_price %} <small class="muted">· {{ e.group.monthly_price|money }} so'm</small>{% endif %}</td>
+    <td>{{ e.joined_on|date:"d.m.Y"|default:"—" }}</td>
+    <td>{% if e.left_on %}<span class="badge gray">chiqqan {{ e.left_on|date:"d.m.Y" }}</span>{% else %}<span class="badge">o'qiydi</span>{% endif %}</td>
+    <td style="text-align:right">{% if can_change and not e.left_on %}<form method="post" action="{% url 'panel:enrollment_leave' s.pk e.pk %}" data-confirm="{{ e.group.name }} guruhidan chiqarilsinmi? Keyingi oylar hisobi yozilmaydi, tarix saqlanadi." data-confirm-ok="Chiqarish">{% csrf_token %}<button class="btn small">Chiqarish</button></form>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% endif %}
+  {% if can_change and enroll_choices %}<form method="post" action="{% url 'panel:enrollment_add' s.pk %}" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:10px">{% csrf_token %}
+    <label>Guruh<br><select name="group" required>{% for g in enroll_choices %}<option value="{{ g.pk }}">{{ g.name }}{% if g.monthly_price %} · {{ g.monthly_price|money }}{% endif %}</option>{% endfor %}</select></label>
+    <label>Qo'shilgan sana<br><input type="date" name="joined_on"></label>
+    <button class="btn primary">Guruhga qo'shish</button></form>{% endif %}
+</div>
+{% endif %}
 <div class="card" style="margin-top:14px"><h2>Yuz rasmi <small class="muted">(Hikvision)</small></h2>
   <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
     {% if s.user.photo %}<img src="{% url 'face_photo' s.user.pk %}" alt="" style="width:110px;height:110px;object-fit:cover;border-radius:14px;border:1px solid var(--line)">{% else %}<div class="empty" style="width:110px;height:110px;display:flex;align-items:center;justify-content:center">rasm yo'q</div>{% endif %}
@@ -93,7 +107,7 @@
   <h2>To'lovlar{% if 'payments.accept' in panel_can %} <a class="btn primary" style="float:right" href="{% url 'panel:pay' s.pk %}"><svg class="ic"><use href="#p-coins"/></svg>To'lov qabul qilish</a>{% endif %}</h2>
   <p>{% if bill.debt %}Qarz: <b style="color:var(--bad)">{{ bill.debt|money }} so'm</b>{% if bill.overdue %} · muddati o'tgan: <b>{{ bill.overdue|money }}</b>{% endif %}{% elif bill.advance %}Avans: <b>{{ bill.advance|money }} so'm</b>{% else %}Qarz yo'q{% endif %}</p>
   {% if bill.rows %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Oy</th><th>Hisoblangan</th><th>To'langan</th><th>Qarz</th><th>Chegirma</th></tr></thead><tbody>
-    {% for r in bill.rows %}<tr><td>{{ r.charge.month|date:"F Y" }}</td><td>{{ r.charge.amount|money }}</td><td>{{ r.paid|money }}</td>
+    {% for r in bill.rows %}<tr><td>{{ r.charge.month|date:"F Y" }}{% if r.charge.group %} · {{ r.charge.group.name }}{% endif %}</td><td>{{ r.charge.amount|money }}</td><td>{{ r.paid|money }}</td>
       <td>{% if r.debt %}<span class="badge bad">{{ r.debt|money }}</span>{% if r.overdue %} <small class="muted">muddati o'tgan</small>{% endif %}{% else %}<span class="badge">to'langan</span>{% endif %}</td>
       <td class="muted">{{ r.charge.discount_label|default:"—" }}</td></tr>{% endfor %}
   </tbody></table></div>{% else %}<div class="empty">Hisob hali yozilmagan (oylik narx belgilanganmi?)</div>{% endif %}

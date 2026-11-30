@@ -147,25 +147,56 @@ def _ensure_charges(ids, today=None):
         return 0
     existing = set()
     for chunk in _chunks(ids):
-        existing |= set(Charge.objects.filter(student_id__in=chunk, month__in=all_months).values_list('student_id', 'month'))
-    missing = []     # (o'quvchi, oy, narx)
+        existing |= set(Charge.objects.filter(student_id__in=chunk, month__in=all_months, group__isnull=True).values_list('student_id', 'month'))
+    missing = []     # (o'quvchi, oy, narx, qo'shimcha guruh|None)
     for s in students:
         cfg = cfgs[org_of(s).pk]
         price = price_for(s, cfg)
         if price <= 0:
             continue
-        missing += [(s, m, price) for m in months_by_org[org_of(s).pk] if (s.pk, m) not in existing]
+        missing += [(s, m, price, None) for m in months_by_org[org_of(s).pk] if (s.pk, m) not in existing]
+    missing += _missing_extra(students, cfgs, months_by_org, all_months)
     if not missing:
         return 0
-    assignments = _assignments({s.pk for s, _, _ in missing})
+    assignments = _assignments({s.pk for s, _, _, _ in missing})
     created = []
-    for s, m, price in missing:
+    for s, m, price, group in missing:
         a = best_discount(assignments[s.pk], m)
         pct = a.discount.percent if a else ZERO
-        created.append(Charge(student_id=s.pk, month=m, base_price=price, discount_percent=pct,
+        created.append(Charge(student_id=s.pk, month=m, base_price=price, discount_percent=pct, group=group,
                               discount_label=_label(a), amount=price_after(price, pct)))
     Charge.objects.bulk_create(created, ignore_conflicts=True)
     return len(created)
+
+
+def _missing_extra(students, cfgs, months_by_org, all_months):
+    """Qo'shimcha guruhlar (o'quv markaz: bir o'quvchi bir nechta kursda) hisoblari: guruh narxi (bo'lmasa tashkilotniki),
+    qo'shilgan oydan chiqqan oygacha. Har guruh alohida hisob."""
+    from academics.models import Enrollment
+    by_id = {s.pk: s for s in students}
+    enrolls = []
+    for chunk in _chunks(by_id):
+        enrolls += list(Enrollment.objects.filter(student_id__in=chunk).select_related('group'))
+    if not enrolls:
+        return []
+    existing = set()
+    for chunk in _chunks(by_id):
+        existing |= set(Charge.objects.filter(student_id__in=chunk, month__in=all_months, group__isnull=False)
+                        .values_list('student_id', 'month', 'group_id'))
+    out = []
+    for e in enrolls:
+        s = by_id[e.student_id]
+        org_id = org_of(s).pk
+        price = e.group.monthly_price or cfgs[org_id].monthly_price
+        if not price or price <= 0:
+            continue
+        start = first_of_month(e.joined_on) if e.joined_on else None
+        end = first_of_month(e.left_on) if e.left_on else None
+        for m in months_by_org[org_id]:
+            if (start and m < start) or (end and m > end) or (s.pk, m, e.group_id) in existing:
+                continue
+            out.append((s, m, price, e.group))
+    return out
 
 
 def recalc_charges(student, from_month=None):
@@ -216,7 +247,7 @@ def account(student, today=None):
     today = today or timezone.localdate()
     cfg = BillingSettings.get(org_of(student))
     ensure_charges([student.pk], today)
-    charges = list(student.charges.filter(cancelled=False).order_by('month'))
+    charges = list(student.charges.filter(cancelled=False).select_related('group').order_by('month', 'group_id'))
     payments = list(student.fee_payments.select_related('received_by').order_by('-paid_on', '-id'))
     paid_total = sum((p.amount for p in payments if not p.voided), ZERO)
     remaining, rows = paid_total, []
@@ -271,7 +302,7 @@ def summaries(student_ids, today=None):
 def add_test_payment(student, month, amount, paid):
     """Sinov/demo ma'lumot: bir oy uchun hisob va (paid > 0 bo'lsa) to'lov yozadi. Haqiqiy ishda ishlatilmaydi."""
     month = first_of_month(month)
-    Charge.objects.get_or_create(student=student, month=month, defaults={'base_price': amount, 'amount': amount})
+    Charge.objects.get_or_create(student=student, month=month, group=None, defaults={'base_price': amount, 'amount': amount})
     if paid:
         if not Payment.objects.filter(student=student, paid_on__year=month.year, paid_on__month=month.month, note='Sinov').exists():
             Payment.objects.create(student=student, amount=paid, paid_on=month.replace(day=min(5, 28)), note='Sinov')

@@ -25,6 +25,8 @@ def can_view_student(user, student):
         return True
     if user.is_student:
         return student.user_id == user.id
-    if user.is_teacher and student.group_id:
-        return user.teachings.filter(group_id=student.group_id).exists()
+    if user.is_teacher:
+        from academics.enrollment import student_group_ids
+        ids = student_group_ids(student)
+        return bool(ids) and user.teachings.filter(group_id__in=ids).exists()
     return False

@@ -2,6 +2,18 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## 01.12.2026 dan yangi hisob; markaz filiallari; texnik admin (2026-11-30)
+- Founder qarori: Asosiy maktab, O'quv markaz va Bog'cha 01.12.2026 dan nol balans bilan (oldingi qarz/haqlar qog'ozda). Hisob boshi 2026-12-01. Asosiy maktabning Excel'dan kiritilgan 880 to'lovi (1 614 800 000) va sentabr–noyabr 1256 hisobi o'chirilmadi — «bekor qilingan» (sabab yozilgan, qaytarish mumkin). Chegirma, grant, Free qoladi. Tibbiyot — eski balans bilan.
+- O'quv markaz: umumiy narx 295 000 (kurs/daraja narxlari guruhda); filiallar papka nomi bilan: Markaz, Junior, IELTS zone, Qo'g'ay. Rahbar — Abdurasul Abduraxmonov (lavozim «O'quv markaz rahbari», 4 filial, panel).
+- Founder uchun alohida texnik admin (to'liq ruxsat, boshqa xodimlarga ko'rinmaydi): login `ikromjon` yoki telefon. Shu telefondagi ota-ona hisobi alohida saqlangan.
+- Zaxira: `/var/backups/erp/erp-before-dec-reset-20261130.dump`.
+
+## Bir o'quvchi — bir nechta guruh (o'quv markaz) (2026-11-29)
+- `academics.Enrollment` (o'quvchi, guruh, qo'shilgan/chiqqan sana): asosiy guruh (`Student.group`, maktabda sinf) o'zgarmaydi, qo'shimcha kurslar shu yerda. Yordamchilar `academics/enrollment.py` (`members`, `member_q`, `student_group_ids`).
+- Jurnal (davomat, baho), ustoz ruxsati, ota-ona ilovasi (jadval, uy vazifa, e'lonlar), panel (guruh filtri, guruh a'zolari soni, davomat olinmagan darslar), qarzdorlar hisoboti, galereya — asosiy + qo'shimcha guruhlar bo'yicha.
+- Hisob: har qo'shimcha guruh uchun alohida oylik hisob (`Charge.group`, guruh narxi yoki tashkilot narxi), qo'shilgan oydan chiqqan oygacha; chegirma hammasiga. Ilova va kartada oy yonida guruh nomi. Foizli ustoz oyligi: to'lov o'quvchining guruhlari o'rtasida o'sha oy hisoblari ulushida bo'linadi.
+- Panel → o'quvchi kartasi: «Qo'shimcha guruhlar» — qo'shish (sana bilan) va chiqarish (keyingi oylar hisobi bekor, tarix qoladi).
+
 ## Rahbariyat raqamlari: tushum va «To'lanmagan» To'lovlar sahifasi bilan bir xil (2026-11-29)
 - Tushum (oy va o'quv yili) — kassaga kirgan hamma pul, oy ichida ketgan o'quvchining to'lovi ham (Tibbiyot: 21.11 da ketgan 3 o'quvchining 3 590 000 so'mi tushmay qolgan edi).
 - «To'lanmagan (hali to'lanishi kerak)» — har o'quvchi bo'yicha alohida: birovning ortiqcha/oldindan to'lovi boshqaning qarzini yopmaydi (Tibbiyot: 4 o'quvchining 465 000 so'm ortiqcha to'lovi farq qilardi). Endi qarzdorlar ro'yxatidagi summa bilan bir xil.

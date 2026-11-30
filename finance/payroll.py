@@ -4,6 +4,7 @@
 - Foiz: xodimning (ustozning) o'quvchilari shu oy qilgan haqiqiy to'lovlaridan foiz. Bekor qilingan to'lov hisobga olinmaydi.
   Guruhda bir nechta ustoz dars bersa, o'quvchining to'lovi ustozlar o'rtasida teng bo'linadi (markazda odatda bitta ustoz).
 """
+from collections import defaultdict
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.db import transaction
@@ -26,14 +27,39 @@ def percent_base(employee, branch, month):
     teachers_per_group = {row['group_id']: row['n'] for row in
                           Teaching.objects.filter(group_id__in=group_ids, teacher__isnull=False).values('group_id')
                           .annotate(n=Count('teacher', distinct=True))}
-    payments = Payment.objects.filter(voided=False, paid_on__year=month.year, paid_on__month=month.month,
-                                      student__group_id__in=group_ids, student__branch=branch).select_related('student')
+    from academics.enrollment import member_q
+    payments = list(Payment.objects.filter(member_q(group_ids, 'student__'), voided=False, paid_on__year=month.year,
+                                           paid_on__month=month.month, student__branch=branch).distinct().select_related('student'))
+    shares = _group_shares({p.student_id for p in payments}, month)
     total, count = ZERO, 0
     for p in payments:
-        gid = p.student.group_id
-        total += Decimal(p.amount) / max(teachers_per_group.get(gid, 1), 1)
+        # bir o'quvchi bir nechta guruhda (o'quv markaz): to'lov guruhlar o'rtasida o'sha oy hisoblari ulushida bo'linadi
+        for gid, share in shares.get(p.student_id, {p.student.group_id: Decimal(1)}).items():
+            if gid in group_ids:
+                total += Decimal(p.amount) * share / max(teachers_per_group.get(gid, 1), 1)
         count += 1
     return total, count
+
+
+def _group_shares(student_ids, month):
+    """{o'quvchi: {guruh: ulush}} — oy hisoblari bo'yicha (asosiy hisob — asosiy guruhniki). Hisob yo'q bo'lsa — teng."""
+    from academics.enrollment import student_group_ids
+    from accounts.models import Student
+    from billing.models import Charge
+    out = {}
+    charges = defaultdict(dict)
+    for sid, gid, main_gid, amount in Charge.objects.filter(student_id__in=student_ids, month=month, cancelled=False)             .values_list('student_id', 'group_id', 'student__group_id', 'amount'):
+        g = gid or main_gid
+        charges[sid][g] = charges[sid].get(g, ZERO) + Decimal(amount)
+    for s in Student.objects.filter(pk__in=student_ids):
+        c = charges.get(s.pk)
+        if c and sum(c.values()) > 0:
+            tot = sum(c.values())
+            out[s.pk] = {g: v / tot for g, v in c.items()}
+        else:
+            gids = student_group_ids(s) or {s.group_id}
+            out[s.pk] = {g: Decimal(1) / len(gids) for g in gids}
+    return out
 
 
 def calculate(employee, branch, month):

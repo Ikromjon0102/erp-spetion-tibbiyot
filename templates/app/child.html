@@ -409,7 +409,7 @@
   <div class="card" style="padding:4px 14px">
     {% for r in bill.rows reversed %}
     <div class="pay">
-      <div class="top"><span>{{ r.charge.month|date:"F Y" }}</span>
+      <div class="top"><span>{{ r.charge.month|date:"F Y" }}{% if r.charge.group %} · {{ r.charge.group.name }}{% endif %}</span>
         {% if r.status == 'paid' %}<span class="st ok">To'langan</span>{% elif r.status == 'partial' %}<span class="st late">Qisman</span>{% else %}<span class="st bad">To'lanmagan</span>{% endif %}</div>
       <div class="sub"><span>To'langan: {{ r.paid|money }}</span><span>Hisoblangan: {{ r.charge.amount|money }}</span></div>
       {% if r.charge.discount_label %}<div class="disc">{{ r.charge.discount_label }} · asosiy narx {{ r.charge.base_price|money }}</div>{% endif %}

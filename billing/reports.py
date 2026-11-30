@@ -76,7 +76,8 @@ def qarzdorlar(group_id=None, with_phone=False, today=None, user=None):
         from org.scope import scope_groups
         group = scope_groups(Group.objects.filter(pk=group.pk), user).first()
     if group:
-        qs = qs.filter(group=group)
+        from academics.enrollment import member_q
+        qs = qs.filter(member_q([group.pk])).distinct()
     students = list(qs)
     sums = summaries([s.pk for s in students], today)
     rep = _base('qarzdorlar', f"{today:%d.%m.%Y} holatiga" + (f' · {group.name}' if group else ' · barcha sinflar'))

@@ -168,9 +168,10 @@ def homework_read(request):
     except (ValueError, KeyError, TypeError):
         return JsonResponse({'ok': False}, status=400)
     user = request.user
-    groups = set(user.children.filter(user__is_active=True).values_list('group_id', flat=True))
+    from academics.enrollment import group_ids_of, student_group_ids
+    groups = group_ids_of(user.children.filter(user__is_active=True))
     if hasattr(user, 'student'):
-        groups.add(user.student.group_id)
+        groups |= student_group_ids(user.student)
     marked = 0
     for hw in Homework.objects.filter(pk__in=ids, teaching__group_id__in=groups):
         _, created = HomeworkRead.objects.get_or_create(homework=hw, user=user)

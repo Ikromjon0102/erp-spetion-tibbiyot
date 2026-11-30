@@ -108,7 +108,8 @@ def _student_name(s):
 
 
 def _group_students(lesson):
-    return list(lesson.teaching.group.students.select_related('user').order_by('user__last_name', 'user__first_name'))
+    from academics.enrollment import members
+    return list(members(lesson.teaching.group).select_related('user').order_by('user__last_name', 'user__first_name'))
 
 
 def _editable(lesson, day, user=None):
@@ -148,7 +149,8 @@ def api_lesson_save(request, pk):
     if not set(rows.values()) <= set(Attendance.Status.values):
         return JsonResponse({'ok': False, 'err': 'bad_rows'}, status=400)
 
-    group_students = set(lesson.teaching.group.students.values_list('id', flat=True))
+    from academics.enrollment import member_ids
+    group_students = member_ids(lesson.teaching.group)
     with transaction.atomic():
         for sid, status in rows.items():
             if sid in group_students:
@@ -264,7 +266,8 @@ def api_grade_save(request, pk):
     day = _parse_date(body.get('date'))
     if not _editable(lesson, day, request.teacher):   # davomat bilan bir xil: faqat dars kuni va dars boshlangach
         return JsonResponse({'ok': False, 'err': 'time'})
-    student = get_object_or_404(lesson.teaching.group.students.select_related('user'), pk=student_id)
+    from academics.enrollment import members
+    student = get_object_or_404(members(lesson.teaching.group).select_related('user'), pk=student_id)
     if Attendance.objects.filter(student=student, lesson=lesson, date=day, status__in=NOT_IN_CLASS).exists():
         return JsonResponse({'ok': False, 'err': 'absent'})   # darsda yo'q o'quvchiga baho qo'yilmaydi
     kind = body.get('kind')

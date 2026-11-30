@@ -1,7 +1,7 @@
 import re
 
 from django.contrib import messages
-from django.db.models import Count
+from django.db.models import Q, Count
 from django.shortcuts import get_object_or_404, redirect, render
 
 from academics.models import Group
@@ -21,7 +21,7 @@ def _natural(group):
 @panel_required('groups.view')
 @org_hub('groups')
 def groups(request):
-    qs = scope_groups(Group.objects.exclude(name__startswith='Sinov-'), request.user).annotate(n=Count('students'))
+    qs = scope_groups(Group.objects.exclude(name__startswith='Sinov-'), request.user).annotate(n=Count('students', distinct=True) + Count('enrollments', filter=Q(enrollments__left_on__isnull=True), distinct=True))
     return render(request, 'panel/groups.html', {'nav': 'groups', 'groups': sorted(qs, key=_natural)})
 
 

@@ -31,8 +31,10 @@ def missing_attendance(today, now, user=None):
     """Boshlangan, lekin davomat olinmagan darslar (sinov ustozlarining darslari hisobga olinmaydi)."""
     if today.weekday() > 5:
         return []
-    lessons = (Lesson.objects.filter(active=True, weekday=today.weekday(), start__lte=now.time(),
-                                     teaching__group__students__isnull=False)
+    from django.db.models import Q
+    lessons = (Lesson.objects.filter(Q(teaching__group__students__isnull=False) |
+                                     Q(teaching__group__enrollments__left_on__isnull=True, teaching__group__enrollments__isnull=False),
+                                     active=True, weekday=today.weekday(), start__lte=now.time())
                .exclude(teaching__teacher__is_demo=True)
                .select_related('teaching__group', 'teaching__subject', 'teaching__teacher').distinct().order_by('start', 'period'))
     if user is not None:

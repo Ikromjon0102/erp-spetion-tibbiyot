@@ -104,6 +104,9 @@ class StudentDiscount(models.Model):
 class Charge(models.Model):
     """Bir oy uchun hisoblangan summa. Hisoblangan paytdagi narx va chegirma saqlanadi (keyin narx o'zgarsa, eski oy o'zgarmaydi)."""
     student = models.ForeignKey('accounts.Student', on_delete=models.CASCADE, related_name='charges')
+    # bo'sh — asosiy guruh/sinf hisobi; to'ldirilgan — qo'shimcha guruh (academics.Enrollment) hisobi
+    group = models.ForeignKey('academics.Group', on_delete=models.SET_NULL, null=True, blank=True, related_name='extra_charges',
+                              verbose_name="Qo'shimcha guruh")
     month = models.DateField('Oy (1-sana)')
     base_price = models.DecimalField('Asosiy narx', max_digits=12, decimal_places=0)
     discount_percent = models.DecimalField('Chegirma (%)', max_digits=5, decimal_places=2, default=0)
@@ -115,7 +118,10 @@ class Charge(models.Model):
 
     class Meta:
         ordering = ['month']
-        unique_together = ('student', 'month')
+        constraints = [
+            models.UniqueConstraint(fields=['student', 'month'], condition=models.Q(group__isnull=True), name='uniq_charge_main'),
+            models.UniqueConstraint(fields=['student', 'month', 'group'], condition=models.Q(group__isnull=False), name='uniq_charge_extra'),
+        ]
         verbose_name = 'Oylik hisob'
         verbose_name_plural = 'Oylik hisoblar'
 

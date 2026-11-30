@@ -50,7 +50,8 @@ def children_of(album):
     from accounts.models import Student
     qs = Student.objects.filter(user__is_active=True, branch=album.branch).select_related('user')
     if album.group_id:
-        qs = qs.filter(group=album.group)
+        from academics.enrollment import member_q
+        qs = qs.filter(member_q([album.group_id])).distinct()
     return list(qs.order_by('user__last_name', 'user__first_name'))
 
 
