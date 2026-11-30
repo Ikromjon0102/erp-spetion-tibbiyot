@@ -138,7 +138,7 @@ def refresh_month(student, reason):
 
 
 @transaction.atomic
-def add_student(group, last, first, phones, birth_date=None):
+def add_student(group, last, first, phones, birth_date=None, parent_name=''):
     """Guruhga o'quvchi qo'shish. Qaytaradi: (student, holat) — 'new' | 'enrolled' (bor o'quvchi bu guruhga yozildi) | 'already'."""
     digits = {re.sub(r'\D', '', p) for p in phones if p}
     same = find_same(group.branch.organization, last, first, digits)
@@ -151,9 +151,9 @@ def add_student(group, last, first, phones, birth_date=None):
     user.set_unusable_password()
     user.save()
     student = Student.objects.create(user=user, group=group, branch=group.branch, birth_date=birth_date)
-    for p in phones:
+    for i, p in enumerate(phones):
         if p:
-            link_parent(student, p)
+            link_parent(student, p, parent_name if i == 0 else '')
     refresh_month(student, '')
     return student, 'new'
 
