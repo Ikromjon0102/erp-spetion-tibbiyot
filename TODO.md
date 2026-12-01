@@ -20,6 +20,21 @@ Qoida (founder roziligi 2026-12-01, `accounts/face_ids.tibbiyot_id`): o'quvchi 9
 - [ ] `set_joined_dates --org 1 --date 2026-11-01` sinov → `--commit`
 - [ ] Tekshirish: terminal so'rovi yo'naltirilishi, ota-ona kirishi, dekabr «kutilayotgan tushum»
 
+## Tizim holati sahifasi (Tibbiyot ko'chirilgandan KEYIN boshlanadi)
+
+Founder/egasi qarori (2026-12-02): faqat texnik admin (o'zi) ko'radi, tarix 30 kun. Tayyor tizimlar (Grafana/Prometheus/Netdata) emas — 2 GB serverda og'ir; UptimeRobot bepul rejasi yaramaydi. Panel ichida sahifa + ikki server bir-birini kuzatadi.
+
+- [ ] 1. Asos: har 5 daqiqada surat (cron → baza, 30 kun), panelda «Tizim holati» (faqat texnik admin), bo'limlar yashil/sariq/qizil:
+  - Server: CPU, RAM, swap, disk, load; 24 soat / 7 kun grafik (disk > 80%, RAM > 90%)
+  - Xizmatlar: erp, exam-api, exam-sweep, nginx, PostgreSQL — holati, qachondan, qayta ishga tushishlar
+  - Baza: hajmi, eng katta jadvallar, ulanishlar
+  - Zaxira: oxirgi vaqt/hajm, Telegramga yuborildimi, oxirgi tiklash sinovi (26 soatdan eski — qizil)
+  - Tashqi: SSL muddati (my, med, exam, spetion.uz; < 14 kun), bot webhook (navbat, oxirgi xato)
+  - Terminallar va agentlar: oxirgi xabar, bugungi skanlar, agent onlayn/versiya (dars vaqtida 30 daqiqa jim — sariq)
+  - O'quvchi/ota-ona ma'lumoti ko'rinmaydi — faqat sonlar
+- [ ] 2. Ikki server bir-birini kuzatadi (curl + cron, har daqiqa, ketma-ket 2 xato yoki > 5 s → Telegram, tiklanganda «N daqiqa o'chgan edi»): eski server (164.90.162.22) → my.spetion.uz, exam; yangi server → spetion.uz landing, eski server (ko'chishgacha med.spetion.uz). Sahifada «Tashqi kuzatuv»: 30 kunlik uzilishlar va ishlash foizi. Keyin kerak bo'lsa: GitHub Actions har 30 daqiqada (ikkala server bir DO markazida).
+- [ ] 3. Ilova ko'rsatkichlari: middleware — sahifa bo'yicha javob vaqti va SQL soni, eng sekin 10 sahifa, 500 xatolar (matni bilan), bugungi kirishlar; Telegram ogohlantirishlari (`config/alerts.py`), dushanba haftalik xulosa
+
 ## ▶ Shu yerdan davom (2026-12-01 holati)
 
 Oxirgi deploy: `6dab297` (2026-11-30 kechqurun), my.spetion.uz ishlayapti. Zaxira: `/var/backups/erp/` (import_centre oldidan).
