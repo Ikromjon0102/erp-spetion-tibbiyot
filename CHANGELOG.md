@@ -2,6 +2,9 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Tibbiyot: dekabr dars jadvali (2026-12-01)
+- med.spetion.uz da jadval `Dars_Jadvali(Dekabr).xlsx` bo'yicha yangilandi: 276 darsdan 47 tasi o'zgardi, yangi ustoz yo'q, yangi fan — Fizika (Baxtiyor). «Jis.tarbiya» oldindan «Jismoniy tarbiya» ga almashtirildi (aks holda yangi fan yaratilardi). Zaxira: eski serverda `/root/backups/med-spetion-db-20261201-before-dekabr-schedule.sqlite3`. Ertangi ko'chirishda yangi jadval my.spetion.uz ga o'zi o'tadi.
+
 ## Login: bitta yuklanish belgisi; Yusufjon hisoblari birlashtirildi (2026-12-01)
 - Login tugmasida ikkita aylanuvchi belgi chiqardi (login sahifasining o'zi va umumiy `_busy.html`). Endi faqat «Kirilmoqda…»; qayta bosishdan himoya va yuqoridagi chiziq saqlandi, «orqaga» qaytilganda tugma tiklanadi.
 - Abduraxmonov Yusufjon: markaz fayli boshqa telefon bilan alohida ustoz ochgan edi — Asosiy maktabdagi hisobga (raqami qoldi) birlashtirildi, Markaz filiali qo'shildi. Boshqa takror ustoz/xodim topilmadi.
