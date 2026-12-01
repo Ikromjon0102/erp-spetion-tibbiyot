@@ -13,7 +13,7 @@ Qoida (founder roziligi 2026-12-01, `accounts/face_ids.tibbiyot_id`): o'quvchi 9
 - [ ] Zaxira: my.spetion pg_dump + eski sqlite + media
 - [ ] Deploy (import_old_med Tibbiyot oralig'ini oladi; AccessAlias 5+ belgili raqamlar)
 - [ ] Eski xizmatni to'xtatish (`systemctl stop med-spetion`), sqlite+media nusxasi yangi serverga
-- [ ] Filial 1 dagi 29-noyabr nusxasini tozalash (o'quvchilar+ularning hisoblari, sinflar/darslar, e'lonlar, terminal voqealari; ustoz/ota-ona/xodim hisoblari QOLADI — markaz ustozlari birlashgan) — buyruq hali yozilmagan
+- [ ] Filial 1 dagi 29-noyabr nusxasini tozalash: `wipe_branch_copy --branch 1 --map /var/www/erp/import_med_map_20261129.json` (sinov) → `--commit` (yozildi `0ac6a04`, kompyuterda sinalgan, serverda hali sinov qilinmagan). O'chadi: o'quvchilar+hisoblari, sinflar/darslar, e'lonlar, terminal voqealari, telefonsiz faqat-Tibbiyot hisoblari. Qoladi: telefonli ustoz/ota-ona/xodim, terminallar, chegirma turlari, xarajat/oylik
 - [ ] `import_old_med --sqlite … --branch 1 --media …` sinov → sonlarni eski baza bilan solishtirish → `--commit --map …`
 - [ ] Eski serverda med.spetion.uz nginx: sahifalar 301 → my.spetion.uz; `/api/access/` va `/tg/webhook/` my.spetion.uz ga proxy (DNS ga tegilmaydi)
 - [ ] Bot: ikki serverdagi BOT_TOKEN ni solishtirish, `tg_webhook https://my.spetion.uz`
