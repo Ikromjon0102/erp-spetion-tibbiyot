@@ -72,8 +72,8 @@ class AccessAlias(models.Model):
     @classmethod
     def canonical(cls, employee_no):
         """Begona ID bo'lsa — bizdagi Face ID, aks holda o'zi."""
-        if not employee_no or len(employee_no) < 8:          # bizning ID lar qisqa (9001, 7001...) — so'rovsiz
-            return employee_no
+        if not employee_no or len(employee_no) < 5:          # bizning oddiy ID lar (9001, 7001...) — so'rovsiz
+            return employee_no                               # 5+ belgi: eduschool (24) va Tibbiyot ustoz taxallusi (27xxx)
         return cls.objects.filter(employee_no=employee_no).values_list('access_id', flat=True).first() or employee_no
 
     @classmethod

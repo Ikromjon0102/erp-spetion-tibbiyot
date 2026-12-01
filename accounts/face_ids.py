@@ -34,3 +34,25 @@ def next_teacher_id(taken=None):
 
 def next_staff_id(taken=None):
     return _next(STAFF_BASE, _used() if taken is None else taken)
+
+
+# ---- Tibbiyot maktabi: eski med.spetion.uz raqamlari -> umumiy tizimdagi raqam (founder 2026-12-01) --------------------------
+# Eski tizim ham 9001/7001/8001 dan boshlagan — Asosiy maktab bilan to'qnashadi. Shuning uchun alohida oraliq:
+# o'quvchi 9xxx -> 2xxxx (+11000: 9001 -> 20001), ustoz 7xxx -> 27xxx, xodim 8xxx -> 28xxx (+20000).
+# Bir xil qoida uch joyda ishlatiladi: terminallar (tools/renumber_terminal.py), eski baza (tools/renumber_old_med.py)
+# va ko'chirish (import_old_med) — shuning uchun terminalda yuz qayta yuklanmasdan ishlayveradi.
+TIB_STUDENT_SHIFT = 11000
+TIB_STAFF_SHIFT = 20000
+
+
+def tibbiyot_id(old):
+    """Eski Tibbiyot Face ID -> yangi; qoida tegishli bo'lmasa (allaqachon yangi yoki raqam emas) None."""
+    s = str(old or '').strip()
+    if len(s) != 4 or not s.isdigit():
+        return None
+    n = int(s)
+    if 9001 <= n <= 9999:
+        return str(n + TIB_STUDENT_SHIFT)
+    if 7001 <= n <= 8999:
+        return str(n + TIB_STAFF_SHIFT)
+    return None

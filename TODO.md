@@ -1,5 +1,25 @@
 # Qilinadigan ishlar
 
+## ▶ 2026-12-02: Tibbiyot — Face ID oralig'i (ertalab) va ko'chirish (22:00 dan keyin)
+
+Qoida (founder roziligi 2026-12-01, `accounts/face_ids.tibbiyot_id`): o'quvchi 9xxx → 2xxxx (9001 → 20001), ustoz 7xxx → 27xxx, xodim 8xxx → 28xxx. 8000+ band (xodimlar 8001–8028).
+
+**Ertalab, o'quvchilar kelishidan oldin (Tibbiyot binosi, Tibbiyot Wi-Fi 192.168.68.x):**
+- [ ] Noutbukda: `$env:HIK_PASS = Read-Host` → `python tools/renumber_terminal.py` (sinov) → `--apply --only Kirish-1` → terminalda tekshirish (yuz ko'rsatib) → `--apply` (qolgan 3 tasi)
+- [ ] Shu payt eski serverda (164.90.162.22): `tools/renumber_old_med.py --db /var/www/med-spetion/data/db.sqlite3` (sinov) → `--apply` (zaxira o'zi oladi `/root/backups/med-db-before-renumber-*.sqlite3`). Eski serverga SSH bu sessiyada bloklangan edi — ruxsat yoki `!` bilan.
+- [ ] Tekshirish: med.spetion.uz da bugungi kirish-chiqishlar o'quvchilarga bog'lanyaptimi.
+
+**Kechqurun (22:00 dan keyin):**
+- [ ] Zaxira: my.spetion pg_dump + eski sqlite + media
+- [ ] Deploy (import_old_med Tibbiyot oralig'ini oladi; AccessAlias 5+ belgili raqamlar)
+- [ ] Eski xizmatni to'xtatish (`systemctl stop med-spetion`), sqlite+media nusxasi yangi serverga
+- [ ] Filial 1 dagi 29-noyabr nusxasini tozalash (o'quvchilar+ularning hisoblari, sinflar/darslar, e'lonlar, terminal voqealari; ustoz/ota-ona/xodim hisoblari QOLADI — markaz ustozlari birlashgan) — buyruq hali yozilmagan
+- [ ] `import_old_med --sqlite … --branch 1 --media …` sinov → sonlarni eski baza bilan solishtirish → `--commit --map …`
+- [ ] Eski serverda med.spetion.uz nginx: sahifalar 301 → my.spetion.uz; `/api/access/` va `/tg/webhook/` my.spetion.uz ga proxy (DNS ga tegilmaydi)
+- [ ] Bot: ikki serverdagi BOT_TOKEN ni solishtirish, `tg_webhook https://my.spetion.uz`
+- [ ] `set_joined_dates --org 1 --date 2026-11-01` sinov → `--commit`
+- [ ] Tekshirish: terminal so'rovi yo'naltirilishi, ota-ona kirishi, dekabr «kutilayotgan tushum»
+
 ## ▶ Shu yerdan davom (2026-12-01 holati)
 
 Oxirgi deploy: `6dab297` (2026-11-30 kechqurun), my.spetion.uz ishlayapti. Zaxira: `/var/backups/erp/` (import_centre oldidan).

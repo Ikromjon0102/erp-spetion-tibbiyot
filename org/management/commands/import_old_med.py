@@ -5,8 +5,10 @@
 - Faqat o'qiydi: eski bazaga tegmaydi. --commit bo'lmasa hammasi bajarilib, oxirida bekor qilinadi (faqat sanash).
 - Foydalanuvchi telefon raqami bo'yicha mavjud hisobga birlashtiriladi (masalan farzandlari ikki maktabda o'qiydigan ota-ona);
   yangi hisoblarda eski parol (xeshi) saqlanadi — ota-ona va ustozlar avvalgi paroli bilan kiradi.
-- Face ID (access_id) yangidan beriladi: eski 9001.., 7001.., 8001.. raqamlar Asosiy maktabniki bilan to'qnashadi.
-  Kirish-chiqish tarixidagi raqamlar ham yangisiga almashtiriladi. Tibbiyot terminallarini ko'chish kuni qayta yuklash kerak.
+- Face ID: Tibbiyot oralig'i (accounts.face_ids.tibbiyot_id): o'quvchi 9xxx -> 2xxxx, ustoz/xodim 7xxx/8xxx -> 27xxx/28xxx.
+  Terminallar va eski baza ko'chirishdan oldin shu raqamlarga o'tkaziladi (tools/renumber_terminal.py, renumber_old_med.py) —
+  shuning uchun terminallarni qayta yuklash kerak emas. Raqam allaqachon yangi bo'lsa (2xxxx) — o'zi olinadi.
+  Ustoz boshqa tashkilotning terminalida o'z raqami bilan turgan bo'lsa — raqami o'zgarmaydi, Tibbiyot raqami unga taxallus.
 - Terminallar eski tokeni bilan ko'chiriladi (DNS ko'chgach terminal sozlamasi o'zgarmaydi).
 - Superuser va demo hisoblar, sessiyalar, faoliyat jurnali ko'chirilmaydi.
 - Natija xaritasi (eski id -> yangi id) --map faylga yoziladi.
@@ -25,7 +27,8 @@ from django.utils.dateparse import parse_date, parse_datetime, parse_time
 
 from academics.models import Group, Lesson, Subject, Teaching
 from access.models import AccessEvent, Device, PresenceNotice
-from accounts.face_ids import _used, next_staff_id, next_student_id, next_teacher_id
+from access.models import AccessAlias
+from accounts.face_ids import _used, next_staff_id, next_student_id, next_teacher_id, tibbiyot_id
 from accounts.models import Student, User
 from billing.models import BillingSettings, Charge, Discount, Payment, StudentDiscount
 from journal.models import Attendance, Grade, Homework, HomeworkRead
@@ -102,6 +105,14 @@ class Command(BaseCommand):
                                             ensure_ascii=False), encoding='utf-8')
             out(f'Xarita: {map}')
 
+    @staticmethod
+    def tib_id(old):
+        """Eski raqam -> Tibbiyot oralig'i; terminal va eski baza allaqachon ko'chirilgan bo'lsa (2xxxx) — o'zi."""
+        s = str(old or '').strip()
+        if s.isdigit() and int(s) >= 20000:
+            return s
+        return tibbiyot_id(s)
+
     def rows(self, table, order='id'):
         return list(self.db.execute(f'select * from {table} order by {order}'))
 
@@ -161,12 +172,24 @@ class Command(BaseCommand):
                             must_change_password=bool(r['must_change_password']), photo=r['photo'] or '')
                 User.objects.bulk_create([user])
                 created += 1
-            # Face ID: ustoz/xodim — yangi raqam (eski raqam -> yangi)
+            # Face ID: ustoz/xodim — Tibbiyot oralig'i (27xxx/28xxx), terminaldagi raqam bilan bir xil
             if r['access_id'] and r['role'] in role_new_id:
-                if not user.access_id:
+                want = self.tib_id(r['access_id'])
+                elsewhere = user.access_id and Device.objects.filter(is_active=True, branch__users=user)                     .exclude(branch=self.branch).exists()
+                if want and want != user.access_id and want not in taken and not elsewhere:
+                    taken.discard(user.access_id)
+                    user.access_id = want
+                    taken.add(want)
+                    User.objects.filter(pk=user.pk).update(access_id=want)
+                elif want and want != user.access_id and elsewhere:
+                    AccessAlias.objects.update_or_create(employee_no=want, defaults={'access_id': user.access_id,
+                                                                                    'note': 'Tibbiyot terminali raqami'})
+                    self.notes.append(f"taxallus: {r['last_name']} {r['first_name']} — Tibbiyotda {want}, o'z raqami {user.access_id}")
+                elif not user.access_id:
                     user.access_id = role_new_id[r['role']](taken)
                     taken.add(user.access_id)
                     User.objects.filter(pk=user.pk).update(access_id=user.access_id)
+                    self.notes.append(f"{r['last_name']} {r['first_name']}: Tibbiyot raqami {want} band — yangi {user.access_id}")
                 id_map[r['access_id']] = user.access_id
             if not user.photo and r['photo']:
                 User.objects.filter(pk=user.pk).update(photo=r['photo'])
@@ -179,7 +202,11 @@ class Command(BaseCommand):
         # 5) o'quvchilar (yangi Face ID)
         m['student'] = {}
         for r in self.rows('accounts_student'):
-            new_id = next_student_id(taken)
+            new_id = self.tib_id(r['access_id'])
+            if not new_id or new_id in taken:
+                if new_id:
+                    self.notes.append(f"o'quvchi #{r['id']}: Tibbiyot raqami {new_id} band — yangi raqam berildi")
+                new_id = next_student_id(taken)
             taken.add(new_id)
             if r['access_id']:
                 id_map[r['access_id']] = new_id
