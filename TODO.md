@@ -5,6 +5,7 @@
 Oxirgi deploy: `6dab297` (2026-11-30 kechqurun), my.spetion.uz ishlayapti. Zaxira: `/var/backups/erp/` (import_centre oldidan).
 
 **Founderdan javob kutilmoqda:**
+- [ ] **Oylik hisob: kelgan/chiqqan sana va chala oy (2026-12-01, Tibbiyot direktori shikoyati, hamma tashkilotda bor).** Sabab: `Student`da kelgan sana yo'q → hisob `BillingSettings.billing_start` dan yoziladi (`billing/services.py` `_ensure_charges`), to'lov eng eski oydan yopiladi → yangi kelganning puli eski oyga tushadi; chala oy yo'q; `left_at` hisobda tekshirilmaydi. Taklif sahifasi: https://claude.ai/artifact/Hus8CBK6ixBjitGY85eYwx (kelgan sana maydoni, dars kunlari bo'yicha chala oy, chiqish, markazda muzlatish, qo'lda tuzatish, mavjud hisoblarni sinov rejimi bilan qayta yozish). 4 savolga javob kutilmoqda.
 - [ ] **«Ish haqiga yozilsin»** — xarajat turlarida sof «Ish haqi» yo'q. Taklif: (a) «Texnik xodimlar oyligi»ni «Xodimlar ish haqi» deb qayta nomlash (filial rahbari, reception ham shunga tushadi) — tavsiya; yoki (b) yangi «Ma'muriyat ish haqi». Javobdan keyin `finance/payroll.salary_category` va kategoriyani moslash.
 - [ ] **Markazdagi ustozsiz 14 guruh** — hammasi ingliz tili (SPEC ENG). Founder ustozlarni aytadi → biriktirish; «royhat speshion markaz»dagi 6 ta «Guruh M/T …» ning darajasi ham noma'lum — nomini to'g'rilash.
 
