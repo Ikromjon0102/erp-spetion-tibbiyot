@@ -44,6 +44,7 @@ Qaror (yangilandi): **bitta tizim, bitta baza, ko'p tashkilot** (multi-tenant). 
 ## Tezlik va yuklanish holati (2026-11-30) — bugun 22:00 dan keyin (hech kim foydalanmayotganda)
 
 - [x] **Loading holati** (forma tugmasi aylanadi va qayta yuborilmaydi, sahifa o'tishida chiziq, to'lov/oylik serverda ham takrordan himoyalangan): dastur sekin javob berganda tugmalar bir necha marta bosilmoqda, login ham sekin (birinchi auth). Har formada yuborilgach tugmani o'chirish + spinner («Yuborilmoqda...»), sahifa o'tishlarida yuqorida progress chizig'i; login tugmasida ham. Ikki marta bosish — ikki marta to'lov/yozuv bo'lmasin (server tomonda ham tekshirish)
+- [ ] **Loading 2 ta bo'lib qolgan (2026-12-01).** Login tugmasida ikkita aylanuvchi belgi: `registration/login.html` o'zi «Kirilmoqda…» + `.spin` qo'yadi, keyin umumiy `ui/_busy.html` (app/base.html orqali) yana `.busy-spin` qo'shadi. Tuzatish: login formasiga `data-nobusy` qo'yish (yoki o'z spinnerini olib tashlab umumiysiga tayanish); `teacher/gallery_add.html`, `gallery_album.html`, `schedule.html` dagi qo'lda «Yuklanmoqda…/Saqlanmoqda…» bilan ham ikki marta ko'rinmasligini tekshirish
 - [x] Sekinlik sababini o'lchash (parol hash 1.43 s → 600k iteratsiya; DB ulanishi qayta ishlatiladi). Qolgan: bosh sahifa 0.9 s / 88 SQL — keyin optimallashtirish.: login (parol hash vaqti), og'ir sahifalar (SQL so'rovlar soni), gunicorn worker soni / server xotirasi
 - [x] Deploy (ustoz «O'quvchilar» bo'limi + import_centre) va `import_centre --commit` (zaxira oldin; ~1100 parol — 22:00 dan keyin)
 
