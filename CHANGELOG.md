@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Login: bitta yuklanish belgisi; Yusufjon hisoblari birlashtirildi (2026-12-01)
+- Login tugmasida ikkita aylanuvchi belgi chiqardi (login sahifasining o'zi va umumiy `_busy.html`). Endi faqat «Kirilmoqda…»; qayta bosishdan himoya va yuqoridagi chiziq saqlandi, «orqaga» qaytilganda tugma tiklanadi.
+- Abduraxmonov Yusufjon: markaz fayli boshqa telefon bilan alohida ustoz ochgan edi — Asosiy maktabdagi hisobga (raqami qoldi) birlashtirildi, Markaz filiali qo'shildi. Boshqa takror ustoz/xodim topilmadi.
+
 ## Hisobot: oylik kutilayotgan tushum (2026-12-01)
 - To'lovlar → Hisobotlar → «Oylik kutilayotgan tushum»: tanlangan oyning haqiqiy hisoblari — har o'quvchida to'liq narx, chegirma/grant (−), chala oy (−) va kutilayotgan summa; jami qatori va chegirma turlari bo'yicha «N ta, kutilayotgan X so'm». Filtr: oy, chegirma (hammasi / chegirma-grant borlar / chegirmasizlar / chala oy / aniq chegirma, masalan «10%» yoki «Grant»), tashkilot, sinf/guruh. Excel va PDF.
 - «Chegirmalar» sahifasida o'quvchilar soni endi shu oyda amal qiladigan va hozir o'qiyotganlar (avval chiqib ketgan va muddati tugaganlar ham sanalardi); son bosilsa — o'sha chegirmadagilar hisoboti.

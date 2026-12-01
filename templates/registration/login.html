@@ -131,7 +131,7 @@
   <section class="card-lg">
     <h2 class="hi">Xush kelibsiz</h2>
     <p class="lead">Hisobingizga kiring</p>
-    <form method="post" id="lgForm" novalidate>{% csrf_token %}
+    <form method="post" id="lgForm" novalidate data-nobusy>{% csrf_token %}
       {% if blocked %}<div class="err" role="alert"><svg class="ic"><use href="#i-alert"/></svg>Juda ko'p xato urinish. 10 daqiqadan keyin qayta urinib ko'ring.</div>
       {% elif form.errors %}<div class="err" role="alert"><svg class="ic"><use href="#i-alert"/></svg>Telefon raqam (login) yoki parol noto'g'ri.</div>{% endif %}
       <div class="fl">
@@ -173,7 +173,15 @@
     var u = document.getElementById('id_username');
     if (!u.value.trim()) { e.preventDefault(); u.focus(); return; }
     if (!pw.value) { e.preventDefault(); pw.focus(); return; }
+    // o'z belgisi bor: umumiy _busy.html bu formaga tegmaydi (data-nobusy) — aks holda ikkita aylanuvchi belgi chiqardi
+    if (f.dataset.sent) { e.preventDefault(); return; }
+    f.dataset.sent = '1';
+    if (window.__busy) window.__busy.start();
     go.classList.add('busy'); go.innerHTML = '<span class="spin"></span> Kirilmoqda…';
+  });
+  var goHtml = go ? go.innerHTML : '';
+  window.addEventListener('pageshow', function(e){            // «orqaga» bilan qaytilganda tugma yana ishlasin
+    if (e.persisted && f) { delete f.dataset.sent; go.classList.remove('busy'); go.innerHTML = goHtml; }
   });
 })();
 </script>

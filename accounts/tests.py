@@ -53,6 +53,13 @@ class ParentViewTests(TestCase):
         self.assertEqual(self.client.get(f'/oquvchi/{self.child.pk}/').status_code, 403)
 
 
+class LoginPageTests(TestCase):
+    def test_single_spinner(self):
+        # Login o'z «Kirilmoqda…» belgisini qo'yadi; umumiy _busy.html (ikkinchi belgi) bu formaga tegmasligi kerak
+        r = self.client.get('/login/')
+        self.assertContains(r, 'id="lgForm" novalidate data-nobusy')
+
+
 class LoginThrottleTests(TestCase):
     def setUp(self):
         from django.core.cache import cache
