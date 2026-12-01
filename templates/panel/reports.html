@@ -5,6 +5,14 @@
 <div class="card"><h2>Hisobot turi</h2>
   <form method="get" class="filters">
     <select name="r" onchange="this.form.submit()">{% for k, t, d in catalog %}<option value="{{ k }}" {% if k == key %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+    {% if key == 'oylik' %}<input type="month" name="oy" value="{% if p.oy %}{{ p.oy }}{% else %}{{ today|date:'Y-m' }}{% endif %}">
+      <select name="chegirma"><option value="">Hammasi</option>
+        <option value="any" {% if p.chegirma == 'any' %}selected{% endif %}>Chegirma / grant borlar</option>
+        <option value="none" {% if p.chegirma == 'none' %}selected{% endif %}>Chegirmasizlar</option>
+        <option value="partial" {% if p.chegirma == 'partial' %}selected{% endif %}>Chala oy (kelgan / muzlatilgan)</option>
+        {% for d in discount_list %}<option value="{{ d.pk }}" {% if p.chegirma == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }} −{{ d.percent|floatformat:"-2" }}%{% if d.organization %} · {{ d.organization.name }}{% endif %}</option>{% endfor %}</select>
+      {% if orgs|length > 1 %}<select name="tashkilot"><option value="">Barcha tashkilotlar</option>{% for o in orgs %}<option value="{{ o.pk }}" {% if p.tashkilot == o.pk|stringformat:"s" %}selected{% endif %}>{{ o.name }}</option>{% endfor %}</select>{% endif %}
+      <select name="sinf"><option value="">Barcha sinf / guruhlar</option>{% for g in groups %}<option value="{{ g.pk }}" {% if p.sinf == g.pk|stringformat:"s" %}selected{% endif %}>{{ g.name }}</option>{% endfor %}</select>{% endif %}
     {% if key == 'qarzdorlar' %}<select name="sinf"><option value="">Barcha sinflar</option>{% for g in groups %}<option value="{{ g.pk }}" {% if p.sinf == g.pk|stringformat:"s" %}selected{% endif %}>{{ g.name }}</option>{% endfor %}</select>{% endif %}
     {% if key == 'tushum' %}<input type="date" name="dan" value="{{ p.dan }}"><input type="date" name="gacha" value="{{ p.gacha }}">{% endif %}
     <button class="btn primary"><svg class="ic"><use href="#p-eye"/></svg>Ko'rsatish</button>

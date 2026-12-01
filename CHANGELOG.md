@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Hisobot: oylik kutilayotgan tushum (2026-12-01)
+- To'lovlar → Hisobotlar → «Oylik kutilayotgan tushum»: tanlangan oyning haqiqiy hisoblari — har o'quvchida to'liq narx, chegirma/grant (−), chala oy (−) va kutilayotgan summa; jami qatori va chegirma turlari bo'yicha «N ta, kutilayotgan X so'm». Filtr: oy, chegirma (hammasi / chegirma-grant borlar / chegirmasizlar / chala oy / aniq chegirma, masalan «10%» yoki «Grant»), tashkilot, sinf/guruh. Excel va PDF.
+- «Chegirmalar» sahifasida o'quvchilar soni endi shu oyda amal qiladigan va hozir o'qiyotganlar (avval chiqib ketgan va muddati tugaganlar ham sanalardi); son bosilsa — o'sha chegirmadagilar hisoboti.
+
 ## Oylik hisob: kelgan sana, chala oy, chiqish va muzlatish (2026-12-01)
 - Muammo: o'quvchi qachon kelganidan qat'i nazar hisob tashkilotning «hisob boshlanadigan oyi»dan yozilardi; to'lov eng eski oyni yopgani uchun yangi kelganning puli eski oyga tushardi; chala oy yo'q edi. Hamma tashkilotda, eng ko'p o'quv markazda.
 - O'quvchi kartasida **«O'qishni boshlagan sana»** (yangi o'quvchida bo'sh qolsa — bugun). Hisob shu oydan; kelgan oy **kalendar kunlari bo'yicha** bo'linadi (1000 so'mga yaxlitlab), panel va ota-ona sahifasida «26/30 kun» ko'rinadi. Sana o'zgartirilsa hisob o'zi qayta yoziladi.

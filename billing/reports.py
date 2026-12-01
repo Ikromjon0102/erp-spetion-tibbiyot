@@ -19,6 +19,8 @@ from .models import BillingSettings, Payment, StudentDiscount
 from .services import summaries, ZERO
 
 REPORTS = [
+    ('oylik', "Oylik kutilayotgan tushum", "Tanlangan oy: har o'quvchining to'liq narxi, chegirma/grant, chala oy va kutilayotgan summa. "
+                                          "Chegirma turi, sinf, tashkilot bo'yicha filtr"),
     ('qarzdorlar', "Qarzdorlar ro'yxati", "Kim qancha qarz va qaysi qismi muddati o'tgan"),
     ('tushum', 'Tushum (kassa)', "Tanlangan davrdagi to'lovlar: sana, usul, qabul qilgan xodim. Bir kunni tanlasangiz — kunlik kassa"),
     ('sinflar', "Sinflar bo'yicha hisob", "Har bir sinf: hisoblangan, to'langan, qarz va yig'ilish foizi"),
@@ -171,7 +173,78 @@ def chegirmalar(today=None, user=None):
     return rep
 
 
+def oylik(month=None, discount=None, group_id=None, org_id=None, today=None, user=None):
+    """Oyning kutilayotgan tushumi - shu oyning haqiqiy hisoblaridan (Charge): to'liq narx - chegirma - chala oy = kutilayotgan.
+    discount: '' hammasi | 'none' chegirmasiz | 'any' chegirmali | 'partial' chala oy | '<id>' shu chegirma."""
+    from .models import Charge, Discount
+    from .services import _assignments, best_discount, ensure_charges, first_of_month, price_after
+    today = today or timezone.localdate()
+    month = first_of_month(month or today)
+    st = Student.objects.exclude(user__username__startswith='sinov_')
+    if user is not None:
+        from org.scope import scope_students
+        st = scope_students(st, user)
+    if org_id:
+        st = st.filter(branch__organization_id=org_id)
+    group = Group.objects.filter(pk=group_id).first() if group_id else None
+    if group:
+        from academics.enrollment import member_q
+        st = st.filter(member_q([group.pk])).distinct()
+    ids = list(st.values_list('pk', flat=True))
+    if month <= first_of_month(today):
+        ensure_charges(ids, today)
+    charges = []
+    for i in range(0, len(ids), 400):
+        charges += list(Charge.objects.filter(student_id__in=ids[i:i + 400], month=month, cancelled=False)
+                        .select_related('student__user', 'student__group', 'group'))
+    assign = _assignments({c.student_id for c in charges})
+    wanted = Discount.objects.filter(pk=discount).first() if discount and str(discount).isdigit() else None
+    title = {'none': 'chegirmasiz', 'any': 'chegirmalilar', 'partial': 'chala oy'}.get(discount) or (wanted.name if wanted else '')
+    rep = _base('oylik', f"{month:%m.%Y}" + (f' · {title}' if title else '') + (f' · {group.name}' if group else ''))
+    rep['headers'] = ["O'quvchi", 'Sinf / guruh', "To'liq narx", 'Chegirma', 'Chegirma (−)', 'Chala oy', 'Chala oy (−)', 'Kutilayotgan']
+    rep['kinds'] = ['text', 'text', 'money', 'text', 'money', 'text', 'money', 'money']
+    rows, by_disc, partial_n = [], defaultdict(lambda: [0, ZERO]), 0
+    for c in charges:
+        if discount == 'none' and c.discount_percent:
+            continue
+        if discount == 'any' and not c.discount_percent:
+            continue
+        if discount == 'partial' and not c.partial:
+            continue
+        a = best_discount(assign[c.student_id], month) if c.discount_percent else None
+        if wanted and (a is None or a.discount_id != wanted.pk):
+            continue
+        after_disc = price_after(c.base_price, c.discount_percent)
+        disc_cut, part_cut = c.base_price - after_disc, (after_disc - c.amount) if c.partial else ZERO
+        pct = f'{Decimal(c.discount_percent).normalize():f}'
+        label = f'{a.discount.name} −{pct}%' if a else (c.discount_label or f'−{pct}%') if c.discount_percent else '—'
+        where = c.group.name if c.group_id else (c.student.group.name if c.student.group_id else (c.student.left_group_name or '—'))
+        rows.append([_fio(c.student), where, c.base_price, label, disc_cut, c.days_label or '—', part_cut, c.amount])
+        key = label if c.discount_percent else 'Chegirmasiz'
+        by_disc[key][0] += 1
+        by_disc[key][1] += c.amount
+        partial_n += bool(c.partial)
+    rows.sort(key=lambda r: (_natural(r[1]), r[0]))
+    rep['rows'], rep['totals'] = rows, _sum_cols(rows, [2, 4, 6, 7])
+    order = sorted(by_disc.items(), key=lambda kv: (kv[0] == 'Chegirmasiz', kv[0]))
+    rep['summary'] = [(f"{k}: {n} ta, kutilayotgan", amt) for k, (n, amt) in order]
+    if rows:
+        rep['summary'].append((f"Chala oy: {partial_n} ta, kamaygan summa", rep['totals'][6]))
+    rep['params'] = {'month': month}
+    return rep
+
+
 def build(key, params, with_phone=False, user=None):
+    if key == 'oylik':
+        from datetime import date
+        raw = (params.get('oy') or '').strip()
+        try:
+            month = date.fromisoformat(f'{raw}-01') if raw else None
+        except ValueError:
+            month = None
+        gid, oid = params.get('sinf'), params.get('tashkilot')
+        return oylik(month, params.get('chegirma') or '', int(gid) if gid and str(gid).isdigit() else None,
+                     int(oid) if oid and str(oid).isdigit() else None, user=user)
     if key == 'qarzdorlar':
         gid = params.get('sinf')
         return qarzdorlar(int(gid) if gid and str(gid).isdigit() else None, with_phone, user=user)

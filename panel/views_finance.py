@@ -203,7 +203,12 @@ def payment_void(request, pk):
 
 @panel_required('payments.view')
 def discounts(request):
-    rows = [{'d': d, 'count': d.assignments.count()} for d in scope_discounts(Discount.objects.all(), request.user).select_related('organization')]
+    # Soni: shu oyda amal qiladigan, hozir o'qiyotgan o'quvchilar (chiqib ketgan / muddati tugagan sanalmaydi)
+    month = first_of_month(timezone.localdate())
+    rows = []
+    for d in scope_discounts(Discount.objects.all(), request.user).select_related('organization').prefetch_related('assignments__student__user'):
+        rows.append({'d': d, 'count': sum(1 for a in d.assignments.all() if a.covers(month) and a.student.user.is_active),
+                     'all': len(d.assignments.all())})
     return render(request, 'panel/discounts.html', {'nav': 'finance', 'rows': rows, 'granted': perms_of(request.user)})
 
 
@@ -314,8 +319,12 @@ def reports_page(request):
             report['totals_display'] = [exports.display(v, k) for v, k in zip(report['totals'], report['kinds'])]
         report['summary_display'] = [(a, exports.money(b)) for a, b in report['summary']]
     from academics.models import Group
+    from org.scope import orgs_for
     return render(request, 'panel/reports.html', {'nav': 'finance', 'catalog': reports.REPORTS, 'key': key, 'report': report,
                                                   'groups': scope_groups(Group.objects.all(), request.user), 'p': request.GET,
+                                                  'orgs': list(orgs_for(request.user)),
+                                                  'discount_list': scope_discounts(Discount.objects.all(), request.user)
+                                                  .select_related('organization').order_by('-percent', 'name'),
                                                   'today': timezone.localdate(), 'query': request.GET.urlencode()})
 
 
