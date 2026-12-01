@@ -299,7 +299,7 @@ def recalc_current_month(today=None, organization=None, group=None):
     return count
 
 
-def rebuild_charges(student, today=None):
+def rebuild_charges(student, today=None, create=True):
     """Kelgan/chiqqan sana yoki muzlatish o'zgarganda o'quvchining hisoblarini moslaydi: oraliqdan tashqaridagi oylar bekor
     (avtomatik sabab bilan), oraliqqa qaytgan oylar tiklanadi, kelgan oy va muzlatilgan oylar kunlarga bo'linadi, yetishmayotgani
     yoziladi. Kunlari o'zgarmagan oyning summasiga tegilmaydi (qo'lda tuzatilgan bo'lsa ham saqlanadi). Qaytaradi: o'zgarishlar soni."""
@@ -332,7 +332,7 @@ def rebuild_charges(student, today=None):
         if fields:
             c.save(update_fields=fields)
             changed += 1
-    return changed + ensure_charges([student.pk], today)
+    return changed + (ensure_charges([student.pk], today) if create else 0)
 
 
 def account(student, today=None):

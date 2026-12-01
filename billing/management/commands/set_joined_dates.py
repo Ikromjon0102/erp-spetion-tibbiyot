@@ -74,7 +74,7 @@ class Command(BaseCommand):
                     if e.joined_on is None or e.joined_on < target:
                         e.joined_on = target
                         e.save(update_fields=['joined_on'])
-                rebuild_charges(s)
+                rebuild_charges(s, create=not s.left_at)   # chiqib ketganga yangi hisob ochilmaydi (bor hisoblar moslanadi)
                 after = _snapshot(s)
                 gone = sorted(m for m in before['months'] if m not in after['months'])
                 split = [f"{c.month:%m.%Y} {c.days_label}" for c in sorted(after['months'].values(), key=lambda c: c.month) if c.partial]

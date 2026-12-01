@@ -196,3 +196,8 @@ class SetJoinedDatesCommandTests(TestCase):
         self.assertEqual((nov_new.days, nov_new.amount), (11, prorate(Decimal(1000000), 11, 30)))
         sep = Charge.objects.get(student=self.old, month=date(2026, 9, 1))
         self.assertEqual((sep.cancelled, sep.cancel_reason), (True, JOIN_REASON))
+
+    def test_left_student_gets_no_new_charges(self):
+        Student.objects.filter(pk=self.old.pk).update(left_at=date(2026, 12, 1))
+        self.run_cmd('--commit')
+        self.assertFalse(Charge.objects.filter(student=self.old).exists())
