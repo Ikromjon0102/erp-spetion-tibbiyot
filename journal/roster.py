@@ -114,11 +114,13 @@ def refresh_month(student, reason):
     """Joriy oy hisobini guruhlarga moslash (hisob boshlangan bo'lsa): asosiy hisob — asosiy guruh narxi; chiqilgan qo'shimcha
     guruh hisobi bekor; qaytgan guruh hisobi tiklanadi; yetishmayotgani yoziladi."""
     from billing.models import BillingSettings, Charge
-    from billing.services import ensure_charges, first_of_month, org_of, price_after, price_for
+    from billing.services import ensure_charges, first_of_month, org_of, price_after, price_for, prorate
     month = first_of_month(timezone.localdate())
     student.refresh_from_db()
     active = {e.group_id for e in student.enrollments.filter(left_on__isnull=True)}
     if student.has_left:
+        # Ustoz ro'yxatini tozalash (xato kiritilgan / guruhda yo'q): joriy oy ham bekor. Haqiqiy «chiqib ketdi» panel orqali —
+        # u yerda chiqqan oy to'liq qoladi (Student.leave -> rebuild_charges).
         student.charges.filter(month__gte=month, cancelled=False).update(cancelled=True, cancel_reason=reason)
         return
     main = student.charges.filter(month=month, group__isnull=True).first()
@@ -127,7 +129,7 @@ def refresh_month(student, reason):
         if main.cancelled and price > 0:
             main.cancelled, main.cancel_reason = False, ''
         if price > 0 and main.base_price != price:
-            main.base_price, main.amount = price, price_after(price, main.discount_percent)
+            main.base_price, main.amount = price, prorate(price_after(price, main.discount_percent), main.days, main.month_days)
         main.save()
     for c in student.charges.filter(month=month, group__isnull=False):
         keep = c.group_id in active
@@ -150,7 +152,7 @@ def add_student(group, last, first, phones, birth_date=None, parent_name=''):
     user = User(username=_unique_username(f'{last}-{first}'), first_name=first, last_name=last, role=User.Role.STUDENT)
     user.set_unusable_password()
     user.save()
-    student = Student.objects.create(user=user, group=group, branch=group.branch, birth_date=birth_date)
+    student = Student.objects.create(user=user, group=group, branch=group.branch, birth_date=birth_date, joined_on=timezone.localdate())
     for i, p in enumerate(phones):
         if p:
             link_parent(student, p, parent_name if i == 0 else '')

@@ -92,6 +92,9 @@ class Student(models.Model):
         'Face ID (qurilmadagi ID)', max_length=32, unique=True, null=True, blank=True,
         help_text='Bo\'sh qoldirsangiz avtomatik beriladi (9001 dan). Qurilmada ID allaqachon kiritilgan bo\'lsa, shuni yozing')
 
+    # Oylik hisob shu sanadan: kelgan oy kalendar kunlari bo'yicha bo'lib hisoblanadi, undan oldingi oylar yozilmaydi.
+    # Bo'sh — cheklov yo'q (hisob tashkilotning «hisob boshlanadigan oyi»dan).
+    joined_on = models.DateField("O'qishni boshlagan sana", null=True, blank=True)
     left_at = models.DateField('Maktabdan chiqqan sana', null=True, blank=True, editable=False)
     left_group_name = models.CharField('Chiqqandagi sinfi', max_length=60, blank=True, editable=False)
 
@@ -135,6 +138,8 @@ class Student(models.Model):
             self.save(update_fields=['left_at', 'left_group_name', 'group'])
             self.user.is_active = False
             self.user.save(update_fields=['is_active'])
+            from billing.services import rebuild_charges
+            rebuild_charges(self)          # chiqqan oy to'liq qoladi, keyingi oylar bekor
 
     def restore(self):
         from academics.models import Group
@@ -144,6 +149,8 @@ class Student(models.Model):
             self.save(update_fields=['left_at', 'left_group_name', 'group'])
             self.user.is_active = True
             self.user.save(update_fields=['is_active'])
+            from billing.services import rebuild_charges
+            rebuild_charges(self)          # chiqqanligi sababli bekor qilingan oylar qaytadi
 
     def __str__(self):
         return str(self.user)

@@ -2,6 +2,14 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Oylik hisob: kelgan sana, chala oy, chiqish va muzlatish (2026-12-01)
+- Muammo: o'quvchi qachon kelganidan qat'i nazar hisob tashkilotning «hisob boshlanadigan oyi»dan yozilardi; to'lov eng eski oyni yopgani uchun yangi kelganning puli eski oyga tushardi; chala oy yo'q edi. Hamma tashkilotda, eng ko'p o'quv markazda.
+- O'quvchi kartasida **«O'qishni boshlagan sana»** (yangi o'quvchida bo'sh qolsa — bugun). Hisob shu oydan; kelgan oy **kalendar kunlari bo'yicha** bo'linadi (1000 so'mga yaxlitlab), panel va ota-ona sahifasida «26/30 kun» ko'rinadi. Sana o'zgartirilsa hisob o'zi qayta yoziladi.
+- **Chiqib ketgan** o'quvchi: chiqqan oy to'liq, keyingi oylar «bekor qilingan» (qaytsa — tiklanadi).
+- **Muzlatish** (faqat o'quv markaz, eng uzog'i 14 kun): o'quvchi kartasida sanalar va sabab; shu kunlar oylik hisobdan chiqadi; jurnalga yoziladi.
+- Qo'shimcha guruhlar (markaz) ham o'z qo'shilgan sanasidan bo'linadi; chegirma qayta hisoblanganda chala oy saqlanadi.
+- `manage.py set_joined_dates --org … --date … [--new-after …] [--report f.csv] [--commit]` — mavjud o'quvchilarga sana qo'yish (standart: sinov, CSV hisobot: bekor bo'ladigan oylar, chala oy, qarz oldin/keyin).
+
 ## O'quvchilar ro'yxatida tartib raqami va topilganlar soni (2026-11-30)
 - Panel «O'quvchilar»: har qatorda tartib raqami (sahifalar bo'yicha davom etadi), jadval ustida «Jami / Topildi: N ta o'quvchi» — sinf tanlanganda yoki qidirilganda o'zi yangilanadi (avval son faqat sarlavhada edi va filtrda yangilanmasdi — sanab chiqishga to'g'ri kelardi).
 - Markaz: SAT guruhlari (7 ta) narxi 499 000 so'm (founder); keyin panelda guruh kartasidan o'zgartirsa bo'ladi. SAT DCHJ — Bexruz Abdullajanov (tasdiqlandi).

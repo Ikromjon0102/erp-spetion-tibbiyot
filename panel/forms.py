@@ -41,6 +41,9 @@ class StudentForm(forms.Form):
     first_name = forms.CharField(label='Ism', max_length=150)
     group = forms.ModelChoiceField(label='Sinf', queryset=Group.objects.all(), required=False, empty_label='— sinfsiz —')
     birth_date = forms.DateField(label="Tug'ilgan sana", required=False, widget=DATE)
+    joined_on = forms.DateField(label="O'qishni boshlagan sana", widget=DATE, required=False,
+                                help_text="Oylik hisob shu kundan: kelgan oy kunlarga bo'lib hisoblanadi, undan oldingi oylar yozilmaydi. "
+                                          "Bo'sh qolsa — bugun")
     access_id = forms.CharField(label='Face ID (qurilmadagi ID)', max_length=32, required=False,
                                 help_text="Bo'sh qoldirsangiz avtomatik beriladi (9001 dan). Qurilmada ID allaqachon bor bo'lsa, shuni yozing")
     # Faqat yangi o'quvchida: ota-onani shu formaning o'zida biriktirish (ixtiyoriy)
@@ -52,7 +55,11 @@ class StudentForm(forms.Form):
         self.instance = instance
         if instance is not None and 'initial' not in kwargs:
             kwargs['initial'] = {'last_name': instance.user.last_name, 'first_name': instance.user.first_name,
-                                 'group': instance.group, 'birth_date': instance.birth_date, 'access_id': instance.access_id}
+                                 'group': instance.group, 'birth_date': instance.birth_date, 'access_id': instance.access_id,
+                                 'joined_on': instance.joined_on}
+        elif 'initial' not in kwargs:
+            from django.utils import timezone
+            kwargs['initial'] = {'joined_on': timezone.localdate()}
         super().__init__(*args, **kwargs)
         if user is not None:
             self.fields['group'].queryset = scope_groups(Group.objects.all(), user)

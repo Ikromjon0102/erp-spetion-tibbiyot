@@ -31,6 +31,7 @@
 <section class="tabpane" id="tab-info"><div class="card"><dl class="kv">
   <dt>Familiya</dt><dd>{{ s.user.last_name }}</dd><dt>Ism</dt><dd>{{ s.user.first_name }}</dd>
   <dt>Sinf</dt><dd>{{ s.group|default:"—" }}{% for e in enrollments %}{% if not e.left_on %}, {{ e.group.name }}{% endif %}{% endfor %}</dd><dt>Tug'ilgan sana</dt><dd>{{ s.birth_date|date:"d.m.Y"|default:"—" }}</dd>
+  <dt>O'qishni boshlagan</dt><dd>{{ s.joined_on|date:"d.m.Y"|default:"— (kiritilmagan)" }}</dd>
   <dt>Face ID</dt><dd class="mono">{{ s.access_id|default:"— (kiritilmagan)" }}</dd>
 </dl></div>
 {% if enrollments or enroll_choices %}
@@ -45,6 +46,19 @@
     <label>Guruh<br><select name="group" required>{% for g in enroll_choices %}<option value="{{ g.pk }}">{{ g.name }}{% if g.monthly_price %} · {{ g.monthly_price|money }}{% endif %}</option>{% endfor %}</select></label>
     <label>Qo'shilgan sana<br><input type="date" name="joined_on"></label>
     <button class="btn primary">Guruhga qo'shish</button></form>{% endif %}
+</div>
+{% endif %}
+{% if freezes or can_freeze %}
+<div class="card" style="margin-top:14px"><h2>Muzlatish <small class="muted">shu kunlar oylik hisobdan chiqariladi · eng uzog'i {{ freeze_max }} kun</small></h2>
+  {% if freezes %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Sanalar</th><th>Kun</th><th>Sabab</th><th></th></tr></thead><tbody>
+  {% for f in freezes %}<tr><td>{{ f.start|date:"d.m.Y" }} – {{ f.end|date:"d.m.Y" }}</td><td>{{ f.length }}</td><td class="muted">{{ f.note|default:"—" }}</td>
+    <td style="text-align:right">{% if can_change %}<form method="post" action="{% url 'panel:freeze_delete' s.pk f.pk %}" data-confirm="Muzlatish bekor qilinsinmi? Shu kunlar yana hisobga qo'shiladi." data-confirm-ok="Bekor qilish">{% csrf_token %}<button class="btn small">Bekor qilish</button></form>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% endif %}
+  {% if can_freeze %}<form method="post" action="{% url 'panel:freeze_add' s.pk %}" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:10px">{% csrf_token %}
+    <label>Qaysi kundan<br><input type="date" name="start" required></label>
+    <label>Qaysi kungacha<br><input type="date" name="end" required></label>
+    <label>Sabab<br><input type="text" name="note" maxlength="200" placeholder="masalan: kasal, safarda"></label>
+    <button class="btn primary">Muzlatish</button></form>{% endif %}
 </div>
 {% endif %}
 <div class="card" style="margin-top:14px"><h2>Yuz rasmi <small class="muted">(Hikvision)</small></h2>
@@ -109,7 +123,7 @@
   {% if bill.rows %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Oy</th><th>Hisoblangan</th><th>To'langan</th><th>Qarz</th><th>Chegirma</th></tr></thead><tbody>
     {% for r in bill.rows %}<tr><td>{{ r.charge.month|date:"F Y" }}{% if r.charge.group %} · {{ r.charge.group.name }}{% endif %}</td><td>{{ r.charge.amount|money }}</td><td>{{ r.paid|money }}</td>
       <td>{% if r.debt %}<span class="badge bad">{{ r.debt|money }}</span>{% if r.overdue %} <small class="muted">muddati o'tgan</small>{% endif %}{% else %}<span class="badge">to'langan</span>{% endif %}</td>
-      <td class="muted">{{ r.charge.discount_label|default:"—" }}</td></tr>{% endfor %}
+      <td class="muted">{% if r.charge.days_label %}{{ r.charge.days_label }}{% if r.charge.discount_label %} · {{ r.charge.discount_label }}{% endif %}{% else %}{{ r.charge.discount_label|default:"—" }}{% endif %}</td></tr>{% endfor %}
   </tbody></table></div>{% else %}<div class="empty">Hisob hali yozilmagan (oylik narx belgilanganmi?)</div>{% endif %}
 </div>
 <div class="card"><h2>To'lovlar tarixi</h2>

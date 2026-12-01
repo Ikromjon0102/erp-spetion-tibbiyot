@@ -186,6 +186,11 @@ def student_detail(request, pk):
     # qo'shimcha guruhlar (o'quv markaz: bir o'quvchi bir nechta kursda)
     from academics.models import Enrollment
     ctx['enrollments'] = list(Enrollment.objects.filter(student=student).select_related('group').order_by('left_on', 'group__name'))
+    from billing.models import Freeze
+    from org.models import Organization
+    ctx['freezes'] = list(student.freezes.all())
+    ctx['can_freeze'] = ctx['can_change'] and bool(student.branch_id) and student.branch.organization.kind == Organization.Kind.CENTER
+    ctx['freeze_max'] = Freeze.MAX_DAYS
     if ctx['can_change'] and student.branch_id:
         taken = {e.group_id for e in ctx['enrollments'] if e.left_on is None} | {student.group_id}
         ctx['enroll_choices'] = [g for g in Group.objects.filter(branch_id=student.branch_id).order_by('name') if g.pk not in taken]
@@ -230,6 +235,59 @@ def enrollment_leave(request, pk, eid):
     return redirect('panel:student', pk=pk)
 
 
+@require_POST
+@panel_required('students.change')
+def freeze_add(request, pk):
+    """O'qishni muzlatish (faqat o'quv markaz): shu kunlar oylik hisobdan chiqariladi, eng uzog'i 14 kun."""
+    from django.utils.dateparse import parse_date
+    from billing.models import Freeze
+    from billing.services import rebuild_charges
+    from org.models import Organization
+    student = get_object_or_404(scope_students(Student.objects.select_related('user', 'branch__organization'), request.user), pk=pk)
+    if not student.branch_id or student.branch.organization.kind != Organization.Kind.CENTER:
+        messages.error(request, "Muzlatish faqat o'quv markazda")
+        return redirect('panel:student', pk=pk)
+    try:
+        start, end = parse_date(request.POST.get('start') or ''), parse_date(request.POST.get('end') or '')
+    except ValueError:
+        start = end = None
+    error = ''
+    if not start or not end:
+        error = "Boshlanish va tugash sanasini kiriting"
+    elif end < start:
+        error = "Tugash sanasi boshlanishidan oldin bo'lishi mumkin emas"
+    elif (end - start).days + 1 > Freeze.MAX_DAYS:
+        error = f"Muzlatish eng uzog'i {Freeze.MAX_DAYS} kun"
+    elif student.freezes.filter(start__lte=end, end__gte=start).exists():
+        error = "Bu kunlar boshqa muzlatish bilan ustma-ust tushyapti"
+    if error:
+        messages.error(request, error)
+        return redirect('panel:student', pk=pk)
+    with transaction.atomic():
+        f = Freeze.objects.create(student=student, start=start, end=end, note=(request.POST.get('note') or '').strip()[:200],
+                                  created_by=request.user)
+        rebuild_charges(student)
+    audit.log(request, "O'qishni muzlatdi", student, label=f'{student.user.get_full_name()}: {start:%d.%m.%Y}–{end:%d.%m.%Y} ({f.length} kun)',
+              details={'sabab': f.note} if f.note else None, target_type='student')
+    messages.success(request, f"Muzlatildi: {f.length} kun. Shu kunlar oylik hisobdan chiqarildi.")
+    return redirect('panel:student', pk=pk)
+
+
+@require_POST
+@panel_required('students.change')
+def freeze_delete(request, pk, fid):
+    from billing.services import rebuild_charges
+    student = get_object_or_404(scope_students(Student.objects.select_related('user'), request.user), pk=pk)
+    f = get_object_or_404(student.freezes, pk=fid)
+    label = f'{student.user.get_full_name()}: {f.start:%d.%m.%Y}–{f.end:%d.%m.%Y}'
+    with transaction.atomic():
+        f.delete()
+        rebuild_charges(student)
+    audit.log(request, "Muzlatishni bekor qildi", student, label=label, target_type='student')
+    messages.success(request, "Muzlatish bekor qilindi, hisob qayta yozildi.")
+    return redirect('panel:student', pk=pk)
+
+
 def parse_date_or_today(raw):
     from django.utils.dateparse import parse_date
     try:
@@ -238,12 +296,14 @@ def parse_date_or_today(raw):
         return timezone.localdate()
 
 
-_STUDENT_LABELS = {'last_name': 'Familiya', 'first_name': 'Ism', 'group': 'Sinf', 'birth_date': "Tug'ilgan sana", 'access_id': 'Face ID'}
+_STUDENT_LABELS = {'last_name': 'Familiya', 'first_name': 'Ism', 'group': 'Sinf', 'birth_date': "Tug'ilgan sana", 'access_id': 'Face ID',
+                   'joined_on': "O'qishni boshlagan sana"}
 
 
 def _student_state(student):
     return {'last_name': student.user.last_name, 'first_name': student.user.first_name,
-            'group': student.group.name if student.group else '', 'birth_date': student.birth_date, 'access_id': student.access_id}
+            'group': student.group.name if student.group else '', 'birth_date': student.birth_date, 'access_id': student.access_id,
+            'joined_on': student.joined_on}
 
 
 def _attach_parent(request, student, name, phone):
@@ -274,7 +334,7 @@ def student_add(request):
             user.set_unusable_password()
             user.save()
             student = Student.objects.create(user=user, group=d['group'], birth_date=d['birth_date'], access_id=d['access_id'],
-                                             branch=pick_branch(request.user, d['group']))
+                                             joined_on=d['joined_on'] or timezone.localdate(), branch=pick_branch(request.user, d['group']))
         audit.log(request, "O'quvchi qo'shdi", student, label=user.get_full_name(), target_type='student')
         if d.get('parent_phone'):
             parent, created = _attach_parent(request, student, d['parent_name'].strip(), d['parent_phone'])
@@ -299,8 +359,14 @@ def student_edit(request, pk):
         with transaction.atomic():
             student.user.first_name, student.user.last_name = d['first_name'], d['last_name']
             student.user.save()
+            joined_changed = d.get('joined_on') and d['joined_on'] != student.joined_on
             student.group, student.birth_date, student.access_id = d['group'], d['birth_date'], d['access_id']
+            if d.get('joined_on'):
+                student.joined_on = d['joined_on']
             student.save()
+            if joined_changed:
+                from billing.services import rebuild_charges
+                rebuild_charges(student)          # kelgan oy qayta bo'linadi, oldingi oylar bekor / qaytadi
         after = _student_state(student)
         diff = audit.changes(before, after, _STUDENT_LABELS)
         if diff:

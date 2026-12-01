@@ -115,3 +115,12 @@ Markaz va bog'cha jarayonlari maktabnikiga deyarli bir xil: oylik to'lov, qarzdo
 - Yuz rasmi terminalga **bir martalik, 5 daqiqalik HTTPS manzil** (faceURL) bilan beriladi; bolalar rasmlari ochiq papkada turmaydi.
 - Terminallarga IP emas, `isup.spetion.uz` nomi yoziladi — server ko'chganda 20 terminalni qayta sozlash shart bo'lmaydi.
 - eduschool yozgan odamlar terminalda qoladi: sync faqat o'zi yozganlarni o'chiradi; raqam boshqa odamda bo'lsa — avtomatik yozilmaydi.
+
+## 15. Oylik hisob: kelgan sana, chala oy, chiqish, muzlatish (2026-12-01, founder tasdiqladi)
+Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, to'lov eng eski oyni yopgani uchun «eski oyga to'lov chiqardi»; noyabr o'rtasida kelganlar kunlik to'lagan, tizim to'liq oy yozgan. Taklif sahifasi: https://claude.ai/artifact/Hus8CBK6ixBjitGY85eYwx
+- **Kelgan sana** (`Student.joined_on`): hisob shu oydan; oldingi oylar yozilmaydi (bor bo'lsa — «bekor qilingan», o'chirilmaydi).
+- **Chala oy — kalendar kunlari bo'yicha** (founder): narx × (oydagi kunlar − kelmagan kunlar) ÷ oydagi kunlar; 1000 so'mga yaxlitlanadi (bizning tanlov — naqd hisob qulay). Misol: 2 000 000, 5-noyabrdan → 26/30 → 1 733 000. Dars kunlari bo'yicha variant rad etildi (founder: kalendar kun oddiyroq).
+- **Chiqib ketish — chiqqan oy to'liq** (founder), keyingi oylar yozilmaydi. Istisno: ustoz «O'quvchilar» bo'limida ro'yxatdan chiqarish (xato kiritilgan) — joriy oy ham bekor.
+- **Muzlatish — faqat o'quv markaz, eng uzog'i 14 kun** (founder): shu kunlar hisobdan chiqadi; ustma-ust muzlatish taqiqlangan.
+- **Mavjud o'quvchilar:** Tibbiyot — 01.11.2026, qolgan tashkilotlar — 01.12.2026; shundan keyin kelganlar — o'z sanasi (`set_joined_dates`, avval sinov hisoboti direktorlarga).
+- Qo'lda bekor qilingan yoki qo'lda o'zgartirilgan to'liq oylarga qayta hisoblash tegmaydi.

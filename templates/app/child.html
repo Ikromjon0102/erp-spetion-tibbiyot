@@ -412,7 +412,7 @@
       <div class="top"><span>{{ r.charge.month|date:"F Y" }}{% if r.charge.group %} · {{ r.charge.group.name }}{% endif %}</span>
         {% if r.status == 'paid' %}<span class="st ok">To'langan</span>{% elif r.status == 'partial' %}<span class="st late">Qisman</span>{% else %}<span class="st bad">To'lanmagan</span>{% endif %}</div>
       <div class="sub"><span>To'langan: {{ r.paid|money }}</span><span>Hisoblangan: {{ r.charge.amount|money }}</span></div>
-      {% if r.charge.discount_label %}<div class="disc">{{ r.charge.discount_label }} · asosiy narx {{ r.charge.base_price|money }}</div>{% endif %}
+      {% if r.charge.discount_label or r.charge.days_label %}<div class="disc">{% if r.charge.days_label %}{{ r.charge.days_label }}{% if r.charge.discount_label %} · {% endif %}{% endif %}{{ r.charge.discount_label }} · asosiy narx {{ r.charge.base_price|money }}</div>{% endif %}
       <div class="pbar {% if r.status == 'partial' %}part{% endif %}"><i style="width:{{ r.pct }}%"></i></div>
       {% if r.debt %}<div class="sub" style="margin-top:6px"><span>{% if r.overdue %}<b style="color:var(--bad)">Muddati o'tgan ({{ r.due|date:"d.m" }})</b>{% else %}To'lov muddati: {{ r.due|date:"d.m" }}{% endif %}</span><span>Qoldi: <b>{{ r.debt|money }}</b></span></div>{% endif %}
     </div>

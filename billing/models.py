@@ -112,6 +112,9 @@ class Charge(models.Model):
     discount_percent = models.DecimalField('Chegirma (%)', max_digits=5, decimal_places=2, default=0)
     discount_label = models.CharField('Chegirma izohi', max_length=200, blank=True)
     amount = models.DecimalField("To'lanadigan summa", max_digits=12, decimal_places=0)
+    # Chala oy (kelgan oy yoki muzlatish): hisoblangan kunlar / oydagi kunlar. Bo'sh — to'liq oy.
+    days = models.PositiveSmallIntegerField('Hisoblangan kunlar', null=True, blank=True)
+    month_days = models.PositiveSmallIntegerField('Oydagi kunlar', null=True, blank=True)
     cancelled = models.BooleanField('Bekor qilingan', default=False)
     cancel_reason = models.CharField(max_length=200, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -125,8 +128,41 @@ class Charge(models.Model):
         verbose_name = 'Oylik hisob'
         verbose_name_plural = 'Oylik hisoblar'
 
+    @property
+    def partial(self):
+        return self.days is not None and self.month_days is not None and self.days < self.month_days
+
+    @property
+    def days_label(self):
+        """«26/30 kun» — chala oy bo'lsa (ota-ona va panelda ko'rinadi)."""
+        return f'{self.days}/{self.month_days} kun' if self.partial else ''
+
     def __str__(self):
         return f'{self.student} {self.month:%Y-%m}: {self.amount}'
+
+
+class Freeze(models.Model):
+    """O'qishni muzlatish (o'quv markaz): shu kunlar oylik hisobdan chiqariladi (kalendar kun bo'yicha). Eng uzog'i 14 kun."""
+    MAX_DAYS = 14
+
+    student = models.ForeignKey('accounts.Student', on_delete=models.CASCADE, related_name='freezes')
+    start = models.DateField('Qaysi kundan')
+    end = models.DateField('Qaysi kungacha (shu kun ham)')
+    note = models.CharField('Sabab', max_length=200, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-start']
+        verbose_name = 'Muzlatish'
+        verbose_name_plural = 'Muzlatishlar'
+
+    @property
+    def length(self):
+        return (self.end - self.start).days + 1
+
+    def __str__(self):
+        return f'{self.student} {self.start:%d.%m}–{self.end:%d.%m}'
 
 
 class Payment(models.Model):

@@ -5,7 +5,11 @@ Qoidalar:
 - Chegirma standart holatda yo'q; o'quvchiga qo'lda biriktiriladi. Bir necha bo'lsa, eng kattasi qo'llanadi.
 - To'lovlar eng eski oydan boshlab taqsimlanadi (qisman to'lov mumkin). Ortiqcha summa (avans) keyingi oylar hisobiga o'tadi.
 - Muddati o'tgan qarz: to'lov muddati (oyning X-kuni) o'tgan, lekin to'lanmagan summa. Jarima yo'q.
+- Kelgan sana (founder qarori 2026-12-01): hisob o'quvchi kelgan oydan yoziladi; kelgan oy kalendar kunlari bo'yicha bo'linadi
+  (narx x qolgan kunlar / oydagi kunlar, 1000 so'mga yaxlitlanadi). Chiqqan oy to'liq, keyingi oylar yozilmaydi.
+  Muzlatilgan kunlar (o'quv markaz, eng uzog'i 14 kun) ham hisobdan chiqadi.
 """
+import calendar
 import hashlib
 import sys
 from collections import defaultdict
@@ -18,14 +22,56 @@ from django.utils import timezone
 
 from accounts.models import Student
 
-from .models import BillingSettings, Charge, Payment, StudentDiscount
+from .models import BillingSettings, Charge, Freeze, Payment, StudentDiscount
 
 ZERO = Decimal(0)
 CHUNK = 400   # SQLite parametrlar cheklovidan qochish uchun
+ROUND_TO = Decimal(1000)                            # chala oy summasi shu songa yaxlitlanadi
+JOIN_REASON = "O'qish boshlanishidan oldingi oy"
+LEFT_REASON = "Chiqib ketgandan keyingi oy"
+AUTO_REASONS = (JOIN_REASON, LEFT_REASON)         # shu sabab bilan bekor qilingan oylar sana o'zgarsa o'zi tiklanadi
 
 
 def first_of_month(d):
     return d.replace(day=1)
+
+
+def month_end(m):
+    return m.replace(day=calendar.monthrange(m.year, m.month)[1])
+
+
+def billable_days(month, joined=None, freezes=()):
+    """(hisoblanadigan kunlar, oydagi kunlar): kelgan kundan oy oxirigacha, muzlatilgan kunlar chiqarib tashlanadi."""
+    total = calendar.monthrange(month.year, month.month)[1]
+    start, end = month, month_end(month)
+    if joined and joined > start:
+        if joined > end:
+            return 0, total
+        start = joined
+    days = (end - start).days + 1
+    for f in freezes:
+        a, b = max(f.start, start), min(f.end, end)
+        if a <= b:
+            days -= (b - a).days + 1
+    return max(days, 0), total
+
+
+def day_fields(days, total):
+    """Charge.days / month_days: to'liq oyda ikkalasi bo'sh."""
+    return (None, None) if days >= total else (days, total)
+
+
+def prorate(amount, days, total):
+    """Chala oy summasi: summa x kunlar / oydagi kunlar, 1000 so'mga yaxlitlab. To'liq oy (yoki kunlar yo'q) - o'zgarmaydi."""
+    if days is None or total is None or days >= total:
+        return Decimal(amount)
+    value = Decimal(amount) * days / total
+    return (value / ROUND_TO).quantize(Decimal(1), ROUND_HALF_UP) * ROUND_TO
+
+
+def in_period(month, joined=None, left=None):
+    """Shu oy uchun hisob yozilishi kerakmi: kelgan oydan chiqqan oygacha (ikkalasi ham kiradi)."""
+    return not ((joined and month < first_of_month(joined)) or (left and month > first_of_month(left)))
 
 
 def academic_year_start(d):
@@ -109,6 +155,14 @@ def _chunks(items, size=CHUNK):
         yield items[i:i + size]
 
 
+def _freezes(student_ids):
+    result = defaultdict(list)
+    for chunk in _chunks(student_ids):
+        for f in Freeze.objects.filter(student_id__in=chunk):
+            result[f.student_id].append(f)
+    return result
+
+
 def _assignments(student_ids):
     result = defaultdict(list)
     for chunk in _chunks(student_ids):
@@ -148,23 +202,27 @@ def _ensure_charges(ids, today=None):
     existing = set()
     for chunk in _chunks(ids):
         existing |= set(Charge.objects.filter(student_id__in=chunk, month__in=all_months, group__isnull=True).values_list('student_id', 'month'))
-    missing = []     # (o'quvchi, oy, narx, qo'shimcha guruh|None)
+    missing = []     # (o'quvchi, oy, narx, qo'shimcha guruh|None, kelgan sana)
     for s in students:
         cfg = cfgs[org_of(s).pk]
         price = price_for(s, cfg)
         if price <= 0:
             continue
-        missing += [(s, m, price, None) for m in months_by_org[org_of(s).pk] if (s.pk, m) not in existing]
+        missing += [(s, m, price, None, s.joined_on) for m in months_by_org[org_of(s).pk]
+                    if (s.pk, m) not in existing and in_period(m, s.joined_on, s.left_at)]
     missing += _missing_extra(students, cfgs, months_by_org, all_months)
     if not missing:
         return 0
-    assignments = _assignments({s.pk for s, _, _, _ in missing})
+    assignments = _assignments({row[0].pk for row in missing})
+    freezes = _freezes({row[0].pk for row in missing})
     created = []
-    for s, m, price, group in missing:
+    for s, m, price, group, joined in missing:
         a = best_discount(assignments[s.pk], m)
         pct = a.discount.percent if a else ZERO
+        days, total = day_fields(*billable_days(m, joined, freezes[s.pk]))
         created.append(Charge(student_id=s.pk, month=m, base_price=price, discount_percent=pct, group=group,
-                              discount_label=_label(a), amount=price_after(price, pct)))
+                              discount_label=_label(a), amount=prorate(price_after(price, pct), days, total),
+                              days=days, month_days=total))
     Charge.objects.bulk_create(created, ignore_conflicts=True)
     return len(created)
 
@@ -190,12 +248,11 @@ def _missing_extra(students, cfgs, months_by_org, all_months):
         price = e.group.monthly_price or cfgs[org_id].monthly_price
         if not price or price <= 0:
             continue
-        start = first_of_month(e.joined_on) if e.joined_on else None
-        end = first_of_month(e.left_on) if e.left_on else None
+        joined = e.joined_on or s.joined_on
         for m in months_by_org[org_id]:
-            if (start and m < start) or (end and m > end) or (s.pk, m, e.group_id) in existing:
+            if (s.pk, m, e.group_id) in existing or not in_period(m, joined, e.left_on) or not in_period(m, None, s.left_at):
                 continue
-            out.append((s, m, price, e.group))
+            out.append((s, m, price, e.group, joined))
     return out
 
 
@@ -209,7 +266,7 @@ def recalc_charges(student, from_month=None):
     for charge in qs:
         a = best_discount(assignments, charge.month)
         pct = a.discount.percent if a else ZERO
-        amount = price_after(charge.base_price, pct)
+        amount = prorate(price_after(charge.base_price, pct), charge.days, charge.month_days)
         if (charge.discount_percent, charge.amount, charge.discount_label) != (pct, amount, _label(a)):
             charge.discount_percent, charge.amount, charge.discount_label = pct, amount, _label(a)
             charge.save(update_fields=['discount_percent', 'amount', 'discount_label'])
@@ -234,12 +291,48 @@ def recalc_current_month(today=None, organization=None, group=None):
         price = price_for(charge.student, cfg)
         if price <= 0:
             continue
-        amount = price_after(price, charge.discount_percent)
+        amount = prorate(price_after(price, charge.discount_percent), charge.days, charge.month_days)
         if (charge.base_price, charge.amount) != (price, amount):
             charge.base_price, charge.amount = price, amount
             charge.save(update_fields=['base_price', 'amount'])
             count += 1
     return count
+
+
+def rebuild_charges(student, today=None):
+    """Kelgan/chiqqan sana yoki muzlatish o'zgarganda o'quvchining hisoblarini moslaydi: oraliqdan tashqaridagi oylar bekor
+    (avtomatik sabab bilan), oraliqqa qaytgan oylar tiklanadi, kelgan oy va muzlatilgan oylar kunlarga bo'linadi, yetishmayotgani
+    yoziladi. Kunlari o'zgarmagan oyning summasiga tegilmaydi (qo'lda tuzatilgan bo'lsa ham saqlanadi). Qaytaradi: o'zgarishlar soni."""
+    from academics.models import Enrollment
+    student.refresh_from_db(fields=['joined_on', 'left_at'])
+    freezes = list(student.freezes.all())
+    enrolls = {e.group_id: e for e in Enrollment.objects.filter(student=student)}
+    changed = 0
+    for c in student.charges.all():
+        e = enrolls.get(c.group_id) if c.group_id else None
+        joined = (e.joined_on if e and e.joined_on else None) or student.joined_on
+        reason = JOIN_REASON if not in_period(c.month, joined) else LEFT_REASON if not in_period(c.month, None, student.left_at) else ''
+        if reason:
+            if not c.cancelled:
+                c.cancelled, c.cancel_reason = True, reason
+                c.save(update_fields=['cancelled', 'cancel_reason'])
+                changed += 1
+            continue
+        fields = []
+        if c.cancelled:
+            if c.cancel_reason not in AUTO_REASONS:          # qo'lda yoki guruhdan chiqqani uchun bekor qilingan - tegilmaydi
+                continue
+            c.cancelled, c.cancel_reason = False, ''
+            fields += ['cancelled', 'cancel_reason']
+        days, total = day_fields(*billable_days(c.month, joined, freezes))
+        if (c.days, c.month_days) != (days, total):
+            full = price_after(c.base_price, c.discount_percent)
+            c.days, c.month_days, c.amount = days, total, prorate(full, days, total)
+            fields += ['days', 'month_days', 'amount']
+        if fields:
+            c.save(update_fields=fields)
+            changed += 1
+    return changed + ensure_charges([student.pk], today)
 
 
 def account(student, today=None):
