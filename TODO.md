@@ -21,7 +21,7 @@ Qoida (founder roziligi 2026-12-01, `accounts/face_ids.tibbiyot_id`): o'quvchi 9
 - [ ] `set_joined_dates --org 1 --date 2026-11-01` sinov → `--commit`
 - [ ] Tekshirish: terminal so'rovi yo'naltirilishi, ota-ona kirishi, dekabr «kutilayotgan tushum»
 
-- [ ] **Markaz yig'ilishi uchun sinov hisobi (2026-12-02) — yig'ilishdan keyin O'CHIRISH.** Login `sinov_markaz` (is_demo), Markaz filiali, «Namuna guruh (sinov)», 4 ta `sinov_m*` o'quvchi. O'chirish: scratchpad `demo_centre.py` ni `DEMO_REMOVE=1` bilan (guruhga yig'ilishda qo'shilgan o'quvchilar ham o'chadi, ro'yxati chiqadi).
+- [x] (o'chirildi 2026-12-02: hisob, guruh, 4 o'quvchi; yig'ilishda yangi o'quvchi qo'shilmagan) **Markaz yig'ilishi uchun sinov hisobi.** Login `sinov_markaz` (is_demo), Markaz filiali, «Namuna guruh (sinov)», 4 ta `sinov_m*` o'quvchi. O'chirish: scratchpad `demo_centre.py` ni `DEMO_REMOVE=1` bilan (guruhga yig'ilishda qo'shilgan o'quvchilar ham o'chadi, ro'yxati chiqadi).
 
 ## Panel: direktor nazorati (2026-12-02 so'rov)
 
