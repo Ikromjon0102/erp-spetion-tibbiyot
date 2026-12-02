@@ -94,6 +94,10 @@ def teachers(request):
         if len(digits) >= 4:
             cond |= Q(phone_digits__contains=digits)
         qs = qs.filter(cond).distinct()
+    rasm = request.GET.get('rasm', '')
+    if rasm:                                        # yuz rasmi / terminal holati (access/face_status.py)
+        from access.face_status import filter_users
+        qs = filter_users(qs, rasm)
     page = Paginator(qs, PAGE_SIZE).get_page(request.GET.get('page'))
     rows = []
     for u in page:
@@ -101,7 +105,9 @@ def teachers(request):
         rows.append({'u': u, 'subjects': sorted({t.subject.name for t in ts}), 'groups': sorted({t.group.name for t in ts})})
     params = request.GET.copy()
     params.pop('page', None)
+    from access.face_status import RASM_OPTIONS
     return render(request, 'panel/teachers.html', {'nav': 'teachers', 'page': page, 'rows': rows, 'q': q, 'total': teachers_qs(request.user).count(),
+                                                   'rasm': rasm, 'rasm_options': RASM_OPTIONS,
                                                    'granted': perms_of(request.user), 'qs': params.urlencode()})
 
 

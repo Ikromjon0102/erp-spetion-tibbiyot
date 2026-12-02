@@ -71,7 +71,17 @@ def _filtered(request, granted):
     elif holat == 'qarz' and 'payments.view' in granted:
         from .views_finance import debtor_ids
         qs = qs.filter(pk__in=debtor_ids(request.user))
+    rasm = request.GET.get('rasm', '')
+    if rasm:                                        # yuz rasmi / terminal holati (access/face_status.py)
+        from access.face_status import filter_users
+        from accounts.models import User
+        qs = qs.filter(user__in=filter_users(User.objects.filter(student__in=qs), rasm))
     return qs
+
+
+def _rasm_options():
+    from access.face_status import RASM_OPTIONS
+    return RASM_OPTIONS
 
 
 def _presence_state(p, today, wait_label, org=None):
@@ -128,6 +138,7 @@ def students(request):
     return render(request, 'panel/students.html', {
         'nav': 'students', 'page': page, 'rows': rows, 'groups': scope_groups(Group.objects.all(), request.user), 'q': request.GET.get('q', ''),
         'sinf': request.GET.get('sinf', ''), 'holat': request.GET.get('holat', ''), 'qs': params.urlencode(),
+        'rasm': request.GET.get('rasm', ''), 'rasm_options': _rasm_options(),
         'show_phone': 'sensitive.phones' in granted, 'can_change': 'students.change' in granted, 'show_state': presence is not None, 'show_debt': debts is not None,
     })
 

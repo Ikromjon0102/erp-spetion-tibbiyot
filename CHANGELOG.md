@@ -2,6 +2,12 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Yuz rasmi va terminal holati filtri (2026-12-02)
+- Qurilmalar → **«Yuz rasmlari»** sahifasi (`/panel/qurilmalar/rasmlar/`, ruxsat: «Qurilmalar holatini ko'rish»): o'quvchilar, ustozlar va xodimlar (terminaldagi barcha toifa) holati sonlari bilan — Rasmi yo'q, Face ID yo'q, Yuklashda xato (terminal rad etgan, xato matni bilan), Terminalga yuklanmagan (qaysi terminalga yetmagani), Filialda terminal yo'q, Terminallarda bor; «Muammolilar (hammasi)». Filtr: kim, filial, qidiruv. **Excel** — suratga olish ro'yxati (avvalgi qo'lda tuziladigan `Rasmsizlar_*.xlsx` o'rniga).
+- Qurilmalar sahifasidagi «N ta yuborilishi kerak», «N xato», «So'nggi xatolar» va rasm statistikasi shu ro'yxatga olib boradi.
+- O'quvchilar va ustozlar ro'yxatida «Rasm holati» filtri (CSV yuklab olish ham shu filtr bilan).
+- «Yuklanmagan» rasm xeshi bo'yicha aniqlanadi (yangi rasm yuklansa — qayta yuborilishi kerak); xesh rasm fayli nomi bo'yicha keshda (`access/face_status.py`), fayl bir marta o'qiladi.
+
 ## Davomat nazorati sahifasi (2026-12-02)
 - Bosh sahifadagi «Davomat olinmagan» kartasi va bugungi darslar ro'yxati endi **«Davomat nazorati»** sahifasiga olib boradi (ruxsat: «Kunlik nazorat»).
 - Ustozlar bo'yicha: kim nechta darsda davomat olmagan, necha foiz darsda olgan, jami darslari; eng ko'p olmaganlar tepada; ustoz bosilsa — darslar (sana, hafta kuni, vaqt, sinf/guruh, fan, filial).

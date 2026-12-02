@@ -34,7 +34,7 @@ Qoida (founder roziligi 2026-12-01, `accounts/face_ids.tibbiyot_id`): o'quvchi 9
   - filtr: bugun / kecha / hafta / oy yoki sanalar oralig'i, filial, ustoz; faqat tugagan darslar (yoki «boshlangan» ham)
   - kechikib olingan davomat (dars tugagandan keyin belgilangan) alohida belgi bilan — keyin
   - Excel'ga yuklab olish; sinov (demo) ustozlar hisobga olinmaydi (hozirgidek)
-- [ ] **Yuz rasmi va terminal holati bo'yicha filtr.** O'quvchilar, ustozlar, xodimlar ro'yxatida:
+- [x] (2026-12-02: «Yuz rasmlari» sahifasi + o'quvchi/ustoz ro'yxatida filtr; xodimlar shu sahifada, chunki «Xodimlar» ro'yxati faqat panel xodimlari) **Yuz rasmi va terminal holati bo'yicha filtr.** O'quvchilar, ustozlar, xodimlar ro'yxatida:
   - «Rasmi yo'q» — yuz surati yuklanmagan
   - «Terminalga yuklanmagan» — rasmi bor, lekin filial terminallarining birortasiga yetmagan (FaceSync yo'q yoki eski)
   - «Yuklashda xato» — terminal rad etgan (FaceSync ok=False, xato matni bilan: sifatsiz rasm, yuz topilmadi…)

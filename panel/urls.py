@@ -2,7 +2,7 @@ from django.urls import path
 
 from ops import views as ops_views
 
-from . import views_attendance_control, branch_assign, salary, views_staff_attendance, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox
+from . import views_attendance_control, views_faces, branch_assign, salary, views_staff_attendance, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox
 
 app_name = 'panel'
 urlpatterns = [
@@ -50,6 +50,7 @@ urlpatterns = [
 
     path('xodimlar-davomati/', views_staff_attendance.staff_attendance, name='staff_attendance'),
     path('qurilmalar/', views_devices.devices, name='devices'),
+    path('qurilmalar/rasmlar/', views_faces.face_status, name='face_status'),
     path('qurilmalar/chiqish-vaqti/', views_devices.access_settings, name='access_settings'),
     path('qurilmalar/yangi/', views_devices.device_edit, name='device_add'),
     path('qurilmalar/<int:pk>/', views_devices.device_edit, name='device_edit'),

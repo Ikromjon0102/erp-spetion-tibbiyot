@@ -4,9 +4,9 @@
 {% block actions %}{% if manage %}<a data-modal class="btn" href="{% url 'panel:device_add' %}"><svg class="ic"><use href="#p-plus"/></svg>Qurilma qo'shish</a>{% endif %}{% endblock %}
 {% block content %}
 <div class="grid g4" style="margin-bottom:18px">
-  <div class="stat"><span class="ico"><svg class="ic"><use href="#p-students"/></svg></span><div class="k">O'quvchilar rasmi</div><div class="v">{{ stats.students_photo }}<small class="muted"> / {{ stats.students }}</small></div><div class="s">rasmi yuklangan</div></div>
-  <div class="stat"><span class="ico"><svg class="ic"><use href="#p-image"/></svg></span><div class="k">Ustozlar rasmi</div><div class="v">{{ stats.teachers_photo }}<small class="muted"> / {{ stats.teachers }}</small></div><div class="s">rasmi yuklangan</div></div>
-  <div class="stat good"><span class="ico"><svg class="ic"><use href="#p-check"/></svg></span><div class="k">Qurilmaga tayyor</div><div class="v">{{ stats.ready }}</div><div class="s">rasm va Face ID bor</div></div>
+  <a class="stat" href="{% url 'panel:face_status' %}?kim=oquvchi&holat=yoq"><span class="ico"><svg class="ic"><use href="#p-students"/></svg></span><div class="k">O'quvchilar rasmi</div><div class="v">{{ stats.students_photo }}<small class="muted"> / {{ stats.students }}</small></div><div class="s">rasmi yuklangan · rasmsizlar ro'yxati →</div></a>
+  <a class="stat" href="{% url 'panel:face_status' %}?kim=ustoz&holat=yoq"><span class="ico"><svg class="ic"><use href="#p-image"/></svg></span><div class="k">Ustozlar rasmi</div><div class="v">{{ stats.teachers_photo }}<small class="muted"> / {{ stats.teachers }}</small></div><div class="s">rasmi yuklangan · rasmsizlar ro'yxati →</div></a>
+  <a class="stat good" href="{% url 'panel:face_status' %}?muammo=1"><span class="ico"><svg class="ic"><use href="#p-check"/></svg></span><div class="k">Qurilmaga tayyor</div><div class="v">{{ stats.ready }}</div><div class="s">rasm va Face ID bor · yuz rasmlari holati →</div></a>
 </div>
 {% if new_code %}<div class="card" style="border:1px solid var(--good,#22c55e)"><h2>Ulash kodi: <span class="mono" style="font-size:28px;letter-spacing:2px">{{ new_code.code }}</span></h2>
   <p class="muted" style="margin:4px 0 0">{{ new_code.branch }} uchun. Binodagi kompyuterda Spetion agentini oching va shu kodni kiriting. Kod {{ new_code.hours }} soat amal qiladi va bir marta ishlatiladi. Bu sahifadan chiqqach, kod qayta ko'rsatilmaydi.</p></div>{% endif %}
@@ -41,7 +41,7 @@
       {% if r.agent.users is not None %}<div class="muted" style="font-size:12px">terminalda {{ r.agent.users }} kishi, {{ r.agent.faces }} yuz</div>{% endif %}{% if r.agent.error %}<div class="muted" style="font-size:12px">{{ r.agent.error }}</div>{% endif %}
     {% elif r.d.host %}<span class="mono">{{ r.d.host }}:{{ r.d.port }}</span>{% elif r.pending is not None %}<span class="muted">agent orqali</span>{% else %}<span class="badge warn">agent ulanmagan</span><div class="muted" style="font-size:12px">rasm yuborib bo'lmaydi</div>{% endif %}</td>
     <td class="muted">{{ r.d.last_seen|date:"d.m.Y H:i"|default:"hali signal yo'q" }}</td>
-    <td>{% if r.pending is not None %}{% if r.pending %}<span class="badge warn">{{ r.pending }} ta yuborilishi kerak</span>{% else %}<span class="badge">hammasi yuborilgan</span>{% endif %}{% if r.failed %} <span class="badge bad">{{ r.failed }} xato</span>{% endif %}
+    <td>{% if r.pending is not None %}{% if r.pending %}<a class="badge warn" href="{% url 'panel:face_status' %}?holat=yuklanmagan{% if r.d.branch_id %}&filial={{ r.d.branch_id }}{% endif %}">{{ r.pending }} ta yuborilishi kerak</a>{% else %}<span class="badge">hammasi yuborilgan</span>{% endif %}{% if r.failed %} <a class="badge bad" href="{% url 'panel:face_status' %}?holat=xato{% if r.d.branch_id %}&filial={{ r.d.branch_id }}{% endif %}">{{ r.failed }} xato →</a>{% endif %}
       {% if r.d.last_sync_at %}<div class="muted" style="font-size:12px">{{ r.d.last_sync_at|date:"d.m H:i" }} · {{ r.d.last_sync_note }}</div>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
     <td style="text-align:right;white-space:nowrap">{% if manage %}
       {% if r.d.host %}<form method="post" action="{% url 'panel:device_test' r.d.pk %}" style="display:inline">{% csrf_token %}<button class="btn"><svg class="ic"><use href="#p-pulse"/></svg>Tekshirish</button></form>
@@ -51,7 +51,7 @@
   </tbody></table></div>
   {% if manage and rows and not agents %}<form method="post" action="{% url 'panel:devices_sync' %}" style="padding:8px">{% csrf_token %}<button class="btn"><svg class="ic"><use href="#p-refresh"/></svg>Hamma qurilmalarga rasmlarni yuborish (fonda)</button></form>{% endif %}
 </div>
-{% if errors %}<div class="card" style="padding:6px 10px"><h2 style="padding:8px 8px 0;margin:0">So'nggi xatolar</h2>
+{% if errors %}<div class="card" style="padding:6px 10px"><h2 style="padding:8px 8px 0;margin:0">So'nggi xatolar <small><a href="{% url 'panel:face_status' %}?holat=xato" style="text-decoration:underline">hammasi →</a></small></h2>
   <div class="tbl-wrap"><table class="tbl stack"><tbody>{% for e in errors %}<tr><td><b>{{ e.user.get_full_name|default:e.user.username }}</b> <span class="muted">· {{ e.device.name }}</span></td><td class="muted">{{ e.error }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
 {% if manage %}<div class="card"><h2>Rasmlarni ZIP bilan yuklash</h2>
   <p class="muted">Fayl nomi — Face ID bo'lsin: <span class="mono">1001.jpg</span>, <span class="mono">7001.png</span> (o'quvchi yoki ustoz Face ID si). Bitta rasm uchun o'quvchi/ustoz kartasidan yuklang.</p>

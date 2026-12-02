@@ -23,11 +23,15 @@
     {% if can_change %}<option value="chiqqan" {% if holat == 'chiqqan' %}selected{% endif %}>Chiqqanlar (arxiv)</option>{% endif %}
   </select>
   {% endif %}
+  <select name="rasm" title="Yuz rasmi va terminal holati">
+    <option value="">Rasm: hammasi</option>
+    {% for code, label in rasm_options %}<option value="{{ code }}" {% if rasm == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
   <button class="btn" type="submit"><svg class="ic"><use href="#p-search"/></svg>Qidirish</button>
-  {% if q or sinf or holat %}<a class="btn" href="{% url 'panel:students' %}">Tozalash</a>{% endif %}
+  {% if q or sinf or holat or rasm %}<a class="btn" href="{% url 'panel:students' %}">Tozalash</a>{% endif %}
 </form>
 
-<div class="muted" style="margin:-4px 2px 10px;font-weight:600">{% if q or sinf or holat %}Topildi{% else %}Jami{% endif %}: {{ page.paginator.count }} ta o'quvchi{% if page.paginator.num_pages > 1 %} <span style="font-weight:500">· {{ page.start_index }}–{{ page.end_index }} ko'rsatilmoqda</span>{% endif %}</div>
+<div class="muted" style="margin:-4px 2px 10px;font-weight:600">{% if q or sinf or holat or rasm %}Topildi{% else %}Jami{% endif %}: {{ page.paginator.count }} ta o'quvchi{% if page.paginator.num_pages > 1 %} <span style="font-weight:500">· {{ page.start_index }}–{{ page.end_index }} ko'rsatilmoqda</span>{% endif %}</div>
 <div class="card" style="padding:6px 10px">
   <div class="tbl-wrap"><table class="tbl stack people">
     <thead><tr><th><span style="display:inline-block;min-width:30px">№</span>O'quvchi</th><th>Sinf</th><th>Ota-ona</th>{% if show_state %}<th>Bugun</th>{% endif %}{% if show_debt %}<th>Qarz</th>{% endif %}</tr></thead>

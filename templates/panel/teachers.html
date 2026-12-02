@@ -6,6 +6,11 @@
 {% block content %}
 <form method="get" class="filters" data-live>
   <input type="search" name="q" value="{{ q }}" placeholder="Ism, familiya, telefon yoki fan…" autofocus>
+  <select name="rasm" title="Yuz rasmi va terminal holati">
+    <option value="">Rasm: hammasi</option>
+    {% for code, label in rasm_options %}<option value="{{ code }}" {% if rasm == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  {% if rasm %}<a class="btn" href="{% url 'panel:teachers' %}">Tozalash</a>{% endif %}
 </form>
 <div class="card" style="padding:6px 10px">
   <div class="tbl-wrap"><table class="tbl stack">
