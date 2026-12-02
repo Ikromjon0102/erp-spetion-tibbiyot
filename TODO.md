@@ -146,6 +146,7 @@ Qaror (yangilandi): **bitta tizim, bitta baza, ko'p tashkilot** (multi-tenant). 
 - [ ] Asosiy maktab: `korib_chiqish.txt` dagi 30 holat (badalsiz 20, bol-y/spravka 4, «Shoxsanam opa», «25-da», «100$», 200 000)
 - [x] Asosiy maktab: dars jadvali (1000 dars, 2026-11-28); o'quvchi rasmlari Telegramdan 305 / 415, ustozlar 25 / 47
 - [ ] Asl ma'lumotlarni `datalar/` ga yig'ish va kiritish: Tibbiyot (eski serverdan), Asosiy maktab (Excel + terminaldagi 190 kishi/123 yuz), bog'cha, markaz
+- [ ] **Hikvision MLA (2026-12-03):** Profitdev MCHJ nomidan DocuSign'da bizning tomondan imzolandi; Hikvision 1–3 ish kunida imzolaydi → pochtaga xat → TPP'dan yuklash: **Hik DeviceGateway Linux64** (arxiv paroli pochtaga keladi) va **ISAPI_Face Recognition Terminals_Value Series** qo'llanmasi → DeviceGateway'ni o'rganish (RAM, Docker, API) va ISUP rejasini qayta ko'rish (`docs/isup-server.md`)
 - [ ] **ISUP server** (`docs/isup-server.md`): founder ISUP SDK (Linux64) ni o'z hisobi bilan yuklab oladi → M0 faceURL sinovi (LAN) → M1 CMS + pass-through → M2 hodisalar → M3 Django (`Device.transport`, `RemoteClient`) → M4 terminallarni o'tkazish (Tibbiyot, keyin Asosiy maktab). Asosiy maktab: httpHosts 2-slotini hoziroq bizga yo'naltirish mumkin
 - [ ] Exam platformasidagi sinov o'quvchilarini tozalash (ERP tomonidagi bog'lanishlar o'chirildi)
 - [x] Exam: maktab admini (direktor) — ko'rinish va boshqaruv o'z maktabi bilan cheklangan; parallel/maktab reytingi bitta tashkilot ichida (2026-11-29, spetion-exam `bc7cc12`, `71684e3`; exam-new'da API e2e 31/31)
