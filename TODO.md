@@ -20,6 +20,20 @@ Qoida (founder roziligi 2026-12-01, `accounts/face_ids.tibbiyot_id`): o'quvchi 9
 - [ ] `set_joined_dates --org 1 --date 2026-11-01` sinov → `--commit`
 - [ ] Tekshirish: terminal so'rovi yo'naltirilishi, ota-ona kirishi, dekabr «kutilayotgan tushum»
 
+## Panel: direktor nazorati (2026-12-02 so'rov)
+
+- [ ] **Davomat olmagan ustozlar — bosiladigan va ro'yxatli.** Hozir bosh sahifada «Davomat olinmagan» kartasi faqat son ko'rsatadi (bosilmaydi), ostida bugungi dastlabki 8 dars (`panel/views_core.missing_attendance`, `templates/panel/dashboard.html`). Kerak:
+  - karta bosilganda alohida «Davomat nazorati» sahifasi; direktor ko'rishi va nazorat qilishi uchun
+  - ustozlar bo'yicha guruhlangan: ustoz — nechta darsda olmagan — qaysi darslar (sana, vaqt, sinf, fan); eng ko'p olmagan tepada
+  - filtr: bugun / kecha / hafta / oy yoki sanalar oralig'i, filial, ustoz; faqat tugagan darslar (yoki «boshlangan» ham)
+  - kechikib olingan davomat (dars tugagandan keyin belgilangan) alohida belgi bilan — keyin
+  - Excel'ga yuklab olish; sinov (demo) ustozlar hisobga olinmaydi (hozirgidek)
+- [ ] **Yuz rasmi va terminal holati bo'yicha filtr.** O'quvchilar, ustozlar, xodimlar ro'yxatida:
+  - «Rasmi yo'q» — yuz surati yuklanmagan
+  - «Terminalga yuklanmagan» — rasmi bor, lekin filial terminallarining birortasiga yetmagan (FaceSync yo'q yoki eski)
+  - «Yuklashda xato» — terminal rad etgan (FaceSync ok=False, xato matni bilan: sifatsiz rasm, yuz topilmadi…)
+  - har biri sonlari bilan; «Qurilmalar» sahifasidagi «N ta xato» shu filtrlangan ro'yxatga olib borsin; Excel'ga yuklab olish (suratga olish ro'yxati uchun — `Rasmsizlar_Asosiy_maktab_*.xlsx` o'rniga)
+
 ## Tizim holati sahifasi (Tibbiyot ko'chirilgandan KEYIN boshlanadi)
 
 Founder/egasi qarori (2026-12-02): faqat texnik admin (o'zi) ko'radi, tarix 30 kun. Tayyor tizimlar (Grafana/Prometheus/Netdata) emas — 2 GB serverda og'ir; UptimeRobot bepul rejasi yaramaydi. Panel ichida sahifa + ikki server bir-birini kuzatadi.
