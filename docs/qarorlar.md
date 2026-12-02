@@ -125,3 +125,8 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - **Mavjud o'quvchilar:** Tibbiyot — hammasi 01.11.2026 (istisnolarni direktor panelda o'zi tuzatadi — bunday o'quvchi kam), qolgan tashkilotlar — 01.12.2026; shundan keyin kelganlar — o'z sanasi (`set_joined_dates`, avval sinov hisoboti).
 - **Tekshirish:** «Oylik kutilayotgan tushum» hisoboti — oy bo'yicha kim qaysi chegirma/grantda, chala oylar va kutilayotgan jami (founder so'rovi).
 - Qo'lda bekor qilingan yoki qo'lda o'zgartirilgan to'liq oylarga qayta hisoblash tegmaydi.
+
+## Yuz rasmi holati (2026-12-03)
+- **Terminalsiz filialda rasm talab qilinmaydi** (o'quv markaz filiallari): «Filialda terminal yo'q», muammolar ro'yxatiga kirmaydi.
+- **Ulanmagan terminal — «Holati noma'lum»**, «yuklanmagan» emas: manzili, agenti va sync yozuvi yo'q terminallarda (hozir Tibbiyot — rasmlar eski tizimda yuklangan) kim borligini tizim bilmaydi. Tibbiyotga agent ulansa, holat o'zi aniqlanadi.
+- «Yuklanmagan» — rasm xeshi bo'yicha: terminalga yuborilgandan keyin rasm almashtirilsa, odam yana «yuklanmagan» bo'ladi.
