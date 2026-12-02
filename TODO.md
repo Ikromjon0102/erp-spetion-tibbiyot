@@ -20,7 +20,7 @@ Qoida (founder roziligi 2026-12-01, `accounts/face_ids.tibbiyot_id`): o'quvchi 9
 - [x] (yangi serverda BOT_TOKEN yo'q edi — eskisidan ko'chirildi; webhook xatosiz, 40 ulanish bor) Bot: ikki serverdagi BOT_TOKEN ni solishtirish, `tg_webhook https://my.spetion.uz`
 - [x] (135 o'quvchi, summa o'zgarmadi) `set_joined_dates --org 1 --date 2026-11-01` sinov → `--commit`
 - [ ] Tekshirish: terminal so'rovlari yangi serverda 200 (2026-12-02 22:45); **ertalab** birinchi skanlar o'quvchiga bog'lanishini, ota-ona kirishini, dekabr «kutilayotgan tushum»ni ko'rish
-- [ ] Karomatxon Kaxxorova — Tibbiyot filialida 2 ta faol hisob (takror?) — tekshirib birlashtirish
+- [x] Karomatxon Kaxxorova birlashtirildi: 29.11 nusxasidagi soxta telefonli (+998 94 123-45-67, bog'liq narsasi yo'q) hisob o'chirildi; qolgani +998 94 054-76-04, login `karomatxon`, 7/8-sinf Biologiya. Ikki xarita solishtirildi — boshqa takror yo'q
 - [ ] 2 hafta keyin tozalash: yangi serverda `/var/www/erp/med_import/`, eski serverda `/var/www/med-spetion` (zaxiralar `/root/backups` da)
 
 - [x] (o'chirildi 2026-12-02: hisob, guruh, 4 o'quvchi; yig'ilishda yangi o'quvchi qo'shilmagan) **Markaz yig'ilishi uchun sinov hisobi.** Login `sinov_markaz` (is_demo), Markaz filiali, «Namuna guruh (sinov)», 4 ta `sinov_m*` o'quvchi. O'chirish: scratchpad `demo_centre.py` ni `DEMO_REMOVE=1` bilan (guruhga yig'ilishda qo'shilgan o'quvchilar ham o'chadi, ro'yxati chiqadi).
