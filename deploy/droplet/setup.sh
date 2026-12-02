@@ -108,6 +108,7 @@ cat > /etc/cron.d/spetion <<'CRON'
 */5 * * * * root /usr/local/bin/spetion-healthcheck
 10 1 * * * erp cd /var/www/erp/app && set -a && . /var/www/erp/.env && set +a && /var/www/erp/venv/bin/python manage.py generate_recurring_expenses >> /var/www/erp/cron.log 2>&1
 */10 * * * * erp cd /var/www/erp/app && set -a && . /var/www/erp/.env && set +a && /var/www/erp/venv/bin/python manage.py check_agents >> /var/www/erp/cron.log 2>&1
+*/5 * * * * erp cd /var/www/erp/app && set -a && . /var/www/erp/.env && set +a && /var/www/erp/venv/bin/python manage.py collect_health >> /var/www/erp/cron.log 2>&1
 CRON
 
 echo
