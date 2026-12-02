@@ -81,16 +81,17 @@ def uptime_seconds():
 
 
 def _systemd_time(value):
-    """'Wed 2026-12-02 17:45:08 UTC' -> ISO; bo'sh bo'lsa None."""
+    """'@1764697508' (--timestamp=unix) yoki 'Wed 2026-12-02 17:45:08 UTC' -> ISO (UTC); bo'sh bo'lsa None.
+    Django jarayonida TZ=Asia/Tashkent bo'ladi — shuning uchun systemctl'dan unix vaqt so'raladi va TZ=UTC beriladi."""
     value = (value or '').strip()
     if not value or value == 'n/a':
         return None
-    for fmt in ('%a %Y-%m-%d %H:%M:%S %Z', '%a %Y-%m-%d %H:%M:%S'):
-        try:
-            return datetime.strptime(value, fmt).replace(tzinfo=dt_tz.utc).isoformat()
-        except ValueError:
-            continue
-    return None
+    if value.startswith('@') and value[1:].isdigit():
+        return datetime.fromtimestamp(int(value[1:]), tz=dt_tz.utc).isoformat()
+    try:
+        return datetime.strptime(value.rsplit(' ', 1)[0], '%a %Y-%m-%d %H:%M:%S').replace(tzinfo=dt_tz.utc).isoformat()
+    except ValueError:
+        return None
 
 
 def services(names=None):
@@ -100,8 +101,8 @@ def services(names=None):
     out = {}
     for name in names:
         try:
-            r = subprocess.run(['systemctl', 'show', name, '-p', 'ActiveState,SubState,ActiveEnterTimestamp,NRestarts'],
-                               capture_output=True, text=True, timeout=5)
+            r = subprocess.run(['systemctl', 'show', '--timestamp=unix', name, '-p', 'ActiveState,SubState,ActiveEnterTimestamp,NRestarts'],
+                               capture_output=True, text=True, timeout=5, env={**os.environ, 'TZ': 'UTC'})
         except (OSError, subprocess.SubprocessError):
             out[name] = {'state': 'unknown'}
             continue

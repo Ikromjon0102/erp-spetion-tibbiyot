@@ -13,7 +13,7 @@ from accounts.models import User
 from org.models import Branch, Organization
 
 from . import status
-from .collect import cpu_percent
+from .collect import _systemd_time, cpu_percent
 from .models import HealthSample
 
 TMP = tempfile.mkdtemp()
@@ -49,6 +49,11 @@ class SystemStatusTests(TestCase):
     def test_cpu_percent_from_counters(self):
         self.assertEqual(cpu_percent({'total': 1000, 'idle': 800}, {'total': 2000, 'idle': 1550}), 25.0)
         self.assertIsNone(cpu_percent(None, {'total': 1, 'idle': 1}))
+
+    def test_systemd_time_is_utc(self):
+        self.assertEqual(_systemd_time('@1764697508'), '2025-12-02T17:45:08+00:00')
+        self.assertEqual(_systemd_time('Wed 2026-12-02 17:45:08 UTC'), '2026-12-02T17:45:08+00:00')
+        self.assertIsNone(_systemd_time('n/a'))
 
     def test_server_levels_and_stale_sample(self):
         now = timezone.now()
