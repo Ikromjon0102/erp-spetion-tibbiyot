@@ -6,7 +6,8 @@ Yangi o'zgarishlar yuqoridan qo'shiladi.
 - Qurilmalar → **«Yuz rasmlari»** sahifasi (`/panel/qurilmalar/rasmlar/`, ruxsat: «Qurilmalar holatini ko'rish»): o'quvchilar, ustozlar va xodimlar (terminaldagi barcha toifa) holati sonlari bilan — Rasmi yo'q, Face ID yo'q, Yuklashda xato (terminal rad etgan, xato matni bilan), Terminalga yuklanmagan (qaysi terminalga yetmagani), Filialda terminal yo'q, Terminallarda bor; «Muammolilar (hammasi)». Filtr: kim, filial, qidiruv. **Excel** — suratga olish ro'yxati (avvalgi qo'lda tuziladigan `Rasmsizlar_*.xlsx` o'rniga).
 - Qurilmalar sahifasidagi «N ta yuborilishi kerak», «N xato», «So'nggi xatolar» va rasm statistikasi shu ro'yxatga olib boradi.
 - O'quvchilar va ustozlar ro'yxatida «Rasm holati» filtri (CSV yuklab olish ham shu filtr bilan).
-- Tuzatish (prod ma'lumotida ko'rilgan): ulanmagan terminallar (manzil/agent/sync yozuvi yo'q — Tibbiyot) uchun «Holati noma'lum», «yuklanmagan» emas; terminalsiz filialda (Markaz) rasmsizlik muammo hisoblanmaydi — «Filialda terminal yo'q».
+- `manage.py face_mark --device N [--like M]` — joyida qo'lda yuklangan rasmlarni panelga yozish (stdin: terminaldagi employeeNo JSON ro'yxati yoki «M-terminalda yozilganlar»). Asosiy maktab chiqish1/2 uchun 02.12 dagi yuklash yozildi.
+- Tuzatish (prod ma'lumotida ko'rilgan): yuklash yozuvi umuman yo'q terminallar (Tibbiyot) uchun «Holati noma'lum», «yuklanmagan» emas; terminalsiz filialda (Markaz) rasmsizlik muammo hisoblanmaydi — «Filialda terminal yo'q».
 - «Yuklanmagan» rasm xeshi bo'yicha aniqlanadi (yangi rasm yuklansa — qayta yuborilishi kerak); xesh rasm fayli nomi bo'yicha keshda (`access/face_status.py`), fayl bir marta o'qiladi.
 
 ## Davomat nazorati sahifasi (2026-12-02)

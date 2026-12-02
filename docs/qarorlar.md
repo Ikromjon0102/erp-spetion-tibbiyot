@@ -128,5 +128,6 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 
 ## Yuz rasmi holati (2026-12-03)
 - **Terminalsiz filialda rasm talab qilinmaydi** (o'quv markaz filiallari): «Filialda terminal yo'q», muammolar ro'yxatiga kirmaydi.
-- **Ulanmagan terminal — «Holati noma'lum»**, «yuklanmagan» emas: manzili, agenti va sync yozuvi yo'q terminallarda (hozir Tibbiyot — rasmlar eski tizimda yuklangan) kim borligini tizim bilmaydi. Tibbiyotga agent ulansa, holat o'zi aniqlanadi.
+- **Yozuvi yo'q terminal — «Holati noma'lum»**, «yuklanmagan» emas: panelda yuklash yozuvi (FaceSync) umuman yo'q terminalda kim borligini tizim bilmaydi.
+- **Rasm yuklash — joyida, qo'lda** (agent dalada ishlamadi; uni ishlatish uchun ancha mukammallashtirish kerak): tashkilot tarmog'ida, terminal paroli chatda beriladi, serverdan faqat o'qiladi, noutbukdan ISAPI bilan yuboriladi. **Har yuklashdan keyin natija `manage.py face_mark` bilan panelga yoziladi** — aks holda «Yuz rasmlari» sahifasi yuklanganlarni ham «yuklanmagan» ko'rsatadi (03.12 da shunday bo'ldi: Asosiy chiqishlariga 02.12 da yuklangan 28 kishi «yuklanmagan» chiqdi).
 - «Yuklanmagan» — rasm xeshi bo'yicha: terminalga yuborilgandan keyin rasm almashtirilsa, odam yana «yuklanmagan» bo'ladi.

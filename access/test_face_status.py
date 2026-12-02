@@ -1,9 +1,12 @@
 """Yuz rasmi / terminal holati: rasmsiz, Face ID siz, yuklanmagan, xato, terminalsiz filial; «Yuz rasmlari» sahifasi va ro'yxat filtrlari."""
 import shutil
+import sys
 import tempfile
+from io import StringIO
 
 from django.core.cache import cache
 from django.core.files.base import ContentFile
+from django.core.management import call_command
 from django.test import TestCase, override_settings
 
 from academics.models import Group
@@ -65,7 +68,7 @@ class FaceStatusTests(TestCase):
         self.assertEqual(statuses([User.objects.get(pk=self.ok.user_id)])[self.ok.user_id]['code'], 'pending')
 
     def test_unconnected_terminals_are_unknown_not_pending(self):
-        """Manzili yo'q, agenti yo'q, sync yozuvi yo'q terminallar (rasmlar boshqa yo'l bilan yuklangan) — «noma'lum»."""
+        """Yuklash yozuvi umuman yo'q terminallar (rasmlar joyida qo'lda yuklangan) — «noma'lum»; face_mark dan keyin aniq."""
         org = Organization.objects.create(name='Ulanmagan', kind='school')
         br = Branch.objects.create(organization=org, name='Asosiy')
         Device.objects.create(name='Eski-1', direction='in', branch=br)
@@ -75,6 +78,23 @@ class FaceStatusTests(TestCase):
         self.assertEqual(st[s.user_id]['code'], 'untracked')
         self.assertIn('Eski-1', st[s.user_id]['detail'])
         self.assertEqual(st[np.user_id]['code'], 'no_photo')        # rasmsizlik baribir ko'rinadi
+        dev = Device.objects.get(name='Eski-1')
+        old, sys.stdin = sys.stdin, StringIO('["9010", "7777"]')
+        try:
+            out = StringIO()
+            call_command('face_mark', device=[dev.pk], stdout=out)
+        finally:
+            sys.stdin = old
+        self.assertIn('yozildi 1', out.getvalue())
+        self.assertIn('notanish 1', out.getvalue())
+        self.assertEqual(statuses([User.objects.get(pk=s.user_id)])[s.user_id]['code'], 'ok')
+
+    def test_face_mark_like(self):
+        dev2 = Device.objects.create(name='Chiqish-1', direction='out', branch=self.br)
+        call_command('face_mark', device=[dev2.pk], like=self.dev.pk, stdout=StringIO())
+        st = statuses([User.objects.get(pk=self.ok.user_id), User.objects.get(pk=self.pending.user_id)])
+        self.assertEqual(st[self.ok.user_id]['code'], 'ok')              # ikkala terminalda bor
+        self.assertEqual(st[self.pending.user_id]['code'], 'pending')
 
     def test_page_counts_filter_and_excel(self):
         self.client.force_login(User.objects.create_superuser('boss', password='x'))

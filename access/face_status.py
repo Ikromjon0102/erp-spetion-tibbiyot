@@ -4,11 +4,13 @@ Holatlar (birinchi mos keladigani):
   no_device  — filialida terminal yo'q (masalan, o'quv markaz filiallari) — rasm kerak emas, muammo emas
   no_photo   — yuz surati yuklanmagan (yoki fayli o'qilmaydi)
   no_faceid  — rasmi bor, lekin Face ID raqami yo'q (terminalga yuborib bo'lmaydi)
-  untracked  — filial terminallari tizimga ulanmagan (manzili yo'q, agent yo'q, sync yozuvi yo'q — masalan, rasmlari
-               boshqa yo'l bilan yuklangan): terminalda bor-yo'qligini tizim bilmaydi
-  error      — kuzatiladigan terminallardan biri rasmni rad etgan (FaceSync ok=False, xato matni bilan)
-  pending    — kuzatiladigan terminallarning birortasiga hozirgi rasm yetmagan
-  ok         — kuzatiladigan hamma terminalda bor
+  untracked  — filial terminallarida yuklash yozuvi (FaceSync) umuman yo'q: terminalda bor-yo'qligini tizim bilmaydi
+  error      — yozuvi bor terminallardan biri rasmni rad etgan (FaceSync ok=False, xato matni bilan)
+  pending    — yozuvi bor terminallarning birortasiga hozirgi rasm yetmagan
+  ok         — yozuvi bor hamma terminalda bor
+
+Rasmlar terminallarga joyida, noutbukdan ISAPI bilan yuklanadi; natija `manage.py face_mark` bilan FaceSync'ga yoziladi —
+aks holda bu sahifa yuklanganlarni ham «yuklanmagan» deb ko'rsatadi.
 
 Rasm o'zgarganini bilish uchun rasm xeshi kerak: u (odam, rasm fayli nomi, Face ID, ism) bo'yicha keshda saqlanadi —
 yangi rasm har doim yangi nom bilan saqlanadi, shuning uchun fayl bir marta o'qiladi.
@@ -62,12 +64,10 @@ def _branch_ids(user):
 def statuses(users):
     """{user_id: {'code', 'label', 'detail'}}. `users` — User obyektlari (student va branches oldindan yuklangani yaxshi)."""
     users = list(users)
-    from .models import Agent
-    agent_branches = set(Agent.objects.filter(is_active=True).values_list('branch_id', flat=True))
     synced = set(FaceSync.objects.values_list('device_id', flat=True).distinct())
     devices = {}
-    for d in Device.objects.filter(is_active=True).values('pk', 'branch_id', 'name', 'host'):
-        d['tracked'] = bool(d['host']) or d['branch_id'] in agent_branches or d['pk'] in synced
+    for d in Device.objects.filter(is_active=True).values('pk', 'branch_id', 'name'):
+        d['tracked'] = d['pk'] in synced
         devices.setdefault(d['branch_id'], []).append(d)
     syncs = {(fs.user_id, fs.device_id): fs for fs in FaceSync.objects.filter(user__in=[u.pk for u in users])}
     out = {}
@@ -81,7 +81,7 @@ def statuses(users):
         elif not u.device_id:
             code, detail = 'no_faceid', ''
         elif not devs:
-            code, detail = 'untracked', "terminallar tizimga ulanmagan: " + ', '.join(d['name'] for d in all_devs)
+            code, detail = 'untracked', "terminallarga yuklash yozuvi yo'q: " + ', '.join(d['name'] for d in all_devs)
         else:                                       # kuzatiladigan terminallardagi holat
             digest = current_digest(u)
             if digest is None:
@@ -126,3 +126,24 @@ def filter_users(user_qs, slug):
     users = User.objects.filter(pk__in=user_qs.values('pk')).select_related('student').prefetch_related('branches')
     st = statuses(users)
     return user_qs.filter(pk__in=[pk for pk, x in st.items() if x['code'] == code])
+
+
+def mark_on_terminal(device, employee_nos, when=None):
+    """Joyida qo'lda yuklangandan keyin: terminalda bor (employeeNo ro'yxati) va shu terminalga tegishli odamlar uchun
+    FaceSync ok=True, hozirgi rasm xeshi bilan. {'marked', 'missing': [ism...], 'unknown': [employeeNo...]}"""
+    from django.utils import timezone
+    from .sync import eligible_users
+    when = when or timezone.now()
+    present = {str(x).strip() for x in employee_nos if str(x).strip()}
+    by_no = {u.device_id: u for u in eligible_users(device)}
+    marked = 0
+    for no in present & set(by_no):
+        u = by_no[no]
+        digest = current_digest(u)
+        if digest is None:
+            continue
+        FaceSync.objects.update_or_create(device=device, user=u, defaults={
+            'employee_no': no, 'digest': digest, 'ok': True, 'error': '', 'synced_at': when})
+        marked += 1
+    return {'marked': marked, 'missing': sorted(_display_name(by_no[n]) for n in set(by_no) - present),
+            'unknown': sorted(present - set(by_no))}

@@ -34,8 +34,8 @@ Qoida (founder roziligi 2026-12-01, `accounts/face_ids.tibbiyot_id`): o'quvchi 9
   - filtr: bugun / kecha / hafta / oy yoki sanalar oralig'i, filial, ustoz; faqat tugagan darslar (yoki «boshlangan» ham)
   - kechikib olingan davomat (dars tugagandan keyin belgilangan) alohida belgi bilan — keyin
   - Excel'ga yuklab olish; sinov (demo) ustozlar hisobga olinmaydi (hozirgidek)
-- [ ] **Asosiy maktab chiqish terminallari (chiqish1/chiqish2) agentga ulanmagan** — agent faqat kirish1/kirish2 ni sync qiladi; 29.11 dan beri yangi rasmlar chiqishlarga yetmagan (03.12 holatiga 28 kishi, «Yuz rasmlari» → «Terminalga yuklanmagan»). Maktab tarmog'ida agent sozlamasiga chiqish terminallarini qo'shish yoki qo'lda yuborish.
-- [ ] Tibbiyot terminallariga agent ulash (hozir «Holati noma'lum» — 135 kishi).
+- [ ] **Tibbiyot: keyingi tashrifda** terminallardagi ro'yxatni (employeeNo) o'qib `face_mark` bilan panelga yozish — hozir «Holati noma'lum» (02.12 da ~132–138 rasm yuklangan, panelga yozilmagan); qolganlarini yuklash.
+- [ ] Qo'lda yuklash skriptini (`tools/push_faces.py` yoki joyidagi tartib) yuklash natijasini avtomatik `face_mark` ga uzatadigan qilish.
 - [x] (2026-12-02: «Yuz rasmlari» sahifasi + o'quvchi/ustoz ro'yxatida filtr; xodimlar shu sahifada, chunki «Xodimlar» ro'yxati faqat panel xodimlari) **Yuz rasmi va terminal holati bo'yicha filtr.** O'quvchilar, ustozlar, xodimlar ro'yxatida:
   - «Rasmi yo'q» — yuz surati yuklanmagan
   - «Terminalga yuklanmagan» — rasmi bor, lekin filial terminallarining birortasiga yetmagan (FaceSync yo'q yoki eski)
@@ -139,7 +139,7 @@ Qaror (yangilandi): **bitta tizim, bitta baza, ko'p tashkilot** (multi-tenant). 
 - [x] `tools/push_faces.py` — server API bilan (baza nusxasisiz), natija panelga qaytadi
 - [x] Agent 1-bosqich (server): ulash kodi, filial kaliti, heartbeat va iz, panelda agentlar holati, `check_agents` ogohlantirishi
 - [x] Agent 2-bosqich: Windows dasturi `SpetionAgent.exe` (fonda, tray, SADP qidiruv, biriktirish, avto-sync, DPAPI, o'zini yangilash)
-- [ ] Agentni binoda sinash: Tibbiyot (4 terminal), keyin Asosiy maktab; so'ng bog'cha va markaz terminallari kelgach
+- [~] (agent dalada ishlamadi — to'xtatildi; rasm joyida qo'lda yuklanadi) Agentni binoda sinash: Tibbiyot (4 terminal), keyin Asosiy maktab; so'ng bog'cha va markaz terminallari kelgach
 - [ ] Founder javoblari: Excel (narx/chegirma, «Grand/Free/tibbiyot/bol-y/Yozda», sentabr–noyabr to'lovlari, kirill ismlar)
 - [x] Mock ma'lumotlarni o'chirish (2026-11-28; zaxira `/var/backups/erp/erp-before-mock-wipe-20261128.dump`)
 - [x] Asosiy maktab: 25 sinf, 420 o'quvchi, ota-onalar, 61 xodim (2026-11-28)
