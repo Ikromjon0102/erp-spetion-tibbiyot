@@ -28,17 +28,10 @@ def real_students(user=None):
 
 
 def missing_attendance(today, now, user=None):
-    """Boshlangan, lekin davomat olinmagan darslar (sinov ustozlarining darslari hisobga olinmaydi)."""
-    if today.weekday() > 5:
-        return []
-    from django.db.models import Q
-    lessons = (Lesson.objects.filter(Q(teaching__group__students__isnull=False) |
-                                     Q(teaching__group__enrollments__left_on__isnull=True, teaching__group__enrollments__isnull=False),
-                                     active=True, weekday=today.weekday(), start__lte=now.time())
-               .exclude(teaching__teacher__is_demo=True)
-               .select_related('teaching__group', 'teaching__subject', 'teaching__teacher').distinct().order_by('start', 'period'))
-    if user is not None:
-        lessons = scope_via_group(lessons, user, 'teaching__group')
+    """Bugun boshlangan, lekin davomat olinmagan darslar (sinov ustozlarining darslari hisobga olinmaydi).
+    Batafsil (davr, ustozlar bo'yicha) — «Davomat nazorati» sahifasi (`panel/attendance_control.py`)."""
+    from .attendance_control import lessons_on
+    lessons = lessons_on(today, user).filter(start__lte=now.time()).order_by('start', 'period')
     taken = set(Attendance.objects.filter(date=today).values_list('lesson_id', flat=True))
     return [l for l in lessons if l.id not in taken]
 

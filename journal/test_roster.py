@@ -14,6 +14,15 @@ FAST = override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5Passw
 OPEN = override_settings(TEACHER_ROSTER_UNTIL=(timezone.localdate() + timedelta(days=3)).isoformat())
 
 
+def due(price):
+    """Bugun qo'shilgan o'quvchining shu oydagi summasi (kelgan kundan oy oxirigacha, kalendar kun bo'yicha)."""
+    import calendar
+    from billing.services import prorate
+    today = timezone.localdate()
+    total = calendar.monthrange(today.year, today.month)[1]
+    return int(prorate(price, total - today.day + 1, total))
+
+
 @FAST
 @OPEN
 class RosterTests(TestCase):
@@ -45,7 +54,7 @@ class RosterTests(TestCase):
         parent = s.parents.get()
         self.assertEqual(parent.phone_digits, '998901112233')
         self.assertTrue(parent.check_password('2233'))                 # birinchi parol — oxirgi 4 raqam
-        self.assertEqual(Charge.objects.get(student=s).amount, 295_000)
+        self.assertEqual(Charge.objects.get(student=s).amount, due(295_000))
         page = self.client.get(f'/ustoz/oquvchilar/{self.eng.pk}/')
         self.assertContains(page, 'Valiyev Ali')
 
@@ -55,7 +64,7 @@ class RosterTests(TestCase):
         self.assertEqual(Student.objects.count(), 1)
         s = Student.objects.get()
         self.assertEqual(student_group_ids(s), {self.eng.pk, self.ielts.pk})
-        self.assertEqual(sorted(int(c.amount) for c in Charge.objects.filter(student=s)), [295_000, 495_000])
+        self.assertEqual(sorted(int(c.amount) for c in Charge.objects.filter(student=s)), [due(295_000), due(495_000)])
         self.add(self.ielts)                                             # yana — o'zgarmaydi
         self.assertEqual(Enrollment.objects.count(), 1)
 
@@ -82,7 +91,7 @@ class RosterTests(TestCase):
         s.refresh_from_db()
         self.assertEqual(s.group, self.ielts)
         c = Charge.objects.get(student=s)
-        self.assertEqual((int(c.amount), c.cancelled), (495_000, False))   # joriy oy yangi guruh narxida
+        self.assertEqual((int(c.amount), c.cancelled), (due(495_000), False))   # joriy oy yangi guruh narxida (kelgan kundan)
 
     def test_move_extra_group(self):
         self.add(self.eng)
@@ -91,7 +100,7 @@ class RosterTests(TestCase):
         self.client.post(f'/ustoz/oquvchilar/{self.ielts.pk}/{s.pk}/otkazish/', {'to': self.math.pk})
         self.assertEqual(student_group_ids(s), {self.eng.pk, self.math.pk})
         live = {(c.group_id, int(c.amount)) for c in Charge.objects.filter(student=s, cancelled=False)}
-        self.assertEqual(live, {(None, 295_000), (self.math.pk, 295_000)})
+        self.assertEqual(live, {(None, due(295_000)), (self.math.pk, due(295_000))})
 
     def test_remove_from_only_group_moves_to_left(self):
         self.add(self.eng)
@@ -112,7 +121,7 @@ class RosterTests(TestCase):
         self.assertEqual(s.group, self.ielts)
         self.assertEqual(student_group_ids(s), {self.ielts.pk})
         live = [(c.group_id, int(c.amount)) for c in Charge.objects.filter(student=s, cancelled=False)]
-        self.assertEqual(live, [(None, 495_000)])
+        self.assertEqual(live, [(None, due(495_000))])
 
     def test_other_teachers_group_forbidden(self):
         self.assertEqual(self.client.get(f'/ustoz/oquvchilar/{self.math.pk}/').status_code, 404)

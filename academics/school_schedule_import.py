@@ -132,7 +132,7 @@ def import_schedule(rows, branch, class_teachers=None, class_map=None, dry_run=F
         heads[gname] = finder.find(raw) if raw else None
     if not dry_run:
         report['deactivated'] = Lesson.objects.filter(teaching__group__in=[g for g in groups.values() if g], active=True) \
-            .update(active=False)
+            .update(**Lesson.retire_fields())
     for cls, day, period, start, end, subject, raw in rows:
         g = groups[cls]
         if raw == CLASS_TEACHER:

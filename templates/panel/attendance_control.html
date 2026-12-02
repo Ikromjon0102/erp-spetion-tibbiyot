@@ -1,0 +1,79 @@
+{% extends 'panel/base.html' %}
+{% block title %}Davomat nazorati{% endblock %}
+{% block heading %}Davomat nazorati{% endblock %}
+{% block actions %}<a class="btn" href="?{{ qs }}{% if qs %}&{% endif %}export=xlsx"><svg class="ic"><use href="#p-coins"/></svg>Excel</a>{% endblock %}
+{% block content %}
+<style>
+  .ac-seg { display:inline-flex; border:1.5px solid var(--line-strong); border-radius:11px; overflow:hidden; }
+  .ac-seg a { padding:8px 13px; font-weight:700; font-size:13.5px; border-right:1px solid var(--line); background:var(--card); }
+  .ac-seg a:last-child { border-right:0; } .ac-seg a.on { background:var(--accent); color:var(--on-accent); }
+  .ac-teacher summary { display:grid; grid-template-columns:minmax(0,1fr) 130px 120px 110px; gap:12px; align-items:center; padding:12px 6px; cursor:pointer; list-style:none; border-bottom:1px solid var(--line); }
+  .ac-teacher summary::-webkit-details-marker { display:none; }
+  .ac-teacher summary:hover { background:var(--tint); }
+  .ac-teacher .nm { font-weight:800; } .ac-teacher .nm::before { content:'▸'; display:inline-block; width:16px; color:var(--dim); transition:transform .15s; }
+  .ac-teacher[open] .nm::before { transform:rotate(90deg); }
+  .ac-teacher .n { font-size:20px; font-weight:800; color:var(--bad); } .ac-teacher .n small { font-size:12px; color:var(--dim); font-weight:600; }
+  .ac-bar { display:block; height:8px; margin-bottom:3px; border-radius:99px; background:var(--bad-tint); overflow:hidden; } .ac-bar i { display:block; height:100%; background:var(--accent); border-radius:99px; }
+  .ac-teacher .inner { padding:4px 6px 14px 22px; }
+  .filters .check input { min-width:0; width:auto; }
+  .ac-head { display:grid; grid-template-columns:minmax(0,1fr) 130px 120px 110px; gap:12px; padding:0 6px 8px; font:700 11px 'Space Mono',monospace; text-transform:uppercase; letter-spacing:.05em; color:var(--dim); border-bottom:1.5px solid var(--line); }
+  @media (max-width:700px){ .ac-teacher summary, .ac-head { grid-template-columns:minmax(0,1fr) 90px; } .ac-teacher .c3, .ac-teacher .c4, .ac-head .c3, .ac-head .c4 { display:none; } }
+</style>
+
+<form method="get" class="filters">
+  <div class="ac-seg" role="group" aria-label="Davr">
+    {% for code, label in periods %}<a class="{% if period == code %}on{% endif %}" href="?davr={{ code }}{% if branch_id %}&filial={{ branch_id }}{% endif %}{% if teacher_id %}&ustoz={{ teacher_id }}{% endif %}{% if finished_only %}&tugagan=1{% endif %}">{{ label }}</a>{% endfor %}
+  </div>
+  <input type="date" name="dan" value="{{ dan|default:'' }}" max="{{ today|date:'Y-m-d' }}" title="Boshlanish sanasi">
+  <input type="date" name="gacha" value="{{ gacha|default:'' }}" max="{{ today|date:'Y-m-d' }}" title="Tugash sanasi">
+  {% if branches|length > 1 %}<select name="filial"><option value="">Hamma filiallar</option>{% for b in branches %}<option value="{{ b.pk }}" {% if b.pk == branch_id %}selected{% endif %}>{{ b }}</option>{% endfor %}</select>{% endif %}
+  <select name="ustoz"><option value="">Hamma ustozlar</option>{% for t in teachers %}<option value="{{ t.pk }}" {% if t.pk == teacher_id %}selected{% endif %}>{{ t.last_name }} {{ t.first_name }}</option>{% endfor %}</select>
+  {% if period != 'oraliq' %}<input type="hidden" name="davr" value="{{ period }}">{% endif %}
+  {% if includes_today %}<label class="check" style="margin:0"><input type="checkbox" name="tugagan" value="1" {% if finished_only %}checked{% endif %}> bugun faqat tugagan darslar</label>{% endif %}
+  <button class="btn"><svg class="ic"><use href="#p-search"/></svg>Ko'rsatish</button>
+</form>
+
+<div class="hint" style="margin:-6px 0 14px">{{ data.start|date:"d.m.Y" }}{% if not single_day %} – {{ data.end|date:"d.m.Y" }}{% endif %} · faqat jadvaldagi va o'quvchisi bor darslar{% if includes_today %} · bugun — {% if finished_only %}tugagan{% else %}boshlangan{% endif %} darslar{% endif %} · eng uzoq oraliq {{ max_days }} kun</div>
+
+<div class="grid g4" style="margin-bottom:18px">
+  <div class="stat"><div class="k">Darslar</div><div class="v">{{ data.total }}</div><div class="s">davomat olinishi kerak bo'lgan</div></div>
+  <div class="stat good"><div class="k">Davomat olingan</div><div class="v">{{ data.taken }}</div><div class="s">{% if data.pct is not None %}{{ data.pct }}%{% else %}—{% endif %}</div></div>
+  <div class="stat {% if data.missing %}warn{% else %}good{% endif %}"><div class="k">Davomat olinmagan</div><div class="v">{{ data.missing }}</div><div class="s">dars</div></div>
+  <div class="stat {% if data.teachers %}warn{% endif %}"><div class="k">Ustozlar</div><div class="v">{{ data.teachers|length }}</div><div class="s">kamida bitta darsda olmagan</div></div>
+</div>
+
+<div class="card">
+  <h2>Ustozlar <small>eng ko'p olmaganlar tepada · bosing — darslar ro'yxati</small></h2>
+  {% if data.teachers %}
+  <div class="ac-head"><span>Ustoz</span><span>Olinmagan</span><span class="c3">Bajarilgan</span><span class="c4">Jami darslar</span></div>
+  {% for e in data.teachers %}
+  <details class="ac-teacher"{% if data.teachers|length == 1 %} open{% endif %}>
+    <summary>
+      <span class="nm">{% if e.teacher %}{{ e.teacher.last_name }} {{ e.teacher.first_name }}{% else %}Ustoz biriktirilmagan{% endif %}</span>
+      <span class="n">{{ e.count }} <small>dars</small></span>
+      <span class="c3"><span class="ac-bar" title="{{ e.pct }}% darsda olingan"><i style="width:{{ e.pct }}%"></i></span><small class="muted">{{ e.pct }}% olingan</small></span>
+      <span class="c4 muted">{{ e.total }}</span>
+    </summary>
+    <div class="inner tbl-wrap"><table class="tbl">
+      <thead><tr><th>Sana</th><th>Vaqt</th><th>Sinf / guruh</th><th>Fan</th>{% if branches|length > 1 and not branch_id %}<th>Filial</th>{% endif %}</tr></thead>
+      <tbody>{% for r in e.missing %}<tr>
+        <td class="mono" style="white-space:nowrap">{{ r.date|date:"d.m.Y" }} <span class="muted">{{ r.weekday }}</span></td>
+        <td class="mono">{{ r.lesson.start|time:"H:i" }}–{{ r.lesson.end|time:"H:i" }}</td>
+        <td>{{ r.group }}</td><td>{{ r.subject }}</td>
+        {% if branches|length > 1 and not branch_id %}<td class="muted">{{ r.group.branch }}</td>{% endif %}
+      </tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+  {% endfor %}
+  {% elif data.total %}<div class="empty">Hamma darsda davomat olingan ✓</div>
+  {% else %}<div class="empty">Bu davrda davomat olinishi kerak bo'lgan dars yo'q</div>{% endif %}
+</div>
+
+{% if data.skipped %}
+<div class="card">
+  <h2>Hisobga olinmagan kunlar <small>filialda birorta darsda ham davomat olinmagan — dam olish yoki bayram deb hisoblandi</small></h2>
+  <div class="tbl-wrap"><table class="tbl"><tbody>{% for d, b in data.skipped %}<tr><td class="mono" style="width:130px">{{ d|date:"d.m.Y" }}</td><td>{{ b }}</td></tr>{% endfor %}</tbody></table></div>
+  <div class="hint">Agar bu ish kuni bo'lgan bo'lsa — shu kuni hech bir ustoz davomat olmagan.</div>
+</div>
+{% endif %}
+{% endblock %}

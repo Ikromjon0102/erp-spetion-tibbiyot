@@ -146,8 +146,9 @@ def lesson_edit(request, pk=None):
 def lesson_delete(request, pk):
     lesson = get_object_or_404(scope_via_group(Lesson.objects.select_related('teaching__subject', 'teaching__group'), request.user, 'teaching__group'), pk=pk, active=True)
     group_id = lesson.teaching.group_id
-    lesson.active = False            # davomat va baholar tarixi saqlanishi uchun o'chirilmaydi, faqat jadvaldan chiqariladi
-    lesson.save(update_fields=['active'])
+    for k, v in Lesson.retire_fields().items():   # davomat va baholar tarixi saqlanishi uchun o'chirilmaydi, faqat jadvaldan chiqariladi
+        setattr(lesson, k, v)
+    lesson.save(update_fields=['active', 'valid_to'])
     audit.log(request, "Darsni jadvaldan olib tashladi", lesson, label=f'{lesson.teaching.group} — {lesson.teaching.subject}', target_type='lesson')
     messages.success(request, "Dars jadvaldan olib tashlandi (davomat va baho tarixi saqlanadi)")
     return redirect(f"{redirect('panel:schedule').url}?sinf={group_id}")

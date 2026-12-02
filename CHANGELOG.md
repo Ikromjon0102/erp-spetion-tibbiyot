@@ -2,6 +2,14 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Davomat nazorati sahifasi (2026-12-02)
+- Bosh sahifadagi «Davomat olinmagan» kartasi va bugungi darslar ro'yxati endi **«Davomat nazorati»** sahifasiga olib boradi (ruxsat: «Kunlik nazorat»).
+- Ustozlar bo'yicha: kim nechta darsda davomat olmagan, necha foiz darsda olgan, jami darslari; eng ko'p olmaganlar tepada; ustoz bosilsa — darslar (sana, hafta kuni, vaqt, sinf/guruh, fan, filial).
+- Davr: bugun / kecha / shu hafta / shu oy yoki sanalar oralig'i (eng uzog'i 92 kun); filial va ustoz filtri; bugun uchun «faqat tugagan darslar». Excel: «Ustozlar» va «Olinmagan darslar» varaqlari.
+- Hisobga olinmaydi: yakshanba, sinov ustozlari, o'quvchisiz guruhlar, filialda birorta darsda ham davomat olinmagan o'tgan kunlar (dam olish/bayram deb — sahifada alohida ro'yxat), filial tizimdan foydalanishni boshlashidan oldingi kunlar.
+- Dars jadvaliga **«jadvalga kirgan / chiqqan sana»** qo'shildi (`Lesson.valid_from/valid_to`): yangi dars — bugundan, jadvaldan olib tashlangan yoki jadval qayta yuklanganda eski dars — kechagacha. O'tgan kunlar uchun hisob o'sha kungi jadval bo'yicha. Eski darslarda sana yo'q — ular har doim jadvalda bo'lgan deb olinadi.
+- Testlar: roster testlari faqat oyning 1-kunida o'tardi (chala oy hisobi) — sanaga bog'liq emas qilindi; Windows'da skript chiqishi kodlashi tuzatildi.
+
 ## Tizim holati sahifasi — 1-qism (2026-12-02)
 - Panel → Sozlamalar → **«Tizim holati»** (faqat texnik administrator; boshqalar uchun sahifa yo'q — 404). Yuqorida umumiy holat va bo'limlar: yashil/sariq/qizil, belgi va so'z bilan.
 - **Server yuklamasi**: CPU, RAM, disk, load — 24 soat (har 5 daqiqa) va 7 kun (soatlik o'rtacha) grafiklari, chegara chizig'i, sichqoncha bilan qiymat, jadval ko'rinishi.

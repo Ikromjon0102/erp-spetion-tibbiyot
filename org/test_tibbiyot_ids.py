@@ -1,4 +1,5 @@
 """Tibbiyot Face ID oralig'i: qoida, eski baza skripti, taxallus (ko'chirish 2026-12-02)."""
+import os
 import sqlite3
 import subprocess
 import sys
@@ -13,6 +14,9 @@ from accounts.face_ids import next_student_id, tibbiyot_id
 from org.management.commands.import_old_med import Command
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+UTF8 = {**os.environ, 'PYTHONIOENCODING': 'utf-8'}      # Windows konsoli kodlashi testni buzmasin
 
 
 class RuleTests(SimpleTestCase):
@@ -46,13 +50,13 @@ class RuleTests(SimpleTestCase):
             """)
             con.commit(); con.close()
             script = str(ROOT / 'tools' / 'renumber_old_med.py')
-            out = subprocess.run([sys.executable, script, '--db', str(db)], capture_output=True, text=True, encoding='utf-8')
+            out = subprocess.run([sys.executable, script, '--db', str(db)], capture_output=True, text=True, encoding='utf-8', env=UTF8)
             self.assertIn('SINOV', out.stdout)
             def q(sql):
                 with closing(sqlite3.connect(db)) as c:
                     return c.execute(sql).fetchall()
             self.assertEqual(q('select access_id from accounts_student order by id'), [('9001',), ('9002',)])
-            subprocess.run([sys.executable, script, '--db', str(db), '--apply', '--backup-dir', tmp], check=True, capture_output=True)
+            subprocess.run([sys.executable, script, '--db', str(db), '--apply', '--backup-dir', tmp], check=True, capture_output=True, env=UTF8)
             self.assertEqual(q('select access_id from accounts_student order by id'), [('20001',), ('20002',)])
             self.assertEqual(q('select access_id from accounts_user order by id'), [('27001',), ('28001',), (None,)])
             self.assertEqual(q('select employee_no from access_accessevent order by id'), [('20001',), ('27001',), ('abc',)])

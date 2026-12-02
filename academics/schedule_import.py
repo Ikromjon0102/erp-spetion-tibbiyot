@@ -140,7 +140,7 @@ def import_workbook(path, branch=None):
                 busy[(teacher.id, teacher_name, weekday, period)].append(class_name)
 
     stale = Lesson.objects.filter(active=True, teaching__group__in=groups.values()).exclude(id__in=seen)
-    report['deactivated'] = stale.update(active=False)
+    report['deactivated'] = stale.update(**Lesson.retire_fields())
 
     for (_, name, wd, period), cls in busy.items():
         if len(cls) > 1:

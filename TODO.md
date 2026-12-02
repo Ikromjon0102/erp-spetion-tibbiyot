@@ -28,7 +28,7 @@ Qoida (founder roziligi 2026-12-01, `accounts/face_ids.tibbiyot_id`): o'quvchi 9
 
 ## Panel: direktor nazorati (2026-12-02 so'rov)
 
-- [ ] **Davomat olmagan ustozlar — bosiladigan va ro'yxatli.** Hozir bosh sahifada «Davomat olinmagan» kartasi faqat son ko'rsatadi (bosilmaydi), ostida bugungi dastlabki 8 dars (`panel/views_core.missing_attendance`, `templates/panel/dashboard.html`). Kerak:
+- [x] (2026-12-02, `panel/attendance_control.py`, /panel/davomat-nazorati/; kechikib olingan davomat belgisi — hali yo'q) **Davomat olmagan ustozlar — bosiladigan va ro'yxatli.** Hozir bosh sahifada «Davomat olinmagan» kartasi faqat son ko'rsatadi (bosilmaydi), ostida bugungi dastlabki 8 dars (`panel/views_core.missing_attendance`, `templates/panel/dashboard.html`). Kerak:
   - karta bosilganda alohida «Davomat nazorati» sahifasi; direktor ko'rishi va nazorat qilishi uchun
   - ustozlar bo'yicha guruhlangan: ustoz — nechta darsda olmagan — qaysi darslar (sana, vaqt, sinf, fan); eng ko'p olmagan tepada
   - filtr: bugun / kecha / hafta / oy yoki sanalar oralig'i, filial, ustoz; faqat tugagan darslar (yoki «boshlangan» ham)

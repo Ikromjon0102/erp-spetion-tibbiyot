@@ -25,7 +25,7 @@
   <div class="stat"><span class="ico"><svg class="ic"><use href="#p-alert"/></svg></span><div class="k">Davomat olinmagan</div><div class="v">—</div><div class="s">bugun dars yo'q</div></div>
   {% else %}
   <a class="stat {% if not_arrived %}warn{% endif %}" href="{% if 'students.view' in panel_can %}{% url 'panel:students' %}?holat=kelmagan{% else %}#{% endif %}"><span class="ico"><svg class="ic"><use href="#p-clock"/></svg></span><div class="k">Hali kelmaganlar</div><div class="v">{{ not_arrived }}</div><div class="s">{{ today|date:"j F" }}</div></a>
-  <div class="stat {% if missing_count %}warn{% else %}good{% endif %}"><span class="ico"><svg class="ic"><use href="#p-alert"/></svg></span><div class="k">Davomat olinmagan</div><div class="v">{{ missing_count }}</div><div class="s">boshlangan darslar</div></div>
+  <a class="stat {% if missing_count %}warn{% else %}good{% endif %}" href="{% url 'panel:attendance_control' %}"><span class="ico"><svg class="ic"><use href="#p-alert"/></svg></span><div class="k">Davomat olinmagan</div><div class="v">{{ missing_count }}</div><div class="s">boshlangan darslar · ustozlar bo'yicha →</div></a>
   {% endif %}
   {% endif %}
   {% if debtors is not None %}
@@ -54,12 +54,12 @@
 <div class="grid g2">
   {% if missing is not None %}
   <div class="card">
-    <h2>Davomat olinmagan darslar <small>bugun, boshlanganlari</small></h2>
+    <h2 style="display:flex;align-items:baseline;gap:8px"><span style="flex:1">Davomat olinmagan darslar <small>bugun, boshlanganlari</small></span><a class="btn small" href="{% url 'panel:attendance_control' %}">Davomat nazorati →</a></h2>
     {% if missing %}
     <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Vaqt</th><th>Sinf</th><th>Fan</th><th>Ustoz</th></tr></thead><tbody>
       {% for l in missing %}<tr><td class="mono">{{ l.start|time:"H:i" }}</td><td>{{ l.teaching.group }}</td><td>{{ l.teaching.subject }}</td><td>{{ l.teaching.teacher|default:"—" }}</td></tr>{% endfor %}
     </tbody></table></div>
-    {% if missing_count > 8 %}<div class="hint">Yana {{ missing_count|add:"-8" }} ta dars…</div>{% endif %}
+    {% if missing_count > 8 %}<div class="hint"><a href="{% url 'panel:attendance_control' %}" style="text-decoration:underline">Yana {{ missing_count|add:"-8" }} ta dars — hammasini ko'rish</a></div>{% endif %}
     {% elif day_off %}<div class="empty">Bugun dam olish kuni — darslar yo'q</div>
     {% else %}<div class="empty">Hamma boshlangan darsda davomat olingan ✓</div>{% endif %}
   </div>

@@ -73,6 +73,10 @@ class Lesson(models.Model):
     room = models.CharField('Xona', max_length=30, blank=True)
     # Jadval yangilanganda eski darslar o'chirilmaydi (davomat tarixi saqlansin), faqat yashiriladi
     active = models.BooleanField('Faol', default=True)
+    # Dars jadvalda qaysi kunlardan qaysi kungacha bo'lgan («davomat olinmagan» nazorati o'tgan kunlar uchun shundan foydalanadi).
+    # Bo'sh valid_from — noma'lum (eski yozuv), har doim bor deb olinadi; nofaol darsda bo'sh valid_to — qachon chiqqani noma'lum.
+    valid_from = models.DateField('Jadvalga kirgan sana', null=True, blank=True)
+    valid_to = models.DateField('Jadvaldan chiqqan sana', null=True, blank=True)
 
     class Meta:
         verbose_name = 'Dars jadvali'
@@ -81,6 +85,27 @@ class Lesson(models.Model):
 
     def __str__(self):
         return f'{self.get_weekday_display()} {self.period}-soat — {self.teaching}'
+
+    def save(self, *args, **kwargs):
+        if self._state.adding and self.valid_from is None:
+            from django.utils import timezone
+            self.valid_from = timezone.localdate()
+        super().save(*args, **kwargs)
+
+    @staticmethod
+    def retire_fields():
+        """Darsni jadvaldan chiqarishda yoziladigan maydonlar: bugundan boshlab yo'q (oxirgi kuni — kecha)."""
+        from datetime import timedelta
+        from django.utils import timezone
+        return {'active': False, 'valid_to': timezone.localdate() - timedelta(days=1)}
+
+    @staticmethod
+    def on_date_q(day):
+        """Shu kuni jadvalda bo'lgan darslar sharti (hafta kunisiz)."""
+        started = models.Q(valid_from__isnull=True) | models.Q(valid_from__lte=day)
+        current = models.Q(active=True) & (models.Q(valid_to__isnull=True) | models.Q(valid_to__gte=day))
+        retired = models.Q(active=False, valid_to__gte=day)
+        return started & (current | retired)
 
 
 class Enrollment(models.Model):
