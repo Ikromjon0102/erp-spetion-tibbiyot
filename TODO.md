@@ -5,7 +5,7 @@
 Qoida (founder roziligi 2026-12-01, `accounts/face_ids.tibbiyot_id`): o'quvchi 9xxx → 2xxxx (9001 → 20001), ustoz 7xxx → 27xxx, xodim 8xxx → 28xxx. 8000+ band (xodimlar 8001–8028).
 
 **Ertalab, o'quvchilar kelishidan oldin (Tibbiyot binosi, Tibbiyot Wi-Fi 192.168.68.x):**
-- [x] (2026-12-02 ~16:35) 4 terminalda 91 kishi yangi raqamga o'tdi; keyin eski bazadagi 138 rasm (117 o'quvchi, 17 ustoz, 4 xodim) yangi raqam bilan 4 terminalga yuborildi (xatosiz) — har birida 140. Ortiqcha 2 ta: bugun chiqarilgan Fayzullo Abdurahmanov (20047), Ruhshona Ravshanova (20034) — terminaldan o'chirish tasdiq kutmoqda
+- [x] (2026-12-02 ~16:35) 4 terminalda 91 kishi yangi raqamga o'tdi; keyin eski bazadagi 138 rasm (117 o'quvchi, 17 ustoz, 4 xodim) yangi raqam bilan 4 terminalga yuborildi (xatosiz) — har birida 140. Bugun chiqarilgan Fayzullo Abdurahmanov (20047), Ruhshona Ravshanova (20034) terminallardan o'chirildi — har birida 138
 - [x] (bajarildi: 14571 qiymat — 135 o'quvchi, 23 ustoz/xodim, 14413 voqea; oraliqdagi 5 skan bog'landi) Shu payt eski serverda (164.90.162.22): `tools/renumber_old_med.py --db /var/www/med-spetion/data/db.sqlite3` (sinov) → `--apply` (zaxira o'zi oladi `/root/backups/med-db-before-renumber-*.sqlite3`). Eski serverga SSH bu sessiyada bloklangan edi — ruxsat yoki `!` bilan.
 - [x] Tekshirish: yangi raqamli skanlar o'quvchilarga bog'lanyapti (bog'lanmaganlar faqat xodimlar 28xxx — normal).
 - [ ] Rasmsizlar (Tibbiyot): o'quvchi Abdullo Holmirzayeb (20037); ustozlar Diyora Davlataliyeva (27011), Karomatxon Kaxxorova (Face ID ham yo'q); xodimlar Akramjon Raimjonov, Shahnoza Usmonova, Sherzod Rahimov, Abdullo G'ulomov (Face ID ham yo'q)
