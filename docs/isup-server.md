@@ -282,3 +282,13 @@ Mahalliy sinov: `python -m tools.isup_server --fake --registry registry.json` (`
 - cossack9989, «A glance at Hikvision ISUP SDK» (2021): SDK tarkibi (`libHCISUPCMS.so`, `libHCISUPAlarm.so`, `libHCISUPSS.so`, …), CVE-2021-42260.
 - `schnupfeldjack-lgtm/isup-server` `sdk/README.md`: SDK manbasi — open.hikvision.com, ISUP SDK, Linux x86_64 ishlab chiqarishda.
 - Hikvision TPP «Open Capabilities» sahifasi: OneHikID ro'yxatdan o'tish, integratsiya hujjatlari.
+
+## 2026-12-03: Hikvision TPP portalidan topilganlar (hamkor hisobi ochildi)
+- **Hik DeviceGateway V1.8.2.4 (Build 2026-10-30), Linux64 va Win64** — TPP «Download → General». Hikvision tavsifi: kirish nazorati
+  va kodlovchi qurilmalarni LAN/WAN orqali tashqi platformalarga ulaydi; **ISUP 5.0/ISAPI kirish nazorati qurilmalarini** qo'shib
+  boshqaradi, tashqariga **RESTful API** beradi (10 000 qurilmagacha). Ya'ni 5–6-bo'limlardagi SDK ustidagi o'z shlyuzimiz o'rniga
+  tayyor shlyuz bo'lishi mumkin. Arxiv shifrlangan, paroli ro'yxatdan o'tgan pochtaga keladi; portalda «Docker Description» oynasi bor —
+  ehtimol Docker bilan o'rnatiladi. RAM talabi va API hujjati hali ko'rilmagan → yuklab, o'qib, keyin tanlash.
+- **ISAPI qo'llanmasi: «ISAPI_Face Recognition Terminals_Value Series»** — ikkala modelimizni (DS-K1T341CM, DS-K1T343EFWX) qamraydi.
+- **ISUP SDK TPP yuklamalarida yo'q** (hikvision.com SDK sahifasida bo'ladi). **OTAP bizga mos emas** — panel displeylar, AX HOME, radar uchun.
+- Yuklab olishdan oldin **Materials License Agreement** ni onlayn imzolash kerak (founder/foydalanuvchi o'zi qiladi).
