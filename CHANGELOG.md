@@ -2,6 +2,14 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Tibbiyot my.spetion.uz ga ko'chdi (2026-12-02)
+- med.spetion.uz to'xtatildi (`med-spetion` o'chirilgan, avtoyoqilmaydi). Eski baza va rasmlar ko'chirildi: 135 o'quvchi (118 faol), 6 sinf, 276 dars, 14529 terminal voqeasi, 258 oylik hisob, 90 to'lov (123 451 000 so'm), 5505 davomat, 1627 baho, 70 uy vazifa — eski baza bilan bir xil. Ustoz/xodim/ota-onalar telefon bo'yicha mavjud hisoblarga birlashdi; Telegram ulanishlari (40) saqlangan.
+- 29-noyabrdagi oldindan ko'rish nusxasi avval `wipe_branch_copy` bilan tozalandi (undan keyin yangi serverga Tibbiyot ma'lumoti kiritilmagani tekshirildi).
+- Face ID yangi oraliqda (o'quvchi 2xxxx, ustoz 27xxx, xodim 28xxx); boshqa tashkilotda o'z raqami bor 4 ustoz uchun taxallus.
+- Kelgan sana: hamma Tibbiyot o'quvchisiga 01.11.2026 (hisob summasi o'zgarmadi).
+- med.spetion.uz: sahifalar 301 → my.spetion.uz; terminal (`/api/access/`) va Telegram webhook so'rovlari my.spetion.uz ga uzatiladi. Bot webhooki my.spetion.uz da.
+- Zaxiralar: yangi serverda `/var/backups/erp/erp-before-tibbiyot-move-20261202.dump`, `env-before-bot-20261202`; eski serverda `/root/backups/med-db-final-20261202.sqlite3`, `med-media-final-20261202.tgz`, `nginx-med.spetion.uz-20261202.conf`. Import xaritasi: `/var/www/erp/import_med_map_20261202.json`.
+
 ## Tibbiyot: dekabr dars jadvali (2026-12-01)
 - med.spetion.uz da jadval `Dars_Jadvali(Dekabr).xlsx` bo'yicha yangilandi: 276 darsdan 47 tasi o'zgardi, yangi ustoz yo'q, yangi fan — Fizika (Baxtiyor). «Jis.tarbiya» oldindan «Jismoniy tarbiya» ga almashtirildi (aks holda yangi fan yaratilardi). Zaxira: eski serverda `/root/backups/med-spetion-db-20261201-before-dekabr-schedule.sqlite3`. Ertangi ko'chirishda yangi jadval my.spetion.uz ga o'zi o'tadi.
 

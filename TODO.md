@@ -1,6 +1,6 @@
 # Qilinadigan ishlar
 
-## ▶ 2026-12-02: Tibbiyot — Face ID oralig'i (ertalab) va ko'chirish (22:00 dan keyin)
+## ▶ 2026-12-02: Tibbiyot — Face ID oralig'i (ertalab) va ko'chirish (bajarildi 2026-12-02 22:45)
 
 Qoida (founder roziligi 2026-12-01, `accounts/face_ids.tibbiyot_id`): o'quvchi 9xxx → 2xxxx (9001 → 20001), ustoz 7xxx → 27xxx, xodim 8xxx → 28xxx. 8000+ band (xodimlar 8001–8028).
 
@@ -11,15 +11,17 @@ Qoida (founder roziligi 2026-12-01, `accounts/face_ids.tibbiyot_id`): o'quvchi 9
 - [ ] Rasmsizlar (Tibbiyot): o'quvchi Abdullo Holmirzayeb (20037); ustozlar Diyora Davlataliyeva (27011), Karomatxon Kaxxorova (Face ID ham yo'q); xodimlar Akramjon Raimjonov, Shahnoza Usmonova, Sherzod Rahimov, Abdullo G'ulomov (Face ID ham yo'q)
 
 **Kechqurun (22:00 dan keyin):**
-- [ ] Zaxira: my.spetion pg_dump + eski sqlite + media
-- [ ] Deploy (import_old_med Tibbiyot oralig'ini oladi; AccessAlias 5+ belgili raqamlar)
-- [ ] Eski xizmatni to'xtatish (`systemctl stop med-spetion`), sqlite+media nusxasi yangi serverga
-- [ ] Filial 1 dagi 29-noyabr nusxasini tozalash: `wipe_branch_copy --branch 1 --map /var/www/erp/import_med_map_20261129.json` (sinov) → `--commit` (yozildi `0ac6a04`, kompyuterda sinalgan, serverda hali sinov qilinmagan). O'chadi: o'quvchilar+hisoblari, sinflar/darslar, e'lonlar, terminal voqealari, telefonsiz faqat-Tibbiyot hisoblari. Qoladi: telefonli ustoz/ota-ona/xodim, terminallar, chegirma turlari, xarajat/oylik
-- [ ] `import_old_med --sqlite … --branch 1 --media …` sinov → sonlarni eski baza bilan solishtirish → `--commit --map …`
-- [ ] Eski serverda med.spetion.uz nginx: sahifalar 301 → my.spetion.uz; `/api/access/` va `/tg/webhook/` my.spetion.uz ga proxy (DNS ga tegilmaydi)
-- [ ] Bot: ikki serverdagi BOT_TOKEN ni solishtirish, `tg_webhook https://my.spetion.uz`
-- [ ] `set_joined_dates --org 1 --date 2026-11-01` sinov → `--commit`
-- [ ] Tekshirish: terminal so'rovi yo'naltirilishi, ota-ona kirishi, dekabr «kutilayotgan tushum»
+- [x] Zaxira: my.spetion pg_dump + eski sqlite + media
+- [x] Deploy (import_old_med Tibbiyot oralig'ini oladi; AccessAlias 5+ belgili raqamlar)
+- [x] Eski xizmatni to'xtatish (`systemctl stop med-spetion`), sqlite+media nusxasi yangi serverga
+- [x] (o'chirildi: 129 o'quvchi, 11281 voqea; import dan keyin kiritilgan ma'lumot yo'q edi) Filial 1 dagi 29-noyabr nusxasini tozalash: `wipe_branch_copy --branch 1 --map /var/www/erp/import_med_map_20261129.json` (sinov) → `--commit` (yozildi `0ac6a04`, kompyuterda sinalgan, serverda hali sinov qilinmagan). O'chadi: o'quvchilar+hisoblari, sinflar/darslar, e'lonlar, terminal voqealari, telefonsiz faqat-Tibbiyot hisoblari. Qoladi: telefonli ustoz/ota-ona/xodim, terminallar, chegirma turlari, xarajat/oylik
+- [x] (hamma son eski baza bilan bir xil; xarita `/var/www/erp/import_med_map_20261202.json`) `import_old_med --sqlite … --branch 1 --media …` sinov → sonlarni eski baza bilan solishtirish → `--commit --map …`
+- [x] Eski serverda med.spetion.uz nginx: sahifalar 301 → my.spetion.uz; `/api/access/` va `/tg/webhook/` my.spetion.uz ga proxy (DNS ga tegilmaydi)
+- [x] (yangi serverda BOT_TOKEN yo'q edi — eskisidan ko'chirildi; webhook xatosiz, 40 ulanish bor) Bot: ikki serverdagi BOT_TOKEN ni solishtirish, `tg_webhook https://my.spetion.uz`
+- [x] (135 o'quvchi, summa o'zgarmadi) `set_joined_dates --org 1 --date 2026-11-01` sinov → `--commit`
+- [ ] Tekshirish: terminal so'rovlari yangi serverda 200 (2026-12-02 22:45); **ertalab** birinchi skanlar o'quvchiga bog'lanishini, ota-ona kirishini, dekabr «kutilayotgan tushum»ni ko'rish
+- [ ] Karomatxon Kaxxorova — Tibbiyot filialida 2 ta faol hisob (takror?) — tekshirib birlashtirish
+- [ ] Eski serverdagi `/var/www/erp/med_import/` va `med-spetion` papkasini 2 hafta keyin tozalash (zaxiralar `/root/backups` da)
 
 - [x] (o'chirildi 2026-12-02: hisob, guruh, 4 o'quvchi; yig'ilishda yangi o'quvchi qo'shilmagan) **Markaz yig'ilishi uchun sinov hisobi.** Login `sinov_markaz` (is_demo), Markaz filiali, «Namuna guruh (sinov)», 4 ta `sinov_m*` o'quvchi. O'chirish: scratchpad `demo_centre.py` ni `DEMO_REMOVE=1` bilan (guruhga yig'ilishda qo'shilgan o'quvchilar ham o'chadi, ro'yxati chiqadi).
 
