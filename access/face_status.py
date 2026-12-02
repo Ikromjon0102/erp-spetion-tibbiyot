@@ -1,12 +1,14 @@
 """Har bir odamning yuz rasmi va terminal holati (panel ro'yxatlaridagi filtr va «Yuz rasmlari» sahifasi uchun).
 
 Holatlar (birinchi mos keladigani):
+  no_device  — filialida terminal yo'q (masalan, o'quv markaz filiallari) — rasm kerak emas, muammo emas
   no_photo   — yuz surati yuklanmagan (yoki fayli o'qilmaydi)
   no_faceid  — rasmi bor, lekin Face ID raqami yo'q (terminalga yuborib bo'lmaydi)
-  error      — filial terminallaridan biri rasmni rad etgan (FaceSync ok=False, xato matni bilan)
-  pending    — rasmi va Face ID si bor, lekin filial terminallarining birortasiga hozirgi rasm yetmagan
-  no_device  — filialida terminal yo'q (masalan, o'quv markaz filiallari) — muammo emas
-  ok         — hamma terminalda bor
+  untracked  — filial terminallari tizimga ulanmagan (manzili yo'q, agent yo'q, sync yozuvi yo'q — masalan, rasmlari
+               boshqa yo'l bilan yuklangan): terminalda bor-yo'qligini tizim bilmaydi
+  error      — kuzatiladigan terminallardan biri rasmni rad etgan (FaceSync ok=False, xato matni bilan)
+  pending    — kuzatiladigan terminallarning birortasiga hozirgi rasm yetmagan
+  ok         — kuzatiladigan hamma terminalda bor
 
 Rasm o'zgarganini bilish uchun rasm xeshi kerak: u (odam, rasm fayli nomi, Face ID, ism) bo'yicha keshda saqlanadi —
 yangi rasm har doim yangi nom bilan saqlanadi, shuning uchun fayl bir marta o'qiladi.
@@ -25,12 +27,14 @@ LABELS = {
     'no_faceid': "Face ID yo'q",
     'error': 'Yuklashda xato',
     'pending': 'Terminalga yuklanmagan',
+    'untracked': "Holati noma'lum",
     'no_device': "Filialda terminal yo'q",
     'ok': 'Terminallarda bor',
 }
 PROBLEMS = ['no_photo', 'no_faceid', 'error', 'pending']
 # URL dagi qisqa nomlar
-SLUGS = {'yoq': 'no_photo', 'faceid': 'no_faceid', 'xato': 'error', 'yuklanmagan': 'pending', 'terminalsiz': 'no_device', 'tayyor': 'ok'}
+SLUGS = {'yoq': 'no_photo', 'faceid': 'no_faceid', 'xato': 'error', 'yuklanmagan': 'pending', 'nomalum': 'untracked',
+         'terminalsiz': 'no_device', 'tayyor': 'ok'}
 SLUG_OF = {v: k for k, v in SLUGS.items()}
 CACHE_DAYS = 30
 
@@ -58,40 +62,46 @@ def _branch_ids(user):
 def statuses(users):
     """{user_id: {'code', 'label', 'detail'}}. `users` — User obyektlari (student va branches oldindan yuklangani yaxshi)."""
     users = list(users)
+    from .models import Agent
+    agent_branches = set(Agent.objects.filter(is_active=True).values_list('branch_id', flat=True))
+    synced = set(FaceSync.objects.values_list('device_id', flat=True).distinct())
     devices = {}
-    for d in Device.objects.filter(is_active=True).values('pk', 'branch_id', 'name'):
+    for d in Device.objects.filter(is_active=True).values('pk', 'branch_id', 'name', 'host'):
+        d['tracked'] = bool(d['host']) or d['branch_id'] in agent_branches or d['pk'] in synced
         devices.setdefault(d['branch_id'], []).append(d)
     syncs = {(fs.user_id, fs.device_id): fs for fs in FaceSync.objects.filter(user__in=[u.pk for u in users])}
     out = {}
     for u in users:
-        if not u.photo:
+        all_devs = [d for b in _branch_ids(u) for d in devices.get(b, [])]
+        devs = [d for d in all_devs if d['tracked']]
+        if not all_devs:
+            code, detail = 'no_device', ''
+        elif not u.photo:
             code, detail = 'no_photo', ''
         elif not u.device_id:
             code, detail = 'no_faceid', ''
-        else:
-            devs = [d for b in _branch_ids(u) for d in devices.get(b, [])]
-            if not devs:
-                code, detail = 'no_device', ''
+        elif not devs:
+            code, detail = 'untracked', "terminallar tizimga ulanmagan: " + ', '.join(d['name'] for d in all_devs)
+        else:                                       # kuzatiladigan terminallardagi holat
+            digest = current_digest(u)
+            if digest is None:
+                code, detail = 'no_photo', "rasm fayli o'qilmadi"
             else:
-                digest = current_digest(u)
-                if digest is None:
-                    code, detail = 'no_photo', "rasm fayli o'qilmadi"
-                else:
-                    errors, missing = [], []
-                    for d in devs:
-                        fs = syncs.get((u.pk, d['pk']))
-                        if fs and fs.ok and fs.digest == digest:
-                            continue
-                        if fs and not fs.ok and fs.error:
-                            errors.append(f"{d['name']}: {fs.error}")
-                        else:
-                            missing.append(d['name'])
-                    if errors:
-                        code, detail = 'error', '; '.join(errors)[:300]
-                    elif missing:
-                        code, detail = 'pending', ', '.join(missing)
+                errors, missing = [], []
+                for d in devs:
+                    fs = syncs.get((u.pk, d['pk']))
+                    if fs and fs.ok and fs.digest == digest:
+                        continue
+                    if fs and not fs.ok and fs.error:
+                        errors.append(f"{d['name']}: {fs.error}")
                     else:
-                        code, detail = 'ok', ''
+                        missing.append(d['name'])
+                if errors:
+                    code, detail = 'error', '; '.join(errors)[:300]
+                elif missing:
+                    code, detail = 'pending', ', '.join(missing)
+                else:
+                    code, detail = 'ok', ''
         out[u.pk] = {'code': code, 'label': LABELS[code], 'detail': detail, 'slug': SLUG_OF[code]}
     return out
 
@@ -103,7 +113,8 @@ def counts(status_map):
     return result
 
 
-RASM_OPTIONS = [('yoq', "Rasmi yo'q"), ('faceid', "Face ID yo'q"), ('yuklanmagan', 'Terminalga yuklanmagan'), ('xato', 'Yuklashda xato')]
+RASM_OPTIONS = [('yoq', "Rasmi yo'q"), ('faceid', "Face ID yo'q"), ('yuklanmagan', 'Terminalga yuklanmagan'), ('xato', 'Yuklashda xato'),
+                ('nomalum', "Holati noma'lum")]
 
 
 def filter_users(user_qs, slug):
@@ -112,13 +123,6 @@ def filter_users(user_qs, slug):
         return user_qs
     from accounts.models import User
     code = SLUGS[slug]
-    if code == 'no_photo':                              # tez yo'l: faqat bazadan
-        return user_qs.filter(models_q_no_photo())
     users = User.objects.filter(pk__in=user_qs.values('pk')).select_related('student').prefetch_related('branches')
     st = statuses(users)
     return user_qs.filter(pk__in=[pk for pk, x in st.items() if x['code'] == code])
-
-
-def models_q_no_photo():
-    from django.db.models import Q
-    return Q(photo='') | Q(photo__isnull=True)

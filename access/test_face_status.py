@@ -35,6 +35,7 @@ class FaceStatusTests(TestCase):
         self.ok = self.student('ok', b'img-ok', '9004')
         self.err = self.student('er', b'img-er', '9005')
         self.far = self.student('fa', b'img-fa', '9006', branch=self.no_dev_branch)
+        self.far_np = self.student('fn', None, '9007', branch=self.no_dev_branch)       # terminalsiz filialda rasm kerak emas
         FaceSync.objects.create(device=self.dev, user=self.ok.user, employee_no='9004', ok=True, digest=current_digest(self.ok.user))
         FaceSync.objects.create(device=self.dev, user=self.err.user, employee_no='9005', ok=False, error='Yuz topilmadi')
         self.teacher = User.objects.create_user('tch', first_name='Rasmsiz', last_name='Ustoz', role=User.Role.TEACHER)
@@ -54,13 +55,26 @@ class FaceStatusTests(TestCase):
     def test_each_status(self):
         st = statuses(User.objects.filter(role=User.Role.STUDENT).select_related('student').prefetch_related('branches'))
         got = {u: st[s.user_id]['code'] for u, s in [('np', self.no_photo), ('nf', self.no_faceid), ('pe', self.pending),
-                                                       ('ok', self.ok), ('er', self.err), ('fa', self.far)]}
-        self.assertEqual(got, {'np': 'no_photo', 'nf': 'no_faceid', 'pe': 'pending', 'ok': 'ok', 'er': 'error', 'fa': 'no_device'})
+                                                       ('ok', self.ok), ('er', self.err), ('fa', self.far), ('fn', self.far_np)]}
+        self.assertEqual(got, {'np': 'no_photo', 'nf': 'no_faceid', 'pe': 'pending', 'ok': 'ok', 'er': 'error', 'fa': 'no_device',
+                               'fn': 'no_device'})
         self.assertIn('Yuz topilmadi', st[self.err.user_id]['detail'])
 
     def test_new_photo_makes_synced_person_pending_again(self):
         self.ok.user.photo.save('ok2.jpg', ContentFile(b'new-image'), save=True)
         self.assertEqual(statuses([User.objects.get(pk=self.ok.user_id)])[self.ok.user_id]['code'], 'pending')
+
+    def test_unconnected_terminals_are_unknown_not_pending(self):
+        """Manzili yo'q, agenti yo'q, sync yozuvi yo'q terminallar (rasmlar boshqa yo'l bilan yuklangan) — «noma'lum»."""
+        org = Organization.objects.create(name='Ulanmagan', kind='school')
+        br = Branch.objects.create(organization=org, name='Asosiy')
+        Device.objects.create(name='Eski-1', direction='in', branch=br)
+        s = self.student('un', b'img-un', '9010', branch=br)
+        np = self.student('un2', None, '9011', branch=br)
+        st = statuses([User.objects.get(pk=s.user_id), User.objects.get(pk=np.user_id)])
+        self.assertEqual(st[s.user_id]['code'], 'untracked')
+        self.assertIn('Eski-1', st[s.user_id]['detail'])
+        self.assertEqual(st[np.user_id]['code'], 'no_photo')        # rasmsizlik baribir ko'rinadi
 
     def test_page_counts_filter_and_excel(self):
         self.client.force_login(User.objects.create_superuser('boss', password='x'))

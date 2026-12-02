@@ -39,11 +39,11 @@
       <td><b>{% if r.u.student %}<a class="name" href="{% url 'panel:student' r.u.student.pk %}">{{ r.u.get_full_name|default:r.u.username }}</a>{% elif r.u.role == 'teacher' %}<a class="name" href="{% url 'panel:teacher' r.u.pk %}">{{ r.u.get_full_name|default:r.u.username }}</a>{% else %}{{ r.u.get_full_name|default:r.u.username }}{% endif %}</b></td>
       <td>{{ r.role }}</td><td>{{ r.what }}</td><td class="muted">{{ r.branch }}</td>
       <td class="mono">{{ r.u.device_id|default:"—" }}</td>
-      <td><span class="badge {% if r.st.code == 'ok' %}{% elif r.st.code == 'no_device' %}gray{% elif r.st.code == 'pending' %}warn{% else %}bad{% endif %}">{{ r.st.label }}</span>{% if r.st.detail %}<div class="hint">{{ r.st.detail }}</div>{% endif %}</td>
+      <td><span class="badge {% if r.st.code == 'ok' %}{% elif r.st.code == 'no_device' or r.st.code == 'untracked' %}gray{% elif r.st.code == 'pending' %}warn{% else %}bad{% endif %}">{{ r.st.label }}</span>{% if r.st.detail %}<div class="hint">{{ r.st.detail }}</div>{% endif %}</td>
     </tr>{% empty %}<tr><td colspan="7"><div class="empty">Hech kim topilmadi</div></td></tr>{% endfor %}
     </tbody>
   </table></div>
   {% include 'panel/_pager.html' %}
 </div>
-<div class="hint">«Terminalga yuklanmagan» — rasmi va Face ID si bor, lekin filial terminallaridan biriga hozirgi rasm hali yetmagan (agent yoki «Sync» yuboradi). «Yuklashda xato» — terminal rasmni rad etgan: odatda yuz aniq ko'rinmaydi yoki rasm sifatsiz — yangi surat kerak.</div>
+<div class="hint">«Terminalga yuklanmagan» — rasmi va Face ID si bor, lekin filial terminallaridan biriga hozirgi rasm hali yetmagan (agent yoki «Sync» yuboradi). «Yuklashda xato» — terminal rasmni rad etgan: odatda yuz aniq ko'rinmaydi yoki rasm sifatsiz — yangi surat kerak. «Holati noma'lum» — filial terminallari tizimga ulanmagan (agent yo'q), rasm terminalda bor-yo'qligini tizim bilmaydi. Terminalsiz filiallarda (o'quv markaz) rasm talab qilinmaydi.</div>
 {% endblock %}
