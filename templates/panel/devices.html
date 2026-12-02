@@ -8,7 +8,7 @@
   <a class="stat" href="{% url 'panel:face_status' %}?kim=ustoz&holat=yoq"><span class="ico"><svg class="ic"><use href="#p-image"/></svg></span><div class="k">Ustozlar rasmi</div><div class="v">{{ stats.teachers_photo }}<small class="muted"> / {{ stats.teachers }}</small></div><div class="s">rasmi yuklangan · rasmsizlar ro'yxati →</div></a>
   <a class="stat good" href="{% url 'panel:face_status' %}?muammo=1"><span class="ico"><svg class="ic"><use href="#p-check"/></svg></span><div class="k">Qurilmaga tayyor</div><div class="v">{{ stats.ready }}</div><div class="s">rasm va Face ID bor · yuz rasmlari holati →</div></a>
 </div>
-{% if new_code %}<div class="card" style="border:1px solid var(--good,#22c55e)"><h2>Ulash kodi: <span class="mono" style="font-size:28px;letter-spacing:2px">{{ new_code.code }}</span></h2>
+{% if agent_ui %}{% if new_code %}<div class="card" style="border:1px solid var(--good,#22c55e)"><h2>Ulash kodi: <span class="mono" style="font-size:28px;letter-spacing:2px">{{ new_code.code }}</span></h2>
   <p class="muted" style="margin:4px 0 0">{{ new_code.branch }} uchun. Binodagi kompyuterda Spetion agentini oching va shu kodni kiriting. Kod {{ new_code.hours }} soat amal qiladi va bir marta ishlatiladi. Bu sahifadan chiqqach, kod qayta ko'rsatilmaydi.</p></div>{% endif %}
 <div class="card" style="padding:6px 10px"><h2 style="padding:8px 8px 0;margin:0">Binodagi kompyuterlar (agent)</h2>
   <p class="muted" style="margin:4px 8px 8px">Server maktab tarmog'iga kira olmaydi. Rasmlarni terminallarga har bir binodagi kompyuterda ishlaydigan agent yuboradi. Agent faqat o'z filialining terminallari va odamlarini ko'radi.</p>
@@ -27,7 +27,7 @@
     <button class="btn primary"><svg class="ic"><use href="#p-plus"/></svg>Ulash kodi olish</button>
     {% if agent_release %}<a class="btn" href="{% url 'panel:agent_download' %}"><svg class="ic"><use href="#p-download"/></svg>Agentni yuklab olish <span class="muted">v{{ agent_release.version }}</span></a>{% endif %}</form>
   <p class="muted" style="margin:0 8px 8px;font-size:13px">O'rnatish: binodagi kompyuterda agentni yuklab oling va ishga tushiring. Windows ogohlantirsa, «Batafsil» → «Baribir ishga tushirish» tugmasini bosing. Keyin ulash kodini kiriting, terminallarni qidirib biriktiring va terminal parolini yozing.</p>{% endif %}
-</div>
+</div>{% endif %}
 <div class="card"><h2>Chiqish xabarlari <small class="muted">{% if leave_org %}{{ leave_org.label }}{% else %}umumiy vaqt{% endif %}</small></h2>
   <p class="muted" style="margin:4px 0 10px">Ota-onaga «maktabdan chiqdi» xabari va «Uyga ketdi» holati shu vaqtdan keyin beriladi. Undan oldingi chiqish skanlari tanaffus hisoblanadi («Tashqarida»). Xabar kuniga bitta, takroriy skanlar xabar bermaydi. Barcha skanlar saqlanadi.{% if not leave_org and scope and scope.multi_org %} Bu umumiy vaqt; tashkilotga alohida vaqt qo'yish uchun «Ish maydoni»dan tashkilotni tanlang.{% endif %}</p>
   {% if manage %}<form method="post" action="{% url 'panel:access_settings' %}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">{% csrf_token %}<input type="time" name="leave_from" value="{{ leave_from|time:'H:i' }}" required style="width:auto"> <button class="btn primary">Saqlash</button></form>
@@ -37,9 +37,9 @@
   <div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Qurilma</th><th>Manzil</th><th>Oxirgi signal</th><th>Rasmlar</th><th></th></tr></thead><tbody>
   {% for r in rows %}<tr>
     <td><b>{{ r.d.name }}</b> <span class="badge gray">{{ r.d.get_direction_display }}</span>{% if not r.d.is_active %} <span class="badge gray">nofaol</span>{% endif %}</td>
-    <td>{% if r.agent %}<span class="mono">{{ r.agent.ip|default:"—" }}</span> {% if r.agent.online and r.agent_online %}<span class="badge">agent ko'ryapti</span>{% else %}<span class="badge warn">agent ko'rmayapti</span>{% endif %}
+    <td>{% if agent_ui and r.agent %}<span class="mono">{{ r.agent.ip|default:"—" }}</span> {% if r.agent.online and r.agent_online %}<span class="badge">agent ko'ryapti</span>{% else %}<span class="badge warn">agent ko'rmayapti</span>{% endif %}
       {% if r.agent.users is not None %}<div class="muted" style="font-size:12px">terminalda {{ r.agent.users }} kishi, {{ r.agent.faces }} yuz</div>{% endif %}{% if r.agent.error %}<div class="muted" style="font-size:12px">{{ r.agent.error }}</div>{% endif %}
-    {% elif r.d.host %}<span class="mono">{{ r.d.host }}:{{ r.d.port }}</span>{% elif r.pending is not None %}<span class="muted">agent orqali</span>{% else %}<span class="badge warn">agent ulanmagan</span><div class="muted" style="font-size:12px">rasm yuborib bo'lmaydi</div>{% endif %}</td>
+    {% elif r.d.host %}<span class="mono">{{ r.d.host }}:{{ r.d.port }}</span>{% elif agent_ui and r.pending is not None %}<span class="muted">agent orqali</span>{% elif agent_ui %}<span class="badge warn">agent ulanmagan</span><div class="muted" style="font-size:12px">rasm yuborib bo'lmaydi</div>{% else %}<span class="muted">—</span>{% endif %}</td>
     <td class="muted">{{ r.d.last_seen|date:"d.m.Y H:i"|default:"hali signal yo'q" }}</td>
     <td>{% if r.pending is not None %}{% if r.pending %}<a class="badge warn" href="{% url 'panel:face_status' %}?holat=yuklanmagan{% if r.d.branch_id %}&filial={{ r.d.branch_id }}{% endif %}">{{ r.pending }} ta yuborilishi kerak</a>{% else %}<span class="badge">hammasi yuborilgan</span>{% endif %}{% if r.failed %} <a class="badge bad" href="{% url 'panel:face_status' %}?holat=xato{% if r.d.branch_id %}&filial={{ r.d.branch_id }}{% endif %}">{{ r.failed }} xato →</a>{% endif %}
       {% if r.d.last_sync_at %}<div class="muted" style="font-size:12px">{{ r.d.last_sync_at|date:"d.m H:i" }} · {{ r.d.last_sync_note }}</div>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
@@ -57,5 +57,5 @@
   <p class="muted">Fayl nomi — Face ID bo'lsin: <span class="mono">1001.jpg</span>, <span class="mono">7001.png</span> (o'quvchi yoki ustoz Face ID si). Bitta rasm uchun o'quvchi/ustoz kartasidan yuklang.</p>
   <form method="post" action="{% url 'panel:faces_zip' %}" enctype="multipart/form-data" class="filters">{% csrf_token %}<input type="file" name="zip" accept=".zip" required><button class="btn primary"><svg class="ic"><use href="#p-upload"/></svg>Yuklash</button></form>
 </div>{% endif %}
-<p class="hint">Rasm yuklanganda binodagi agent uni bir daqiqa ichida ko'radi va terminallarga yuboradi. Natija shu sahifada ko'rinadi.</p>
+<p class="hint">{% if agent_ui %}Rasm yuklanganda binodagi agent uni bir daqiqa ichida ko'radi va terminallarga yuboradi. Natija shu sahifada ko'rinadi.{% else %}Rasmlar terminallarga joyida — tashkilot tarmog'idan yuklanadi. Kimning rasmi terminalda borligini <a href="{% url 'panel:face_status' %}" style="text-decoration:underline">«Yuz rasmlari»</a> sahifasida ko'ring.{% endif %}</p>
 {% endblock %}

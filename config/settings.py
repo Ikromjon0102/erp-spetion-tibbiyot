@@ -213,6 +213,9 @@ OPS_SERVICES = ['erp', 'exam-api', 'exam-sweep', 'nginx', 'postgresql@16-main']
 OPS_SSL_HOSTS = ['my.spetion.uz', 'med.spetion.uz', 'exam-new.spetion.uz', 'spetion.uz']
 OPS_BACKUP_DIR = os.environ.get('OPS_BACKUP_DIR', '/var/backups/spetion')
 OPS_HEALTH_LOG = os.environ.get('OPS_HEALTH_LOG', '/var/lib/spetion-health/log')
+# Binodagi agent (rasm yuborish dasturi) dalada ishlamadi — Qurilmalar sahifasida uning bo'limlari yashirin.
+# Rasmlar joyida, noutbukdan yuklanadi (docs/qarorlar.md). Kod va API o'z joyida qoladi.
+ACCESS_AGENT_UI = os.environ.get('ACCESS_AGENT_UI', '0') == '1'
 TELEGRAM_SYNC = 'test' in sys.argv
 CANONICAL_HOST = os.environ.get('CANONICAL_HOST', 'my.spetion.uz')      # qidiruv tizimlarida faqat shu manzil indekslanadi
 GOOGLE_SITE_VERIFICATION = os.environ.get('GOOGLE_SITE_VERIFICATION', '')

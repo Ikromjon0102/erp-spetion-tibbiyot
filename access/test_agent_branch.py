@@ -124,6 +124,14 @@ class BranchAgentTests(TestCase):
         Agent.objects.update(is_active=False)
         self.assertEqual(self.client.get('/api/access/agent/devices/', **auth).status_code, 401)
 
+    def test_agent_ui_hidden_by_default(self):
+        self.client.force_login(User.objects.create_superuser('boss', password='x'))
+        page = self.client.get('/panel/qurilmalar/')
+        self.assertEqual(page.status_code, 200)
+        self.assertNotContains(page, 'Ulash kodi olish')
+        self.assertNotContains(page, 'agent ulanmagan')
+
+    @override_settings(ACCESS_AGENT_UI=True)                                # agent bo'limi sukut bo'yicha yashirin
     def test_panel_code_and_revoke(self):
         admin = User.objects.create_superuser('boss', password='x')
         self.client.force_login(admin)

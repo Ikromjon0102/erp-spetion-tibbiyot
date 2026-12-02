@@ -527,8 +527,25 @@ document.querySelectorAll('form[data-live]').forEach(function(form){
       if(my !== seq) return;
       var doc = new DOMParser().parseFromString(html, 'text/html'), fresh = doc.querySelector('.content'), cur = document.querySelector('.content');
       if(!fresh || !cur) return;
-      cur.innerHTML = fresh.innerHTML;
       history.replaceState(null, '', url);
+      var oldForm = cur.querySelector('form[data-live]'), newForm = fresh.querySelector('form[data-live]');
+      if(oldForm && newForm && oldForm.parentElement === cur && newForm.parentElement === fresh){
+        /* Formaning o'ziga tegilmaydi: javob kutilayotganda yozilgan harflar yo'qolmasin. Faqat atrofidagi natija almashadi. */
+        Array.prototype.slice.call(cur.childNodes).forEach(function(n){ if(n !== oldForm) cur.removeChild(n); });
+        var before = true;
+        Array.prototype.slice.call(fresh.childNodes).forEach(function(n){
+          if(n === newForm){ before = false; return; }
+          var node = document.importNode(n, true);      /* innerHTML dagidek: skriptlar qayta ishlamaydi */
+          if(node.querySelectorAll) node.querySelectorAll('script').forEach(function(s){ s.remove(); });
+          if(node.tagName === 'SCRIPT') return;
+          if(before) cur.insertBefore(node, oldForm); else cur.appendChild(node);
+        });
+        /* formadagi «Tozalash» kabi havolalar serverdagi holatga mos bo'lsin */
+        oldForm.querySelectorAll(':scope > a').forEach(function(a){ a.remove(); });
+        newForm.querySelectorAll(':scope > a').forEach(function(a){ oldForm.appendChild(document.importNode(a, true)); });
+        return;
+      }
+      cur.innerHTML = fresh.innerHTML;
       wire(cur.querySelector('form[data-live]'));
       var el = active && cur.querySelector('[name="' + active + '"]');
       if(el){ el.focus(); try{ el.setSelectionRange(pos, pos); }catch(e){} }

@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Qidiruv va Qurilmalar sahifasi (2026-12-03)
+- **Tuzatish: tez yozganda qidiruvda harflar yo'qolardi.** Jonli qidiruv (`form[data-live]`) javob kelganda butun `.content`ni, shu jumladan qidiruv maydonini almashtirardi — so'rov ketayotganda bosilgan harflar eski maydonda qolib ketardi. Endi forma tegilmaydi, faqat natija almashadi («Tozalash» havolasi yangilanadi). O'quvchilar, ustozlar, ota-onalar, qarzdorlar, dars jadvali, faoliyat jurnali.
+- Qurilmalar sahifasida agent bo'limlari (ulash kodi, agentni yuklab olish, «agent ulanmagan» belgilari) yashirildi — agent dalada ishlamadi, rasmlar joyida yuklanadi. Qaytarish: `ACCESS_AGENT_UI=1`. Kod va API o'z joyida.
+
 ## Yuz rasmi va terminal holati filtri (2026-12-02)
 - Qurilmalar → **«Yuz rasmlari»** sahifasi (`/panel/qurilmalar/rasmlar/`, ruxsat: «Qurilmalar holatini ko'rish»): o'quvchilar, ustozlar va xodimlar (terminaldagi barcha toifa) holati sonlari bilan — Rasmi yo'q, Face ID yo'q, Yuklashda xato (terminal rad etgan, xato matni bilan), Terminalga yuklanmagan (qaysi terminalga yetmagani), Filialda terminal yo'q, Terminallarda bor; «Muammolilar (hammasi)». Filtr: kim, filial, qidiruv. **Excel** — suratga olish ro'yxati (avvalgi qo'lda tuziladigan `Rasmsizlar_*.xlsx` o'rniga).
 - Qurilmalar sahifasidagi «N ta yuborilishi kerak», «N xato», «So'nggi xatolar» va rasm statistikasi shu ro'yxatga olib boradi.

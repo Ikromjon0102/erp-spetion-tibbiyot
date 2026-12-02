@@ -194,7 +194,9 @@ def devices(request):
              'ready': len(ready)}
     errors = list(FaceSync.objects.filter(ok=False, device__in=devices_qs).select_related('user', 'device').order_by('-updated_at')[:15])
     pair_branches = list(branches_for(request.user).select_related('organization').order_by('organization__name', 'order', 'name'))
+    from django.conf import settings
     return render(request, 'panel/devices.html', {'nav': 'devices', 'rows': rows, 'stats': stats, 'errors': errors, 'manage': 'devices.manage' in granted,
+                                                  'agent_ui': getattr(settings, 'ACCESS_AGENT_UI', False),
                                                   'agents': agents, 'pair_branches': pair_branches, 'agent_release': _release(),
                                                   'new_code': request.session.pop('agent_code', None),
                                                   'leave_org': _leave_target(request)[0], 'leave_from': _leave_target(request)[1]})
