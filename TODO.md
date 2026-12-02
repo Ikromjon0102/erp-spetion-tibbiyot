@@ -34,6 +34,8 @@ Qoida (founder roziligi 2026-12-01, `accounts/face_ids.tibbiyot_id`): o'quvchi 9
   - filtr: bugun / kecha / hafta / oy yoki sanalar oralig'i, filial, ustoz; faqat tugagan darslar (yoki «boshlangan» ham)
   - kechikib olingan davomat (dars tugagandan keyin belgilangan) alohida belgi bilan — keyin
   - Excel'ga yuklab olish; sinov (demo) ustozlar hisobga olinmaydi (hozirgidek)
+- [ ] **Asosiy maktab chiqish terminallari (chiqish1/chiqish2) agentga ulanmagan** — agent faqat kirish1/kirish2 ni sync qiladi; 29.11 dan beri yangi rasmlar chiqishlarga yetmagan (03.12 holatiga 28 kishi, «Yuz rasmlari» → «Terminalga yuklanmagan»). Maktab tarmog'ida agent sozlamasiga chiqish terminallarini qo'shish yoki qo'lda yuborish.
+- [ ] Tibbiyot terminallariga agent ulash (hozir «Holati noma'lum» — 135 kishi).
 - [x] (2026-12-02: «Yuz rasmlari» sahifasi + o'quvchi/ustoz ro'yxatida filtr; xodimlar shu sahifada, chunki «Xodimlar» ro'yxati faqat panel xodimlari) **Yuz rasmi va terminal holati bo'yicha filtr.** O'quvchilar, ustozlar, xodimlar ro'yxatida:
   - «Rasmi yo'q» — yuz surati yuklanmagan
   - «Terminalga yuklanmagan» — rasmi bor, lekin filial terminallarining birortasiga yetmagan (FaceSync yo'q yoki eski)
