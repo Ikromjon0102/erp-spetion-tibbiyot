@@ -368,7 +368,7 @@
   {% if 'staff.view' in panel_can or 'audit.view' in panel_can or 'devices.view' in panel_can or 'org.settings' in panel_can %}
   <button type="button" class="side-toggle bottom" id="sideToggle" aria-label="Menyuni yig'ish / ochish"><svg class="ic"><use href="#p-chev"/></svg>Yig'ish</button>
   <div class="dd" id="settingsDd">
-    <a href="#" class="item ddtrig {% if nav == 'devices' or nav == 'staff' or nav == 'positions' or nav == 'audit' %}on{% endif %}" id="settingsBtn" aria-haspopup="true" aria-expanded="false"><svg class="ic"><use href="#p-gear"/></svg>Sozlamalar<svg class="ic caret"><use href="#p-chev"/></svg></a>
+    <a href="#" class="item ddtrig {% if nav == 'devices' or nav == 'staff' or nav == 'positions' or nav == 'audit' or nav == 'system' %}on{% endif %}" id="settingsBtn" aria-haspopup="true" aria-expanded="false"><svg class="ic"><use href="#p-gear"/></svg>Sozlamalar<svg class="ic caret"><use href="#p-chev"/></svg></a>
     <div class="fly" role="menu">
       {% if panel_owner %}<a class="sub {% if nav == 'org' %}on{% endif %}" href="{% url 'panel:org_settings' %}"><svg class="ic"><use href="#p-gear"/></svg>Tashkilot va brend</a>{% endif %}
       {% if 'org.settings' in panel_can and not founder_lean %}<a class="sub {% if nav == 'examlink' %}on{% endif %}" href="{% url 'panel:examlink' %}"><svg class="ic"><use href="#p-book"/></svg>Exam bilan bog'lash</a>{% endif %}
@@ -376,6 +376,7 @@
       {% if 'staff.view' in panel_can %}<a class="sub {% if nav == 'staff' %}on{% endif %}" href="{% url 'panel:staff' %}"><svg class="ic"><use href="#p-staff"/></svg>Xodimlar</a>
       <a class="sub {% if nav == 'positions' %}on{% endif %}" href="{% url 'panel:positions' %}"><svg class="ic"><use href="#p-pos"/></svg>Lavozimlar</a>{% endif %}
       {% if 'audit.view' in panel_can %}<a class="sub {% if nav == 'audit' %}on{% endif %}" href="{% url 'panel:audit' %}"><svg class="ic"><use href="#p-audit"/></svg>Faoliyat jurnali</a>{% endif %}
+      {% if user.is_superuser %}<a class="sub {% if nav == 'system' %}on{% endif %}" href="{% url 'panel:system' %}"><svg class="ic"><use href="#p-dash"/></svg>Tizim holati</a>{% endif %}
     </div>
   </div>
   {% endif %}

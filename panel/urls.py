@@ -1,5 +1,7 @@
 from django.urls import path
 
+from ops import views as ops_views
+
 from . import branch_assign, salary, views_staff_attendance, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox
 
 app_name = 'panel'
@@ -10,6 +12,7 @@ urlpatterns = [
     path('xabarlar/<int:pk>/', views_inbox.thread, name='thread'),
     path('maydon/', views_scope.set_scope, name='set_scope'),
     path('jurnal/', views_core.audit_list, name='audit'),
+    path('tizim/', ops_views.system_status, name='system'),
 
     path('oquvchilar/', views_students.students, name='students'),
     path('oquvchilar/yangi/', views_students.student_add, name='student_add'),

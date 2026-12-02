@@ -39,11 +39,11 @@ Qoida (founder roziligi 2026-12-01, `accounts/face_ids.tibbiyot_id`): o'quvchi 9
   - «Yuklashda xato» — terminal rad etgan (FaceSync ok=False, xato matni bilan: sifatsiz rasm, yuz topilmadi…)
   - har biri sonlari bilan; «Qurilmalar» sahifasidagi «N ta xato» shu filtrlangan ro'yxatga olib borsin; Excel'ga yuklab olish (suratga olish ro'yxati uchun — `Rasmsizlar_Asosiy_maktab_*.xlsx` o'rniga)
 
-## Tizim holati sahifasi (Tibbiyot ko'chirilgandan KEYIN boshlanadi)
+## Tizim holati sahifasi (1-qism tayyor 2026-12-02; 2–3 qoldi)
 
 Founder/egasi qarori (2026-12-02): faqat texnik admin (o'zi) ko'radi, tarix 30 kun. Tayyor tizimlar (Grafana/Prometheus/Netdata) emas — 2 GB serverda og'ir; UptimeRobot bepul rejasi yaramaydi. Panel ichida sahifa + ikki server bir-birini kuzatadi.
 
-- [ ] 1. Asos: har 5 daqiqada surat (cron → baza, 30 kun), panelda «Tizim holati» (faqat texnik admin), bo'limlar yashil/sariq/qizil:
+- [x] (2026-12-02, `ops` ilovasi, Panel → Sozlamalar → Tizim holati) 1. Asos: har 5 daqiqada surat (cron → baza, 30 kun), panelda «Tizim holati» (faqat texnik admin), bo'limlar yashil/sariq/qizil:
   - Server: CPU, RAM, swap, disk, load; 24 soat / 7 kun grafik (disk > 80%, RAM > 90%)
   - Xizmatlar: erp, exam-api, exam-sweep, nginx, PostgreSQL — holati, qachondan, qayta ishga tushishlar
   - Baza: hajmi, eng katta jadvallar, ulanishlar

@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'meals',
     'gallery',
     'tgbot',
+    'ops',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -206,6 +207,12 @@ SESSION_COOKIE_AGE = 30 * 24 * 3600
 
 # Telegram bot (token .env da)
 BOT_TOKEN = os.environ.get('BOT_TOKEN', '')
+
+# Tizim holati sahifasi (ops): kuzatiladigan xizmatlar, SSL domenlari, zaxira va healthcheck fayllari
+OPS_SERVICES = ['erp', 'exam-api', 'exam-sweep', 'nginx', 'postgresql@16-main']
+OPS_SSL_HOSTS = ['my.spetion.uz', 'med.spetion.uz', 'exam-new.spetion.uz', 'spetion.uz']
+OPS_BACKUP_DIR = os.environ.get('OPS_BACKUP_DIR', '/var/backups/spetion')
+OPS_HEALTH_LOG = os.environ.get('OPS_HEALTH_LOG', '/var/lib/spetion-health/log')
 TELEGRAM_SYNC = 'test' in sys.argv
 CANONICAL_HOST = os.environ.get('CANONICAL_HOST', 'my.spetion.uz')      # qidiruv tizimlarida faqat shu manzil indekslanadi
 GOOGLE_SITE_VERIFICATION = os.environ.get('GOOGLE_SITE_VERIFICATION', '')

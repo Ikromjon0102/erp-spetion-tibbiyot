@@ -2,6 +2,12 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Tizim holati sahifasi — 1-qism (2026-12-02)
+- Panel → Sozlamalar → **«Tizim holati»** (faqat texnik administrator; boshqalar uchun sahifa yo'q — 404). Yuqorida umumiy holat va bo'limlar: yashil/sariq/qizil, belgi va so'z bilan.
+- **Server yuklamasi**: CPU, RAM, disk, load — 24 soat (har 5 daqiqa) va 7 kun (soatlik o'rtacha) grafiklari, chegara chizig'i, sichqoncha bilan qiymat, jadval ko'rinishi.
+- Bo'limlar: Server (oxirgi surat 15 daqiqadan eski — qizil; disk > 80%, RAM > 90% — qizil), Xizmatlar (erp, exam-api, exam-sweep, nginx, PostgreSQL — holati, qancha vaqtdan beri, o'zi qayta yonishlar), Baza (hajmi, ulanishlar, eng katta jadvallar), Zaxira (oxirgi nusxa, Telegramga yuborilgan, tiklash sinovi), Tashqi (SSL muddati 4 domen, Telegram webhook), Terminallar va agentlar (oxirgi xabar, bugungi skanlar soni), healthcheck ogohlantirishlari tarixi. O'quvchi/ota-ona ma'lumoti ko'rsatilmaydi.
+- Yangi ilova `ops`: `HealthSample` (30 kun saqlanadi), `manage.py collect_health` — cron har 5 daqiqada (`/etc/cron.d/spetion`, erp foydalanuvchisi).
+
 ## Tibbiyot my.spetion.uz ga ko'chdi (2026-12-02)
 - med.spetion.uz to'xtatildi (`med-spetion` o'chirilgan, avtoyoqilmaydi). Eski baza va rasmlar ko'chirildi: 135 o'quvchi (118 faol), 6 sinf, 276 dars, 14529 terminal voqeasi, 258 oylik hisob, 90 to'lov (123 451 000 so'm), 5505 davomat, 1627 baho, 70 uy vazifa — eski baza bilan bir xil. Ustoz/xodim/ota-onalar telefon bo'yicha mavjud hisoblarga birlashdi; Telegram ulanishlari (40) saqlangan.
 - 29-noyabrdagi oldindan ko'rish nusxasi avval `wipe_branch_copy` bilan tozalandi (undan keyin yangi serverga Tibbiyot ma'lumoti kiritilmagani tekshirildi).

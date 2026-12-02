@@ -1,0 +1,177 @@
+{% extends 'panel/base.html' %}
+{% block title %}Tizim holati{% endblock %}
+{% block heading %}Tizim holati{% endblock %}
+{% block content %}
+<style>
+  .lv { display:inline-flex; align-items:center; gap:6px; }
+  .lv i { font-style:normal; font-weight:800; width:18px; height:18px; border-radius:50%; display:inline-grid; place-items:center; font-size:11px; color:#fff; }
+  .lv.ok i { background:#1F9D55; } .lv.warn i { background:var(--late); } .lv.bad i { background:var(--bad); } .lv.off i { background:var(--faint); }
+  .sys-head { display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:16px; }
+  .sys-head .big { font-size:20px; font-weight:800; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+  .chips a { display:inline-flex; gap:8px; align-items:center; padding:7px 12px; border-radius:11px; background:var(--card); border:1px solid var(--line); font-weight:700; font-size:13px; }
+  .chips a:hover { border-color:var(--tint-line); }
+  .charts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  .chart h3 { margin:0 0 2px; font-size:14px; font-weight:800; } .chart .sub { color:var(--dim); font-size:12px; margin-bottom:6px; }
+  .chart .plot { position:relative; }
+  .chart svg { width:100%; height:170px; display:block; overflow:visible; }
+  .chart .grid line { stroke:var(--line); stroke-width:1; } .chart .axis text { fill:var(--dim); font:11px 'Inter',sans-serif; font-variant-numeric:tabular-nums; }
+  .chart .limit line { stroke:var(--late); stroke-width:1; } .chart .limit text { fill:var(--late); font:700 10.5px 'Inter',sans-serif; }
+  .chart .area { fill:var(--accent); opacity:.1; } .chart .ln { fill:none; stroke:var(--accent); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+  .chart .end { fill:var(--accent); stroke:var(--card); stroke-width:2; } .chart .endlbl { fill:var(--ink); font:700 11.5px 'Inter',sans-serif; }
+  .chart .cross { stroke:var(--line-strong); stroke-width:1; } .chart .hit { fill:transparent; cursor:crosshair; }
+  .tip { position:absolute; pointer-events:none; background:var(--card); border:1px solid var(--line-strong); border-radius:10px; padding:6px 10px; font-size:12.5px; box-shadow:var(--shadow); white-space:nowrap; transform:translate(-50%,-110%); }
+  .tip b { font-variant-numeric:tabular-nums; } .tip .key { display:inline-block; width:12px; height:2px; background:var(--accent); vertical-align:middle; margin-right:6px; }
+  .seg { display:inline-flex; border:1.5px solid var(--line-strong); border-radius:10px; overflow:hidden; }
+  .seg button { border:0; background:var(--card); padding:6px 12px; font-weight:700; font-size:13px; } .seg button.on { background:var(--accent); color:var(--on-accent); }
+  table.stbl { table-layout:fixed; } .stbl td:first-child { width:130px; } .stbl td:nth-child(2) { width:38%; } .srow .hint { margin:2px 0 0; }
+  @media (max-width:960px){ .charts { grid-template-columns:1fr; } }
+</style>
+
+{% with lv=overall %}
+<div class="sys-head">
+  <span class="lv {{ lv }} big"><i>{% if lv == 'ok' %}✓{% elif lv == 'warn' %}!{% elif lv == 'bad' %}✕{% else %}–{% endif %}</i>{{ overall_label }}</span>
+  <span class="muted">{% if sample %}Oxirgi surat: {{ sample.at|date:"d.m.Y H:i" }} · har 5 daqiqada · 30 kun saqlanadi{% else %}Hali surat yo'q{% endif %}</span>
+</div>
+{% endwith %}
+
+<div class="chips">
+  {% for s in sections %}<a href="#{{ s.key }}"><span class="lv {{ s.level }}"><i>{% if s.level == 'ok' %}✓{% elif s.level == 'warn' %}!{% elif s.level == 'bad' %}✕{% else %}–{% endif %}</i></span>{{ s.title }}</a>{% endfor %}
+</div>
+
+<div class="card">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+    <h2 style="margin:0;flex:1">Server yuklamasi</h2>
+    <div class="seg" role="group" aria-label="Davr"><button type="button" data-range="day" class="on">24 soat</button><button type="button" data-range="week">7 kun</button></div>
+  </div>
+  <div class="charts" id="charts"></div>
+  <details style="margin-top:12px"><summary class="muted" style="cursor:pointer;font-weight:700">Jadval ko'rinishi</summary><div class="tbl-wrap" id="chartTable"></div></details>
+</div>
+
+{% for s in sections %}
+<div class="card" id="{{ s.key }}">
+  <h2><span class="lv {{ s.level }}"><i>{% if s.level == 'ok' %}✓{% elif s.level == 'warn' %}!{% elif s.level == 'bad' %}✕{% else %}–{% endif %}</i></span> {{ s.title }}</h2>
+  <div class="tbl-wrap"><table class="tbl stbl">
+    <tbody>{% for r in s.rows %}<tr class="srow">
+      <td><span class="lv {{ r.level }}"><i>{% if r.level == 'ok' %}✓{% elif r.level == 'warn' %}!{% elif r.level == 'bad' %}✕{% else %}–{% endif %}</i>{{ r.label }}</span></td>
+      <td><b>{{ r.name }}</b>{% if r.hint %}<div class="hint">{{ r.hint }}</div>{% endif %}</td>
+      <td>{{ r.value }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% if s.note %}<div class="hint">{{ s.note }}</div>{% endif %}
+  {% if s.key == 'db' and tables %}
+  <div class="tbl-wrap" style="margin-top:10px"><table class="tbl">
+    <thead><tr><th>Eng katta jadvallar</th><th style="text-align:right">Hajmi</th><th style="text-align:right">Qator</th></tr></thead>
+    <tbody>{% for t in tables %}<tr><td class="mono">{{ t.name }}</td><td style="text-align:right">{{ t.mb }} MB</td><td style="text-align:right">{{ t.rows }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+</div>
+{% endfor %}
+
+<div class="card">
+  <h2>Ogohlantirishlar tarixi <small>healthcheck (Telegramga yuborilganlar)</small></h2>
+  {% if incidents %}
+  <div class="tbl-wrap"><table class="tbl"><tbody>
+    {% for it in incidents %}<tr>
+      <td class="mono" style="white-space:nowrap;width:150px">{{ it.at|date:"d.m.Y H:i" }}</td>
+      <td><span class="lv {{ it.level }}"><i>{% if it.level == 'ok' %}✓{% else %}✕{% endif %}</i>{{ it.text }}</span>{% for m in it.more %}<div class="hint">{{ m }}</div>{% endfor %}</td>
+    </tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty">Yozuv yo'q</div>{% endif %}
+</div>
+
+{{ charts|json_script:"chartData" }}
+<script>
+(function(){
+  var data = JSON.parse(document.getElementById('chartData').textContent), range = 'day';
+  var box = document.getElementById('charts'), table = document.getElementById('chartTable');
+  var NS = 'http://www.w3.org/2000/svg', H = 170, PAD = {l:34, r:44, t:12, b:22};
+  function el(tag, attrs, parent){ var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function two(n){ return (n < 10 ? '0' : '') + n; }
+  function fmtTime(ms, week){ var d = new Date(ms); return week ? two(d.getDate()) + '.' + two(d.getMonth() + 1) + ' ' + two(d.getHours()) + ':00' : two(d.getHours()) + ':' + two(d.getMinutes()); }
+  function fmtVal(v, unit){ return (Math.round(v * 10) / 10).toLocaleString('uz') + unit; }
+
+  function draw(){
+    box.innerHTML = '';
+    var week = range === 'week', span = (week ? 7 : 1) * 864e5, now = Date.now(), x0 = now - span;
+    var step = week ? 36e5 : 3e5;
+    data.meta.forEach(function(m){
+      var pts = (data[range][m.key] || []).filter(function(p){ return p[0] >= x0; });
+      var card = document.createElement('div'); card.className = 'chart';
+      var last = pts.length ? pts[pts.length - 1][1] : null;
+      card.innerHTML = '<h3>' + m.title + '</h3><div class="sub">' + (last === null ? "Ma'lumot yo'q" : 'Hozir ' + fmtVal(last, m.unit) + (m.limit ? ' · chegara ' + fmtVal(m.limit, m.unit) : '')) + '</div><div class="plot"></div>';
+      box.appendChild(card);
+      var plot = card.querySelector('.plot'), W = plot.clientWidth || 480;
+      var svg = el('svg', {viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': m.title + ', ' + (week ? '7 kun' : '24 soat')}, plot);
+      var ymax = m.unit === '%' ? 100 : Math.max(m.limit ? m.limit * 1.5 : 1, Math.max.apply(null, pts.map(function(p){ return p[1]; }).concat([0])) * 1.15);
+      var X = function(t){ return PAD.l + (t - x0) / span * (W - PAD.l - PAD.r); };
+      var Y = function(v){ return H - PAD.b - v / ymax * (H - PAD.t - PAD.b); };
+      var g = el('g', {'class': 'grid'}, svg), ax = el('g', {'class': 'axis'}, svg);
+      var ticks = m.unit === '%' ? [0, 50, 100] : [0, ymax / 2, ymax];
+      ticks.forEach(function(v){
+        el('line', {x1: PAD.l, x2: W - PAD.r, y1: Y(v), y2: Y(v)}, g);
+        var t = el('text', {x: PAD.l - 6, y: Y(v) + 4, 'text-anchor': 'end'}, ax); t.textContent = m.unit === '%' ? v : (Math.round(v * 10) / 10);
+      });
+      var xt = week ? 7 : 4;
+      for (var i = 0; i <= xt; i++){
+        var t = x0 + span * i / xt, tx = el('text', {x: X(t), y: H - 4, 'text-anchor': i === 0 ? 'start' : i === xt ? 'end' : 'middle'}, ax);
+        var d = new Date(t); tx.textContent = week ? two(d.getDate()) + '.' + two(d.getMonth() + 1) : two(d.getHours()) + ':00';
+      }
+      if (m.limit && m.limit < ymax){
+        var lg = el('g', {'class': 'limit'}, svg);
+        el('line', {x1: PAD.l, x2: W - PAD.r, y1: Y(m.limit), y2: Y(m.limit)}, lg);
+        var lt = el('text', {x: W - PAD.r + 4, y: Y(m.limit) + 4}, lg); lt.textContent = 'chegara';
+      }
+      if (!pts.length) return;
+      // uzilish (surat yo'q payt) — chiziq bo'linadi
+      var segs = [[]];
+      pts.forEach(function(p, i){ if (i && p[0] - pts[i - 1][0] > step * 3) segs.push([]); segs[segs.length - 1].push(p); });
+      segs.forEach(function(s){
+        if (!s.length) return;
+        var line = s.map(function(p, i){ return (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join('');
+        el('path', {'class': 'area', d: line + 'L' + X(s[s.length - 1][0]).toFixed(1) + ' ' + Y(0) + 'L' + X(s[0][0]).toFixed(1) + ' ' + Y(0) + 'Z'}, svg);
+        el('path', {'class': 'ln', d: line}, svg);
+      });
+      var lp = pts[pts.length - 1];
+      el('circle', {'class': 'end', cx: X(lp[0]), cy: Y(lp[1]), r: 4}, svg);
+      var el2 = el('text', {'class': 'endlbl', x: X(lp[0]) + 7, y: Y(lp[1]) + 4}, svg); el2.textContent = fmtVal(lp[1], m.unit);
+      // hover: vertikal chiziq eng yaqin nuqtaga yopishadi
+      var cross = el('line', {'class': 'cross', y1: PAD.t, y2: H - PAD.b, visibility: 'hidden'}, svg);
+      var dot = el('circle', {'class': 'end', r: 4, visibility: 'hidden'}, svg);
+      var tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; plot.appendChild(tip);
+      var hit = el('rect', {'class': 'hit', x: PAD.l, y: 0, width: W - PAD.l - PAD.r, height: H}, svg);
+      function move(ev){
+        var r = svg.getBoundingClientRect(), mx = (ev.clientX - r.left) * W / r.width, t = x0 + (mx - PAD.l) / (W - PAD.l - PAD.r) * span;
+        var best = pts[0]; pts.forEach(function(p){ if (Math.abs(p[0] - t) < Math.abs(best[0] - t)) best = p; });
+        var cx = X(best[0]), cy = Y(best[1]);
+        cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('visibility', 'visible');
+        dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.setAttribute('visibility', 'visible');
+        tip.hidden = false; tip.style.left = (cx / W * r.width) + 'px'; tip.style.top = (cy / H * r.height) + 'px';
+        tip.innerHTML = '<span class="key"></span>' + fmtTime(best[0], week) + ' · <b>' + fmtVal(best[1], m.unit) + '</b>';
+      }
+      function leave(){ cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.hidden = true; }
+      hit.addEventListener('pointermove', move); hit.addEventListener('pointerleave', leave);
+    });
+    // jadval: soatlik (24 soat) yoki kunlik (7 kun) o'rtacha
+    var rows = {}, bucket = week ? 864e5 : 36e5;
+    data.meta.forEach(function(m){ (data[range][m.key] || []).forEach(function(p){
+      if (p[0] < x0) return; var k = Math.floor(p[0] / bucket) * bucket; rows[k] = rows[k] || {}; (rows[k][m.key] = rows[k][m.key] || []).push(p[1]);
+    }); });
+    var keys = Object.keys(rows).sort().reverse();
+    var html = '<table class="tbl"><thead><tr><th>' + (week ? 'Kun' : 'Soat') + '</th>' + data.meta.map(function(m){ return '<th style="text-align:right">' + m.title + '</th>'; }).join('') + '</tr></thead><tbody>';
+    keys.forEach(function(k){
+      var d = new Date(+k);
+      html += '<tr><td class="mono">' + (week ? two(d.getDate()) + '.' + two(d.getMonth() + 1) : two(d.getDate()) + '.' + two(d.getMonth() + 1) + ' ' + two(d.getHours()) + ':00') + '</td>' + data.meta.map(function(m){
+        var v = rows[k][m.key]; return '<td style="text-align:right">' + (v ? fmtVal(v.reduce(function(a, b){ return a + b; }, 0) / v.length, m.unit) : '—') + '</td>';
+      }).join('') + '</tr>';
+    });
+    table.innerHTML = keys.length ? html + '</tbody></table>' : '<div class="empty">Ma\'lumot yo\'q</div>';
+  }
+  document.querySelectorAll('[data-range]').forEach(function(b){ b.addEventListener('click', function(){
+    range = b.dataset.range; document.querySelectorAll('[data-range]').forEach(function(x){ x.classList.toggle('on', x === b); }); draw();
+  }); });
+  var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(draw, 150); });
+  draw();
+})();
+</script>
+{% endblock %}
