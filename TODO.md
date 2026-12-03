@@ -120,12 +120,12 @@ Qaror (yangilandi): **bitta tizim, bitta baza, ko'p tashkilot** (multi-tenant). 
   - Eski reja: ism+familiya bir xil, telefon har xil, ikki tashkilotda (ayniqsa markaz ro'yxatidagi qolgan 39 ta yangi ustoz).
   - [ ] Panelda: telefon boshqa xodimga tegishli bo'lsa, faqat rad etmasdan «shu odammi? — hisoblarni birlashtirish» taklifi (yoki boshqa filialdagi mavjud xodimni o'z filialiga qo'shish oynasi), shunda takror hisob ochilmaydi
 - [ ] 07.12 dan keyin: ustoz «O'quvchilar» bo'limi o'zi yopiladi; kodini olib tashlash yoki muddatni uzaytirish (`TEACHER_ROSTER_UNTIL`)
-- [ ] **Markaz kurs bosqichlari** (`docs/markaz-bosqichlar.md`, qarorlar 03.12): 1) kurs/bosqich/narxlar ✓ 2) guruh jadvali → avtomatik darslar ✓ (03.12, ikkalasi deploy kutmoqda)
+- [ ] **Markaz kurs bosqichlari** (`docs/markaz-bosqichlar.md`, qarorlar 03.12): 1) kurs/bosqich/narxlar ✓ 2) guruh jadvali → avtomatik darslar ✓ (03.12, deploy qilindi)
   - [ ] **3. Excel importi** — rahbarlar `datalar/o'quv markaz/toldirilgan-namuna/` fayllarini qaytargach: yashirin «ID (tizim)» bo'yicha mavjudni yangilash, yangisini qo'shish, «Ketgan» → chiqarish; bosqich guruh nomidan (aniqlanmaganlar ro'yxati); ustoz/2-ustoz, kunlar+vaqt → `sync_lessons`; chegirmalar; guruh o'z narxini bosqich narxiga o'tkazish (SAT 499 000 → 295 000 ham). Avval sinov (--report), zaxira, keyin --commit
   - [ ] **4. Bosqichni yakunlash** — guruhga bosqich boshlangan sana + davomiylik (standart 3 oy); tugashiga 2 hafta qolganda panelda eslatma (Telegram yo'q); ustoz ilovasida har o'quvchiga o'tdi / qayta o'qiydi / ketdi + ball → rahbar tasdiqlaydi → guruh keyingi bosqichga (narx keyingi oydan), qayta o'qiydiganlar shu bosqichdagi boshqa/yangi guruhga (to'liq narx, chegirma saqlanadi), IELTS Max — kurs tugaydi; StudentStage tarixi
   - [ ] 5. Ota-ona ilovasida bosqichlar tarixi, chekda «Kurs: …», hisobotlar (o'tish foizi, ustoz natijasi, bosqich tushumi)
 - [ ] Markaz Excel namunasi (`docs/namunalar/Markaz_malumot_namunasi.xlsx`) rahbarlardan qaytgach — import buyrug'i (yangilash, takror ochmaslik), ustozlar, guruh jadvali (Lesson), chegirmalar
-- [ ] Markaz guruhlari dars jadvali (Lesson) — jurnal/davomat uchun (M = Du-Chor-Ju, T = Se-Pay-Sha, vaqt guruh nomida)
+- [~] Markaz guruhlari dars jadvali (Lesson) — guruh formasida naqsh → avtomatik darslar (03.12, deploy); qolgani — Excel importi bilan (3-bosqich)
   - 03.12: jadvalsiz ham ustoz «Guruhlarim»da guruhlar ko'rinadi; lekin «Bugun/Hafta», davomat va chekdagi «kurs kunlari» hali jadvalni talab qiladi
 
 ## Taqdimot takliflari (2026-11-26)
