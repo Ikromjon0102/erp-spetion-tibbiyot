@@ -2,6 +2,12 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Bog'cha (Spetion Land): boshlang'ich ma'lumot kiritildi (2026-12-03, prod)
+- `org/bogcha_import.py`: mudira Excel'idan guruhlar, tarbiyachilar, mudira, bolalar va ota-onalar (`parse` → JSON, `apply(commit=False)` — sinov hisoboti).
+- Prodga kiritildi (zaxira: `/var/backups/erp/erp-before-bogcha-20261203-1701.sql.gz`): 7 guruh («1-guruh (2 yoshli)» … «7-guruh (6 yoshli)», narx guruh bo'yicha 795 000 / 695 000 / 1 150 000), 25 tarbiyachi (13 tasi guruhlarga biriktirilgan, fan «Tarbiya»), mudira — «Filial rahbari» (panel), 121 bola, 60 yangi ota-ona hisobi (bir telefon — bitta hisob, aka-ukalar birga).
+- Ism ichidagi «10 %» / «30 %» — chegirma (35 + 5 bola), dekabrdan. Hisob 1-dekabrdan noldan: dekabr to'liq oy, 93 565 000 (chegirmadan keyin 89 772 500); noyabr to'lovlari/qarzlari kiritilmadi.
+- Kiritilmadi: «ketdi» deb belgilangan 1 bola, ismi yo'q 3 qator (faqat telefon), bo'sh 8-guruh. Jinsi va manzil — kerak emas.
+
 ## O'quv markaz: guruh jadvali → avtomatik darslar — 2-bosqich (2026-12-03)
 - Guruh formasida (faqat markaz) **«Ustoz va dars jadvali»**: ustoz, dars kunlari (Toq — Du, Chor, Ju / Juft — Se, Pay, Sha / Har kuni / Boshqa — kunlarni belgilash), boshlanish vaqti, davomiylik (1–3 soat, standart 1,5), xona.
 - Saqlanganda darslar avtomatik yaratiladi (`academics/center_schedule.sync_lessons`) — ustoz sahifasidagi «Bugun/Hafta», davomat, chekdagi «kurs kunlari» shundan ishlaydi. Jadval o'zgarsa eski darslar o'chirilmaydi, yashiriladi (davomat tarixi saqlanadi).

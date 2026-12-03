@@ -152,6 +152,9 @@ Qaror (yangilandi): **bitta tizim, bitta baza, ko'p tashkilot** (multi-tenant). 
 - [ ] Asosiy maktab: `korib_chiqish.txt` dagi 30 holat (badalsiz 20, bol-y/spravka 4, «Shoxsanam opa», «25-da», «100$», 200 000)
 - [x] Asosiy maktab: dars jadvali (1000 dars, 2026-11-28); o'quvchi rasmlari Telegramdan 305 / 415, ustozlar 25 / 47
 - [ ] Asl ma'lumotlarni `datalar/` ga yig'ish va kiritish: Tibbiyot (eski serverdan), Asosiy maktab (Excel + terminaldagi 190 kishi/123 yuz), bog'cha, markaz
+  - [x] Bog'cha — 7 guruh, 121 bola, 25 tarbiyachi + mudira kiritildi (03.12, prod)
+  - [ ] Bog'cha: yetishmagan ma'lumotni panelda to'ldirish (mudira) — 28 bolada ota-ona telefoni yo'q (22 tasi 2-guruhda), 13 bolaning ismi to'liq emas («Tolipov S», «Sabina»), 8 tarbiyachida telefon yo'q (kira olmaydi), 4-guruhda ismsiz 3 telefon, 7-guruhga 2-tarbiyachi; 12 «lavozimsiz» xodim tarbiyachi qilib yozildi — haqiqiy lavozimi (enaga/oshpaz/qorovul) aniqlansa tuzatish
+  - [ ] Bog'cha tarbiyachilari ustoz sahifasida guruhini ko'rishi uchun «Guruhlarim» tuzatishi deploy qilinishi kerak (bog'cha guruhlarida dars jadvali yo'q)
 - [ ] **Hikvision MLA (2026-12-03):** Profitdev MCHJ nomidan DocuSign'da bizning tomondan imzolandi; Hikvision 1–3 ish kunida imzolaydi → pochtaga xat → TPP'dan yuklash: **Hik DeviceGateway Linux64** (arxiv paroli pochtaga keladi) va **ISAPI_Face Recognition Terminals_Value Series** qo'llanmasi → DeviceGateway'ni o'rganish (RAM, Docker, API) va ISUP rejasini qayta ko'rish (`docs/isup-server.md`)
 - [ ] **ISUP server** (`docs/isup-server.md`): founder ISUP SDK (Linux64) ni o'z hisobi bilan yuklab oladi → M0 faceURL sinovi (LAN) → M1 CMS + pass-through → M2 hodisalar → M3 Django (`Device.transport`, `RemoteClient`) → M4 terminallarni o'tkazish (Tibbiyot, keyin Asosiy maktab). Asosiy maktab: httpHosts 2-slotini hoziroq bizga yo'naltirish mumkin
 - [ ] Exam platformasidagi sinov o'quvchilarini tozalash (ERP tomonidagi bog'lanishlar o'chirildi)

@@ -148,6 +148,13 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - **Ustoz «Guruhlarim»** — manba `Teaching` (biriktirish), dars jadvali faqat kun/soatni qo'shadi.
 - **Login bloki** login + haqiqiy IP bo'yicha (nginx `X-Real-IP`, faqat localhost proksidan ishoniladi).
 
+## Bog'cha boshlang'ich ma'lumoti (2026-12-03, foydalanuvchi)
+- Guruh nomi: «N-guruh (yoshi)», masalan «1-guruh (2 yoshli)». Bolasi yo'q guruh (8-guruh) ochilmaydi.
+- Narx guruh bo'yicha (guruhning o'z narxi): 1.5–2 yosh 795 000, 3–5 yosh 695 000, 6 yosh 1 150 000.
+- To'lovlar 1-dekabrdan **noldan**: eski to'lov va qarzlar kiritilmaydi, dekabr hamma uchun to'liq oy.
+- Lavozimi yozilmagan xodim — **tarbiyachi** (ustoz hisobi). Mudira — «Filial rahbari» (panelga kiradi).
+- Jinsi va uy manzili — kerak emas. Bor ma'lumot kiritiladi, yetishmagani (telefon, to'liq ism) keyin panelda to'ldiriladi.
+
 ## O'quv markaz: kurs bosqichlari (2026-12-03, foydalanuvchi) — reja: `docs/markaz-bosqichlar.md`
 - **Faqat o'quv markaz**; maktab va bog'chaga tegilmaydi (ular yaxshi ishlayapti).
 - Bosqichni tugatgan guruh o'zi keyingi bosqichga o'tadi; yangi narx keyingi oyning 1-sanasidan.
