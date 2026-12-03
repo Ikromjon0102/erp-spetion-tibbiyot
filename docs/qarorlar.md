@@ -140,3 +140,4 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 ## Chek raqami (2026-12-03)
 - Format `SPS-26-00001`: tashkilot kodi + chek berilgan yil + tashkilot ichida uzluksiz tartib raqami (har yil 1 dan). Kodlar foydalanuvchi tanlovi: SPS (Spetion Private School — Asosiy maktab), SMS (Spetion Medical School — Tibbiyot), SLS (Spetion Learning School — O'quv markaz), SL (Spetion Land — Bog'cha).
 - Eski raqamlar o'zgartirilmaydi (chop etilib berilgan). Bekor qilingan chek raqami qayta berilmaydi.
+- **Termal chek namunadagidek yonboshiga** (foydalanuvchi, 03.12; eduschool cheki namunasi): telefon — ota-onaniki; shior hammasida bir xil, tashkilot sozlamasida o'zgaradi. Kurs kunlari va o'qituvchilar faqat o'quv markazda (maktab sinfida o'qituvchi ko'p).

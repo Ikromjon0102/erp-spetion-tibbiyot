@@ -30,6 +30,8 @@ class Organization(models.Model):
     receipt_prefix = models.CharField('Chek kodi', max_length=6, blank=True,
                                       validators=[RegexValidator(r'^[A-Z]{1,6}$', "Faqat lotin bosh harflari, 1–6 ta (masalan SPS)")],
                                       help_text="To'lov cheki raqamining boshi: SPS-26-00001. Bo'sh bo'lsa CH")
+    receipt_slogan = models.CharField('Chek shiori', max_length=80, blank=True, default='Build your future with us.',
+                                      help_text="Termal chekning o'ng pastida chiqadi. Bo'sh bo'lsa chiqmaydi")
     is_active = models.BooleanField('Faol', default=True)
     order = models.PositiveSmallIntegerField('Tartib', default=0)
 

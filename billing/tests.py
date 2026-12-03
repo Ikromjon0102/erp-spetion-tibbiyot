@@ -361,3 +361,13 @@ class PanelStudentCardTests(TestCase):
         self.assertIn(f'/panel/tolovlar/oquvchi/{s.pk}/', html)
         self.assertIn(f'/oquvchi/{s.pk}/chek/{p.pk}/', html)
         self.assertIn(f'/panel/tolovlar/{p.pk}/bekor/', html)
+
+
+class ReceiptLandscapeTests(TestCase):
+    def test_course_days(self):
+        from billing.views import course_days
+        self.assertEqual(course_days([0, 2, 4, 2]), 'Toq kunlar')
+        self.assertEqual(course_days([1, 3, 5]), 'Juft kunlar')
+        self.assertEqual(course_days(range(6)), 'Har kuni')
+        self.assertEqual(course_days([0, 3]), 'Du, Pay')
+        self.assertEqual(course_days([]), '')

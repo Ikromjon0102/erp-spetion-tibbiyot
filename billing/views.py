@@ -9,11 +9,44 @@ from panel.access import can
 from .models import Payment
 
 
+DAY_ABBR = ['Du', 'Se', 'Chor', 'Pay', 'Ju', 'Sha']
+
+
+def course_days(days):
+    """Dars kunlari: {0,2,4} → «Toq kunlar», {1,3,5} → «Juft kunlar», aks holda qisqa kunlar ro'yxati."""
+    days = sorted(set(days))
+    if days == [0, 2, 4]:
+        return 'Toq kunlar'
+    if days == [1, 3, 5]:
+        return 'Juft kunlar'
+    if days == list(range(6)):
+        return 'Har kuni'
+    return ', '.join(DAY_ABBR[d] for d in days if 0 <= d < 6)
+
+
+def receipt_extra(student):
+    """Termal (yonboshiga) chek uchun: filial, ota-ona telefoni, o'quv markazda — o'qituvchilar va kurs kunlari."""
+    from academics.models import Lesson, Teaching
+    branch = student.branch
+    org = branch.organization if branch else None
+    parent = student.parents.exclude(phone='').order_by('pk').first()
+    extra = {'org': org, 'branch': branch, 'parent_phone': parent.phone if parent else '', 'teachers': [], 'days': ''}
+    if org and org.kind == org.Kind.CENTER and student.group_id:
+        names = []
+        for t in Teaching.objects.filter(group_id=student.group_id, teacher__isnull=False).select_related('teacher').order_by('pk'):
+            n = f'{t.teacher.first_name} {t.teacher.last_name}'.strip() or t.teacher.username
+            if n not in names:
+                names.append(n)
+        extra['teachers'] = names
+        extra['days'] = course_days(Lesson.objects.filter(teaching__group_id=student.group_id, active=True).values_list('weekday', flat=True))
+    return extra
+
+
 def receipt(request, pk, pay):
     """To'lov cheki: o'quvchining ota-onasi, maktab ma'muriyati yoki to'lovlarni ko'rish ruxsati bor xodim ko'ra oladi."""
     if not request.user.is_authenticated:
         return redirect_to_login(request.get_full_path())
-    student = get_object_or_404(Student.objects.select_related('user', 'group'), pk=pk)
+    student = get_object_or_404(Student.objects.select_related('user', 'group', 'branch__organization'), pk=pk)
     user = request.user
     from org.scope import can_access_branch
     staff_ok = (user.is_school_admin or can(user, 'payments.view')) and can_access_branch(user, student.branch_id)
@@ -32,4 +65,4 @@ def receipt(request, pk, pay):
         if '/tolovlar/oquvchi/' in back:
             back = reverse('panel:finance')
         debtors = reverse('panel:debtors')
-    return render(request, 'billing/receipt.html', {'p': p, 'student': student, 'back': back, 'debtors': debtors})
+    return render(request, 'billing/receipt.html', {'p': p, 'student': student, 'back': back, 'debtors': debtors, **receipt_extra(student)})

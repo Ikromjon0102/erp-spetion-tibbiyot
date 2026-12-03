@@ -43,7 +43,27 @@
     html.thermal .foot { color:#000; border-top:1px dashed #000; margin-top:6px; padding-top:4px; font-size:11px; text-align:center; }
     html.thermal .th-only { display:block; }
     .paper, .actions { display:none !important; }
+    /* «Termal 80 mm» — namunadagidek yonboshiga: 190×66 mm blok 90° burilib lenta bo'ylab chiqadi (logo boshida).
+       66 mm — chop maydoni ~70 mm (03.12 o'lchov cheki), 4 mm zaxira. */
+    html.land .rc { display:none; }
+    html.land .land-wrap { display:block; position:relative; width:66mm; height:192mm; overflow:hidden; page-break-inside:avoid; }
+    html.land .land { position:absolute; top:0; left:0; width:192mm; height:66mm; transform-origin:0 0; transform:translateX(66mm) rotate(90deg);
+      display:flex; gap:4mm; padding:3mm 2mm; font:12.5px/1.45 Arial,'Segoe UI',sans-serif; color:#000; }
   }
+  .land-wrap { display:none; }
+  .land .l-left { width:44mm; flex:none; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:2mm; }
+  .land .logo-v { width:30mm; height:auto; display:block; }
+  .land .l-org { font-size:14px; font-weight:700; }
+  .land .l-no { font-size:15px; font-weight:700; letter-spacing:.02em; }
+  .land .l-mid { flex:none; width:86mm; border-top:1px dashed #000; border-bottom:1px dashed #000; padding:1.5mm 0; display:flex; flex-direction:column; justify-content:center; }
+  .land table { border-collapse:collapse; width:100%; } .land td { padding:0 0 0.4mm; vertical-align:top; }
+  .land td.k { width:30mm; white-space:nowrap; } .land td.v { font-weight:700; overflow-wrap:anywhere; }
+  .land .sum td { font-size:16px; padding-top:1mm; } .land .sum td.v { font-weight:800; }
+  .land .l-right { flex:1; min-width:0; display:flex; flex-direction:column; gap:1.5mm; }
+  .land .l-right .grp { font-weight:700; border-bottom:1px dashed #000; padding-bottom:1mm; }
+  .land .l-right .k { font-size:11.5px; } .land .l-right .v { font-weight:700; }
+  .land .slogan { margin-top:auto; text-align:center; font-style:italic; }
+  .land .l-stamp { border:2px solid #000; text-align:center; font-weight:800; padding:1mm; letter-spacing:.05em; }
 </style>
 <script>
   /* Printer turi: html sinfi va @page — chop etishdan oldin qo'llanadi */
@@ -52,7 +72,7 @@
     function apply(v){
       paper = v; localStorage.setItem('receiptPaper', v);
       var h = document.documentElement;
-      h.classList.toggle('thermal', v !== 'a4'); h.classList.toggle('paper-80', v === '80'); h.classList.toggle('paper-58', v === '58');
+      h.classList.toggle('thermal', v !== 'a4'); h.classList.toggle('land', v === '80'); h.classList.toggle('paper-58', v === '58');
       var st = document.getElementById('page-size');
       st.textContent = v === 'a4' ? '' : '@page { margin: 0; }';
       document.querySelectorAll('.paper button').forEach(function(b){ b.classList.toggle('on', b.dataset.v === v); });
@@ -99,8 +119,32 @@
   {% else %}<div class="foot">Rahmat! Bu chek to'lov qabul qilinganini tasdiqlaydi.<span class="th-only">Chop etildi: {% now "d.m.Y H:i" %}</span></div>{% endif %}
   {% endif %}
 </div>
-{% if not corrected %}<div class="paper" role="group" aria-label="Printer">Printer:
+{% if not corrected %}<div class="land-wrap"><div class="land">
+  <div class="l-left">
+    {% include 'billing/_logo_vertical.svg' %}
+    <div class="l-org">{{ org.name|default:"Spetion" }}</div>
+    <div class="l-no">Chek #{{ p.receipt_no }}</div>
+  </div>
+  <div class="l-mid"><table>
+    <tr><td class="k">Filial:</td><td class="v">{{ branch.name|default:"—" }}</td></tr>
+    <tr><td class="k">Kassir:</td><td class="v">{% if p.received_by %}{{ p.received_by.get_full_name|default:p.received_by.username }}{% else %}—{% endif %}</td></tr>
+    <tr><td class="k">Sana:</td><td class="v">{{ p.paid_on|date:"d.m.Y" }} | {{ p.created_at|date:"H:i" }}</td></tr>
+    <tr><td class="k">O'quvchi:</td><td class="v">{{ student.user.last_name }} {{ student.user.first_name }}</td></tr>
+    {% if parent_phone %}<tr><td class="k">Telefon raqam:</td><td class="v">{{ parent_phone }}</td></tr>{% endif %}
+    {% if p.note %}<tr><td class="k">Izoh:</td><td class="v">{{ p.note|truncatechars:60 }}</td></tr>{% endif %}
+    <tr><td class="k">To'lov turi:</td><td class="v">{{ p.get_method_display }}</td></tr>
+    <tr class="sum"><td class="k">Miqdori:</td><td class="v">{{ p.amount|money }} so'm</td></tr>
+  </table></div>
+  <div class="l-right">
+    {% if student.group %}<div class="grp"><span class="k">{% if teachers or days %}Guruh{% else %}Sinf{% endif %}:</span> {{ student.group }}{% if days %}<br><span class="k">Kurs kunlari:</span> {{ days }}{% endif %}</div>{% endif %}
+    {% if teachers %}<div><span class="k">O'qituvchilar:</span> <span class="v">{{ teachers|join:", " }}</span></div>{% endif %}
+    {% if p.voided %}<div class="l-stamp">BEKOR QILINGAN</div>{% endif %}
+    <div class="slogan">{% if org.receipt_slogan %}{{ org.receipt_slogan }}{% else %}&nbsp;{% endif %}<div style="font-style:normal;font-size:10px;margin-top:1mm">Chop etildi: {% now "d.m.Y H:i" %}</div></div>
+  </div>
+</div></div>
+<div class="paper" role="group" aria-label="Printer">Printer:
   <button type="button" data-v="80" onclick="__paper('80')">Termal 80 mm</button>
+  <button type="button" data-v="80t" onclick="__paper('80t')">80 mm tik</button>
   <button type="button" data-v="58" onclick="__paper('58')">Termal 58 mm</button>
   <button type="button" data-v="a4" onclick="__paper('a4')">A4 / PDF</button>
   <label style="display:flex;gap:6px;align-items:center;cursor:pointer;margin-left:6px"><input type="checkbox" id="auto-print" onchange="__auto(this.checked)"> yangi to'lovda avtomatik chop etish</label>
