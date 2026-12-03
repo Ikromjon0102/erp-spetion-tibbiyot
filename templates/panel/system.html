@@ -59,6 +59,13 @@
     </tr>{% endfor %}</tbody>
   </table></div>
   {% if s.note %}<div class="hint">{{ s.note }}</div>{% endif %}
+  {% if s.key == 'uptime' and outages %}
+  <div class="tbl-wrap" style="margin-top:10px"><table class="tbl">
+    <thead><tr><th>Oxirgi uzilishlar</th><th>Boshlandi</th><th>Davomiyligi</th><th>Sabab</th></tr></thead>
+    <tbody>{% for o in outages %}<tr><td><b>{{ o.target }}</b><div class="hint">{{ o.source }}</div></td><td>{{ o.started|date:"d.m.Y H:i" }}</td>
+      <td>{% if o.ended %}{{ o.minutes }}{% else %}<b style="color:var(--bad)">davom etmoqda</b> ({{ o.minutes }}){% endif %}</td><td>{{ o.reason }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
   {% if s.key == 'db' and tables %}
   <div class="tbl-wrap" style="margin-top:10px"><table class="tbl">
     <thead><tr><th>Eng katta jadvallar</th><th style="text-align:right">Hajmi</th><th style="text-align:right">Qator</th></tr></thead>

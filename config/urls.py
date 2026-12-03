@@ -13,6 +13,7 @@ from panel import views_gallery, views_meals
 admin.site.site_header = 'Tibbiyot maktabi — boshqaruv'
 admin.site.site_title = 'Tibbiyot maktabi'
 
+from ops import views as ops_views
 urlpatterns = [
     path('manifest.webmanifest', pwa.manifest, name='pwa_manifest'),
     path('sw.js', pwa.service_worker, name='pwa_sw'),
@@ -36,6 +37,7 @@ urlpatterns = [
     path('ustoz/galereya/', include('gallery.urls')),
     path('ustoz/', include('journal.urls')),
     path('api/access/', include('access.urls')),
+    path('ops/uptime/', ops_views.uptime_report, name='uptime_report'),     # tashqi kuzatuvchi (boshqa server)
     path('tg/', include('tgbot.urls')),
     path('elonlar/', include('notices.urls')),
 ]

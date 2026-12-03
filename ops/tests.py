@@ -93,3 +93,98 @@ class SystemStatusTests(TestCase):
         items = status.incidents()
         self.assertEqual([i['level'] for i in items], ['ok', 'bad'])
         self.assertEqual(items[1]['more'], ['Exam javob bermayapti (HTTP 000)'])
+
+
+def _watcher():
+    import importlib.util
+    path = Path(__file__).resolve().parent.parent / 'deploy' / 'droplet' / 'uptime_watch.py'
+    spec = importlib.util.spec_from_file_location('uptime_watch', path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class UptimeWatchStepTests(TestCase):
+    """Kuzatuvchi holat mashinasi: 1 xato — jim, 2 ketma-ket — xabar, soatda eslatma, tiklanganda davomiylik."""
+    def test_transitions(self):
+        w = _watcher()
+        st, src = {}, 'eski server'
+        bad = [{'target': 'my.spetion.uz', 'ok': False, 'code': 0, 'secs': 10, 'reason': "javob yo'q"}]
+        good = [{'target': 'my.spetion.uz', 'ok': True, 'code': 200, 'secs': 0.5, 'reason': ''}]
+        self.assertEqual(w.step(st, bad, 1000, src), [])                                   # bitta xato — xabar yo'q
+        self.assertEqual(w.step(st, good, 1060, src), [])                                  # tiklandi — uzilish hisoblanmaydi
+        self.assertEqual(st['pending'], [])
+        w.step(st, bad, 2000, src)
+        msgs = w.step(st, bad, 2060, src)
+        self.assertEqual(len(msgs), 1)
+        self.assertIn('🔴 my.spetion.uz ishlamayapti', msgs[0])
+        self.assertEqual(st['pending'], [{'target': 'my.spetion.uz', 'started': 2000, 'ended': None, 'reason': "javob yo'q"}])
+        self.assertEqual(w.step(st, bad, 2120, src), [])                                   # davom etmoqda — takror xabar yo'q
+        self.assertIn('hali ham', w.step(st, bad, 2060 + 3600, src)[0])                   # soatda bir eslatma
+        msgs = w.step(st, good, 2000 + 12 * 60, src)
+        self.assertIn('✅ my.spetion.uz tiklandi — 12 daqiqa ishlamadi', msgs[0])
+        self.assertEqual(st['pending'], [{'target': 'my.spetion.uz', 'started': 2000, 'ended': 2720, 'reason': "javob yo'q"}])
+
+    def test_slow_counts_as_problem(self):
+        w = _watcher()
+        from unittest import mock
+
+        class Resp:
+            status = 200
+            def read(self, n): return b''
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        ticks = iter([0.0, 6.5])
+        with mock.patch.object(w.urllib.request, 'urlopen', return_value=Resp()), \
+                mock.patch.object(w.time, 'monotonic', lambda: next(ticks)):
+            r = w.check({'name': 'spetion.uz', 'url': 'https://spetion.uz/'})
+        self.assertEqual((r['ok'], r['code'], r['reason']), (False, 200, 'sekin: 6.5 s'))
+
+
+@override_settings(**OFFLINE)
+class UptimeReportTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        import os
+        from unittest import mock
+        patcher = mock.patch.dict(os.environ, {'UPTIME_TOKEN': 'sir'})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def post(self, body, token='sir'):
+        import json
+        return self.client.post('/ops/uptime/', data=json.dumps(body), content_type='application/json', HTTP_X_UPTIME_TOKEN=token)
+
+    def test_token_required_and_events_upserted(self):
+        from .models import UptimeEvent, UptimeWatcher
+        body = {'source': 'eski server', 'checks': [{'target': 'my.spetion.uz', 'ok': False, 'code': 0, 'secs': 10, 'reason': "javob yo'q"}],
+                'events': [{'target': 'my.spetion.uz', 'started': 1764756000, 'ended': None, 'reason': "javob yo'q"}]}
+        self.assertEqual(self.post(body, token='xato').status_code, 403)
+        self.assertEqual(self.post(body, token='').status_code, 403)
+        self.assertFalse(UptimeWatcher.objects.exists())
+        self.assertEqual(self.post(body).status_code, 200)
+        body['events'][0]['ended'] = 1764756000 + 600                                       # tiklandi — o'sha hodisa yangilanadi
+        body['checks'][0].update(ok=True, code=200, secs=0.4, reason='')
+        self.assertEqual(self.post(body).json(), {'ok': True, 'events': 1})
+        e = UptimeEvent.objects.get()
+        self.assertEqual((e.ended_at - e.started_at).total_seconds(), 600)
+        self.assertEqual(UptimeWatcher.objects.get().checks[0]['code'], 200)
+        self.assertEqual(self.post({'nope': 1}).status_code, 400)
+
+    def test_status_section(self):
+        from .models import UptimeEvent, UptimeWatcher
+        now = timezone.now()
+        UptimeWatcher.objects.create(source='eski server', last_seen=now - timedelta(minutes=1),
+                                     checks=[{'target': 'my.spetion.uz', 'ok': True, 'code': 200, 'secs': 0.4, 'reason': ''}])
+        UptimeEvent.objects.create(source='eski server', target='my.spetion.uz', started_at=now - timedelta(hours=2),
+                                   ended_at=now - timedelta(hours=2) + timedelta(minutes=72), reason="javob yo'q")
+        sec, outages = status.uptime_section(now)
+        self.assertEqual(sec['level'], 'ok')
+        site = next(r for r in sec['rows'] if r['name'] == 'my.spetion.uz')
+        self.assertIn('99.83%', site['value'])                                              # 72 daqiqa / 30 kun
+        self.assertIn('1 uzilish (jami 1 soat 12 daqiqa)', site['value'])
+        self.assertEqual(outages[0]['minutes'], '1 soat 12 daqiqa')
+        UptimeWatcher.objects.update(last_seen=now - timedelta(minutes=30))                  # kuzatuvchi jim — qizil
+        self.assertEqual(status.uptime_section(now)[0]['level'], 'bad')
+        self.client.force_login(User.objects.create_superuser('tech', password='x'))
+        self.assertContains(self.client.get('/panel/tizim/'), 'Oxirgi uzilishlar')

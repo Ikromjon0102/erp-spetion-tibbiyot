@@ -17,7 +17,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from . import collect
-from .models import HealthSample
+from .models import HealthSample, UptimeEvent, UptimeWatcher
 
 RANK = {'off': 0, 'ok': 1, 'warn': 2, 'bad': 3}
 LABEL = {'ok': 'Joyida', 'warn': 'Diqqat', 'bad': 'Muammo', 'off': "Ma'lumot yo'q"}
@@ -29,6 +29,8 @@ BACKUP_HOURS = 26
 SSL_WARN_DAYS, SSL_BAD_DAYS = 30, 14
 LESSON_FROM, LESSON_TO = time(7, 30), time(17, 0)
 TERMINAL_QUIET_MINUTES = 30
+WATCHER_STALE_MINUTES = 10       # tashqi kuzatuvchi bundan ko'p jim — o'zi to'xtagan yoki bu serverga yeta olmayapti
+UPTIME_DAYS = 30
 
 
 def worst(levels):
@@ -212,6 +214,43 @@ def external_section(now):
     return section('external', 'Tashqi', ssl_rows() + [webhook_row(now)])
 
 
+# ---------------------------------------------------------------- tashqi kuzatuv (boshqa serverdan, har daqiqa)
+
+def _downtime(events, start, now):
+    total = 0
+    for e in events:
+        a, b = max(e.started_at, start), min(e.ended_at or now, now)
+        if b > a:
+            total += (b - a).total_seconds()
+    return total
+
+
+def uptime_section(now):
+    """Saytlar holati (boshqa serverdagi kuzatuvchi tekshiradi) va 30 kunlik ishlash foizi. Qaytaradi (bo'lim, oxirgi uzilishlar)."""
+    start = now - timedelta(days=UPTIME_DAYS)
+    rows = []
+    events = list(UptimeEvent.objects.filter(Q(ended_at__isnull=True) | Q(ended_at__gte=start)))
+    for w in UptimeWatcher.objects.all():
+        stale = now - w.last_seen > timedelta(minutes=WATCHER_STALE_MINUTES)
+        rows.append(row(f'Kuzatuvchi: {w.source}', f'oxirgi xabar {ago(w.last_seen, now)}', 'bad' if stale else 'ok',
+                        "Xabar kelmayapti: kuzatuvchi server o'chgan yoki bu serverga yeta olmayapti" if stale else ''))
+        for c in w.checks:
+            mine = [e for e in events if e.source == w.source and e.target == c['target']]
+            down = _downtime(mine, start, now)
+            pct = 100 * (1 - down / (UPTIME_DAYS * 86400))
+            is_open = any(e.ended_at is None for e in mine)
+            value = (f"HTTP {c['code'] or '—'} · {c['secs']} s · {UPTIME_DAYS} kunda {pct:.2f}% · "
+                     f"{len(mine)} uzilish{f' (jami {duration(int(down))})' if mine else ''}")
+            lvl = 'bad' if is_open or not c['ok'] else 'ok'
+            rows.append(row(c['target'], value, lvl, c['reason'] if not c['ok'] else ''))
+    note = ("Har daqiqada boshqa serverdan tekshiriladi; ketma-ket 2 marta javob yo'q yoki 5 soniyadan sekin bo'lsa — Telegramga xabar, "
+            "tiklanganda — necha daqiqa ishlamagani. Ikkala server bir vaqtda o'chsa (masalan hisob to'xtatilsa) xabar kelmaydi.")
+    recent = sorted(events, key=lambda e: e.started_at, reverse=True)[:10]
+    outages = [{'target': e.target, 'source': e.source, 'started': e.started_at, 'ended': e.ended_at, 'reason': e.reason,
+                'minutes': duration(int(((e.ended_at or now) - e.started_at).total_seconds()))} for e in recent]
+    return section('uptime', 'Tashqi kuzatuv', rows or [row('Kuzatuvchi', "hali xabar yo'q", 'off')], note), outages
+
+
 # ---------------------------------------------------------------- terminallar va agentlar
 
 def lesson_time(now):
@@ -305,8 +344,9 @@ def build(now=None):
     now = now or timezone.now()
     sample = HealthSample.objects.first()
     db_section, tables = database_section(sample)
+    uptime, outages = uptime_section(now)
     sections = [server_section(sample, now), services_section(sample, now), db_section,
-                backup_section(now), external_section(now), terminals_section(now)]
+                backup_section(now), external_section(now), uptime, terminals_section(now)]
     overall = worst(s['level'] for s in sections)
     return {'sections': sections, 'overall': overall, 'overall_label': LABEL[overall], 'tables': tables,
-            'incidents': incidents(), 'charts': charts(now, sample), 'sample': sample}
+            'incidents': incidents(), 'charts': charts(now, sample), 'sample': sample, 'outages': outages}
