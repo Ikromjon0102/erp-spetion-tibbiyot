@@ -130,7 +130,7 @@ class ViewTests(TestCase):
         self.login('rec')
         r = self.client.post(f'/panel/tolovlar/oquvchi/{self.s.pk}/', {'amount': 400000, 'method': 'card', 'paid_on': TODAY.isoformat(), 'note': ''})
         p = Payment.objects.get()
-        self.assertRedirects(r, f'/oquvchi/{self.s.pk}/chek/{p.pk}/')
+        self.assertRedirects(r, f'/oquvchi/{self.s.pk}/chek/{p.pk}/?chop=1')
         self.assertEqual((p.amount, p.method, p.received_by), (400000, 'card', self.rec))
         self.assertContains(self.client.get(f'/oquvchi/{self.s.pk}/chek/{p.pk}/'), p.receipt_no)
 
@@ -159,7 +159,7 @@ class ViewTests(TestCase):
         second = self.client.post(url, data)                 # sekin internetda tugma ikkinchi marta bosildi
         p = Payment.objects.get()
         self.assertEqual(first.url, second.url)
-        self.assertEqual(second.url, f'/oquvchi/{self.s.pk}/chek/{p.pk}/')
+        self.assertEqual(second.url, f'/oquvchi/{self.s.pk}/chek/{p.pk}/?chop=1')
         self.client.post(url, {**data, 'amount': 100000})    # boshqa summa — alohida to'lov
         self.assertEqual(Payment.objects.count(), 2)
 

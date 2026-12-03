@@ -56,7 +56,19 @@
       document.querySelectorAll('.paper button').forEach(function(b){ b.classList.toggle('on', b.dataset.v === v); });
     }
     window.__paper = apply;
-    document.addEventListener('DOMContentLoaded', function(){ apply(paper); });
+    /* Avtomatik chop etish (shu kompyuterda yoqiladi): faqat yangi qabul qilingan to'lovda (?chop=1), bir marta.
+       Chrome --kiosk-printing bilan ochilgan bo'lsa — oynasiz to'g'ridan-to'g'ri printerga. */
+    window.__auto = function(on){ localStorage.setItem('receiptAuto', on ? '1' : '0'); };
+    document.addEventListener('DOMContentLoaded', function(){
+      apply(paper);
+      var box = document.getElementById('auto-print');
+      if (box) box.checked = localStorage.getItem('receiptAuto') === '1';
+      var url = new URL(location.href);
+      if (url.searchParams.get('chop') === '1') {
+        url.searchParams.delete('chop'); history.replaceState(null, '', url.pathname + url.search);   // yangilaganda qayta chop etmasin
+        if (localStorage.getItem('receiptAuto') === '1' && !document.querySelector('.stamp')) setTimeout(function(){ window.print(); }, 300);
+      }
+    });
   })();
 </script>
 <style id="page-size"></style>
@@ -89,6 +101,7 @@
   <button type="button" data-v="80" onclick="__paper('80')">Termal 80 mm</button>
   <button type="button" data-v="58" onclick="__paper('58')">Termal 58 mm</button>
   <button type="button" data-v="a4" onclick="__paper('a4')">A4 / PDF</button>
+  <label style="display:flex;gap:6px;align-items:center;cursor:pointer;margin-left:6px"><input type="checkbox" id="auto-print" onchange="__auto(this.checked)"> yangi to'lovda avtomatik chop etish</label>
 </div>{% endif %}
 <div class="actions"><a href="{{ back }}">← Orqaga</a>{% if debtors %}<a href="{{ debtors }}">Qarzdorlar</a>{% endif %}{% if not corrected %}<button class="primary" onclick="window.print()">Chop etish</button>{% endif %}</div>
 </body>

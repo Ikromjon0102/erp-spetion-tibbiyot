@@ -166,14 +166,15 @@ def pay(request, pk):
                                          voided=False, created_at__gte=timezone.now() - timedelta(seconds=DUP_SECONDS)).first()
             if dup:     # sekin internetda tugma ikki marta bosilgan yoki so'rov qayta yuborilgan — ikkinchi to'lov yozilmaydi
                 messages.info(request, f"Bu to'lov allaqachon qabul qilingan. Chek: {dup.receipt_no}")
-                return redirect('receipt', pk=student.pk, pay=dup.pk)
+                return redirect(reverse('receipt', kwargs={'pk': student.pk, 'pay': dup.pk}) + '?chop=1')   # birinchi javob ko'rilmagan
             p = Payment.objects.create(student=student, amount=d['amount'], method=d['method'], paid_on=d['paid_on'], note=d['note'],
                                        received_by=request.user)
         audit.log(request, "To'lov qabul qildi", student, label=f'{student} — {p.receipt_no}',
                   details={'summa': f'{p.amount:,}'.replace(',', ' '), 'usul': p.get_method_display(), 'chek': p.receipt_no},
                   target_type='student')
         messages.success(request, f"To'lov qabul qilindi. Chek: {p.receipt_no}")
-        return redirect('receipt', pk=student.pk, pay=p.pk)
+        # ?chop=1 — yangi to'lov: «avtomatik chop etish» yoqilgan kompyuterda chek o'zi chop etiladi (billing/receipt.html)
+        return redirect(reverse('receipt', kwargs={'pk': student.pk, 'pay': p.pk}) + '?chop=1')
     monthly = bill['rows'][-1]['charge'].amount if bill['rows'] else bill['price']
     quick = [("To'liq qarz", bill['debt'])] if bill['debt'] else []
     if 0 < bill['overdue'] < bill['debt']:

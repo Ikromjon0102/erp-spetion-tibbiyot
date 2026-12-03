@@ -3,6 +3,8 @@
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
 ## To'lov cheki — termal printer (2026-12-03)
+- **Avtomatik chop etish:** chek sahifasida «yangi to'lovda avtomatik chop etish» (shu kompyuterda); to'lov qabul qilingach `?chop=1` bilan ochiladi va chop oynasi o'zi chiqadi (bir marta, yangilaganda takrorlanmaydi). Chrome `--kiosk-printing` bilan ochilsa — oynasiz to'g'ridan-to'g'ri printerga.
+- Server: `check_agents` cron o'chirildi (agent ishlatilmaydi).
 - Chek sahifasida **printer tanlovi: Termal 80 mm / Termal 58 mm / A4** (shu kompyuter brauzerida eslab qolinadi). Termal rejimda: oq-qora, monospace, lenta kengligi (72 / 48 mm chop maydoni), `@page { margin:0 }`, summa ajratilgan, «Chop etildi: sana vaqt». 58 mm da maydonlar ustma-ust. Ekrandagi ko'rinish o'zgarmagan. Xprinter POS-80 uchun.
 
 ## Qidiruv va Qurilmalar sahifasi (2026-12-03)

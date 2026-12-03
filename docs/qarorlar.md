@@ -131,3 +131,8 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - **Yozuvi yo'q terminal — «Holati noma'lum»**, «yuklanmagan» emas: panelda yuklash yozuvi (FaceSync) umuman yo'q terminalda kim borligini tizim bilmaydi.
 - **Rasm yuklash — joyida, qo'lda** (agent dalada ishlamadi; uni ishlatish uchun ancha mukammallashtirish kerak): tashkilot tarmog'ida, terminal paroli chatda beriladi, serverdan faqat o'qiladi, noutbukdan ISAPI bilan yuboriladi. **Har yuklashdan keyin natija `manage.py face_mark` bilan panelga yoziladi** — aks holda «Yuz rasmlari» sahifasi yuklanganlarni ham «yuklanmagan» ko'rsatadi (03.12 da shunday bo'ldi: Asosiy chiqishlariga 02.12 da yuklangan 28 kishi «yuklanmagan» chiqdi).
 - «Yuklanmagan» — rasm xeshi bo'yicha: terminalga yuborilgandan keyin rasm almashtirilsa, odam yana «yuklanmagan» bo'ladi.
+
+## Chek printeri va eski server (2026-12-03)
+- **Termal chek (Xprinter POS-80C, 80 mm):** chek sahifasida printer turi va «avtomatik chop etish» har kompyuterda alohida (brauzerda saqlanadi). To'liq oynasiz chop — kassa kompyuterida Chrome `--kiosk-printing` yorlig'i bilan.
+- **Eski server (164.90.162.22) turaversin** — med qismi hozircha o'chirilmaydi (foydalanuvchi). Terminallar 02.12 dan beri yangi serverga to'g'ridan-to'g'ri ulanmoqda.
+- `check_agents` cron o'chirildi — agent ishlatilmaydi.
