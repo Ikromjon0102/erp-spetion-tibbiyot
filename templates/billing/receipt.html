@@ -27,8 +27,10 @@
   .th-only { display:none; }
   @media print {
     html.thermal body { font:12px/1.35 'Courier New',ui-monospace,Consolas,monospace; color:#000; }
-    html.thermal .rc { width:72mm; max-width:none; margin:0; padding:2mm 1mm 4mm; border-radius:0; overflow:visible; }
-    html.paper-58 .rc { width:48mm; }
+    html.thermal body { margin:0; }
+    /* Chrome orqali POS-80C da sahifaning 0–~70 mm qismi chiqadi (03.12 o'lchov cheki) — 68 mm, 2 mm zaxira; 58 mm lentada 46 mm */
+    html.thermal .rc { box-sizing:border-box; width:auto; max-width:68mm; margin:0; padding:1mm 0 3mm; border-radius:0; overflow:visible; }
+    html.paper-58 .rc { max-width:46mm; }
     html.thermal .brand { text-align:center; } html.thermal .brand svg { height:16px; } html.thermal .brand svg path { fill:#000; }
     html.thermal .school { text-align:center; color:#000; font-size:12px; font-weight:700; margin:2px 0 6px; }
     html.thermal h1 { font-size:13px; text-align:center; text-transform:uppercase; letter-spacing:.04em; }
