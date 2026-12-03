@@ -147,3 +147,11 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - **Guruhni boshqa filialga o'tkazish** guruh tahrirlash formasida (filial — faqat shu tashkilot ichida; tashkilotlararo o'tkazish yo'q, narx/hisob tashkilotga bog'liq). Asosiy guruhi shu bo'lgan o'quvchilar ham o'tadi; qo'shimcha guruh (Enrollment) o'quvchilari o'z filialida qoladi. Terminal (Face ID) filialga bog'liq bo'lsa, o'tkazilgan o'quvchilarni yangi filial terminaliga yuklash kerak.
 - **Ustoz «Guruhlarim»** — manba `Teaching` (biriktirish), dars jadvali faqat kun/soatni qo'shadi.
 - **Login bloki** login + haqiqiy IP bo'yicha (nginx `X-Real-IP`, faqat localhost proksidan ishoniladi).
+
+## O'quv markaz: kurs bosqichlari (2026-12-03, foydalanuvchi) — reja: `docs/markaz-bosqichlar.md`
+- **Faqat o'quv markaz**; maktab va bog'chaga tegilmaydi (ular yaxshi ishlayapti).
+- Bosqichni tugatgan guruh o'zi keyingi bosqichga o'tadi; yangi narx keyingi oyning 1-sanasidan.
+- Natijani ustoz belgilaydi, rahbar tasdiqlaydi. O'tolmagan — shu bosqichdagi boshqa/yangi guruhga, to'liq narxda qayta o'qiydi.
+- Narx hamma filialda bir xil: Beginner/Elementary/Pre-Int/Intermediate 295 000, Upper-Int 345 000, Advanced 395 000, IELTS Standard 495 000, IELTS Max 545 000, CEFR 495 000, Junior 295 000; boshqa fanlar — bitta standart bosqich, bir xil narx.
+- Davomiylik standart 3 oy (guruhda o'zgartiriladi). Chegirma yangi bosqichda saqlanadi.
+

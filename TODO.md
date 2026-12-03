@@ -120,6 +120,7 @@ Qaror (yangilandi): **bitta tizim, bitta baza, ko'p tashkilot** (multi-tenant). 
   - Eski reja: ism+familiya bir xil, telefon har xil, ikki tashkilotda (ayniqsa markaz ro'yxatidagi qolgan 39 ta yangi ustoz).
   - [ ] Panelda: telefon boshqa xodimga tegishli bo'lsa, faqat rad etmasdan «shu odammi? — hisoblarni birlashtirish» taklifi (yoki boshqa filialdagi mavjud xodimni o'z filialiga qo'shish oynasi), shunda takror hisob ochilmaydi
 - [ ] 07.12 dan keyin: ustoz «O'quvchilar» bo'limi o'zi yopiladi; kodini olib tashlash yoki muddatni uzaytirish (`TEACHER_ROSTER_UNTIL`)
+- [ ] **Markaz kurs bosqichlari** (`docs/markaz-bosqichlar.md`, qarorlar 03.12): 1) kurs/bosqich/narxlar 2) guruh jadval naqshi → avtomatik dars 3) Excel importi 4) bosqichni yakunlash (ustoz → rahbar) 5) ota-ona ilovasi, chek, hisobot. Ochiq savollar — hujjat oxirida
 - [ ] Markaz Excel namunasi (`docs/namunalar/Markaz_malumot_namunasi.xlsx`) rahbarlardan qaytgach — import buyrug'i (yangilash, takror ochmaslik), ustozlar, guruh jadvali (Lesson), chegirmalar
 - [ ] Markaz guruhlari dars jadvali (Lesson) — jurnal/davomat uchun (M = Du-Chor-Ju, T = Se-Pay-Sha, vaqt guruh nomida)
   - 03.12: jadvalsiz ham ustoz «Guruhlarim»da guruhlar ko'rinadi; lekin «Bugun/Hafta», davomat va chekdagi «kurs kunlari» hali jadvalni talab qiladi
