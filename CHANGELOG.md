@@ -3,6 +3,7 @@
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
 ## Panel menyusi: «Kurslar va narxlar» (2026-12-03)
+- Chap menyu tashkilot turiga qarab (foydalanuvchi qarori): «Galereya» — faqat bog'cha tanlanganda, «Taomnoma» — markazda yo'q; markazda ularning o'rnida «Kurslar va narxlar». Telefondagi «Ko'proq» menyusi ham shunday.
 - Sahifa faqat «To'lov sozlamalari» ichida edi — founder «Hammasi» rejimida topolmadi. Endi «To'lovlar» sahifasida «Sozlamalar» yonida tugma, chap menyuda (Hammasi rejimida «Moliya» bo'limida, markaz ichida «To'lovlar»dan keyin) va telefonda «Ko'proq» ro'yxatida. Faqat narx sozlash huquqi bor va ish maydonida o'quv markaz bo'lsa ko'rinadi.
 
 ## Ustoz sahifasi: bog'cha tarbiyachisining guruhi (2026-12-03)

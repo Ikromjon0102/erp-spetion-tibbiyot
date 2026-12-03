@@ -134,6 +134,23 @@ class CoursesPageTests(TestCase):
         self.assertContains(self.client.get('/panel/'), 'Kurslar va narxlar')
         self.assertContains(self.client.get('/panel/tolovlar/'), 'href="/panel/tolovlar/kurslar/"')   # To'lovlar sahifasida tugma
 
+    def test_sidebar_sections_by_org_kind(self):
+        # 03.12 (foydalanuvchi): Galereya — faqat bog'chada, Taomnoma — markazda yo'q, markazda o'rnida «Kurslar va narxlar»
+        import re
+        kg = Organization.objects.create(name="Bog'cha", kind='kindergarten')
+        kb = Branch.objects.create(organization=kg, name='Asosiy')
+        staff('egasi', 'Maktab egasi', [self.school, self.br, kb])
+        self.client.login(username='egasi', password='x')
+
+        def side(org_id):
+            self.client.get(f'/panel/maydon/?s=org-{org_id}&next=/panel/')
+            html = self.client.get('/panel/').content.decode()
+            return {name for name, url in (('galereya', '/panel/galereya/'), ('taomnoma', '/panel/taomnoma/'), ('kurslar', '/panel/tolovlar/kurslar/'))
+                    if re.search(r'<a class="item[^"]*" href="' + re.escape(url) + '"', html)}
+        self.assertEqual(side(self.org.pk), {'kurslar'})
+        self.assertEqual(side(kg.pk), {'galereya', 'taomnoma'})
+        self.assertEqual(side(self.school.organization_id), {'taomnoma'})
+
     def test_branch_head_cannot_change_prices(self):
         staff('rahbar', 'Filial rahbari', [self.br])                       # narxni faqat founder / payments.settings huquqi borlar
         self.client.login(username='rahbar', password='x')
