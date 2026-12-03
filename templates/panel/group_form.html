@@ -6,6 +6,7 @@
   {% if form.branch %}{% include 'panel/_field.html' with f=form.branch %}{% endif %}
   {% include 'panel/_field.html' with f=form.name %}
   {% include 'panel/_field.html' with f=form.year %}
+  {% if form.level %}{% include 'panel/_field.html' with f=form.level %}{% endif %}
   {% include 'panel/_field.html' with f=form.monthly_price %}
   <button class="btn primary"><svg class="ic"><use href="#p-check"/></svg>Saqlash</button> <a class="btn" href="{% url 'panel:groups' %}"><svg class="ic"><use href="#p-x"/></svg>Bekor qilish</a>
 </form>

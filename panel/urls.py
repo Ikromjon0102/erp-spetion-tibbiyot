@@ -2,7 +2,7 @@ from django.urls import path
 
 from ops import views as ops_views
 
-from . import views_attendance_control, views_faces, branch_assign, salary, views_staff_attendance, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox
+from . import views_attendance_control, views_faces, branch_assign, salary, views_staff_attendance, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox, views_courses
 
 app_name = 'panel'
 urlpatterns = [
@@ -93,6 +93,11 @@ urlpatterns = [
     path('tolovlar/chegirmalar/<int:pk>/', views_finance.discount_edit, name='discount_edit'),
     path('tolovlar/chegirmalar/<int:pk>/ochirish/', views_finance.discount_delete, name='discount_delete'),
     path('tolovlar/sozlamalar/', views_finance.finance_settings, name='finance_settings'),
+    path('tolovlar/kurslar/', views_courses.courses, name='courses'),
+    path('tolovlar/kurslar/yangi/', views_courses.course_edit, name='course_add'),
+    path('tolovlar/kurslar/<int:pk>/', views_courses.course_edit, name='course_edit'),
+    path('tolovlar/kurslar/<int:course_pk>/bosqich/yangi/', views_courses.level_edit, name='level_add'),
+    path('tolovlar/kurslar/<int:course_pk>/bosqich/<int:pk>/', views_courses.level_edit, name='level_edit'),
     path('tashkilot/', views_org.org_settings, name='org_settings'),
     path('tashkilot/yangi/', views_org.org_add, name='org_add'),
     path('tashkilot/filial/', views_org.branch_add, name='branch_add'),

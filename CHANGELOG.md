@@ -2,6 +2,13 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## O'quv markaz: kurslar, bosqichlar va narxlar — 1-bosqich (2026-12-03)
+- Yangi modellar `academics.Course` va `academics.Level` (tartib, oylik narx, davomiylik — standart 3 oy, faol/nofaol), `Group.level`. Faqat o'quv markaz; maktab va bog'chada maydon yo'q, narx avvalgidek.
+- Narxlar ro'yxati migratsiya bilan (faqat kind='center'): Ingliz tili — Beginner/Elementary/Pre-Int/Intermediate 295 000, Upper-Int 345 000, Advanced 395 000, IELTS Standard 495 000, IELTS Max 545 000 (zanjir tugaydi); CEFR 495 000 (alohida kurs); Junior, Matematika, SAT, Ona tili, Rus tili — 295 000.
+- Narx tartibi (`billing.services.group_price`): guruhning o'z narxi → bosqich narxi → tashkilot narxi. Hozir markazdagi 118 guruhning hammasida o'z narxi bor — **hech kimning hisobi o'zgarmadi**; guruh narxini bo'sh qoldirsangiz, bosqich narxi olinadi.
+- Panel: **To'lovlar → Sozlamalar → «Kurslar va narxlar»** (`/panel/tolovlar/kurslar/`, huquq `payments.settings`): kurs/bosqich qo'shish, narx va davomiylikni o'zgartirish (joriy oy hisoblari yangilanadi, jurnalga yoziladi). Guruh formasida «Bosqich» (faqat markaz), «Sinflar» ro'yxatida bosqich nomi.
+- **Tuzatish:** narx o'zgarganda `recalc_current_month` qo'shimcha guruh (Enrollment) hisoblarini asosiy guruh narxi bilan qayta yozardi — endi har hisob o'z guruhi narxi bilan; `group=` bilan chaqirilganda shu guruhning qo'shimcha yozilish hisoblari ham yangilanadi.
+
 ## O'quv markaz: ma'lumot to'plash Excel namunasi (2026-12-03)
 - `docs/namunalar/Markaz_malumot_namunasi.xlsx` — filial rahbarlari to'ldiradi: **Ustozlar** (familiya, ism, telefon, filial, fan), **Guruhlar** (filial, nom, fan, ustoz/2-ustoz — ro'yxatdan, dars kunlari: toq/juft/har kuni/boshqa, boshlanish–tugash vaqti, xona, oylik narx), **O'quvchilar** (familiya, ism, tug'ilgan sana, guruh + qo'shimcha guruh — ro'yxatdan, ota-ona F.I. va telefon(lar), boshlagan sana, chegirma % va sababi).
 - Yo'riqnoma varag'i, namuna qatori, majburiy/ixtiyoriy ranglar, ro'yxatdan tanlash va «Tekshiruv» ustuni (takror nom, yo'q guruh, vaqt xatosi, to'ldirilmagan maydon, takror o'quvchi). Generator: `docs/namunalar/markaz_namuna_yaratish.py`.

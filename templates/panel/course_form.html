@@ -1,0 +1,10 @@
+{% extends 'panel/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}<a class="muted" href="{{ back }}" style="font-weight:600">Kurslar va narxlar</a> <span class="muted">/</span> {{ title }}{% endblock %}
+{% block content %}
+<form method="post" class="card" style="max-width:520px">{% csrf_token %}
+  <input type="hidden" name="org" value="{{ org.pk }}">
+  {% for f in form %}{% include 'panel/_field.html' with f=f %}{% endfor %}
+  <button class="btn primary"><svg class="ic"><use href="#p-check"/></svg>Saqlash</button> <a class="btn" href="{{ back }}"><svg class="ic"><use href="#p-x"/></svg>Bekor qilish</a>
+</form>
+{% endblock %}

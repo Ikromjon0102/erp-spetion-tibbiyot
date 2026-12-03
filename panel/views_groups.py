@@ -23,7 +23,7 @@ def _natural(group):
 @panel_required('groups.view')
 @org_hub('groups')
 def groups(request):
-    qs = scope_groups(Group.objects.exclude(name__startswith='Sinov-'), request.user).annotate(n=Count('students', distinct=True) + Count('enrollments', filter=Q(enrollments__left_on__isnull=True), distinct=True))
+    qs = scope_groups(Group.objects.exclude(name__startswith='Sinov-').select_related('level__course'), request.user).annotate(n=Count('students', distinct=True) + Count('enrollments', filter=Q(enrollments__left_on__isnull=True), distinct=True))
     return render(request, 'panel/groups.html', {'nav': 'groups', 'groups': sorted(qs, key=_natural)})
 
 
@@ -33,6 +33,7 @@ def group_edit(request, pk=None):
     before = group.name if group else ''
     before_price = group.monthly_price if group else None     # forma tekshirilganda obyekt o'zgaradi, shuning uchun eski nom oldindan olinadi
     before_branch = group.branch if group else None
+    before_level = group.level if group else None
     form = GroupForm(request.POST or None, instance=group, branch=before_branch or pick_branch(request.user), user=request.user)
     if request.method == 'POST' and form.is_valid():
         saved = form.save(commit=False)
@@ -43,12 +44,14 @@ def group_edit(request, pk=None):
             if group and before_branch and saved.branch_id != before_branch.pk:
                 # guruh boshqa filialga o'tdi — asosiy guruhi shu bo'lgan o'quvchilar ham o'sha filialga
                 moved = Student.objects.filter(group=saved).exclude(branch=saved.branch).update(branch=saved.branch)
-        if saved.monthly_price != before_price:
+        if saved.monthly_price != before_price or (group and saved.level_id != (before_level.pk if before_level else None)):
             from billing.services import recalc_current_month
             recalc_current_month(group=saved)
         details = {}
         if group and before != saved.name:
             details['nom'] = audit.change(before, saved.name)
+        if group and saved.level_id != (before_level.pk if before_level else None):
+            details['bosqich'] = audit.change(before_level or '—', saved.level or '—')
         if group and before_branch and saved.branch_id != before_branch.pk:
             details['filial'] = audit.change(before_branch.name, saved.branch.name)
             details["o'quvchilar"] = moved

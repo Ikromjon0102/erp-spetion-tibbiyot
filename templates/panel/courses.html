@@ -1,0 +1,32 @@
+{% extends 'panel/base.html' %}
+{% load app_extras %}
+{% block title %}Kurslar va narxlar{% endblock %}
+{% block heading %}<a class="muted" href="{% url 'panel:finance' %}" style="font-weight:600">To'lovlar</a> <span class="muted">/</span> Kurslar va narxlar{% endblock %}
+{% block actions %}<a class="btn primary" href="{% url 'panel:course_add' %}?org={{ org.pk }}"><svg class="ic"><use href="#p-plus"/></svg>Kurs qo'shish</a>{% endblock %}
+{% block content %}
+{% if orgs|length > 1 %}
+<form method="get" class="card" style="max-width:620px;margin-bottom:12px">
+  <label class="muted" style="font-size:13px">Tashkilot</label>
+  <select name="org" onchange="this.form.submit()">{% for o in orgs %}<option value="{{ o.pk }}"{% if o.pk == org.pk %} selected{% endif %}>{{ o.name }}</option>{% endfor %}</select>
+</form>
+{% endif %}
+<p class="hint" style="margin:0 0 12px">{{ org.name }} — narx hamma filialda bir xil. Guruhda o'z narxi yozilgan bo'lsa, o'sha narx ustun (guruhni tahrirlashda narxni bo'sh qoldirsangiz, bosqich narxi olinadi). Bosqichlar tartib bo'yicha zanjir: guruh bosqichni tugatgach keyingisiga o'tadi.</p>
+{% for it in items %}
+<div class="card" style="margin-bottom:12px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+    <h3 style="margin:0">{{ it.course.name }}</h3>
+    <div style="display:flex;gap:6px">
+      <a class="btn small" href="{% url 'panel:level_add' it.course.pk %}?org={{ org.pk }}"><svg class="ic"><use href="#p-plus"/></svg>Bosqich</a>
+      <a class="btn small" href="{% url 'panel:course_edit' it.course.pk %}?org={{ org.pk }}"><svg class="ic"><use href="#p-edit"/></svg>Kurs</a>
+    </div>
+  </div>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>№</th><th>Bosqich</th><th style="text-align:right">Oylik narx</th><th>Davomiyligi</th><th>Guruhlar</th><th></th></tr></thead><tbody>
+  {% for x in it.levels %}
+    <tr{% if not x.l.is_active %} class="muted"{% endif %}><td>{{ x.l.order }}</td><td><b>{{ x.l.name }}</b>{% if not x.l.is_active %} <span class="badge">nofaol</span>{% endif %}</td>
+      <td style="text-align:right">{{ x.l.monthly_price|money }} so'm</td><td>{{ x.l.duration_months }} oy</td><td>{{ x.n }}</td>
+      <td style="text-align:right"><a class="btn small" href="{% url 'panel:level_edit' it.course.pk x.l.pk %}?org={{ org.pk }}"><svg class="ic"><use href="#p-edit"/></svg></a></td></tr>
+  {% empty %}<tr><td colspan="6" class="muted">Bosqich yo'q</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% empty %}<div class="empty">Kurslar hali kiritilmagan</div>{% endfor %}
+{% endblock %}

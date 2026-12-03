@@ -17,7 +17,7 @@ from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.core.cache import cache
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from django.utils import timezone
 
 from accounts.models import Student
@@ -90,12 +90,21 @@ def org_of(student):
     return branch.organization
 
 
-def price_for(student, cfg):
-    """Oylik narx: guruhning o'z narxi bo'lsa shu, aks holda tashkilotning umumiy narxi."""
-    group = student.group
-    if group is not None and group.monthly_price:
+def group_price(group, cfg):
+    """Guruh oylik narxi: guruhning o'z narxi → (o'quv markazda) bosqich narxi → tashkilotning umumiy narxi.
+    Bosqich faqat markaz guruhlarida bo'ladi, maktab/bog'chada natija avvalgidek."""
+    if group is None:
+        return cfg.monthly_price
+    if group.monthly_price:
         return group.monthly_price
+    if group.level_id and group.level.monthly_price:
+        return group.level.monthly_price
     return cfg.monthly_price
+
+
+def price_for(student, cfg):
+    """O'quvchining asosiy guruhi bo'yicha oylik narx (qarang `group_price`)."""
+    return group_price(student.group, cfg)
 
 
 def _cfg_by_org(students):
@@ -112,7 +121,7 @@ def _students(ids):
     from accounts.models import Student
     out = []
     for chunk in _chunks(ids):
-        out += list(Student.objects.filter(pk__in=chunk).select_related('group', 'branch__organization'))
+        out += list(Student.objects.filter(pk__in=chunk).select_related('group__level', 'branch__organization'))
     return out
 
 
@@ -234,7 +243,7 @@ def _missing_extra(students, cfgs, months_by_org, all_months):
     by_id = {s.pk: s for s in students}
     enrolls = []
     for chunk in _chunks(by_id):
-        enrolls += list(Enrollment.objects.filter(student_id__in=chunk).select_related('group'))
+        enrolls += list(Enrollment.objects.filter(student_id__in=chunk).select_related('group__level'))
     if not enrolls:
         return []
     existing = set()
@@ -245,7 +254,7 @@ def _missing_extra(students, cfgs, months_by_org, all_months):
     for e in enrolls:
         s = by_id[e.student_id]
         org_id = org_of(s).pk
-        price = e.group.monthly_price or cfgs[org_id].monthly_price
+        price = group_price(e.group, cfgs[org_id])
         if not price or price <= 0:
             continue
         joined = e.joined_on or s.joined_on
@@ -279,16 +288,18 @@ def recalc_current_month(today=None, organization=None, group=None):
     `organization` — shu tashkilot o'quvchilari, `group` — shu guruh o'quvchilari; ikkalasi ham bo'lmasa hammasi."""
     today = today or timezone.localdate()
     month = first_of_month(today)
-    qs = Charge.objects.filter(month=month, cancelled=False).select_related('student__group', 'student__branch__organization')
-    if group is not None:
-        qs = qs.filter(student__group=group)
+    qs = Charge.objects.filter(month=month, cancelled=False).select_related('student__group__level', 'group__level',
+                                                                         'student__branch__organization')
+    if group is not None:       # asosiy guruh hisoblari (group bo'sh) + shu guruhning qo'shimcha yozilish hisoblari
+        qs = qs.filter(Q(student__group=group, group__isnull=True) | Q(group=group))
     if organization is not None:
         qs = qs.filter(student__branch__organization=organization)
     cfgs, count = {}, 0
     for charge in qs:
         org = org_of(charge.student)
         cfg = cfgs.setdefault(org.pk, BillingSettings.get(org))
-        price = price_for(charge.student, cfg)
+        # qo'shimcha guruh hisobi — o'sha guruh narxi (oldin asosiy guruh narxi yozilib qolardi)
+        price = group_price(charge.group, cfg) if charge.group_id else price_for(charge.student, cfg)
         if price <= 0:
             continue
         amount = prorate(price_after(price, charge.discount_percent), charge.days, charge.month_days)

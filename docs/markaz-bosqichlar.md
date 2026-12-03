@@ -60,8 +60,11 @@ aniqlanmaganlari ro'yxat bilan foydalanuvchiga beriladi. Kunlar va vaqt Excel'da
 4. Bosqichni yakunlash (ustoz belgilaydi → rahbar tasdiqlaydi), tarix, eslatmalar.
 5. Ota-ona ilovasi, chek, hisobotlar.
 
-## Ochiq savollar
-- Boshqa fanlar (Matematika, SAT, Ona tili, Logistika …) standart narxi qancha — 295 000 mi? SAT hozir 499 000 (2026-11-30 qarori) — saqlanadimi?
-- CEFR — Ingliz tili zanjirining davomimi (IELTS o'rniga) yoki alohida kurs?
-- IELTS Max'dan keyin — zanjir tugaydi (guruh yopiladi)?
-- Eslatma kimga: filial rahbari + ustoz (Telegram ham)?
+## Javoblar (2026-12-03)
+- Boshqa fanlar — 295 000. (SAT guruhlarida hozir o'z narxi 499 000 yozilgan — guruh narxi ustun, o'zgarmadi; bosqich narxiga o'tkazish uchun guruh narxini bo'shatish kerak.)
+- CEFR — alohida kurs. IELTS Max — zanjir tugaydi.
+- Eslatma — faqat panelda (Telegram kerak emas).
+
+## Holat
+- [x] 1. Kurs/bosqich/narxlar, guruhga bosqich, «Kurslar va narxlar» sahifasi (2026-12-03)
+- [ ] 2–5 — yuqoridagi tartibda

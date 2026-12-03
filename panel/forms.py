@@ -109,13 +109,30 @@ class StaffCreateForm(forms.Form):
 class GroupForm(forms.ModelForm):
     class Meta:
         model = Group
-        fields = ['name', 'year', 'monthly_price']
+        fields = ['name', 'year', 'level', 'monthly_price']
         labels = {'name': 'Sinf nomi', 'year': "O'quv yili (boshlanishi)", 'monthly_price': "Oylik narx (so'm), ixtiyoriy"}
         help_texts = {'monthly_price': "Bo'sh qoldirilsa, tashkilotning umumiy oylik narxi olinadi. O'quv markazda kursga qarab alohida narx qo'yish mumkin"}
 
     def __init__(self, *args, branch=None, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.branch = branch or (self.instance.branch if self.instance.pk else None)
+        # Bosqich — faqat o'quv markaz guruhida (maktab/bog'chada maydon yo'q, narx avvalgidek)
+        org = self.branch.organization if self.branch is not None else None
+        if org is None or org.kind != 'center':
+            del self.fields['level']
+        else:
+            from academics.models import Level
+            qs = Level.objects.filter(course__organization=org).select_related('course')
+            current = self.instance.level_id if self.instance.pk else None
+            from django.db.models import Q
+            qs = qs.filter(Q(is_active=True) | Q(pk=current))
+            f = self.fields['level']
+            f.queryset = qs
+            f.empty_label = '— bosqich tanlanmagan —'
+            f.label_from_instance = lambda lv: f"{lv} · {int(lv.monthly_price):,} so'm".replace(',', ' ')
+            f.help_text = "Kurs bosqichi. Narx bosqichdan olinadi (pastdagi narx bo'sh bo'lsa)"
+            self.fields['monthly_price'].help_text = ("Bo'sh qoldirilsa — bosqich narxi olinadi (bosqich tanlanmagan bo'lsa — tashkilot narxi). "
+                                                      "Faqat shu guruhga alohida narx kerak bo'lsa yozing")
         # Filial: shu tashkilotning foydalanuvchiga ochiq filiallari orasida tanlash (guruhni boshqa filialga o'tkazish ham shu yerda)
         if user is not None and self.branch is not None:
             from org.models import Branch

@@ -9,6 +9,9 @@ class Group(models.Model):
                                verbose_name='Filial')
     monthly_price = models.DecimalField("Oylik narx (so'm)", max_digits=12, decimal_places=0, null=True, blank=True,
                                         help_text="Bo'sh qoldirilsa, tashkilotning umumiy oylik narxi olinadi. Masalan o'quv markazda kursga qarab")
+    # Faqat o'quv markaz: guruh qaysi kurs bosqichida (narx bosqichdan; docs/markaz-bosqichlar.md). Maktab/bog'chada bo'sh.
+    level = models.ForeignKey('academics.Level', on_delete=models.PROTECT, null=True, blank=True, related_name='groups',
+                              verbose_name='Bosqich')
 
     class Meta:
         verbose_name = 'Guruh'
@@ -130,3 +133,44 @@ class Enrollment(models.Model):
     @property
     def active(self):
         return self.left_on is None
+
+
+# ---------------------------------------------------------------- o'quv markaz: kurslar va bosqichlar (docs/markaz-bosqichlar.md)
+
+class Course(models.Model):
+    """O'quv markaz kursi: Ingliz tili (bosqichlar zanjiri), CEFR, Junior, Matematika ... Faqat kind='center' tashkilotda."""
+    organization = models.ForeignKey('org.Organization', on_delete=models.CASCADE, related_name='courses', verbose_name='Tashkilot')
+    name = models.CharField('Kurs nomi', max_length=60)
+    order = models.PositiveSmallIntegerField('Tartib', default=0)
+
+    class Meta:
+        verbose_name = 'Kurs'
+        verbose_name_plural = 'Kurslar'
+        ordering = ['order', 'name']
+        constraints = [models.UniqueConstraint(fields=['organization', 'name'], name='uniq_course_name_per_org')]
+
+    def __str__(self):
+        return self.name
+
+
+class Level(models.Model):
+    """Kurs bosqichi: tartib bo'yicha zanjir (Beginner → Elementary → ...). Narx hamma filialda bir xil (founder, 2026-12-03)."""
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='levels', verbose_name='Kurs')
+    name = models.CharField('Bosqich nomi', max_length=60)
+    order = models.PositiveSmallIntegerField('Tartib', default=0)
+    monthly_price = models.DecimalField("Oylik narx (so'm)", max_digits=12, decimal_places=0)
+    duration_months = models.PositiveSmallIntegerField('Davomiyligi (oy)', default=3)
+    is_active = models.BooleanField('Faol', default=True, help_text="Nofaol bosqich yangi guruhga tanlanmaydi (eski guruhlarda qoladi)")
+
+    class Meta:
+        verbose_name = 'Bosqich'
+        verbose_name_plural = 'Bosqichlar'
+        ordering = ['course__order', 'course__name', 'order', 'pk']
+        constraints = [models.UniqueConstraint(fields=['course', 'name'], name='uniq_level_name_per_course')]
+
+    def __str__(self):
+        return self.name if self.name == self.course.name else f'{self.course.name} — {self.name}'
+
+    def next_level(self):
+        """Zanjirdagi keyingi faol bosqich; oxirgisi bo'lsa None (masalan IELTS Max — kurs tugaydi)."""
+        return self.course.levels.filter(is_active=True, order__gt=self.order).order_by('order', 'pk').first()
