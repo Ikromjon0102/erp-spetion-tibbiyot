@@ -2,6 +2,11 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## O'quv markaz: ma'lumot to'plash Excel namunasi (2026-12-03)
+- `docs/namunalar/Markaz_malumot_namunasi.xlsx` — filial rahbarlari to'ldiradi: **Ustozlar** (familiya, ism, telefon, filial, fan), **Guruhlar** (filial, nom, fan, ustoz/2-ustoz — ro'yxatdan, dars kunlari: toq/juft/har kuni/boshqa, boshlanish–tugash vaqti, xona, oylik narx), **O'quvchilar** (familiya, ism, tug'ilgan sana, guruh + qo'shimcha guruh — ro'yxatdan, ota-ona F.I. va telefon(lar), boshlagan sana, chegirma % va sababi).
+- Yo'riqnoma varag'i, namuna qatori, majburiy/ixtiyoriy ranglar, ro'yxatdan tanlash va «Tekshiruv» ustuni (takror nom, yo'q guruh, vaqt xatosi, to'ldirilmagan maydon, takror o'quvchi). Generator: `docs/namunalar/markaz_namuna_yaratish.py`.
+- Keyingi qadam: shu fayl uchun import buyrug'i (mavjud o'quvchilarni ism + ota-ona telefoni bo'yicha topib yangilaydi, takror ochmaydi).
+
 ## O'quv markaz: ustoz «Guruhlarim», guruhni boshqa filialga o'tkazish, login bloki (2026-12-03)
 - **Ustoz sahifasi «Guruhlarim»** endi biriktirilgan guruhlarni (`Teaching`) ko'rsatadi — dars jadvali kiritilmagan bo'lsa ham. Oldin faqat dars jadvalidan olinardi, markazda jadval yo'q (0 dars) — hamma markaz ustozida «Sizga hali guruh biriktirilmagan» chiqardi. Kartochkada filial, o'quvchilar soni, «Dars jadvali hali kiritilmagan» belgisi; «O'quvchilar» bo'limi ochiq bo'lsa (07.12 gacha) bosilganda guruh ro'yxatiga o'tadi.
 - **Guruhni boshqa filialga o'tkazish:** «Sinflar» → guruhni tahrirlash → **Filial** (shu tashkilotning sizga ochiq filiallari). O'tkazilganda asosiy guruhi shu bo'lgan o'quvchilar ham yangi filialga o'tadi; qo'shimcha guruh sifatida yozilganlar o'z filialida qoladi. Nom yangi filialda band bo'lsa saqlanmaydi. Jurnalga «filial: eski → yangi, o'quvchilar: N» yoziladi. Yangi guruh qo'shishda ham filial tanlanadi (oldin xodimning birinchi filialiga tushardi).
