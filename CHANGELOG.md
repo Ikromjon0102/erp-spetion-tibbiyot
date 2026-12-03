@@ -7,6 +7,7 @@ Yangi o'zgarishlar yuqoridan qo'shiladi.
 - Raqam har tashkilotda alohida va uzluksiz (`billing.ReceiptCounter`, qator qulflanadi — parallel to'lovda takrorlanmaydi). Yil chek berilgan sanadan, har yil 1-yanvardan 00001. Bekor qilingan chek raqamini saqlaydi.
 - Hisoblagich tashkilotdagi mavjud cheklar sonidan davom etadi (Asosiy 883 dan, Tibbiyot 91 dan). Eski cheklar (`CH2612-…`) o'zgarmaydi.
 - Kodni founder «Tashkilot sozlamalari»da o'zgartira oladi (bo'sh bo'lsa `CH`).
+- Termal chekda logo kattalashtirildi (16 → 30 px).
 
 ## To'lov cheki — termal printer (2026-12-03)
 - Tuzatish: Chrome orqali chop etilganda o'ng tomon qirqilardi (POS-80C da sahifaning ~70 mm qismi chiqadi). Chek kengligi endi moslashuvchan, eng ko'pi 68 mm (58 mm lentada 46 mm).
