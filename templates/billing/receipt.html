@@ -52,7 +52,8 @@
   }
   .land-wrap { display:none; }
   .land .l-left { width:44mm; flex:none; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:2mm; }
-  .land .logo-v { width:30mm; height:auto; display:block; }
+  .land .l-logo { border:1.6px solid #000; border-radius:2mm; padding:3mm 4mm 2.5mm; }
+  .land .logo-v { width:26mm; height:auto; display:block; }
   .land .l-org { font-size:14px; font-weight:700; }
   .land .l-no { font-size:15px; font-weight:700; letter-spacing:.02em; }
   .land .l-mid { flex:none; width:86mm; border-top:1px dashed #000; border-bottom:1px dashed #000; padding:1.5mm 0; display:flex; flex-direction:column; justify-content:center; }
@@ -121,7 +122,7 @@
 </div>
 {% if not corrected %}<div class="land-wrap"><div class="land">
   <div class="l-left">
-    {% include 'billing/_logo_vertical.svg' %}
+    <div class="l-logo">{% include 'billing/_logo_vertical.svg' %}</div>
     <div class="l-org">{{ org.name|default:"Spetion" }}</div>
     <div class="l-no">Chek #{{ p.receipt_no }}</div>
   </div>

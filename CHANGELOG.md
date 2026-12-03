@@ -6,7 +6,7 @@ Yangi o'zgarishlar yuqoridan qo'shiladi.
 - «Termal 80 mm» endi **yonboshiga** chiqadi (190×66 mm blok 90° burilgan, lenta bo'ylab): chapda vertikal logo, tashkilot va «Chek #SPS-26-…»; o'rtada filial, kassir, sana | vaqt, o'quvchi, **ota-ona telefoni**, izoh, to'lov turi, miqdori; o'ngda guruh/sinf, o'quv markazda **kurs kunlari** (dars jadvalidan: Toq / Juft kunlar) va **o'qituvchilar**, pastda **shior**.
 - Eski tik ko'rinish — «80 mm tik» tanlovi. 58 mm va A4 o'zgarmagan.
 - Tashkilotga `receipt_slogan` (standart «Build your future with us.»), founder «Tashkilot sozlamalari»da o'zgartiradi.
-- Vertikal logo: `templates/billing/_logo_vertical.svg` (spetion_logos_pack).
+- Vertikal logo ramkada: `templates/billing/_logo_vertical.svg` (spetion_logos_pack).
 
 ## Chek raqami — tashkilot kodi va yil (2026-12-03)
 - Yangi format: **`<kod>-<yil>-<tartib>`**, masalan `SPS-26-00883`. Kodlar: Asosiy maktab — **SPS** (Spetion Private School), Tibbiyot — **SMS** (Spetion Medical School), O'quv markaz — **SLS** (Spetion Learning School), Bog'cha — **SL** (Spetion Land).
