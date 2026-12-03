@@ -528,6 +528,12 @@ document.querySelectorAll('form[data-live]').forEach(function(form){
       var doc = new DOMParser().parseFromString(html, 'text/html'), fresh = doc.querySelector('.content'), cur = document.querySelector('.content');
       if(!fresh || !cur) return;
       history.replaceState(null, '', url);
+      /* sarlavha (soni) va tepadagi tugmalar ham yangilansin — masalan «Yuklab olish (CSV)» havolasi joriy filtr bilan
+         (aks holda filtrlangan ro'yxat o'rniga hammasi yuklanardi, 03.12). Tugmalar hujjat darajasida ushlanadi (ui/_modal.html). */
+      ['header.bar > h1', 'header.bar > .acts'].forEach(function(sel){
+        var a = document.querySelector(sel), b = doc.querySelector(sel);
+        if(a && b) a.innerHTML = b.innerHTML;
+      });
       var oldForm = cur.querySelector('form[data-live]'), newForm = fresh.querySelector('form[data-live]');
       if(oldForm && newForm && oldForm.parentElement === cur && newForm.parentElement === fresh){
         /* Formaning o'ziga tegilmaydi: javob kutilayotganda yozilgan harflar yo'qolmasin. Faqat atrofidagi natija almashadi. */
