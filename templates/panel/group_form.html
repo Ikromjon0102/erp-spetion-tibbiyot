@@ -8,6 +8,17 @@
   {% include 'panel/_field.html' with f=form.year %}
   {% if form.level %}{% include 'panel/_field.html' with f=form.level %}{% endif %}
   {% include 'panel/_field.html' with f=form.monthly_price %}
+  {% if form.days %}
+  <h4 style="margin:14px 0 6px">Ustoz va dars jadvali</h4>
+  {% include 'panel/_field.html' with f=form.teacher %}
+  {% include 'panel/_field.html' with f=form.days %}
+  <div id="customDays"{% if form.days.value != 'custom' %} hidden{% endif %}>{% include 'panel/_field.html' with f=form.custom_days %}</div>
+  {% include 'panel/_field.html' with f=form.start_time %}
+  {% include 'panel/_field.html' with f=form.lesson_minutes %}
+  {% include 'panel/_field.html' with f=form.room %}
+  <div class="hint" style="margin-bottom:12px">Darslar shu jadvaldan avtomatik yaratiladi (ustoz sahifasi, davomat, chekdagi «kurs kunlari»). Jadval o'zgarsa, eski darslar tarixi saqlanadi.</div>
+  <script>document.getElementById('{{ form.days.id_for_label }}').addEventListener('change', function(){ document.getElementById('customDays').hidden = this.value !== 'custom'; });</script>
+  {% endif %}
   <button class="btn primary"><svg class="ic"><use href="#p-check"/></svg>Saqlash</button> <a class="btn" href="{% url 'panel:groups' %}"><svg class="ic"><use href="#p-x"/></svg>Bekor qilish</a>
 </form>
 {% endblock %}

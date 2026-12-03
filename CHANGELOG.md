@@ -2,6 +2,14 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## O'quv markaz: guruh jadvali → avtomatik darslar — 2-bosqich (2026-12-03)
+- Guruh formasida (faqat markaz) **«Ustoz va dars jadvali»**: ustoz, dars kunlari (Toq — Du, Chor, Ju / Juft — Se, Pay, Sha / Har kuni / Boshqa — kunlarni belgilash), boshlanish vaqti, davomiylik (1–3 soat, standart 1,5), xona.
+- Saqlanganda darslar avtomatik yaratiladi (`academics/center_schedule.sync_lessons`) — ustoz sahifasidagi «Bugun/Hafta», davomat, chekdagi «kurs kunlari» shundan ishlaydi. Jadval o'zgarsa eski darslar o'chirilmaydi, yashiriladi (davomat tarixi saqlanadi).
+- Ustoz bir vaqtda boshqa guruhda (maktabda ham) dars bersa — saqlanmaydi; xona band bo'lsa — ogohlantirish.
+- Guruhda dars (Teaching) yo'q bo'lsa, ustoz tanlanganda bosqich kursi nomidagi fan bilan yaratiladi.
+- «Sinflar» ro'yxatida markaz guruhi jadvali: «Toq kunlar · 14:00–15:30 · 12-xona».
+- Maktab va bog'cha guruhlarida bu maydonlar yo'q, jadvali avvalgidek «Dars jadvali» sahifasida.
+
 ## O'quv markaz: kurslar, bosqichlar va narxlar — 1-bosqich (2026-12-03)
 - Yangi modellar `academics.Course` va `academics.Level` (tartib, oylik narx, davomiylik — standart 3 oy, faol/nofaol), `Group.level`. Faqat o'quv markaz; maktab va bog'chada maydon yo'q, narx avvalgidek.
 - Narxlar ro'yxati migratsiya bilan (faqat kind='center'): Ingliz tili — Beginner/Elementary/Pre-Int/Intermediate 295 000, Upper-Int 345 000, Advanced 395 000, IELTS Standard 495 000, IELTS Max 545 000 (zanjir tugaydi); CEFR 495 000 (alohida kurs); Junior, Matematika, SAT, Ona tili, Rus tili — 295 000.

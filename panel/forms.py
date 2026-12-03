@@ -109,8 +109,9 @@ class StaffCreateForm(forms.Form):
 class GroupForm(forms.ModelForm):
     class Meta:
         model = Group
-        fields = ['name', 'year', 'level', 'monthly_price']
+        fields = ['name', 'year', 'level', 'monthly_price', 'start_time', 'lesson_minutes', 'room']
         labels = {'name': 'Sinf nomi', 'year': "O'quv yili (boshlanishi)", 'monthly_price': "Oylik narx (so'm), ixtiyoriy"}
+        widgets = {'start_time': forms.TimeInput(attrs={'type': 'time'}, format='%H:%M')}
         help_texts = {'monthly_price': "Bo'sh qoldirilsa, tashkilotning umumiy oylik narxi olinadi. O'quv markazda kursga qarab alohida narx qo'yish mumkin"}
 
     def __init__(self, *args, branch=None, user=None, **kwargs):
@@ -118,9 +119,13 @@ class GroupForm(forms.ModelForm):
         self.branch = branch or (self.instance.branch if self.instance.pk else None)
         # Bosqich — faqat o'quv markaz guruhida (maktab/bog'chada maydon yo'q, narx avvalgidek)
         org = self.branch.organization if self.branch is not None else None
-        if org is None or org.kind != 'center':
-            del self.fields['level']
+        self.center = org is not None and org.kind == 'center'
+        self.warnings = []
+        if not self.center:
+            for name in ('level', 'start_time', 'lesson_minutes', 'room'):
+                del self.fields[name]
         else:
+            self._center_fields(org)
             from academics.models import Level
             qs = Level.objects.filter(course__organization=org).select_related('course')
             current = self.instance.level_id if self.instance.pk else None
@@ -148,8 +153,64 @@ class GroupForm(forms.ModelForm):
                     help_text="Boshqa filialga o'tkazilsa, shu guruhdagi o'quvchilar ham o'sha filialga o'tadi" if self.instance.pk else '')
                 self.order_fields(['branch', 'name'])
 
+    def _center_fields(self, org):
+        """O'quv markaz: ustoz va dars jadvali naqshi (academics/center_schedule.py) — darslar shundan avtomatik yaratiladi."""
+        from django.db.models import Q
+        from academics import center_schedule as cs
+        from accounts.models import User
+        teaching = cs.primary_teaching(self.instance) if self.instance.pk else None
+        current = teaching.teacher_id if teaching else None
+        teachers = (User.objects.filter(role=User.Role.TEACHER, is_active=True)
+                    .filter(Q(branches__organization=org) | Q(teachings__group__branch__organization=org) | Q(pk=current))
+                    .distinct().order_by('last_name', 'first_name'))
+        self.fields['teacher'] = forms.ModelChoiceField(
+            label='Ustoz', queryset=teachers, required=False, initial=current, empty_label='— ustoz tanlanmagan —',
+            help_text="Guruhning asosiy ustozi — darslar shu ustozga yoziladi")
+        self.fields['teacher'].label_from_instance = lambda u: f'{u.last_name} {u.first_name}'.strip() or u.username
+        self.fields['days'] = forms.ChoiceField(label='Dars kunlari', choices=cs.PATTERN_CHOICES, required=False,
+                                                initial=cs.pattern_of(self.instance.weekdays))
+        self.fields['custom_days'] = forms.MultipleChoiceField(
+            label='Kunlar («Boshqa kunlar» tanlansa)', required=False, widget=forms.CheckboxSelectMultiple,
+            choices=[(str(i), d) for i, d in enumerate(cs.DAY_SHORT)], initial=[str(d) for d in cs.days_of(self.instance.weekdays)])
+        self.fields['start_time'].label = 'Dars boshlanishi'
+        self.fields['lesson_minutes'] = forms.TypedChoiceField(label='Dars davomiyligi', coerce=int, choices=cs.MINUTES_CHOICES,
+                                                               required=False, empty_value=None,
+                                                               initial=self.instance.lesson_minutes or cs.DEFAULT_MINUTES)
+        self.fields['room'].label = 'Xona (ixtiyoriy)'
+        self.order_fields(['branch', 'name', 'year', 'level', 'monthly_price', 'teacher', 'days', 'custom_days',
+                           'start_time', 'lesson_minutes', 'room'])
+
+    def _clean_center(self, data):
+        from academics import center_schedule as cs
+        pattern = data.get('days') or ''
+        weekdays = cs.PATTERNS.get(pattern, '')
+        if pattern == 'custom':
+            weekdays = ''.join(sorted(set(data.get('custom_days') or [])))
+            if not weekdays:
+                self.add_error('custom_days', 'Kamida bitta kunni belgilang')
+        if weekdays and not data.get('start_time'):
+            self.add_error('start_time', 'Dars boshlanish vaqtini kiriting')
+        if not weekdays and data.get('start_time'):
+            self.add_error('days', 'Dars kunlarini tanlang')
+        self.instance.weekdays = weekdays
+        if weekdays and not data.get('lesson_minutes'):
+            data['lesson_minutes'] = cs.DEFAULT_MINUTES
+        teacher = data.get('teacher')
+        if teacher and not (self.instance.pk and cs.primary_teaching(self.instance)) and not data.get('level'):
+            self.add_error('level', "Ustoz biriktirish uchun bosqichni tanlang (fan bosqich kursidan olinadi)")
+        if self.errors:
+            return
+        busy_teacher, busy_room = cs.clashes(self.instance if self.instance.pk else Group(branch=self.branch), weekdays,
+                                             data.get('start_time'), data.get('lesson_minutes'), data.get('room'), teacher)
+        if busy_teacher:
+            self.add_error('teacher', 'Ustozda shu vaqtda boshqa dars bor: ' + '; '.join(busy_teacher[:3]))
+        if busy_room:
+            self.warnings.append('Xona shu vaqtda band: ' + '; '.join(busy_room[:3]))
+
     def clean(self):
         data = super().clean()
+        if self.center:
+            self._clean_center(data)
         if data.get('branch'):
             self.branch = data['branch']
             if 'name' in data:              # nom yangi filialda band emasligini qayta tekshirish

@@ -12,6 +12,11 @@ class Group(models.Model):
     # Faqat o'quv markaz: guruh qaysi kurs bosqichida (narx bosqichdan; docs/markaz-bosqichlar.md). Maktab/bog'chada bo'sh.
     level = models.ForeignKey('academics.Level', on_delete=models.PROTECT, null=True, blank=True, related_name='groups',
                               verbose_name='Bosqich')
+    # Faqat o'quv markaz: dars jadvali naqshi — shundan `Lesson` lar avtomatik yaratiladi (academics/center_schedule.py)
+    weekdays = models.CharField('Dars kunlari', max_length=7, blank=True, help_text="Hafta kunlari raqamlari: 0=Du … 5=Sha, masalan «024»")
+    start_time = models.TimeField('Dars boshlanishi', null=True, blank=True)
+    lesson_minutes = models.PositiveSmallIntegerField('Dars davomiyligi (daqiqa)', null=True, blank=True)
+    room = models.CharField('Xona', max_length=30, blank=True)
 
     class Meta:
         verbose_name = 'Guruh'
@@ -28,6 +33,12 @@ class Group(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def schedule_label(self):
+        """O'quv markaz guruhi jadvali: «Toq kunlar · 14:00–15:30 · 12-xona» (bo'lmasa '')."""
+        from .center_schedule import schedule_label
+        return schedule_label(self)
 
 
 class Subject(models.Model):

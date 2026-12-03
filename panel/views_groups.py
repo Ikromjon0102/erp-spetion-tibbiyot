@@ -44,6 +44,11 @@ def group_edit(request, pk=None):
             if group and before_branch and saved.branch_id != before_branch.pk:
                 # guruh boshqa filialga o'tdi — asosiy guruhi shu bo'lgan o'quvchilar ham o'sha filialga
                 moved = Student.objects.filter(group=saved).exclude(branch=saved.branch).update(branch=saved.branch)
+        sched = None
+        if form.center:            # o'quv markaz: ustoz va jadval naqshidan darslar
+            from academics import center_schedule as cs
+            changed_teacher = cs.assign_teacher(saved, form.cleaned_data.get('teacher'))
+            sched = cs.sync_lessons(saved)
         if saved.monthly_price != before_price or (group and saved.level_id != (before_level.pk if before_level else None)):
             from billing.services import recalc_current_month
             recalc_current_month(group=saved)
@@ -55,6 +60,15 @@ def group_edit(request, pk=None):
         if group and before_branch and saved.branch_id != before_branch.pk:
             details['filial'] = audit.change(before_branch.name, saved.branch.name)
             details["o'quvchilar"] = moved
+        if sched is not None:
+            if changed_teacher:
+                details['ustoz'] = audit.change(changed_teacher[0] or '—', changed_teacher[1] or '—')
+            if sched['created'] or sched['retired']:
+                details['jadval'] = f"{cs.schedule_label(saved) or 'olib tashlandi'} (yangi dars: {sched['created']}, chiqarildi: {sched['retired']})"
+            if sched['no_teaching']:
+                messages.warning(request, "Ustoz biriktirilmagan — darslar ustoz tanlangach yaratiladi.")
+            for w in form.warnings:
+                messages.warning(request, w)
         audit.log(request, "Sinfni o'zgartirdi" if group else "Sinf qo'shdi", saved, label=saved.name, target_type='group',
                   details=details)
         messages.success(request, f"Saqlandi. Guruh «{saved.branch.name}» filialiga o'tkazildi ({moved} o'quvchi bilan)."
