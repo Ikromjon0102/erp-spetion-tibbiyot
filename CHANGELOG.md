@@ -2,6 +2,9 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Ustoz sahifasi: bog'cha tarbiyachisining guruhi (2026-12-03)
+- Bog'chada dars jadvali yo'q edi — tarbiyachi sahifasida guruh ko'rinmasdi. Endi «Guruhlarim»da o'z guruhi (filial, bolalar soni) chiqadi; «Dars jadvali hali kiritilmagan» yozuvi bog'chada ko'rsatilmaydi.
+
 ## Bog'cha (Spetion Land): boshlang'ich ma'lumot kiritildi (2026-12-03, prod)
 - `org/bogcha_import.py`: mudira Excel'idan guruhlar, tarbiyachilar, mudira, bolalar va ota-onalar (`parse` → JSON, `apply(commit=False)` — sinov hisoboti).
 - Prodga kiritildi (zaxira: `/var/backups/erp/erp-before-bogcha-20261203-1701.sql.gz`): 7 guruh («1-guruh (2 yoshli)» … «7-guruh (6 yoshli)», narx guruh bo'yicha 795 000 / 695 000 / 1 150 000), 25 tarbiyachi (13 tasi guruhlarga biriktirilgan, fan «Tarbiya»), mudira — «Filial rahbari» (panel), 121 bola, 60 yangi ota-ona hisobi (bir telefon — bitta hisob, aka-ukalar birga).

@@ -492,14 +492,15 @@ function renderClasses(){
   $('orgChips').onclick = e => { const b = e.target.closest('[data-o]'); if (b) pickOrg(+b.dataset.o); };
   $('classList').onclick = e => { const c = e.target.closest('.gcard[data-href]'); if (c) location.href = c.dataset.href; };
   const org = ORG[classOrg()];
-  if (org && org.center){                               // markaz: faqat o'z guruhlari
+  const kg = org && org.kind === 'kindergarten';      // bog'cha: tarbiyachining guruhi (jadvalsiz)
+  if (org && (org.center || kg)){                       // markaz: faqat o'z guruhlari
     $('classTitle').textContent = 'Guruhlarim';
     $('classChips').innerHTML = ''; $('classDays').innerHTML = '';
     const gs = groupsSummary(org.id);
-    $('classList').innerHTML = gs.length ? gs.map(g => `<div class="gcard"${g.url ? ` data-href="${esc(g.url)}" role="link" tabindex="0"` : ''}><b>${esc(g.name)}</b><span class="subj">${esc(g.subjects.join(', '))}</span>
-      <div class="gmeta">${g.branch ? esc(g.branch) + ' · ' : ''}${g.n != null ? g.n + " o'quvchi" : ''}${g.url ? ' <span class="go">Ro&#39;yxat ›</span>' : ''}</div>
+    $('classList').innerHTML = gs.length ? gs.map(g => `<div class="gcard"${g.url ? ` data-href="${esc(g.url)}" role="link" tabindex="0"` : ''}><b>${esc(g.name)}</b><span class="subj">${kg ? '' : esc(g.subjects.join(', '))}</span>
+      <div class="gmeta">${g.branch ? esc(g.branch) + ' · ' : ''}${g.n != null ? g.n + (kg ? ' bola' : " o'quvchi") : ''}${g.url ? ' <span class="go">Ro&#39;yxat ›</span>' : ''}</div>
       ${g.slots.length ? g.slots.map(([t, ds]) => `<div class="gslot"><span class="d">${ds.map(d => esc(d)).join(', ')}</span><span class="t">${esc(t)}</span></div>`).join('')
-        : '<div class="gslot none">Dars jadvali hali kiritilmagan</div>'}</div>`).join('')
+        : kg ? '' : '<div class="gslot none">Dars jadvali hali kiritilmagan</div>'}</div>`).join('')
       : '<div class="empty">Sizga hali guruh biriktirilmagan</div>';
     return;
   }

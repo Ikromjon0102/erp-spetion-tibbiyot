@@ -65,12 +65,17 @@ def teacher_home(request):
     # Markaz: «Guruhlarim» — biriktirilgan guruhlar (dars jadvali hali kiritilmagan bo'lsa ham ko'rinadi)
     roster_on = roster.roster_open()
     my_groups = []
-    for g in roster.teacher_groups(user).prefetch_related('teachings__subject'):
+    from academics.models import Group
+    # Bog'cha: tarbiyachining guruhi (dars jadvali yo'q — guruh kartasi va bolalar soni)
+    kg_groups = list(Group.objects.filter(teachings__teacher=user, branch__organization__kind='kindergarten', branch__is_active=True)
+                     .select_related('branch__organization').distinct().order_by('branch__order', 'name'))
+    for g in list(roster.teacher_groups(user).prefetch_related('teachings__subject')) + kg_groups:
+        center = g.branch.organization.kind == roster.CENTER
         my_groups.append({
             'key': f'{g.pk}', 'name': g.name, 'org': g.branch.organization_id, 'branch': g.branch.name,
             'subjects': sorted({t.subject.name for t in g.teachings.all() if t.teacher_id == user.id}),
             'n': members(g).filter(user__is_active=True).count(),
-            'url': reverse('journal:roster_group', args=[g.pk]) if roster_on else '',
+            'url': reverse('journal:roster_group', args=[g.pk]) if roster_on and center else '',
         })
     school = {
         'me': {'id': user.id, 'name': user.get_full_name() or user.username, 'photo': photo_url(user)},

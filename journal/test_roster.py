@@ -54,6 +54,18 @@ class RosterTests(TestCase):
         self.assertEqual(groups['IELTS 3-5 T']['subjects'], ['IELTS'])
         self.assertEqual(groups['Beginner 1-3 M']['url'], f'/ustoz/oquvchilar/{self.eng.pk}/')
 
+    def test_kindergarten_teacher_sees_own_group(self):
+        # 03.12: bog'chada dars jadvali yo'q — tarbiyachi «Guruhlarim»da o'z guruhini ko'rishi kerak (ro'yxat tahriri yo'q)
+        kg = Organization.objects.create(name="Bog'cha", kind='kindergarten')
+        kb = Branch.objects.create(organization=kg, name='Asosiy')
+        g = Group.objects.create(name='1-guruh (2 yoshli)', branch=kb)
+        Teaching.objects.create(teacher=self.teacher, subject=Subject.objects.create(name='Tarbiya'), group=g)
+        self.teacher.branches.add(kb)
+        groups = {x['name']: x for x in self.client.get('/ustoz/').context['school']['groups']}
+        self.assertEqual(set(groups), {'Beginner 1-3 M', 'IELTS 3-5 T', '1-guruh (2 yoshli)'})
+        self.assertEqual((groups['1-guruh (2 yoshli)']['org'], groups['1-guruh (2 yoshli)']['url']), (kg.pk, ''))
+        self.test_teacher_page_script_is_valid_javascript()
+
     def test_teacher_page_script_is_valid_javascript(self):
         # 03.12: shablondagi apostrof JS satrini yopib, butun ustoz sahifasini (pastki tugmalar ham) ishdan chiqargan edi
         import re, shutil, subprocess, tempfile, unittest
