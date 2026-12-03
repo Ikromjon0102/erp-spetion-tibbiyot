@@ -14,7 +14,19 @@ def panel_context(request):
     scope = getattr(request, 'scope', None)
     from .models import ThreadMember
     from .views_inbox import unread_count
-    return {'panel_access': True, 'panel_can': perms_of(user), 'panel_owner': owner, 'panel_position': position, 'scope': scope,
+    perms = perms_of(user)
+    return {'panel_access': True, 'panel_can': perms, 'panel_owner': owner, 'panel_position': position, 'scope': scope,
+            'courses_nav': _courses_nav(perms, scope),
             # founder «Rahbariyat» rejimi: hamma tashkilot tanlanganda ixcham menyu (raqamlar, xabarlar, tashkilotlar, moliya)
             'founder_lean': bool(owner and scope is not None and scope.is_all and len(scope.tree) > 1),
             'inbox_unread': unread_count(user), 'inbox_has': owner or ThreadMember.objects.filter(user=user).exists()}
+
+
+def _courses_nav(perms, scope):
+    """Menyuda «Kurslar va narxlar»: narx sozlash huquqi bor va ish maydonida o'quv markaz bor (tanlangan yoki «Hammasi» ichida)."""
+    if 'payments.settings' not in perms or scope is None:
+        return False
+    org = getattr(scope, 'org', None)
+    if org is not None:
+        return org.kind == 'center'
+    return any(t['org'].kind == 'center' for t in scope.tree)

@@ -2,6 +2,9 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Panel menyusi: «Kurslar va narxlar» (2026-12-03)
+- Sahifa faqat «To'lov sozlamalari» ichida edi — founder «Hammasi» rejimida topolmadi. Endi chap menyuda (Hammasi rejimida «Moliya» bo'limida, markaz ichida «To'lovlar»dan keyin) va telefonda «Ko'proq» ro'yxatida. Faqat narx sozlash huquqi bor va ish maydonida o'quv markaz bo'lsa ko'rinadi.
+
 ## Ustoz sahifasi: bog'cha tarbiyachisining guruhi (2026-12-03)
 - Bog'chada dars jadvali yo'q edi — tarbiyachi sahifasida guruh ko'rinmasdi. Endi «Guruhlarim»da o'z guruhi (filial, bolalar soni) chiqadi; «Dars jadvali hali kiritilmagan» yozuvi bog'chada ko'rsatilmaydi.
 

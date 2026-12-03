@@ -123,10 +123,21 @@ class CoursesPageTests(TestCase):
         log = AuditLog.objects.get(verb="Bosqichni o'zgartirdi")
         self.assertEqual(log.details['narx'], {'eski': '295000', 'yangi': '320000'})
 
+    def test_menu_link(self):
+        # 03.12: sahifa faqat «To'lov sozlamalari» ichida edi — founder «Hammasi» rejimida topolmadi; endi menyuda
+        staff('egasi', 'Maktab egasi', [self.school, self.br])
+        self.client.login(username='egasi', password='x')
+        self.assertContains(self.client.get('/panel/'), 'Kurslar va narxlar')
+        self.client.get(f'/panel/maydon/?s=org-{self.school.organization_id}&next=/panel/')     # maktab tanlansa — yo'q
+        self.assertNotContains(self.client.get('/panel/'), 'Kurslar va narxlar')
+        self.client.get(f'/panel/maydon/?s=org-{self.org.pk}&next=/panel/')
+        self.assertContains(self.client.get('/panel/'), 'Kurslar va narxlar')
+
     def test_branch_head_cannot_change_prices(self):
         staff('rahbar', 'Filial rahbari', [self.br])                       # narxni faqat founder / payments.settings huquqi borlar
         self.client.login(username='rahbar', password='x')
         self.assertEqual(self.client.get('/panel/tolovlar/kurslar/').status_code, 403)
+        self.assertNotContains(self.client.get('/panel/'), 'Kurslar va narxlar')
 
 
 class SeedMigrationTests(TestCase):

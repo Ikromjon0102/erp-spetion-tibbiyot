@@ -86,7 +86,7 @@ def courses(request):
              .prefetch_related('levels').order_by('order', 'name'))
     counts = dict(Level.objects.filter(course__organization=org).annotate(n=Count('groups')).values_list('pk', 'n'))
     data = [{'course': c, 'levels': [{'l': lv, 'n': counts.get(lv.pk, 0)} for lv in c.levels.all()]} for c in items]
-    return render(request, 'panel/courses.html', {'nav': 'finance', 'org': org, 'orgs': orgs, 'items': data})
+    return render(request, 'panel/courses.html', {'nav': 'courses', 'org': org, 'orgs': orgs, 'items': data})
 
 
 @panel_required('payments.settings')
@@ -101,7 +101,7 @@ def course_edit(request, pk=None):
         audit.log(request, "Kursni o'zgartirdi" if course else "Kurs qo'shdi", saved, label=saved.name, target_type='course')
         messages.success(request, 'Saqlandi.')
         return redirect(_back(org))
-    return render(request, 'panel/course_form.html', {'nav': 'finance', 'form': form, 'org': org,
+    return render(request, 'panel/course_form.html', {'nav': 'courses', 'form': form, 'org': org,
                                                       'title': course.name if course else 'Yangi kurs', 'back': _back(org)})
 
 
@@ -133,6 +133,6 @@ def level_edit(request, course_pk, pk=None):
                   target_type='level', details=details)
         messages.success(request, 'Saqlandi.' + (f' Joriy oy uchun {n} ta hisob yangilandi.' if n else ''))
         return redirect(_back(org))
-    return render(request, 'panel/course_form.html', {'nav': 'finance', 'form': form, 'org': org, 'course': course,
+    return render(request, 'panel/course_form.html', {'nav': 'courses', 'form': form, 'org': org, 'course': course,
                                                       'title': (str(level) if level else f'{course.name}: yangi bosqich'),
                                                       'back': _back(org)})
