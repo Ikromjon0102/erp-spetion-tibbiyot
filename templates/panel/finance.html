@@ -6,6 +6,7 @@
   {% if 'payments.reports' in panel_can %}<a class="btn" href="{% url 'panel:reports' %}"><svg class="ic"><use href="#p-sheet"/></svg>Hisobotlar</a>{% endif %}
   <a class="btn" href="{% url 'panel:debtors' %}"><svg class="ic"><use href="#p-alert"/></svg>Qarzdorlar</a>
   <a class="btn" href="{% url 'panel:discounts' %}"><svg class="ic"><use href="#p-percent"/></svg>Chegirmalar</a>
+  {% if courses_nav %}<a class="btn" href="{% url 'panel:courses' %}"><svg class="ic"><use href="#p-book"/></svg>Kurslar va narxlar</a>{% endif %}
   {% if 'payments.settings' in panel_can %}<a class="btn" href="{% url 'panel:finance_settings' %}"><svg class="ic"><use href="#p-gear"/></svg>Sozlamalar</a>{% endif %}
 {% endblock %}
 {% block content %}

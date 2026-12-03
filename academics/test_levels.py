@@ -132,6 +132,7 @@ class CoursesPageTests(TestCase):
         self.assertNotContains(self.client.get('/panel/'), 'Kurslar va narxlar')
         self.client.get(f'/panel/maydon/?s=org-{self.org.pk}&next=/panel/')
         self.assertContains(self.client.get('/panel/'), 'Kurslar va narxlar')
+        self.assertContains(self.client.get('/panel/tolovlar/'), 'href="/panel/tolovlar/kurslar/"')   # To'lovlar sahifasida tugma
 
     def test_branch_head_cannot_change_prices(self):
         staff('rahbar', 'Filial rahbari', [self.br])                       # narxni faqat founder / payments.settings huquqi borlar
