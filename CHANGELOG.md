@@ -5,6 +5,7 @@ Yangi o'zgarishlar yuqoridan qo'shiladi.
 ## O'quv markaz: ma'lumot to'plash Excel namunasi (2026-12-03)
 - `docs/namunalar/Markaz_malumot_namunasi.xlsx` — filial rahbarlari to'ldiradi: **Ustozlar** (familiya, ism, telefon, filial, fan), **Guruhlar** (filial, nom, fan, ustoz/2-ustoz — ro'yxatdan, dars kunlari: toq/juft/har kuni/boshqa, boshlanish–tugash vaqti, xona, oylik narx), **O'quvchilar** (familiya, ism, tug'ilgan sana, guruh + qo'shimcha guruh — ro'yxatdan, ota-ona F.I. va telefon(lar), boshlagan sana, chegirma % va sababi).
 - Yo'riqnoma varag'i, namuna qatori, majburiy/ixtiyoriy ranglar, ro'yxatdan tanlash va «Tekshiruv» ustuni (takror nom, yo'q guruh, vaqt xatosi, to'ldirilmagan maydon, takror o'quvchi). Generator: `docs/namunalar/markaz_namuna_yaratish.py`.
+- **Filial bo'yicha to'ldirilgan nusxalar** (`--dump`, prod ma'lumotidan; fayllar `datalar/o'quv markaz/toldirilgan-namuna/` da — gitignore, GitHub'ga chiqmaydi): Junior, IELTS zone, Markaz, Qo'g'ay. Dars kunlari guruh nomidagi M/T dan (113/118), vaqt bo'sh — rahbar to'ldiradi. Yashirin «ID (tizim)» ustuni — import mavjud yozuvni aniq topadi. «Tekshiruv» aniq yozadi: «To'ldiring: boshlanish, tugash, ustoz».
 - Keyingi qadam: shu fayl uchun import buyrug'i (mavjud o'quvchilarni ism + ota-ona telefoni bo'yicha topib yangilaydi, takror ochmaydi).
 
 ## O'quv markaz: ustoz «Guruhlarim», guruhni boshqa filialga o'tkazish, login bloki (2026-12-03)
