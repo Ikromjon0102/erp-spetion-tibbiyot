@@ -2,6 +2,9 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## To'lov cheki — termal printer (2026-12-03)
+- Chek sahifasida **printer tanlovi: Termal 80 mm / Termal 58 mm / A4** (shu kompyuter brauzerida eslab qolinadi). Termal rejimda: oq-qora, monospace, lenta kengligi (72 / 48 mm chop maydoni), `@page { margin:0 }`, summa ajratilgan, «Chop etildi: sana vaqt». 58 mm da maydonlar ustma-ust. Ekrandagi ko'rinish o'zgarmagan. Xprinter POS-80 uchun.
+
 ## Qidiruv va Qurilmalar sahifasi (2026-12-03)
 - **Tuzatish: tez yozganda qidiruvda harflar yo'qolardi.** Jonli qidiruv (`form[data-live]`) javob kelganda butun `.content`ni, shu jumladan qidiruv maydonini almashtirardi — so'rov ketayotganda bosilgan harflar eski maydonda qolib ketardi. Endi forma tegilmaydi, faqat natija almashadi («Tozalash» havolasi yangilanadi). O'quvchilar, ustozlar, ota-onalar, qarzdorlar, dars jadvali, faoliyat jurnali.
 - Qurilmalar sahifasida agent bo'limlari (ulash kodi, agentni yuklab olish, «agent ulanmagan» belgilari) yashirildi — agent dalada ishlamadi, rasmlar joyida yuklanadi. Qaytarish: `ACCESS_AGENT_UI=1`. Kod va API o'z joyida.
