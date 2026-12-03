@@ -315,18 +315,26 @@ class StudentsTests(TestCase):
         self.assertTrue(User.objects.filter(pk=self.parent.pk).exists())               # hisob o'chmaydi
 
     # --- CSV va Excel
-    def test_csv_columns_follow_phone_permission_and_export_is_logged(self):
+    def test_xlsx_columns_follow_phone_permission_filters_and_export_is_logged(self):
+        from io import BytesIO
+        from openpyxl import load_workbook
+
+        def rows(url):
+            r = self.client.get(url)
+            self.assertIn('spreadsheetml', r['Content-Type'])
+            return [[c for c in row] for row in load_workbook(BytesIO(r.content)).active.iter_rows(values_only=True)]
         self.client.login(username='rec', password='x')
-        r = self.client.get('/panel/oquvchilar/royxat.csv')
-        text = r.content.decode('utf-8')
-        self.assertTrue(text.startswith('﻿'))
-        self.assertIn('Telefon', text.splitlines()[0])
-        self.assertIn('+998 90 111-22-33', text)
+        data = rows('/panel/oquvchilar/royxat.xlsx')
+        self.assertIn('Telefon', data[0])
+        self.assertIn('+998 90 111-22-33', [v for row in data for v in row])
+        total = len(data) - 1
+        self.assertEqual(len(rows('/panel/oquvchilar/royxat.xlsx?q=zzzz-yoq')) - 1, 0)     # sahifadagi filtr qo'llanadi
+        self.assertGreater(total, 0)
         self.client.login(username='zam', password='x')
-        text = self.client.get('/panel/oquvchilar/royxat.csv').content.decode('utf-8')
-        self.assertNotIn('Telefon', text.splitlines()[0])
-        self.assertNotIn('+998 90 111-22-33', text)
-        self.assertEqual(AuditLog.objects.filter(verb="Ro'yxatni yuklab oldi").count(), 2)
+        data = rows('/panel/oquvchilar/royxat.xlsx')
+        self.assertNotIn('Telefon', data[0])
+        self.assertNotIn('+998 90 111-22-33', [v for row in data for v in row])
+        self.assertEqual(AuditLog.objects.filter(verb="Ro'yxatni yuklab oldi").count(), 3)
 
     def test_excel_import_requires_permission_and_works(self):
         if not XLSX.exists():

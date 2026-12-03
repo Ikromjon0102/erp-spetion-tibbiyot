@@ -4,6 +4,7 @@ Yangi o'zgarishlar yuqoridan qo'shiladi.
 
 ## Tuzatish: jonli filtrda «Yuklab olish (CSV)» filtrsiz yuklardi (2026-12-03)
 - Jonli filtr (`form[data-live]`) faqat `.content` ni yangilardi; tepadagi tugmalar va sarlavhadagi son eski holatda qolardi. Masalan «Rasm: yo'q» tanlanib CSV bosilsa, 421 ta o'quvchining hammasi yuklanardi. Endi `header.bar` dagi sarlavha va tugmalar ham yangilanadi (barcha jonli filtrli sahifalarda).
+- O'quvchilar ro'yxati endi **Excel (.xlsx)** bo'lib yuklanadi (CSV o'rniga): №, familiya, ism, sinf, filial, Face ID (+ ruxsat bo'lsa ota-ona va telefon); sahifadagi filtrlar qo'llanadi. URL: `/panel/oquvchilar/royxat.xlsx`.
 
 ## Termal chek — namunadagidek yonboshiga (2026-12-03)
 - «Termal 80 mm» endi **yonboshiga** chiqadi (190×66 mm blok 90° burilgan, lenta bo'ylab): chapda vertikal logo, tashkilot va «Chek #SPS-26-…»; o'rtada filial, kassir, sana | vaqt, o'quvchi, **ota-ona telefoni**, izoh, to'lov turi, miqdori; o'ngda guruh/sinf, o'quv markazda **kurs kunlari** (dars jadvalidan: Toq / Juft kunlar) va **o'qituvchilar**, pastda **shior**.

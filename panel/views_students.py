@@ -1,4 +1,3 @@
-import csv
 import os
 import re
 import tempfile
@@ -144,21 +143,39 @@ def students(request):
 
 
 @panel_required('students.view')
-def students_csv(request):
+def students_xlsx(request):
+    """Ro'yxatni Excel (.xlsx) qilib yuklash — sahifadagi joriy filtrlar bilan (qidiruv, sinf, holat, rasm)."""
+    from io import BytesIO
+
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+
     granted = perms_of(request.user)
     phones = 'sensitive.phones' in granted
-    response = HttpResponse(content_type='text/csv; charset=utf-8')
-    response['Content-Disposition'] = 'attachment; filename="oquvchilar.csv"'
-    response.write('﻿')
-    w = csv.writer(response)
-    w.writerow(['Familiya', 'Ism', 'Sinf', 'Face ID'] + (['Ota-ona', 'Telefon'] if phones else []))
-    for s in _filtered(request, granted):
-        row = [s.user.last_name, s.user.first_name, s.group.name if s.group else '', s.access_id or '']
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "O'quvchilar"
+    ws.append(['№', 'Familiya', 'Ism', 'Sinf', 'Filial', 'Face ID'] + (['Ota-ona', 'Telefon'] if phones else []))
+    for i, s in enumerate(_filtered(request, granted).select_related('branch'), 1):
+        row = [i, s.user.last_name, s.user.first_name, s.group.name if s.group else '', s.branch.name if s.branch_id else '', s.access_id or '']
         if phones:
             p = next(iter(s.parents.all()), None)
             row += [p.get_full_name() if p else '', p.phone if p else '']
-        w.writerow(row)
-    audit.log(request, 'Ro\'yxatni yuklab oldi', label="O'quvchilar (CSV)", target_type='student')
+        ws.append(row)
+    for cell in ws[1]:
+        cell.font, cell.fill = Font(bold=True), PatternFill('solid', fgColor='E8ECF2')
+        cell.alignment = Alignment(horizontal='center', vertical='center')
+    for col in range(1, ws.max_column + 1):
+        letter = get_column_letter(col)
+        width = max((len(str(c.value or '')) for c in ws[letter]), default=8)
+        ws.column_dimensions[letter].width = min(max(width + 2, 5), 45)
+    ws.freeze_panes = 'A2'
+    buf = BytesIO()
+    wb.save(buf)
+    response = HttpResponse(buf.getvalue(), content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    response['Content-Disposition'] = f'attachment; filename="oquvchilar-{timezone.localdate():%Y-%m-%d}.xlsx"'
+    audit.log(request, "Ro'yxatni yuklab oldi", label="O'quvchilar (Excel)", target_type='student')
     return response
 
 
