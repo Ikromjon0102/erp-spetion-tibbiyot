@@ -54,6 +54,19 @@ class RosterTests(TestCase):
         self.assertEqual(groups['IELTS 3-5 T']['subjects'], ['IELTS'])
         self.assertEqual(groups['Beginner 1-3 M']['url'], f'/ustoz/oquvchilar/{self.eng.pk}/')
 
+    def test_teacher_page_script_is_valid_javascript(self):
+        # 03.12: shablondagi apostrof JS satrini yopib, butun ustoz sahifasini (pastki tugmalar ham) ishdan chiqargan edi
+        import re, shutil, subprocess, tempfile, unittest
+        node = shutil.which('node')
+        if not node:
+            raise unittest.SkipTest("node yo'q")
+        html = self.client.get('/ustoz/').content.decode()
+        for code in re.findall(r'<script(?![^>]*src)(?![^>]*json)[^>]*>(.*?)</script>', html, re.S):
+            with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
+                f.write(code)
+            r = subprocess.run([node, '--check', f.name], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr[:500])
+
     def test_add_creates_student_parent_and_charge(self):
         r = self.add(self.eng)
         self.assertEqual(r.status_code, 302)
