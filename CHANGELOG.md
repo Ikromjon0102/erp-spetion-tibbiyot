@@ -2,6 +2,14 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Tashqi kuzatuv: ikki server bir-birini tekshiradi (2026-12-03, prod)
+- `deploy/droplet/uptime_watch.py` (cron har daqiqa, root): eski server (164.90.162.22) → my.spetion.uz; yangi server → spetion.uz, exam.spetion.uz.
+- Ketma-ket 2 tekshiruvda javob yo'q / kutilmagan HTTP kod / 5 soniyadan sekin → Telegram «🔴 … ishlamayapti» (healthcheck bilan bir xil chat), uzoq davom etsa — soatda eslatma, tiklanganda «✅ … N daqiqa ishlamadi».
+- Natijalar ERP ga (`POST /ops/uptime/`, `X-Uptime-Token` = `.env` dagi `UPTIME_TOKEN`); ERP ishlamasa hodisalar navbatda qoladi va keyin yuboriladi.
+- «Tizim holati» → «Tashqi kuzatuv»: har sayt holati, javob vaqti, 30 kunlik ishlash foizi, uzilishlar soni va oxirgi 10 uzilish; kuzatuvchi 10 daqiqadan ko'p jim bo'lsa — qizil.
+- Serverlarda: `/usr/local/bin/spetion-uptime-watch`, `/etc/spetion-uptime.json` (600), `/etc/cron.d/spetion-uptime`, holat va jurnal `/var/lib/spetion-uptime/`; eski serverga `/root/.spetion-alert` (600) nusxalandi. Boshqa loyihalarga tegilmadi.
+- Cheklov: ikkala server bir vaqtda o'chsa (masalan DigitalOcean hisobi to'xtatilsa, agar ikkalasi bitta hisobda bo'lsa) xabar kelmaydi.
+
 ## Panel menyusi: «Kurslar va narxlar» (2026-12-03)
 - Chap menyu tashkilot turiga qarab (foydalanuvchi qarori): «Galereya» — faqat bog'cha tanlanganda, «Taomnoma» — markazda yo'q; markazda ularning o'rnida «Kurslar va narxlar». Telefondagi «Ko'proq» menyusi ham shunday.
 - Sahifa faqat «To'lov sozlamalari» ichida edi — founder «Hammasi» rejimida topolmadi. Endi «To'lovlar» sahifasida «Sozlamalar» yonida tugma, chap menyuda (Hammasi rejimida «Moliya» bo'limida, markaz ichida «To'lovlar»dan keyin) va telefonda «Ko'proq» ro'yxatida. Faqat narx sozlash huquqi bor va ish maydonida o'quv markaz bo'lsa ko'rinadi.

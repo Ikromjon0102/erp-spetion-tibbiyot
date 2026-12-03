@@ -54,7 +54,7 @@ Founder/egasi qarori (2026-12-02): faqat texnik admin (o'zi) ko'radi, tarix 30 k
   - Tashqi: SSL muddati (my, med, exam, spetion.uz; < 14 kun), bot webhook (navbat, oxirgi xato)
   - Terminallar va agentlar: oxirgi xabar, bugungi skanlar, agent onlayn/versiya (dars vaqtida 30 daqiqa jim — sariq)
   - O'quvchi/ota-ona ma'lumoti ko'rinmaydi — faqat sonlar
-- [ ] 2. Ikki server bir-birini kuzatadi (curl + cron, har daqiqa, ketma-ket 2 xato yoki > 5 s → Telegram, tiklanganda «N daqiqa o'chgan edi»): eski server (164.90.162.22) → my.spetion.uz, exam; yangi server → spetion.uz landing, eski server (ko'chishgacha med.spetion.uz). Sahifada «Tashqi kuzatuv»: 30 kunlik uzilishlar va ishlash foizi. Keyin kerak bo'lsa: GitHub Actions har 30 daqiqada (ikkala server bir DO markazida).
+- [x] 2. Ikki server bir-birini kuzatadi (03.12 bajarildi, `deploy/droplet/uptime_watch.py`; ochiq: ikkala server bitta DO hisobidami — bo'lsa uchinchi, tashqi tekshiruv kerak: GitHub Actions yoki UptimeRobot) (curl + cron, har daqiqa, ketma-ket 2 xato yoki > 5 s → Telegram, tiklanganda «N daqiqa o'chgan edi»): eski server (164.90.162.22) → my.spetion.uz, exam; yangi server → spetion.uz landing, eski server (ko'chishgacha med.spetion.uz). Sahifada «Tashqi kuzatuv»: 30 kunlik uzilishlar va ishlash foizi. Keyin kerak bo'lsa: GitHub Actions har 30 daqiqada (ikkala server bir DO markazida).
 - [ ] 3. Ilova ko'rsatkichlari: middleware — sahifa bo'yicha javob vaqti va SQL soni, eng sekin 10 sahifa, 500 xatolar (matni bilan), bugungi kirishlar; Telegram ogohlantirishlari (`config/alerts.py`), dushanba haftalik xulosa
 
 ## ▶ Shu yerdan davom (2026-12-01 holati)
