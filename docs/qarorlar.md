@@ -136,3 +136,7 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - **Termal chek (Xprinter POS-80C, 80 mm):** chek sahifasida printer turi va «avtomatik chop etish» har kompyuterda alohida (brauzerda saqlanadi). To'liq oynasiz chop — kassa kompyuterida Chrome `--kiosk-printing` yorlig'i bilan.
 - **Eski server (164.90.162.22) turaversin** — med qismi hozircha o'chirilmaydi (foydalanuvchi). Terminallar 02.12 dan beri yangi serverga to'g'ridan-to'g'ri ulanmoqda.
 - `check_agents` cron o'chirildi — agent ishlatilmaydi.
+
+## Chek raqami (2026-12-03)
+- Format `SPS-26-00001`: tashkilot kodi + chek berilgan yil + tashkilot ichida uzluksiz tartib raqami (har yil 1 dan). Kodlar foydalanuvchi tanlovi: SPS (Spetion Private School — Asosiy maktab), SMS (Spetion Medical School — Tibbiyot), SLS (Spetion Learning School — O'quv markaz), SL (Spetion Land — Bog'cha).
+- Eski raqamlar o'zgartirilmaydi (chop etilib berilgan). Bekor qilingan chek raqami qayta berilmaydi.

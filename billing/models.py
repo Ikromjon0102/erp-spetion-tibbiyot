@@ -2,7 +2,7 @@ from datetime import date
 
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
-from django.db import models
+from django.db import IntegrityError, models, transaction
 from django.utils import timezone
 
 
@@ -165,6 +165,36 @@ class Freeze(models.Model):
         return f'{self.student} {self.start:%d.%m}–{self.end:%d.%m}'
 
 
+class ReceiptCounter(models.Model):
+    """Chek raqami hisoblagichi: har tashkilot va yil uchun alohida, uzluksiz (bekor qilingan chek ham raqamini saqlaydi)."""
+    organization = models.ForeignKey('org.Organization', on_delete=models.CASCADE, related_name='+')
+    year = models.PositiveSmallIntegerField()
+    last = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['organization', 'year'], name='uniq_receipt_counter')]
+
+
+def next_receipt_no(student, when=None):
+    """SPS-26-00883: tashkilot kodi, chek berilgan yil (1-yanvardan 1 dan), tartib raqami.
+    Bir vaqtdagi to'lovlarda raqam takrorlanmaydi — hisoblagich qatori qulflanadi."""
+    org = student.branch.organization if student.branch_id else None
+    year = (when or timezone.localdate()).year
+    prefix = (org.receipt_prefix if org else '') or 'CH'
+    if org is None:     # tashkilotsiz o'quvchi (amalda bo'lmaydi) — eski uslub
+        return f'{prefix}-{year % 100:02d}-{timezone.now():%H%M%S}'
+    with transaction.atomic():
+        try:
+            with transaction.atomic():
+                ReceiptCounter.objects.get_or_create(organization=org, year=year)
+        except IntegrityError:      # parallel so'rov shu paytda yaratdi
+            pass
+        c = ReceiptCounter.objects.select_for_update().get(organization=org, year=year)
+        c.last += 1
+        c.save(update_fields=['last'])
+    return f'{prefix}-{year % 100:02d}-{c.last:05d}'
+
+
 class Payment(models.Model):
     """Qabul qilingan to'lov. Qisman to'lov mumkin; ortiqcha summa keyingi oylar hisobiga o'tadi."""
     class Method(models.TextChoices):
@@ -192,10 +222,9 @@ class Payment(models.Model):
         verbose_name_plural = "To'lovlar"
 
     def save(self, *args, **kwargs):
+        if not self.receipt_no and not self.pk:
+            self.receipt_no = next_receipt_no(self.student)
         super().save(*args, **kwargs)
-        if not self.receipt_no:   # chek raqami: yil-oy va tartib raqami, masalan CH2611-00042
-            self.receipt_no = f'CH{self.paid_on:%y%m}-{self.pk:05d}'
-            super().save(update_fields=['receipt_no'])
 
     def __str__(self):
         return f'{self.receipt_no} {self.student} {self.amount}'

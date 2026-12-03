@@ -27,6 +27,9 @@ class Organization(models.Model):
                                          help_text="Bo'sh bo'lsa umumiy sozlama (Qurilmalar sahifasi). Bog'cha va markazning ish soati boshqa bo'lishi mumkin")
     advance_day = models.PositiveSmallIntegerField('Avans kuni', default=15, validators=[MinValueValidator(1), MaxValueValidator(28)],
                                                    help_text="Har oyning shu kuni avans beriladi; yakuniy hisob — oyning oxirgi kuni")
+    receipt_prefix = models.CharField('Chek kodi', max_length=6, blank=True,
+                                      validators=[RegexValidator(r'^[A-Z]{1,6}$', "Faqat lotin bosh harflari, 1–6 ta (masalan SPS)")],
+                                      help_text="To'lov cheki raqamining boshi: SPS-26-00001. Bo'sh bo'lsa CH")
     is_active = models.BooleanField('Faol', default=True)
     order = models.PositiveSmallIntegerField('Tartib', default=0)
 

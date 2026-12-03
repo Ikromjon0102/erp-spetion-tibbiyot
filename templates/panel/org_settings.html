@@ -14,6 +14,7 @@
   {% include 'panel/_field.html' with f=form.name %}
   {% include 'panel/_field.html' with f=form.short_name %}
   {% include 'panel/_field.html' with f=form.brand_color %}
+  {% if form.receipt_prefix %}{% include 'panel/_field.html' with f=form.receipt_prefix %}{% endif %}
   <div class="hint" style="margin-bottom:12px">Logo hamma tashkilotda bir xil; rang ota-ona ilovasi va panelning fon/urg'u rangini belgilaydi. Qolgan ranglar (yorug' va qorong'i rejim) shu rangdan o'zi hisoblanadi.</div>
   {% if form.meals_enabled %}
     {% include 'panel/_field.html' with f=form.meals_enabled %}

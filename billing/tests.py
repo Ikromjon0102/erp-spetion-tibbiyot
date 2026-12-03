@@ -105,8 +105,18 @@ class RulesTests(TestCase):
         self.assertEqual(account(self.s, self.today)['overdue'], Decimal(3000000))
 
     def test_receipt_number_and_price_rounding(self):
+        from billing.models import next_receipt_no
+        org = self.s.branch.organization
+        yy = f'{timezone.localdate():%y}'
+        org.receipt_prefix = ''; org.save()
         p = Payment.objects.create(student=self.s, amount=10)
-        self.assertRegex(p.receipt_no, r'^CH\d{4}-\d{5}$')
+        self.assertRegex(p.receipt_no, rf'^CH-{yy}-\d{{5}}$')                   # tashkilot kodi berilmagan — CH
+        n = int(p.receipt_no[-5:])
+        org.receipt_prefix = 'SPS'; org.save()
+        self.assertEqual(Payment.objects.create(student=self.s, amount=10).receipt_no, f'SPS-{yy}-{n + 1:05d}')   # uzluksiz
+        p.voided = True; p.save()                                                # bekor qilish raqamni o'zgartirmaydi
+        self.assertEqual(Payment.objects.get(pk=p.pk).receipt_no, f'CH-{yy}-{n:05d}')
+        self.assertEqual(next_receipt_no(self.s, date(2027, 1, 1)), 'SPS-27-00001')   # yangi yil — 1 dan
         self.assertEqual(price_after(1000000, Decimal('12.5')), Decimal(875000))
 
 

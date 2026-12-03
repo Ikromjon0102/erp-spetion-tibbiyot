@@ -2,6 +2,12 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Chek raqami — tashkilot kodi va yil (2026-12-03)
+- Yangi format: **`<kod>-<yil>-<tartib>`**, masalan `SPS-26-00883`. Kodlar: Asosiy maktab — **SPS** (Spetion Private School), Tibbiyot — **SMS** (Spetion Medical School), O'quv markaz — **SLS** (Spetion Learning School), Bog'cha — **SL** (Spetion Land).
+- Raqam har tashkilotda alohida va uzluksiz (`billing.ReceiptCounter`, qator qulflanadi — parallel to'lovda takrorlanmaydi). Yil chek berilgan sanadan, har yil 1-yanvardan 00001. Bekor qilingan chek raqamini saqlaydi.
+- Hisoblagich tashkilotdagi mavjud cheklar sonidan davom etadi (Asosiy 883 dan, Tibbiyot 91 dan). Eski cheklar (`CH2612-…`) o'zgarmaydi.
+- Kodni founder «Tashkilot sozlamalari»da o'zgartira oladi (bo'sh bo'lsa `CH`).
+
 ## To'lov cheki — termal printer (2026-12-03)
 - Tuzatish: Chrome orqali chop etilganda o'ng tomon qirqilardi (POS-80C da sahifaning ~70 mm qismi chiqadi). Chek kengligi endi moslashuvchan, eng ko'pi 68 mm (58 mm lentada 46 mm).
 - **Avtomatik chop etish:** chek sahifasida «yangi to'lovda avtomatik chop etish» (shu kompyuterda); to'lov qabul qilingach `?chop=1` bilan ochiladi va chop oynasi o'zi chiqadi (bir marta, yangilaganda takrorlanmaydi). Chrome `--kiosk-printing` bilan ochilsa — oynasiz to'g'ridan-to'g'ri printerga.
