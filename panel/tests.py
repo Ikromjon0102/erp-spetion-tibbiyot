@@ -375,6 +375,30 @@ class GroupsAndNewsTests(TestCase):
         self.client.post(f'/panel/sinflar/{self.g5.pk}/', {'name': '5-A', 'year': 2026})
         self.assertEqual(AuditLog.objects.get(verb="Sinfni o'zgartirdi").details['nom'], {'eski': '5-Sinf', 'yangi': '5-A'})
 
+    def test_group_moves_to_another_branch_with_its_students(self):
+        from org.models import Branch
+        b1 = self.g5.branch or Branch.objects.first()
+        if self.g5.branch_id is None:
+            self.g5.branch = b1; self.g5.save()
+        Student.objects.filter(group=self.g5).update(branch=b1)
+        b2 = Branch.objects.create(organization=b1.organization, name='Ikkinchi filial')
+        Group.objects.create(name='5-Sinf', branch=b2)                 # nom yangi filialda band
+        self.client.login(username='egasi', password='x')
+        page = self.client.get(f'/panel/sinflar/{self.g5.pk}/')
+        self.assertContains(page, 'Ikkinchi filial')
+        r = self.client.post(f'/panel/sinflar/{self.g5.pk}/', {'branch': b2.pk, 'name': '5-Sinf', 'year': 2026})
+        self.assertEqual(r.status_code, 200)                            # nom to'qnashuvi — saqlanmaydi
+        self.g5.refresh_from_db()
+        self.assertEqual(self.g5.branch, b1)
+        r = self.client.post(f'/panel/sinflar/{self.g5.pk}/', {'branch': b2.pk, 'name': '5-B', 'year': 2026})
+        self.assertEqual(r.status_code, 302)
+        self.g5.refresh_from_db()
+        self.assertEqual(self.g5.branch, b2)
+        self.assertEqual(set(Student.objects.filter(group=self.g5).values_list('branch', flat=True)), {b2.pk})
+        log = AuditLog.objects.filter(verb="Sinfni o'zgartirdi").latest('pk')
+        self.assertEqual(log.details['filial'], {'eski': b1.name, 'yangi': 'Ikkinchi filial'})
+        self.assertEqual(log.details["o'quvchilar"], 1)
+
     def test_recipient_count_before_sending(self):
         self.client.login(username='zam', password='x')
         count = lambda **q: self.client.get('/panel/elonlar/qabul-qiluvchilar/', q).json()['count']

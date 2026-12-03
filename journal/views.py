@@ -60,11 +60,24 @@ def teacher_home(request):
         kids.append({'name': f'{c.user.last_name} {c.user.first_name}'.strip(), 'group': c.group.name if c.group else '',
                      'state': p['state'], 'text': p['text'], 'url': reverse('student_detail', args=[c.pk])})
     from accounts.templatetags.app_extras import photo_url
+    from . import roster
+    from academics.enrollment import members
+    # Markaz: «Guruhlarim» — biriktirilgan guruhlar (dars jadvali hali kiritilmagan bo'lsa ham ko'rinadi)
+    roster_on = roster.roster_open()
+    my_groups = []
+    for g in roster.teacher_groups(user).prefetch_related('teachings__subject'):
+        my_groups.append({
+            'key': f'{g.pk}', 'name': g.name, 'org': g.branch.organization_id, 'branch': g.branch.name,
+            'subjects': sorted({t.subject.name for t in g.teachings.all() if t.teacher_id == user.id}),
+            'n': members(g).filter(user__is_active=True).count(),
+            'url': reverse('journal:roster_group', args=[g.pk]) if roster_on else '',
+        })
     school = {
         'me': {'id': user.id, 'name': user.get_full_name() or user.username, 'photo': photo_url(user)},
         'kids': kids,
         'orgs': orgs,
         'classes': classes,
+        'groups': my_groups,
         'lessons': data,
         'themes': org_themes(branches),
         'menus': week_menus(branches, display_monday(timezone.localdate())),   # boshqa haftalar — /ustoz/api/taomnoma/
@@ -74,9 +87,8 @@ def teacher_home(request):
         'csrf': get_token(request),
     }
     from gallery.services import teacher_groups
-    from . import roster
     return render(request, 'teacher/schedule.html', {'school': school, 'gallery': teacher_groups(user).exists(),
-                                                     'roster': roster.roster_open() and roster.teacher_groups(user).exists()})
+                                                     'roster': roster_on and bool(my_groups)})
 
 
 # ---------------------------------------------------------------- davomat va baho API (kirgan ustoz uchun)

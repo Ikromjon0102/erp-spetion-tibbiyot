@@ -171,6 +171,9 @@
   .ochips button.on { border-color:var(--accent); color:var(--ink); background:var(--tint); }
   /* markaz: o'z guruhlari ro'yxati */
   .gcard { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px 14px; margin-bottom:10px; box-shadow:var(--shadow); }
+  .gcard[data-href] { cursor:pointer; }
+  .gcard .gmeta { color:var(--dim); font-size:13px; margin-top:3px; } .gcard .gmeta .go { color:var(--accent, #2563eb); font-weight:600; }
+  .gcard .gslot.none { color:var(--dim); font-style:italic; }
   .gcard b { font-size:16px; } .gcard .subj { color:var(--dim); font-size:13px; margin-left:6px; }
   .gslot { display:flex; justify-content:space-between; gap:10px; margin-top:8px; font-size:14px; }
   .gslot .d { font-weight:700; } .gslot .t { font:700 13.5px 'Space Mono',monospace; white-space:nowrap; }
@@ -470,6 +473,8 @@ $('weekList').onclick = e => { const r = e.target.closest('[data-lid]'); if (r){
 function groupsSummary(orgId){
   const own = S.lessons.filter(l => l.org === orgId && String(l.teacherId) === meId);
   const groups = {};
+  (S.groups || []).filter(g => g.org === orgId).forEach(g => {   // biriktirilgan guruhlar — jadvalsiz ham
+    groups[g.key] = {name: g.name, subjects: new Set(g.subjects), byDay: {}, n: g.n, url: g.url, branch: g.branch}; });
   own.forEach(l => { (groups[l.classKey] = groups[l.classKey] || {name: l['class'], subjects: new Set(), byDay: {}}); groups[l.classKey].subjects.add(l.subject);
     (groups[l.classKey].byDay[l.day] = groups[l.classKey].byDay[l.day] || []).push(l); });
   return Object.values(groups).map(g => {
@@ -479,19 +484,22 @@ function groupsSummary(orgId){
       ls.forEach(l => { if (cur && mins(l.start) - mins(cur.end) <= 15) cur.end = l.end; else { if (cur) (slots[cur.start + '–' + cur.end] = slots[cur.start + '–' + cur.end] || []).push(d); cur = {start: l.start, end: l.end}; } });
       if (cur) (slots[cur.start + '–' + cur.end] = slots[cur.start + '–' + cur.end] || []).push(d);
     });
-    return {name: g.name, subjects: [...g.subjects], slots: Object.entries(slots).sort((a, b) => mins(a[0].split('–')[0]) - mins(b[0].split('–')[0]))};
+    return {name: g.name, subjects: [...g.subjects], n: g.n, url: g.url, branch: g.branch, slots: Object.entries(slots).sort((a, b) => mins(a[0].split('–')[0]) - mins(b[0].split('–')[0]))};
   }).sort((a, b) => (a.slots[0] ? mins(a.slots[0][0]) : 9999) - (b.slots[0] ? mins(b.slots[0][0]) : 9999));
 }
 function renderClasses(){
   $('orgChips').innerHTML = MULTI ? S.orgs.map(o => `<button data-o="${o.id}" class="${o.id === classOrg() ? 'on' : ''}"><i style="background:${esc(o.color)}"></i>${esc(o.label)}</button>`).join('') : '';
   $('orgChips').onclick = e => { const b = e.target.closest('[data-o]'); if (b) pickOrg(+b.dataset.o); };
+  $('classList').onclick = e => { const c = e.target.closest('.gcard[data-href]'); if (c) location.href = c.dataset.href; };
   const org = ORG[classOrg()];
   if (org && org.center){                               // markaz: faqat o'z guruhlari
     $('classTitle').textContent = 'Guruhlarim';
     $('classChips').innerHTML = ''; $('classDays').innerHTML = '';
     const gs = groupsSummary(org.id);
-    $('classList').innerHTML = gs.length ? gs.map(g => `<div class="gcard"><b>${esc(g.name)}</b><span class="subj">${esc(g.subjects.join(', '))}</span>
-      ${g.slots.map(([t, ds]) => `<div class="gslot"><span class="d">${ds.map(d => esc(d)).join(', ')}</span><span class="t">${esc(t)}</span></div>`).join('')}</div>`).join('')
+    $('classList').innerHTML = gs.length ? gs.map(g => `<div class="gcard"${g.url ? ` data-href="${esc(g.url)}" role="link" tabindex="0"` : ''}><b>${esc(g.name)}</b><span class="subj">${esc(g.subjects.join(', '))}</span>
+      <div class="gmeta">${g.branch ? esc(g.branch) + ' · ' : ''}${g.n != null ? g.n + " o'quvchi" : ''}${g.url ? ' <span class="go">Ro'yxat ›</span>' : ''}</div>
+      ${g.slots.length ? g.slots.map(([t, ds]) => `<div class="gslot"><span class="d">${ds.map(d => esc(d)).join(', ')}</span><span class="t">${esc(t)}</span></div>`).join('')
+        : '<div class="gslot none">Dars jadvali hali kiritilmagan</div>'}</div>`).join('')
       : '<div class="empty">Sizga hali guruh biriktirilmagan</div>';
     return;
   }

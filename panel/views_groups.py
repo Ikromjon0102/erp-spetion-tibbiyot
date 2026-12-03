@@ -1,10 +1,12 @@
 import re
 
 from django.contrib import messages
+from django.db import transaction
 from django.db.models import Q, Count
 from django.shortcuts import get_object_or_404, redirect, render
 
 from academics.models import Group
+from accounts.models import Student
 from org.scope import pick_branch, scope_groups
 
 from . import audit
@@ -30,18 +32,30 @@ def group_edit(request, pk=None):
     group = get_object_or_404(scope_groups(Group.objects.all(), request.user), pk=pk) if pk else None
     before = group.name if group else ''
     before_price = group.monthly_price if group else None     # forma tekshirilganda obyekt o'zgaradi, shuning uchun eski nom oldindan olinadi
-    form = GroupForm(request.POST or None, instance=group, branch=group.branch if group else pick_branch(request.user))
+    before_branch = group.branch if group else None
+    form = GroupForm(request.POST or None, instance=group, branch=before_branch or pick_branch(request.user), user=request.user)
     if request.method == 'POST' and form.is_valid():
         saved = form.save(commit=False)
-        if not group:
-            saved.branch = pick_branch(request.user)
-        saved.save()
+        saved.branch = form.cleaned_data.get('branch') or before_branch or pick_branch(request.user)
+        moved = 0
+        with transaction.atomic():
+            saved.save()
+            if group and before_branch and saved.branch_id != before_branch.pk:
+                # guruh boshqa filialga o'tdi — asosiy guruhi shu bo'lgan o'quvchilar ham o'sha filialga
+                moved = Student.objects.filter(group=saved).exclude(branch=saved.branch).update(branch=saved.branch)
         if saved.monthly_price != before_price:
             from billing.services import recalc_current_month
             recalc_current_month(group=saved)
+        details = {}
+        if group and before != saved.name:
+            details['nom'] = audit.change(before, saved.name)
+        if group and before_branch and saved.branch_id != before_branch.pk:
+            details['filial'] = audit.change(before_branch.name, saved.branch.name)
+            details["o'quvchilar"] = moved
         audit.log(request, "Sinfni o'zgartirdi" if group else "Sinf qo'shdi", saved, label=saved.name, target_type='group',
-                  details={'nom': audit.change(before, saved.name)} if group and before != saved.name else {})
-        messages.success(request, 'Saqlandi.')
+                  details=details)
+        messages.success(request, f"Saqlandi. Guruh «{saved.branch.name}» filialiga o'tkazildi ({moved} o'quvchi bilan)."
+                         if 'filial' in details else 'Saqlandi.')
         return redirect('panel:groups')
     return render(request, 'panel/group_form.html', {'nav': 'groups', 'form': form, 'group': group,
                                                      'title': group.name if group else "Yangi sinf"})

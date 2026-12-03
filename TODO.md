@@ -121,6 +121,7 @@ Qaror (yangilandi): **bitta tizim, bitta baza, ko'p tashkilot** (multi-tenant). 
   - [ ] Panelda: telefon boshqa xodimga tegishli bo'lsa, faqat rad etmasdan «shu odammi? — hisoblarni birlashtirish» taklifi (yoki boshqa filialdagi mavjud xodimni o'z filialiga qo'shish oynasi), shunda takror hisob ochilmaydi
 - [ ] 07.12 dan keyin: ustoz «O'quvchilar» bo'limi o'zi yopiladi; kodini olib tashlash yoki muddatni uzaytirish (`TEACHER_ROSTER_UNTIL`)
 - [ ] Markaz guruhlari dars jadvali (Lesson) — jurnal/davomat uchun (M = Du-Chor-Ju, T = Se-Pay-Sha, vaqt guruh nomida)
+  - 03.12: jadvalsiz ham ustoz «Guruhlarim»da guruhlar ko'rinadi; lekin «Bugun/Hafta», davomat va chekdagi «kurs kunlari» hali jadvalni talab qiladi
 
 ## Taqdimot takliflari (2026-11-26)
 

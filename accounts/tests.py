@@ -76,6 +76,21 @@ class LoginThrottleTests(TestCase):
         self.assertContains(r, 'Juda ko')
         self.assertNotIn('_auth_user_id', self.client.session)
 
+    def test_lockout_is_per_real_ip_behind_nginx(self):
+        # nginx orqasida hamma so'rov 127.0.0.1 dan keladi — blok faqat xato urungan IP ga tushishi kerak (03.12 muammo)
+        for _ in range(5):
+            self.client.post('/login/', {'username': 'diyora', 'password': '0000'}, HTTP_X_REAL_IP='5.5.5.5')
+        self.assertContains(self.client.post('/login/', {'username': 'diyora', 'password': '4321'}, HTTP_X_REAL_IP='5.5.5.5'), 'Juda ko')
+        r = self.client.post('/login/', {'username': 'diyora', 'password': '4321'}, HTTP_X_REAL_IP='6.6.6.6')
+        self.assertEqual(r.status_code, 302)
+
+    def test_real_ip_header_ignored_from_untrusted_peer(self):
+        from django.test import RequestFactory
+        from accounts.middleware import RealIPMiddleware
+        req = RequestFactory().get('/', HTTP_X_REAL_IP='1.2.3.4', REMOTE_ADDR='9.9.9.9')
+        RealIPMiddleware(lambda r: None)(req)
+        self.assertEqual(req.META['REMOTE_ADDR'], '9.9.9.9')
+
     def test_success_resets_counter(self):
         for _ in range(4):
             self.attempt('0000')

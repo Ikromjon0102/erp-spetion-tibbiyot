@@ -2,6 +2,11 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## O'quv markaz: ustoz «Guruhlarim», guruhni boshqa filialga o'tkazish, login bloki (2026-12-03)
+- **Ustoz sahifasi «Guruhlarim»** endi biriktirilgan guruhlarni (`Teaching`) ko'rsatadi — dars jadvali kiritilmagan bo'lsa ham. Oldin faqat dars jadvalidan olinardi, markazda jadval yo'q (0 dars) — hamma markaz ustozida «Sizga hali guruh biriktirilmagan» chiqardi. Kartochkada filial, o'quvchilar soni, «Dars jadvali hali kiritilmagan» belgisi; «O'quvchilar» bo'limi ochiq bo'lsa (07.12 gacha) bosilganda guruh ro'yxatiga o'tadi.
+- **Guruhni boshqa filialga o'tkazish:** «Sinflar» → guruhni tahrirlash → **Filial** (shu tashkilotning sizga ochiq filiallari). O'tkazilganda asosiy guruhi shu bo'lgan o'quvchilar ham yangi filialga o'tadi; qo'shimcha guruh sifatida yozilganlar o'z filialida qoladi. Nom yangi filialda band bo'lsa saqlanmaydi. Jurnalga «filial: eski → yangi, o'quvchilar: N» yoziladi. Yangi guruh qo'shishda ham filial tanlanadi (oldin xodimning birinchi filialiga tushardi).
+- **Login bloki har IP ga alohida:** nginx orqasida ilova hamma so'rovni 127.0.0.1 dan deb ko'rardi — 5 xato urinish loginni hamma joydan 10 daqiqaga bloklardi (kimdir boshqaning loginini ataylab bloklashi mumkin edi). `accounts.middleware.RealIPMiddleware` — localhost proksidan kelganda `X-Real-IP` olinadi. Faoliyat jurnalida ham endi haqiqiy IP.
+
 ## Tuzatish: jonli filtrda «Yuklab olish (CSV)» filtrsiz yuklardi (2026-12-03)
 - Jonli filtr (`form[data-live]`) faqat `.content` ni yangilardi; tepadagi tugmalar va sarlavhadagi son eski holatda qolardi. Masalan «Rasm: yo'q» tanlanib CSV bosilsa, 421 ta o'quvchining hammasi yuklanardi. Endi `header.bar` dagi sarlavha va tugmalar ham yangilanadi (barcha jonli filtrli sahifalarda).
 - O'quvchilar ro'yxati endi **Excel (.xlsx)** bo'lib yuklanadi (CSV o'rniga): №, familiya, ism, sinf, filial, Face ID (+ ruxsat bo'lsa ota-ona va telefon); sahifadagi filtrlar qo'llanadi. URL: `/panel/oquvchilar/royxat.xlsx`.

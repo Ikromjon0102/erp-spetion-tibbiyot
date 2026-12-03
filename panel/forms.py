@@ -113,12 +113,40 @@ class GroupForm(forms.ModelForm):
         labels = {'name': 'Sinf nomi', 'year': "O'quv yili (boshlanishi)", 'monthly_price': "Oylik narx (so'm), ixtiyoriy"}
         help_texts = {'monthly_price': "Bo'sh qoldirilsa, tashkilotning umumiy oylik narxi olinadi. O'quv markazda kursga qarab alohida narx qo'yish mumkin"}
 
-    def __init__(self, *args, branch=None, **kwargs):
+    def __init__(self, *args, branch=None, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.branch = branch or (self.instance.branch if self.instance.pk else None)
+        # Filial: shu tashkilotning foydalanuvchiga ochiq filiallari orasida tanlash (guruhni boshqa filialga o'tkazish ham shu yerda)
+        if user is not None and self.branch is not None:
+            from org.models import Branch
+            from org.scope import _base_branch_ids
+            qs = Branch.objects.filter(organization_id=self.branch.organization_id, is_active=True)
+            ids = _base_branch_ids(user)
+            if ids is not None:
+                qs = qs.filter(pk__in=set(ids) | {self.branch.pk})
+            qs = qs.order_by('order', 'name')
+            if qs.count() > 1:
+                self.fields['branch'] = forms.ModelChoiceField(
+                    label='Filial', queryset=qs, initial=self.branch, empty_label=None, required=False,
+                    help_text="Boshqa filialga o'tkazilsa, shu guruhdagi o'quvchilar ham o'sha filialga o'tadi" if self.instance.pk else '')
+                self.order_fields(['branch', 'name'])
+
+    def clean(self):
+        data = super().clean()
+        if data.get('branch'):
+            self.branch = data['branch']
+            if 'name' in data:              # nom yangi filialda band emasligini qayta tekshirish
+                try:
+                    self.clean_name_in_branch(data['name'])
+                except forms.ValidationError as e:
+                    self.add_error('name', e)
+        return data
 
     def clean_name(self):
-        name = ' '.join(self.cleaned_data['name'].split())
+        return self.clean_name_in_branch(self.cleaned_data['name'])
+
+    def clean_name_in_branch(self, name):
+        name = ' '.join(name.split())
         clash = Group.objects.filter(branch=self.branch, name__iexact=name).exclude(pk=self.instance.pk)
         if self.branch is not None and clash.exists():
             raise forms.ValidationError(f"«{name}» nomli sinf shu filialda allaqachon bor")

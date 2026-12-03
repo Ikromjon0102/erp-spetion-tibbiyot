@@ -142,3 +142,8 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - Eski raqamlar o'zgartirilmaydi (chop etilib berilgan). Bekor qilingan chek raqami qayta berilmaydi.
 - **Termal chek namunadagidek yonboshiga** (foydalanuvchi, 03.12; eduschool cheki namunasi): telefon — ota-onaniki; shior hammasida bir xil, tashkilot sozlamasida o'zgaradi. Kurs kunlari va o'qituvchilar faqat o'quv markazda (maktab sinfida o'qituvchi ko'p).
 - **Tashkilot nomlari o'zgartirildi (03.12, foydalanuvchi):** Asosiy maktab → **Spetion Private School** (SPS), Tibbiyot maktabi → **Spetion Medical School** (SMS), O'quv markaz → **Spetion Learning School** (SLS), Bog'cha → **Spetion Land** (SL). Qisqa nomlar (ilovada) o'zgarmagan. Eski nomlar faqat sinov/seed buyruqlarida (`create_orgs`, `seed_mock_*`) qolgan — prodda ishlatilmaydi.
+
+## O'quv markaz guruhlari va login bloki (2026-12-03)
+- **Guruhni boshqa filialga o'tkazish** guruh tahrirlash formasida (filial — faqat shu tashkilot ichida; tashkilotlararo o'tkazish yo'q, narx/hisob tashkilotga bog'liq). Asosiy guruhi shu bo'lgan o'quvchilar ham o'tadi; qo'shimcha guruh (Enrollment) o'quvchilari o'z filialida qoladi. Terminal (Face ID) filialga bog'liq bo'lsa, o'tkazilgan o'quvchilarni yangi filial terminaliga yuklash kerak.
+- **Ustoz «Guruhlarim»** — manba `Teaching` (biriktirish), dars jadvali faqat kun/soatni qo'shadi.
+- **Login bloki** login + haqiqiy IP bo'yicha (nginx `X-Real-IP`, faqat localhost proksidan ishoniladi).

@@ -46,6 +46,14 @@ class RosterTests(TestCase):
     def add(self, group, last='Valiyev', first='Ali', phone='90 111 22 33', **extra):
         return self.client.post(f'/ustoz/oquvchilar/{group.pk}/yangi/', {'last_name': last, 'first_name': first, 'phone': phone, **extra})
 
+    def test_teacher_home_lists_assigned_groups_without_schedule(self):
+        # Markazda dars jadvali kiritilmagan — «Guruhlarim» baribir biriktirilgan guruhlarni ko'rsatadi (03.12 muammo)
+        school = self.client.get('/ustoz/').context['school']
+        groups = {g['name']: g for g in school['groups']}
+        self.assertEqual(set(groups), {'Beginner 1-3 M', 'IELTS 3-5 T'})       # boshqa ustozning guruhi yo'q
+        self.assertEqual(groups['IELTS 3-5 T']['subjects'], ['IELTS'])
+        self.assertEqual(groups['Beginner 1-3 M']['url'], f'/ustoz/oquvchilar/{self.eng.pk}/')
+
     def test_add_creates_student_parent_and_charge(self):
         r = self.add(self.eng)
         self.assertEqual(r.status_code, 302)
