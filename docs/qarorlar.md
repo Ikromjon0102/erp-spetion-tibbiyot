@@ -133,7 +133,7 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - «Yuklanmagan» — rasm xeshi bo'yicha: terminalga yuborilgandan keyin rasm almashtirilsa, odam yana «yuklanmagan» bo'ladi.
 
 ## Chek printeri va eski server (2026-12-03)
-- **Termal chek (Xprinter POS-80C, 80 mm):** chek sahifasida printer turi va «avtomatik chop etish» har kompyuterda alohida (brauzerda saqlanadi). To'liq oynasiz chop — kassa kompyuterida Chrome `--kiosk-printing` yorlig'i bilan.
+- **Termal chek (Xprinter POS-80C, 80 mm):** chek sahifasida printer turi va «avtomatik chop etish» har kompyuterda alohida (brauzerda saqlanadi). Xodim uchun standart — «Termal 80 mm» yonboshiga (05.12: bog'chada A4 chiqqani uchun), ota-ona uchun — A4; tanlov faqat tugma bosilganda saqlanadi. To'liq oynasiz chop — kassa kompyuterida Chrome `--kiosk-printing` yorlig'i bilan.
 - **Eski server (164.90.162.22) turaversin** — med qismi hozircha o'chirilmaydi (foydalanuvchi). Terminallar 02.12 dan beri yangi serverga to'g'ridan-to'g'ri ulanmoqda.
 - `check_agents` cron o'chirildi — agent ishlatilmaydi.
 

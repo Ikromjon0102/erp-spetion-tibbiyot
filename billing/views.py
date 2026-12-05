@@ -65,4 +65,5 @@ def receipt(request, pk, pay):
         if '/tolovlar/oquvchi/' in back:
             back = reverse('panel:finance')
         debtors = reverse('panel:debtors')
-    return render(request, 'billing/receipt.html', {'p': p, 'student': student, 'back': back, 'debtors': debtors, **receipt_extra(student)})
+    return render(request, 'billing/receipt.html', {'p': p, 'student': student, 'back': back, 'debtors': debtors,
+                                                    'default_paper': '80' if staff_ok else 'a4', **receipt_extra(student)})

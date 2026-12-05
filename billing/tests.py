@@ -371,3 +371,24 @@ class ReceiptLandscapeTests(TestCase):
         self.assertEqual(course_days(range(6)), 'Har kuni')
         self.assertEqual(course_days([0, 3]), 'Du, Pay')
         self.assertEqual(course_days([]), '')
+
+    def test_staff_defaults_to_thermal_landscape_parent_to_a4(self):
+        """Yangi kassa kompyuterida ham namunadagi yonboshiga chek (eski kalit «a4» ni o'zi saqlab qo'yardi)."""
+        from org.models import Branch, Organization
+        org = Organization.objects.create(name="Sinov bog'cha", kind='kindergarten')
+        br = Branch.objects.create(organization=org, name='Asosiy')
+        g = Group.objects.create(name='1-guruh (2 yoshli)', year='2026', branch=br)
+        parent = User.objects.create_user(username='ota3', password='x', role='parent')
+        s = student('s3', 'Sobirov', g, parent)
+        s.branch = br
+        s.save(update_fields=['branch'])
+        kassir = staff('kassa', 'Reception')
+        p = Payment.objects.create(student=s, amount=695000, received_by=kassir)
+        url = f'/oquvchi/{s.pk}/chek/{p.pk}/'
+        self.client.force_login(User.objects.create_superuser('boss', password='x'))
+        r = self.client.get(url)
+        self.assertContains(r, "localStorage.getItem('receiptPaper2') || '80'")
+        self.assertContains(r, '<span class="k">Guruh:</span> 1-guruh (2 yoshli)', html=False)
+        self.assertNotContains(r, 'Sinf')
+        self.client.force_login(parent)
+        self.assertContains(self.client.get(url), "localStorage.getItem('receiptPaper2') || 'a4'")

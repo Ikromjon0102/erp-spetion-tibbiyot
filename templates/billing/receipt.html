@@ -45,7 +45,7 @@
     .paper, .actions { display:none !important; }
     /* «Termal 80 mm» — namunadagidek yonboshiga: 190×66 mm blok 90° burilib lenta bo'ylab chiqadi (logo boshida).
        66 mm — chop maydoni ~70 mm (03.12 o'lchov cheki), 4 mm zaxira. */
-    html.land .rc { display:none; }
+    html.land .rc:not(.keep) { display:none; }
     html.land .land-wrap { display:block; position:relative; width:66mm; height:192mm; overflow:hidden; page-break-inside:avoid; }
     html.land .land { position:absolute; top:0; left:0; width:192mm; height:66mm; transform-origin:0 0; transform:translateX(66mm) rotate(90deg);
       display:flex; gap:4mm; padding:3mm 2mm; font:12.5px/1.45 Arial,'Segoe UI',sans-serif; color:#000; }
@@ -69,9 +69,11 @@
 <script>
   /* Printer turi: html sinfi va @page — chop etishdan oldin qo'llanadi */
   (function(){
-    var paper = localStorage.getItem('receiptPaper') || 'a4';
-    function apply(v){
-      paper = v; localStorage.setItem('receiptPaper', v);
+    /* Standart: xodimga namunadagi «Termal 80 mm» (yonboshiga), ota-onaga A4. Tanlov faqat tugma bosilganda saqlanadi (receiptPaper2):
+       eski kalit sahifa ochilishi bilan «a4» ni o'zi yozib qo'yardi — yangi kassa kompyuterlarida eski ko'rinish chiqardi. */
+    var paper = localStorage.getItem('receiptPaper2') || '{{ default_paper|default:"a4" }}';
+    function apply(v, save){
+      paper = v; if (save) localStorage.setItem('receiptPaper2', v);
       var h = document.documentElement;
       h.classList.toggle('thermal', v !== 'a4'); h.classList.toggle('land', v === '80'); h.classList.toggle('paper-58', v === '58');
       var st = document.getElementById('page-size');
@@ -97,7 +99,7 @@
 <style id="page-size"></style>
 </head>
 <body>
-<div class="rc">
+<div class="rc{% if corrected %} keep{% endif %}">
   <div class="brand">{% include 'teacher/_logo.svg' %}</div>
   <div class="school">{{ student.branch.organization.name|default:"Spetion" }}</div>
   {% if corrected %}
@@ -110,7 +112,7 @@
   <dl>
     <dt>Sana</dt><dd>{{ p.paid_on|date:"d.m.Y" }}</dd>
     <dt>O'quvchi</dt><dd>{{ student.user.last_name }} {{ student.user.first_name }}</dd>
-    <dt>Sinf</dt><dd>{{ student.group|default:"—" }}</dd>
+    <dt>{% if org and org.kind != 'school' %}Guruh{% else %}Sinf{% endif %}</dt><dd>{{ student.group|default:"—" }}</dd>
     <dt>To'lov usuli</dt><dd>{{ p.get_method_display }}</dd>
     <dt>Qabul qilgan</dt><dd>{% if p.received_by %}{{ p.received_by.get_full_name|default:p.received_by.username }}{% else %}—{% endif %}</dd>
     {% if p.note %}<dt>Izoh</dt><dd>{{ p.note }}</dd>{% endif %}
@@ -137,17 +139,17 @@
     <tr class="sum"><td class="k">Miqdori:</td><td class="v">{{ p.amount|money }} so'm</td></tr>
   </table></div>
   <div class="l-right">
-    {% if student.group %}<div class="grp"><span class="k">{% if teachers or days %}Guruh{% else %}Sinf{% endif %}:</span> {{ student.group }}{% if days %}<br><span class="k">Kurs kunlari:</span> {{ days }}{% endif %}</div>{% endif %}
+    {% if student.group %}<div class="grp"><span class="k">{% if org and org.kind != 'school' %}Guruh{% else %}Sinf{% endif %}:</span> {{ student.group }}{% if days %}<br><span class="k">Kurs kunlari:</span> {{ days }}{% endif %}</div>{% endif %}
     {% if teachers %}<div><span class="k">O'qituvchilar:</span> <span class="v">{{ teachers|join:", " }}</span></div>{% endif %}
     {% if p.voided %}<div class="l-stamp">BEKOR QILINGAN</div>{% endif %}
     <div class="slogan">{% if org.receipt_slogan %}{{ org.receipt_slogan }}{% else %}&nbsp;{% endif %}<div style="font-style:normal;font-size:10px;margin-top:1mm">Chop etildi: {% now "d.m.Y H:i" %}</div></div>
   </div>
 </div></div>
 <div class="paper" role="group" aria-label="Printer">Printer:
-  <button type="button" data-v="80" onclick="__paper('80')">Termal 80 mm</button>
-  <button type="button" data-v="80t" onclick="__paper('80t')">80 mm tik</button>
-  <button type="button" data-v="58" onclick="__paper('58')">Termal 58 mm</button>
-  <button type="button" data-v="a4" onclick="__paper('a4')">A4 / PDF</button>
+  <button type="button" data-v="80" onclick="__paper('80', true)">Termal 80 mm</button>
+  <button type="button" data-v="80t" onclick="__paper('80t', true)">80 mm tik</button>
+  <button type="button" data-v="58" onclick="__paper('58', true)">Termal 58 mm</button>
+  <button type="button" data-v="a4" onclick="__paper('a4', true)">A4 / PDF</button>
   <label style="display:flex;gap:6px;align-items:center;cursor:pointer;margin-left:6px"><input type="checkbox" id="auto-print" onchange="__auto(this.checked)"> yangi to'lovda avtomatik chop etish</label>
 </div>{% endif %}
 <div class="actions"><a href="{{ back }}">← Orqaga</a>{% if debtors %}<a href="{{ debtors }}">Qarzdorlar</a>{% endif %}{% if not corrected %}<button class="primary" onclick="window.print()">Chop etish</button>{% endif %}</div>

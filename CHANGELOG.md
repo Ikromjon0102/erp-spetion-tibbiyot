@@ -2,6 +2,11 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Chek: hamma tashkilot va filialda namunadagi termal ko'rinish (2026-12-05)
+- Bog'cha kassasida chek eski (A4) ko'rinishda va termal printerda uzun bo'sh qog'oz bilan chiqdi. Sabab: printer tanlovi har brauzerda saqlanadi, standart «A4» edi va sahifa ochilishi bilan o'zi saqlab qo'yilardi — yangi kassa kompyuterlarida namunadagi chek chiqmasdi.
+- Endi xodim uchun standart — «Termal 80 mm» (namunadagidek yonboshiga), ota-ona uchun — A4. Tanlov faqat tugma bosilganda saqlanadi (yangi kalit `receiptPaper2`, eski «a4» yozuvlari hisobga olinmaydi).
+- Bog'cha va markaz chekida «Sinf» o'rniga «Guruh». «Chek tuzatilgan» sahifasi termal rejimda bo'sh chiqmaydi.
+
 ## Tashqi kuzatuv: ikki server bir-birini tekshiradi (2026-12-03, prod)
 - `deploy/droplet/uptime_watch.py` (cron har daqiqa, root): eski server (164.90.162.22) → my.spetion.uz; yangi server → spetion.uz, exam.spetion.uz.
 - Ketma-ket 2 tekshiruvda javob yo'q / kutilmagan HTTP kod / 5 soniyadan sekin → Telegram «🔴 … ishlamayapti» (healthcheck bilan bir xil chat), uzoq davom etsa — soatda eslatma, tiklanganda «✅ … N daqiqa ishlamadi».
