@@ -19,6 +19,27 @@ MLA ikkala tomondan imzolandi (2026-12-04). TPP (tpp.hikvision.com → Support �
   «Get device system capability» (`isSupportEhome`) ham shu qo'llanmada.
 - Boshqa: «Push SDK_Access Control» (License Required) — keyin ko'rish.
 
+### 0.1 Arxiv ko'rib chiqildi (2026-12-06)
+
+Yuklandi (gitignore'dagi `datalar/hikvision/`): DeviceGateway Linux64 zip (130 MB; ichida tar.gz 102 MB, ochilganda ~280 MB) — Datasheet, FAQ,
+Developer Guide (V1.8.2), User Manual, Release Notes, C# namunalar, WebSDK; va ISAPI qo'llanmaning oflayn PDF'i (+ ErrorCode, Field Dictionary).
+
+- **Imkoniyat — kerakli hammasi bor:** qurilmani gateway'ga qo'shish (`POST /ISAPI/ContentMgmt/DeviceMgmt/addDevice`, ISUP: device ID + EhomeKey);
+  **ISAPI pass-through** — `http://<gateway>/<istalgan ISAPI URI>?devIndex=<uuid>` (ISUP 5.0 va ISAPI qurilmalar), ya'ni `access/sync.py` dagi
+  mavjud ISAPI chaqiruvlar o'zgarmaydi, faqat manzil + `devIndex`; shaxs/yuz/karta boshqaruvi; yuz — `FaceDataRecord` yoki `FDSetUp`, rasm
+  **binary multipart** bilan; hodisalar — qurilmadan to'g'ridan-to'g'ri HTTP listening (tavsiya) yoki gateway obunasi (heartbeat 10 s).
+  Gateway'ga kirish — HTTP Digest (admin). Litsenziya kaliti yo'q: birinchi kirishda admin paroli o'rnatiladi (aktivatsiya).
+  ISAPI orqali 200 tagacha, ISUP orqali 10 000 tagacha qurilma.
+- **Muammo — resurs:** rasmiy minimal talab **4 GB RAM, 1 yadro, 10 GB disk** (tavsiya 8 GB, 4 yadro). OS: Ubuntu 20.04/24.04, CentOS 7, RHEL 9.
+  my.spetion.uz hozir 2 CPU / **2 GB** va Django+PostgreSQL ishlayapti — bir serverga sig'maydi deb hisoblash kerak.
+- **Muammo — tizimga aralashadi:** `install.sh` root bilan; o'zining nginx'i (80 — `--port` bilan o'zgaradi, **443** ham), 554, 7091, 10081,
+  7661–7667, 15000–17000 tcp/udp portlarini ufw/firewalld'da ochadi; `/etc/systemd/system.conf` da `DefaultLimitNOFILE=1000000`, SELinux o'chiriladi.
+  Prod serverdagi nginx (443) bilan to'qnashadi.
+- **Xulosa (tavsiya):** gateway'ni **alohida kichik VPS**ga (Ubuntu 24.04, 4 GB) qo'yish; terminallar ISUP bilan shu VPS'ga ulanadi,
+  Django ichki tarmoq/HTTPS orqali pass-through bilan buyruq yuboradi, hodisalar terminaldan to'g'ridan-to'g'ri `my.spetion.uz` ga (hozirgidek).
+  Avval sinov: bitta terminal (Tibbiyot) bilan — RAM amalda qancha ishlatishini o'lchash; kam bo'lsa 2 GB'li VPS ham yetishi mumkin.
+  O'zimizning SDK-shlyuz (1-bo'lim) — zaxira yo'l.
+
 ## 1. Qisqacha
 
 - **Maqsad:** binodagi Windows agent (`SpetionAgent.exe`, dalada ishlamadi) o'rniga terminallarni to'g'ridan-to'g'ri my.spetion.uz serveridan boshqarish —
