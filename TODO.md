@@ -69,7 +69,7 @@ Oxirgi deploy: `6dab297` (2026-11-30 kechqurun), my.spetion.uz ishlayapti. Zaxir
 
 **Rasmsizlar (Asosiy maktab):** 84/416 o'quvchi + 2 ustoz (Odilbekov Ixtiyor, Tadjibayev Nozimjon) + 13 xodim. Ro'yxat: `Downloads/Rasmsizlar_Asosiy_maktab_2026-11-30.xlsx`. Yangi Telegram eksporti kelsa — `accounts/telegram_photos.py` (`read_export` + `match`) bilan biriktiriladi; agent yangi rasmni terminalga o'zi yuboradi.
 
-**Keyingi texnik ishlar:** bosh sahifa 0.9 s / 59–88 SQL optimallashtirish; markaz guruhlari dars jadvali; 07.12 dan keyin ustoz «O'quvchilar» bo'limi; Tibbiyot ko'chirish; exam haqiqiy bazasi; ISUP SDK.
+**Keyingi texnik ishlar:** bosh sahifa 0.9 s / 59–88 SQL optimallashtirish; Markaz filiali Excel importi; Tibbiyot ko'chirish; exam haqiqiy bazasi; ISUP SDK.
 
 **Qoida:** deploy faqat founder roziligi bilan yoki 22:00 dan keyin (ustozlar ishlayotganda emas); taklif so'ralsa — avval taklif, keyin «ha»dan so'ng deploy.
 
@@ -119,9 +119,9 @@ Qaror (yangilandi): **bitta tizim, bitta baza, ko'p tashkilot** (multi-tenant). 
   - [x] (2026-12-01) Qidirildi (faol ustoz/xodim, ism-familiya o'rni almashgan va x/h, -jon farqlari bilan): boshqa juft yo'q.
   - Eski reja: ism+familiya bir xil, telefon har xil, ikki tashkilotda (ayniqsa markaz ro'yxatidagi qolgan 39 ta yangi ustoz).
   - [ ] Panelda: telefon boshqa xodimga tegishli bo'lsa, faqat rad etmasdan «shu odammi? — hisoblarni birlashtirish» taklifi (yoki boshqa filialdagi mavjud xodimni o'z filialiga qo'shish oynasi), shunda takror hisob ochilmaydi
-- [ ] 07.12 dan keyin: ustoz «O'quvchilar» bo'limi o'zi yopiladi; kodini olib tashlash yoki muddatni uzaytirish (`TEACHER_ROSTER_UNTIL`)
+- [x] (05.12) Ustoz «O'quvchilar» bo'limi yopildi (`TEACHER_ROSTER_UNTIL=2026-12-04`, foydalanuvchi: Excel to'g'ri to'ldirildi). Keyin: kodini olib tashlash (Markaz filiali importidan keyin)
 - [ ] **Markaz kurs bosqichlari** (`docs/markaz-bosqichlar.md`, qarorlar 03.12): 1) kurs/bosqich/narxlar ✓ 2) guruh jadvali → avtomatik darslar ✓ (03.12, deploy qilindi)
-  - [ ] **3. Excel importi** — rahbarlar `datalar/o'quv markaz/toldirilgan-namuna/` fayllarini qaytargach: yashirin «ID (tizim)» bo'yicha mavjudni yangilash, yangisini qo'shish, «Ketgan» → chiqarish; bosqich guruh nomidan (aniqlanmaganlar ro'yxati); ustoz/2-ustoz, kunlar+vaqt → `sync_lessons`; chegirmalar; guruh o'z narxini bosqich narxiga o'tkazish (SAT 499 000 → 295 000 ham). Avval sinov (--report), zaxira, keyin --commit
+  - [~] **3. Excel importi** — 05.12: IELTS zone, Qo'g'ay, Junior kiritildi (`org/markaz_import.py`, CHANGELOG). **Qolgan: Markaz filiali fayli** (rahbar hali bermagan) — shu modul bilan: parse → sinov (rollback) → zaxira → commit. Rahbarlarga: `Markaz_import_natija_2026-12-05.xlsx` (telefonsiz 22, 1% chegirma 3, ustoz chiqargan/qo'shgan, bo'sh guruhlar 6, jadvalsiz 3). Eski reja: rahbarlar `datalar/o'quv markaz/toldirilgan-namuna/` fayllarini qaytargach: yashirin «ID (tizim)» bo'yicha mavjudni yangilash, yangisini qo'shish, «Ketgan» → chiqarish; bosqich guruh nomidan (aniqlanmaganlar ro'yxati); ustoz/2-ustoz, kunlar+vaqt → `sync_lessons`; chegirmalar; guruh o'z narxini bosqich narxiga o'tkazish (SAT 499 000 → 295 000 ham). Avval sinov (--report), zaxira, keyin --commit
   - [ ] **4. Bosqichni yakunlash** — guruhga bosqich boshlangan sana + davomiylik (standart 3 oy); tugashiga 2 hafta qolganda panelda eslatma (Telegram yo'q); ustoz ilovasida har o'quvchiga o'tdi / qayta o'qiydi / ketdi + ball → rahbar tasdiqlaydi → guruh keyingi bosqichga (narx keyingi oydan), qayta o'qiydiganlar shu bosqichdagi boshqa/yangi guruhga (to'liq narx, chegirma saqlanadi), IELTS Max — kurs tugaydi; StudentStage tarixi
   - [ ] 5. Ota-ona ilovasida bosqichlar tarixi, chekda «Kurs: …», hisobotlar (o'tish foizi, ustoz natijasi, bosqich tushumi)
 - [ ] Markaz Excel namunasi (`docs/namunalar/Markaz_malumot_namunasi.xlsx`) rahbarlardan qaytgach — import buyrug'i (yangilash, takror ochmaslik), ustozlar, guruh jadvali (Lesson), chegirmalar

@@ -2,6 +2,15 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## O'quv markaz: rahbarlar Excel'i bo'yicha yangilash — IELTS zone, Qo'g'ay, Junior (2026-12-05, prod)
+- `org/markaz_import.py`: namuna fayllari («Ustozlar/Guruhlar/O'quvchilar», yashirin ID) va Junior'ning o'z formati (varaq — bosqich, «Nigora 8-10 M» sarlavhalari). Ma'lumot o'chirib qayta kiritilmadi — mavjudi moslandi (to'lovlar, cheklar, ota-ona hisoblari, Telegram, tarix saqlandi).
+- Moslash: ID faqat ism mos kelsa (IELTS zone faylida 31 qator eski qator ustiga yozilgan edi), keyin ota-ona telefoni + ism o'xshashligi (x/h, q/k, yo/o … farqlari), keyin aniq ism. Junior guruhlari — ustoz + vaqt + kunlar bo'yicha; nomlari «Junior 1 8-10 M (Nigora)», matematika — alohida kurs.
+- Namuna tarqatilgandan keyingi (03.12 19:00) ustoz/rahbar amallari faoliyat jurnalidan o'qildi va kuchda qoldi: chiqargan guruhiga qaytarilmadi, qo'shgani saqlandi; ustoz qayta qo'shgan 3 ta takror yozuv yopildi.
+- Natija: 789 o'quvchi moslandi, 50 yangi, 90 ta faylda yo'q — «Chiqqanlar»ga (dekabr hisobi bekor; to'lovlilarga tegilmadi), 23 ta fayldagi guruhiga qaytarildi, 83 tasining guruhi o'zgardi; 8 yangi guruh, 5 ta bo'sh guruh o'chirildi; 249 avtomatik dars (jadval). Markaz filialiga tegilmadi (fayli kelmagan) — u yerdagi guruhlar saqlandi.
+- Narx bosqichdan (guruhning o'z narxi bo'shatildi), 9 chegirma (100% ×8, 30% ×1); 1% (3 ta) yozilmadi. Qo'g'ay vaqtlari guruh nomidan (2 soat); «Ona tili» ×2 va «Logistika» — jadvalsiz.
+- Ustozlarning «O'quvchilar» bo'limi yopildi (`TEACHER_ROSTER_UNTIL=2026-12-04` prod `.env`da) — ro'yxatni endi faqat rahbar o'zgartiradi.
+- Zaxira: `/var/backups/erp/erp-before-markaz-import-20261205.sql.gz`. Rahbarlar uchun hisobot: `datalar/o'quv markaz/Markaz_import_natija_2026-12-05.xlsx` (shaxsiy ma'lumot, repoda emas).
+
 ## Chek: to'lov haqiqiyligini tekshirish QR kodi (2026-12-05)
 - Termal chekning o'ng qismida (lentada — pastda) guruh nomi tagida, shior tepasida QR kod va «To'lovni tekshirish» yozuvi. Bekor qilingan chekda QR o'rnida «BEKOR QILINGAN».
 - QR → `/c/<raqam>-<imzo>/` (imzo — SECRET_KEY bilan HMAC, 12 belgi; raqamni o'zgartirib boshqa chekni ochib bo'lmaydi). Sahifa kirishsiz ochiladi, qidiruvga yopiq (noindex): «Haqiqiy to'lov cheki» yoki «Bu chek bekor qilingan», chek raqami, sana, o'quvchi (familiya + ism bosh harfi), summa, to'lov turi, tashkilot va filial.

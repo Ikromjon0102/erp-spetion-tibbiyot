@@ -166,3 +166,7 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - Narx hamma filialda bir xil: Beginner/Elementary/Pre-Int/Intermediate 295 000, Upper-Int 345 000, Advanced 395 000, IELTS Standard 495 000, IELTS Max 545 000, CEFR 495 000, Junior 295 000; boshqa fanlar — bitta standart bosqich, bir xil narx.
 - Davomiylik standart 3 oy (guruhda o'zgartiriladi). Chegirma yangi bosqichda saqlanadi.
 
+## O'quv markaz Excel'ini kiritish (2026-12-05, foydalanuvchi)
+- **O'chirib qayta kiritilmaydi — mavjudi yangilanadi.** Sabab: to'lovlar va berilgan cheklar (SLS-26-…), ota-ona hisoblari (parolini almashtirgan, Telegram'ga ulangan, maktab/bog'chada ham farzandi bor), dekabr hisoblari, faoliyat jurnali; fayli kelmagan Markaz filiali.
+- ID ism mos kelsagina; faylda yo'q faol o'quvchi «Chiqqanlar»ga (to'lovi bo'lsa — tegilmaydi; fayli kelmagan filialdagi guruhi bo'lsa — o'sha qoladi); namunadan keyingi ustoz amali kuchda; «IELTS 3-5 T Qo'g'ay (Samandar)» — IELTS zone'ga; vaqt yozilmagan guruh — nomidan, 2 soat; 1% chegirma yozilmaydi; Junior — ustoz + vaqt + kunlar bo'yicha moslanadi, Matematika alohida kurs, kelgan sana 01.12, telefonlar faqat qo'shiladi; narx bosqichdan.
+- **Ustozlar ro'yxatni o'zgartira olmaydi** (import bilan birga yopildi) — o'quvchi qo'shish/chiqarish/o'tkazish faqat rahbar panelida.

@@ -68,5 +68,5 @@ aniqlanmaganlari ro'yxat bilan foydalanuvchiga beriladi. Kunlar va vaqt Excel'da
 ## Holat
 - [x] 1. Kurs/bosqich/narxlar, guruhga bosqich, «Kurslar va narxlar» sahifasi (2026-12-03)
 - [x] 2. Guruh jadvali naqshi → avtomatik darslar, ustoz/xona to'qnashuvi (2026-12-03)
-- [ ] 3. Excel importi — SAT guruhlari ham o'z narxi (499 000) o'rniga bosqich narxiga (295 000) o'tkaziladi (foydalanuvchi, 03.12)
+- [~] 3. Excel importi — IELTS zone, Qo'g'ay, Junior (2026-12-05, `org/markaz_import.py`); Markaz filiali fayli kutilmoqda. SAT guruhlari bosqich narxida (295 000).
 - [ ] 4–5 — yuqoridagi tartibda
