@@ -40,6 +40,31 @@ Developer Guide (V1.8.2), User Manual, Release Notes, C# namunalar, WebSDK; va I
   Avval sinov: bitta terminal (Tibbiyot) bilan — RAM amalda qancha ishlatishini o'lchash; kam bo'lsa 2 GB'li VPS ham yetishi mumkin.
   O'zimizning SDK-shlyuz (1-bo'lim) — zaxira yo'l.
 
+### 0.2 Noutbukda sinov (2026-12-06 kechasi)
+
+- **Muhit:** founder noutbuki (i3-N305, 8 GB, Windows 11, Hyper-V yoniq) → VirtualBox 7.2.22 (dastur C: da; E: ga o'rnatuvchi rad etdi),
+  VM `hikgw` — Ubuntu 24.04.5 cloud image + cloud-init, **3 GB RAM, 2 GB swap, 40 GB disk, 4 vCPU**, hammasi `E:\VM` da
+  (`E:\VM\machines\hikgw`; parollar `E:\VM\credentials.txt`, SSH kaliti `E:\VM\ssh` — repoda yo'q). NAT: SSH 127.0.0.1:2222,
+  gateway web/API 127.0.0.1:8088. Yoqish: `VBoxManage startvm hikgw --type headless`.
+- **O'rnatish:** `install.sh` muammosiz (ufw nofaol edi). Aktivatsiya — web panel (admin paroli RSA+AES bilan shifrlanib yuboriladi;
+  keyin API HTTP Digest bilan). Litsenziya so'ralmadi.
+- **Xotira (o'lchandi):** gateway jarayonlari jami **~170–280 MB RSS**, butun Ubuntu bilan **~0.5 GB**; diskda 270 MB.
+  Ya'ni rasmiy «4 GB» haddan ortiq; **2 GB droplet yetadi** (1 GB ham yetishi mumkin, lekin zaxirasiz).
+- **CPU (ishonchsiz):** Hyper-V ustidagi VirtualBox (NEM rejimi) juda sekin — 1 vCPU'da load 170+, ISUP/ISAPI drayverlari qayta-qayta
+  ishga tushdi; 4 vCPU'da ISUP drayveri barqaror, **7661 tcp/udp tinglaydi**, lekin `dg_das_media` (video media server, bizga
+  kerak emas) 100–200% CPU, `drv_isapi_acs` hali qayta-qayta ishga tushadi. Bu VM muhitining aybi bo'lishi ehtimoli katta, lekin
+  **haqiqiy KVM serverda (droplet) tekshirilmaguncha CPU bo'yicha xulosa yo'q.**
+- **API (tekshirildi):** `deviceInfo`, `deviceList`, `addDevice` (ISUP 5.0, soxta `sinovtest01` — offline), pass-through
+  `?devIndex=` → oflayn terminalga `HTTP 403 {"subStatusCode":"theDeviceIsOffline"}` (eslatma: mavjud `Client` 403 ni «parol noto'g'ri»
+  deb o'qirdi — `access/gateway.py` buni «ulanib bo'lmadi» ga aylantiradi), noto'g'ri parol — `401 badAuthorization`, `retryLoginTime` (bloklash xavfi).
+- **Kod:** `access/gateway.py` — `GatewayClient` (mavjud `access.hikvision.Client` ning hamma metodlari gateway orqali, `devIndex` bilan)
+  va `GatewayAdmin` (ISUP terminal qo'shish, ro'yxat, o'chirish); testlar `access/test_gateway.py`; haqiqiy gateway'da sinab ko'rildi.
+  Hali hech qayerga ulanmagan (Device modeliga maydon, sozlamalar — terminal bilan sinovdan keyin).
+- **Keyingi sinov (terminal bilan):** noutbuk maktab tarmog'ida, VM bridged rejimda. Ikki yo'l: (a) terminalni gateway'ga **ISAPI**
+  (IP + login) bilan qo'shish — terminal ISUP slotiga (eduschool) tegilmaydi; (b) ISUP 5.0 — terminalning ISUP markazini
+  noutbuk IP'siga o'zgartirish kerak (bitta slot; eduschool o'sha terminaldan uziladi — founder qarori bilan). Sinov: foydalanuvchi + yuz
+  yuborish, hodisa to'g'ridan-to'g'ri my.spetion.uz ga kelishi.
+
 ## 1. Qisqacha
 
 - **Maqsad:** binodagi Windows agent (`SpetionAgent.exe`, dalada ishlamadi) o'rniga terminallarni to'g'ridan-to'g'ri my.spetion.uz serveridan boshqarish —
