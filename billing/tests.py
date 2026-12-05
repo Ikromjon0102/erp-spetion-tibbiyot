@@ -392,3 +392,37 @@ class ReceiptLandscapeTests(TestCase):
         self.assertNotContains(r, 'Sinf')
         self.client.force_login(parent)
         self.assertContains(self.client.get(url), "localStorage.getItem('receiptPaper2') || 'a4'")
+
+    def test_qr_verify_page(self):
+        """Chekdagi QR: imzoli havola, kirishsiz ochiladi, soxta imzo — 404, bekor qilingan — «bekor qilingan»."""
+        from billing.verify import payment_pk, qr_svg, receipt_token
+        g = Group.objects.create(name='1-guruh', year='2026')
+        s = student('s4', 'Sobirov', g)
+        p = Payment.objects.create(student=s, amount=695000, received_by=staff('kassa2', 'Reception'))
+        token = receipt_token(p)
+        self.assertEqual(payment_pk(token), p.pk)
+        self.assertIsNone(payment_pk(f'{p.pk + 1}-{token.split("-")[1]}'))
+        self.assertIsNone(payment_pk('abc'))
+        self.assertIn('<path d="M', qr_svg('https://my.spetion.uz/c/' + token + '/'))
+        r = self.client.get(f'/c/{token}/')                                     # kirishsiz
+        self.assertContains(r, "Haqiqiy to'lov cheki")
+        self.assertContains(r, p.receipt_no)
+        self.assertContains(r, 'Sobirov A.')
+        self.assertContains(r, '695 000')
+        self.assertEqual(r['X-Robots-Tag'], 'noindex, nofollow')
+        self.assertEqual(self.client.get(f'/c/{p.pk}-000000000000/').status_code, 404)
+        p.voided = True
+        p.save(update_fields=['voided'])
+        r = self.client.get(f'/c/{token}/')
+        self.assertContains(r, 'Bu chek bekor qilingan')
+        self.assertNotContains(r, '695 000')
+
+    def test_receipt_has_qr_for_staff(self):
+        g = Group.objects.create(name='1-guruh', year='2026')
+        s = student('s5', 'Sobirov', g)
+        p = Payment.objects.create(student=s, amount=100000)
+        self.client.force_login(User.objects.create_superuser('boss2', password='x'))
+        r = self.client.get(f'/oquvchi/{s.pk}/chek/{p.pk}/')
+        self.assertContains(r, 'class="l-qr"')
+        self.assertContains(r, "To'lovni tekshirish")
+        self.assertContains(r, 'aria-label="Chekni tekshirish QR kodi"')

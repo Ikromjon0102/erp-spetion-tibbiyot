@@ -2,6 +2,11 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Chek: to'lov haqiqiyligini tekshirish QR kodi (2026-12-05)
+- Termal chekning o'ng qismida (lentada — pastda) guruh nomi tagida, shior tepasida QR kod va «To'lovni tekshirish» yozuvi. Bekor qilingan chekda QR o'rnida «BEKOR QILINGAN».
+- QR → `/c/<raqam>-<imzo>/` (imzo — SECRET_KEY bilan HMAC, 12 belgi; raqamni o'zgartirib boshqa chekni ochib bo'lmaydi). Sahifa kirishsiz ochiladi, qidiruvga yopiq (noindex): «Haqiqiy to'lov cheki» yoki «Bu chek bekor qilingan», chek raqami, sana, o'quvchi (familiya + ism bosh harfi), summa, to'lov turi, tashkilot va filial.
+- QR SVG — reportlab ichidagi kodlovchi bilan (yangi kutubxona yo'q), 17 mm; markaz chekida o'qituvchilar ro'yxati bilan ham 66 mm ga sig'adi.
+
 ## Chek: hamma tashkilot va filialda namunadagi termal ko'rinish (2026-12-05)
 - Bog'cha kassasida chek eski (A4) ko'rinishda va termal printerda uzun bo'sh qog'oz bilan chiqdi. Sabab: printer tanlovi har brauzerda saqlanadi, standart «A4» edi va sahifa ochilishi bilan o'zi saqlab qo'yilardi — yangi kassa kompyuterlarida namunadagi chek chiqmasdi.
 - Endi xodim uchun standart — «Termal 80 mm» (namunadagidek yonboshiga), ota-ona uchun — A4. Tanlov faqat tugma bosilganda saqlanadi (yangi kalit `receiptPaper2`, eski «a4» yozuvlari hisobga olinmaydi).

@@ -66,4 +66,27 @@ def receipt(request, pk, pay):
             back = reverse('panel:finance')
         debtors = reverse('panel:debtors')
     return render(request, 'billing/receipt.html', {'p': p, 'student': student, 'back': back, 'debtors': debtors,
-                                                    'default_paper': '80' if staff_ok else 'a4', **receipt_extra(student)})
+                                                    'default_paper': '80' if staff_ok else 'a4', 'qr': _verify_qr(request, p),
+                                                    **receipt_extra(student)})
+
+
+def _verify_qr(request, payment):
+    from .verify import qr_svg, receipt_token
+    return qr_svg(request.build_absolute_uri(reverse('receipt_verify', args=[receipt_token(payment)])))
+
+
+def receipt_verify(request, token):
+    """Chekdagi QR → ochiq sahifa: chek haqiqiymi (kirishsiz; shaxsiy ma'lumot minimal)."""
+    from django.http import Http404
+    from .verify import payment_pk
+    pk = payment_pk(token)
+    if pk is None:
+        raise Http404
+    p = get_object_or_404(Payment.objects.select_related('student__user', 'student__branch__organization'), pk=pk)
+    u = p.student.user
+    name = f'{u.last_name} {u.first_name[:1]}.'.strip() if u.first_name else u.last_name
+    branch = p.student.branch
+    resp = render(request, 'billing/receipt_verify.html', {'p': p, 'name': name, 'branch': branch,
+                                                           'org': branch.organization if branch else None})
+    resp['X-Robots-Tag'] = 'noindex, nofollow'
+    return resp

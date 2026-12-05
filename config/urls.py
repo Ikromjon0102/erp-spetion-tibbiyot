@@ -31,6 +31,7 @@ urlpatterns = [
     path('oquvchi/<int:pk>/', acc.student_detail, name='student_detail'),
     path('oquvchi/<int:pk>/imtihon/', acc.student_exam, name='student_exam'),
     path('oquvchi/<int:pk>/chek/<int:pay>/', billing_views.receipt, name='receipt'),
+    path('c/<str:token>/', billing_views.receipt_verify, name='receipt_verify'),   # chekdagi QR (ochiq)
     path('rasm/<int:pk>/', face_photo, name='face_photo'),
     path('taom/<int:pk>/rasm/', views_meals.dish_photo, name='dish_photo'),
     path('galereya/<int:pk>/', views_gallery.photo_file, name='gallery_photo'),
