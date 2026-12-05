@@ -91,3 +91,11 @@ class PlacementTests(TestCase):
         rebuild_charges(self.s)
         self.assertEqual(self.live(), [])
         self.assertEqual(self.s.charges.get().cancel_reason, "Asosiy guruhi yo'q")
+
+    def test_left_student_keeps_leaving_month(self):
+        """Markazdan chiqib ketgan (guruhi bo'shagan) o'quvchining chiqqan oyi to'liq qoladi."""
+        self.s.group = self.beg
+        self.s.save()
+        ensure_charges([self.s.pk])
+        self.s.leave()
+        self.assertEqual([n for n, _ in self.live()], ['asosiy'])

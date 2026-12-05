@@ -235,7 +235,7 @@ def _ensure_charges(ids, today=None):
     for s in students:
         cfg = cfgs[org_of(s).pk]
         price = price_for(s, cfg)
-        if price <= 0 or (s.group_id is None and org_of(s).kind == 'center'):    # markazda hisob guruh bo'yicha
+        if price <= 0 or (s.group_id is None and s.left_at is None and org_of(s).kind == 'center'):    # markazda hisob guruh bo'yicha
             continue
         missing += [(s, m, price, None, s.joined_on) for m in months_by_org[org_of(s).pk]
                     if (s.pk, m) not in existing and in_period(m, s.joined_on, s.left_at)]
@@ -363,7 +363,7 @@ def rebuild_charges(student, today=None, create=True):
         joined = (e.joined_on if e and e.joined_on else None) or student.joined_on
         reason = JOIN_REASON if not in_period(c.month, joined) else LEFT_REASON if not in_period(c.month, None, student.left_at) else ''
         if not reason and center:
-            if c.group_id is None and student.group_id is None:
+            if c.group_id is None and student.group_id is None and student.left_at is None:   # chiqqanda guruh bo'shaydi — chiqqan oy to'liq qoladi
                 reason = NO_GROUP_REASON
             elif e is not None and placement_only(e, c.month):
                 reason = PLACEMENT_REASON
