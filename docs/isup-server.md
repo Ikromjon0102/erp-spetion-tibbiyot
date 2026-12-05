@@ -3,6 +3,22 @@
 Holat: **loyiha (taklif), 2026-11-28.** Ishlab chiqarishga hali hech narsa qo'yilmagan. Prototip: `tools/isup_server/` (SDK'siz, testlar bilan).
 Bu hujjatda parol va kalit yo'q.
 
+## 0. Yangilanish (2026-12-06): Hik DeviceGateway — tayyor ISUP server
+
+MLA ikkala tomondan imzolandi (2026-12-04). TPP (tpp.hikvision.com → Support → Download) da ochildi:
+- **Hik DeviceGateway V1.8.2.4 Build20261030, Linux64_EN** (2026-11-05; Win64 ham bor). Hikvision tavsifi (Open Capabilities → Device Gateway):
+  «Device Gateway access control va encoding qurilmalarni LAN yoki WAN orqali uchinchi tomon platformalariga ulaydi; **ISUP 5.0 / ISAPI** bilan
+  ishlaydigan access control qurilmalarni qo'shish va boshqarish». Sxema: terminal → (Internet, ISUP yoki ISAPI) → DeviceGateway;
+  bizning tizim ↔ DeviceGateway — **Hik Device Gateway Protocol (RTSP/HTTP)**; hodisalar bizga **HTTP** bilan keladi.
+- Ya'ni 1-bo'limdagi «SDK ustida o'zimizning Python shlyuzi» (M1 CMS, M2 hodisalar) o'rniga **tayyor shlyuz** ishlatilishi mumkin: biz faqat
+  uning HTTP API'si bilan gaplashamiz (`RemoteClient` → DeviceGateway). Arxiv/hujjatlarni ko'rgach baholanadi: RAM (1 GB VPS!), Docker,
+  litsenziya/qurilma soni cheklovi, API (ISAPI pass-through bormi).
+- **Qo'llanma** (onlayn, yuklamasdan o'qiladi): Support → ISAPI Developer Guides → «ISAPI_Face Recognition Terminals_Value Series»
+  (DS-K1T343*, DS-K1T341CM ham ro'yxatda). Yuz qo'shish: `POST /ISAPI/Intelligent/FDLib/FaceDataRecord?format=json` — `faceURL` **yoki**
+  multipart forma ichida `img` (image/jpeg, rasm fayli) — ya'ni rasm uchun ochiq URL shart emas. HTTP listening (httpHosts) va
+  «Get device system capability» (`isSupportEhome`) ham shu qo'llanmada.
+- Boshqa: «Push SDK_Access Control» (License Required) — keyin ko'rish.
+
 ## 1. Qisqacha
 
 - **Maqsad:** binodagi Windows agent (`SpetionAgent.exe`, dalada ishlamadi) o'rniga terminallarni to'g'ridan-to'g'ri my.spetion.uz serveridan boshqarish —
