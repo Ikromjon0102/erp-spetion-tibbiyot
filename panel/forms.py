@@ -176,7 +176,15 @@ class GroupForm(forms.ModelForm):
         self.fields['lesson_minutes'] = forms.TypedChoiceField(label='Dars davomiyligi', coerce=int, choices=cs.MINUTES_CHOICES,
                                                                required=False, empty_value=None,
                                                                initial=self.instance.lesson_minutes or cs.DEFAULT_MINUTES)
-        self.fields['room'].label = 'Xona (ixtiyoriy)'
+        from academics import rooms
+        names = rooms.names_for(self.branch.pk if self.branch else None)
+        if names:
+            self.fields['room'] = rooms.choice_field(names, self.instance.room or '', 'Xona (ixtiyoriy)')
+            self.fields['room'].help_text = ("Hamma dars kunlari uchun. Alohida kunga boshqa xona — «Dars jadvali»da o'sha darsni bosing. "
+                                             "Xonalar ro'yxati — «Dars jadvali → Xonalar»")
+        else:
+            self.fields['room'].label = 'Xona (ixtiyoriy)'
+            self.fields['room'].help_text = "Filial xonalari ro'yxatini «Dars jadvali → Xonalar» bo'limida tuzing — keyin ro'yxatdan tanlanadi"
         self.order_fields(['branch', 'name', 'year', 'level', 'monthly_price', 'teacher', 'days', 'custom_days',
                            'start_time', 'lesson_minutes', 'room'])
 

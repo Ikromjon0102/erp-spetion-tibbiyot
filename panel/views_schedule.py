@@ -3,7 +3,9 @@ from collections import Counter
 
 from django import forms
 from django.contrib import messages
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from academics.models import Group, Lesson, Subject, Teaching
@@ -14,7 +16,7 @@ from org.scope import scope_groups, scope_teachers, scope_via_group
 
 from . import audit
 from .hubs import org_hub
-from .access import panel_required
+from .access import panel_required, perms_of
 
 DAYS = list(Lesson.Weekday.choices)
 TIME = forms.TimeInput(attrs={'type': 'time'}, format='%H:%M')
@@ -44,6 +46,17 @@ class LessonForm(forms.Form):
         self.lesson = lesson
         super().__init__(*args, **kwargs)
         self.fields['group'].queryset = scope_groups(Group.objects.all(), user)
+        from academics.models import Room
+        from org.scope import branch_ids
+        ids = branch_ids(user) if user is not None else []
+        rooms_qs = Room.objects.filter(is_active=True).select_related('branch')
+        if ids is not None:
+            rooms_qs = rooms_qs.filter(branch_id__in=ids)
+        current = lesson.room if lesson is not None else (self.initial.get('room') or '')
+        names = sorted({r.name for r in rooms_qs})
+        if names:
+            from academics import rooms
+            self.fields['room'] = rooms.choice_field(names, current)
         self.fields['teacher'].queryset = teachers_active(user)
         self.fields['teacher'].label_from_instance = lambda u: f'{u.last_name} {u.first_name}'.strip() or u.username
 
@@ -63,6 +76,18 @@ class LessonForm(forms.Form):
         if same_group:
             raise forms.ValidationError(f"Bu sinfda shu vaqtda dars bor: {same_group.teaching.subject} "
                                         f"({same_group.start:%H:%M}–{same_group.end:%H:%M})")
+        room = (d.get('room') or '').strip()
+        if room and d['group'].branch_id:
+            from academics import rooms
+            known = rooms.names_for(d['group'].branch_id)
+            if known and room not in known and not (self.lesson is not None and self.lesson.room == room):
+                self.add_error('room', f"«{room}» bu sinf filialining xonalari ro'yxatida yo'q")
+                return d
+            other = rooms.busy(d['group'].branch_id, d['weekday'], d['start'], d['end'], room,
+                               exclude_lesson=self.lesson.pk if self.lesson is not None else None)
+            if other:
+                raise forms.ValidationError(f"{rooms.label(room)} shu vaqtda band: {other.teaching.group} "
+                                            f"({other.start:%H:%M}–{other.end:%H:%M})")
         if d.get('teacher'):
             busy = clash.filter(teaching__teacher=d['teacher']).select_related('teaching__group', 'teaching__subject').first()
             if busy:
@@ -166,3 +191,63 @@ def lesson_delete(request, pk):
     audit.log(request, "Darsni jadvaldan olib tashladi", lesson, label=f'{lesson.teaching.group} — {lesson.teaching.subject}', target_type='lesson')
     messages.success(request, "Dars jadvaldan olib tashlandi (davomat va baho tarixi saqlanadi)")
     return redirect(f"{redirect('panel:schedule').url}?sinf={group_id}")
+
+
+@panel_required('schedule.view')
+def rooms(request):
+    """Filial xonalari ro'yxati: qo'shish, nomini o'zgartirish (guruh va darslarda ham yangilanadi), o'chirish / faolsizlantirish."""
+    from academics.models import Room
+    from academics import rooms as rm
+    from org.scope import branches_for
+    branches = list(branches_for(request.user).select_related('organization').order_by('organization__name', 'order', 'name'))
+    can_change = 'schedule.change' in perms_of(request.user)
+    if request.method == 'POST':
+        if not can_change:
+            messages.error(request, "Xonalarni o'zgartirishga ruxsat yo'q")
+            return redirect('panel:rooms')
+        action = request.POST.get('action')
+        branch = next((b for b in branches if str(b.pk) == request.POST.get('branch')), None)
+        room = Room.objects.filter(pk=request.POST.get('room') or 0, branch__in=branches).select_related('branch').first()
+        name = rm.normalize(request.POST.get('name', ''))[:30]
+        if action == 'add' and branch and name:
+            obj, created = Room.objects.get_or_create(branch=branch, name=name)
+            if not created and not obj.is_active:
+                obj.is_active = True
+                obj.save(update_fields=['is_active'])
+            audit.log(request, "Xona qo'shdi", obj, label=f'{branch.name}: {rm.label(name)}', target_type='room')
+            messages.success(request, f"{branch.name}: {rm.label(name)} qo'shildi")
+        elif action == 'rename' and room and name and name != room.name:
+            if Room.objects.filter(branch=room.branch, name=name).exists():
+                messages.error(request, f"{room.branch.name} filialida «{rm.label(name)}» allaqachon bor")
+            else:
+                old = room.name
+                with transaction.atomic():
+                    Group.objects.filter(branch=room.branch, room=old).update(room=name)
+                    Lesson.objects.filter(teaching__group__branch=room.branch, room=old).update(room=name)
+                    room.name = name
+                    room.save(update_fields=['name'])
+                audit.log(request, "Xona nomini o'zgartirdi", room, label=f'{room.branch.name}: {rm.label(name)}',
+                          details={'nom': audit.change(rm.label(old), rm.label(name))}, target_type='room')
+                messages.success(request, f"Saqlandi: {rm.label(old)} → {rm.label(name)} (guruh va darslarda ham)")
+        elif action == 'delete' and room:
+            used = Lesson.objects.filter(active=True, teaching__group__branch=room.branch, room=room.name).exists() or \
+                Group.objects.filter(branch=room.branch, room=room.name).exists()
+            if used:
+                room.is_active = False
+                room.save(update_fields=['is_active'])
+                messages.info(request, f"{room}: darslarda ishlatilgan — ro'yxatdan yashirildi (darslardagi yozuv qoldi)")
+            else:
+                room.delete()
+                messages.success(request, f"{rm.label(room.name)} o'chirildi")
+            audit.log(request, "Xonani olib tashladi", None, label=f'{room.branch.name}: {rm.label(room.name)}', target_type='room')
+        return redirect(reverse('panel:rooms') + (f'#b{branch.pk if branch else room.branch_id if room else ""}'))
+    usage = {}
+    for bid, name in Lesson.objects.filter(active=True, teaching__group__branch__in=branches).exclude(room='') \
+            .values_list('teaching__group__branch_id', 'room'):
+        usage[(bid, name)] = usage.get((bid, name), 0) + 1
+    data = []
+    for b in branches:
+        items = sorted(Room.objects.filter(branch=b, is_active=True), key=lambda r: rm._sort_key(r.name))
+        data.append({'branch': b, 'rooms': [{'r': r, 'n': usage.get((b.pk, r.name), 0)} for r in items]})
+    return render(request, 'panel/rooms.html', {'nav': 'schedule', 'data': data, 'can_change': can_change,
+                                                'multi_org': len({b.organization_id for b in branches}) > 1})

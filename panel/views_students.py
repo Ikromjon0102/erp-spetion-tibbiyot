@@ -205,9 +205,13 @@ def student_detail(request, pk):
         ctx['grades'] = [{'subject': n, 'avg': round(sum(g.score for g in gs) / len(gs), 1), 'count': len(gs),
                           'last': [g.score for g in gs[:10]]} for n, gs in sorted(by.items())]
     if 'payments.view' in granted:
-        from billing.models import Discount
+        from billing.models import Discount, Payment
         from billing.services import account
         ctx['bill'] = account(student)
+        from .views_finance import can_change_method
+        for p in ctx['bill']['payments']:
+            p.method_editable = can_change_method(granted, p, today)
+        ctx['pay_methods'] = Payment.Method.choices
         ctx['payments'] = ctx['bill']['rows']
         ctx['debt'] = ctx['bill']['debt']
         ctx['all_discounts'] = Discount.objects.filter(is_active=True)
@@ -236,10 +240,19 @@ def enrollment_add(request, pk):
         messages.error(request, 'Guruh tanlanmadi')
         return redirect('panel:student', pk=pk)
     joined = parse_date_or_today(request.POST.get('joined_on'))
+    from billing.services import rebuild_charges
+    if student.group_id is None:          # asosiy guruhi yo'q — shu guruh asosiy bo'ladi (alohida «qo'shimcha» hisob ochilmaydi)
+        student.group = group
+        student.save(update_fields=['group'])
+        rebuild_charges(student)
+        audit.log(request, "O'quvchini guruhga yozdi", student.user, label=f'{student.user.get_full_name()} → {group.name}', target_type='student')
+        messages.success(request, f"{group.name} — asosiy guruh qilib belgilandi")
+        return redirect('panel:student', pk=pk)
     e, created = Enrollment.objects.get_or_create(student=student, group=group, defaults={'joined_on': joined})
     if not created and e.left_on:
         e.left_on, e.joined_on = None, joined
         e.save(update_fields=['left_on', 'joined_on'])
+    rebuild_charges(student)
     audit.log(request, "Qo'shimcha guruhga yozdi", student.user, label=f'{student.user.get_full_name()} → {group.name}', target_type='student')
     messages.success(request, f"{group.name} guruhiga qo'shildi")
     return redirect('panel:student', pk=pk)
@@ -258,6 +271,8 @@ def enrollment_leave(request, pk, eid):
         from billing.services import first_of_month
         student.charges.filter(group=e.group, month__gt=first_of_month(e.left_on), cancelled=False) \
             .update(cancelled=True, cancel_reason="Guruhdan chiqdi")
+        from billing.services import rebuild_charges
+        rebuild_charges(student, create=False)     # markaz: daraja aniqlanguncha qo'yilgan, darsga kelmagan guruh — shu oy hisobi yo'q
         audit.log(request, "Qo'shimcha guruhdan chiqardi", student.user, label=f'{student.user.get_full_name()} ← {e.group.name}', target_type='student')
         messages.success(request, f"{e.group.name} guruhidan chiqarildi")
     return redirect('panel:student', pk=pk)
@@ -388,12 +403,15 @@ def student_edit(request, pk):
             student.user.first_name, student.user.last_name = d['first_name'], d['last_name']
             student.user.save()
             joined_changed = d.get('joined_on') and d['joined_on'] != student.joined_on
+            group_changed = d['group'] != student.group
             student.group, student.birth_date, student.access_id = d['group'], d['birth_date'], d['access_id']
             if d.get('joined_on'):
                 student.joined_on = d['joined_on']
             student.save()
-            if joined_changed:
-                from billing.services import rebuild_charges
+            if joined_changed or group_changed:
+                from billing.services import rebuild_charges, reprice_main
+                if group_changed and not student.has_left:
+                    reprice_main(student)         # shu oy — yangi guruh (bosqich) narxi; oldingi bosqich uchun alohida hisob yo'q
                 rebuild_charges(student)          # kelgan oy qayta bo'linadi, oldingi oylar bekor / qaytadi
         after = _student_state(student)
         diff = audit.changes(before, after, _STUDENT_LABELS)

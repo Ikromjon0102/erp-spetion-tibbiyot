@@ -185,3 +185,22 @@ class Level(models.Model):
     def next_level(self):
         """Zanjirdagi keyingi faol bosqich; oxirgisi bo'lsa None (masalan IELTS Max — kurs tugaydi)."""
         return self.course.levels.filter(is_active=True, order__gt=self.order).order_by('order', 'pk').first()
+
+
+class Room(models.Model):
+    """Filial xonasi: raqam («8») yoki nom («Oxford»). Guruh va darsda shu ro'yxatdan tanlanadi; `Group.room` / `Lesson.room` da
+    xona nomi matn sifatida saqlanadi (2026-12-06)."""
+    branch = models.ForeignKey('org.Branch', on_delete=models.CASCADE, related_name='rooms', verbose_name='Filial')
+    name = models.CharField('Xona raqami yoki nomi', max_length=30)
+    order = models.PositiveSmallIntegerField('Tartib', default=0)
+    is_active = models.BooleanField('Faol', default=True)
+
+    class Meta:
+        ordering = ['branch', 'order', 'name']
+        constraints = [models.UniqueConstraint(fields=['branch', 'name'], name='uniq_room_per_branch')]
+        verbose_name = 'Xona'
+        verbose_name_plural = 'Xonalar'
+
+    def __str__(self):
+        from .rooms import label
+        return label(self.name)

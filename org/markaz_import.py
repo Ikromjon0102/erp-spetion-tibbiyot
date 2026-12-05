@@ -510,7 +510,11 @@ def apply(files, commit=False):
                     group.weekdays = days
                     group.start_time = datetime.time(*map(int, start.split(':'))) if start else None
                     group.lesson_minutes = (minutes or DEFAULT_MINUTES) if start else None
-                    group.room = g['room'][:30]
+                    from academics.rooms import normalize as room_name
+                    group.room = room_name(g['room'])[:30]
+                    if group.room:
+                        from academics.models import Room
+                        Room.objects.get_or_create(branch=branch, name=group.room)
                     group.save()
                     touched_groups.add(group.pk)
                     if moved_branch:                           # guruh boshqa filialga o'tdi — o'quvchilari ham

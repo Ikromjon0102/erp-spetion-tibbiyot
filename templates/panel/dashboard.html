@@ -16,7 +16,7 @@
 
 <div class="grid dash-stats" style="margin-bottom:18px">
   {% if students_total is not None %}
-  <a class="stat" href="{% url 'panel:students' %}"><span class="ico"><svg class="ic"><use href="#p-students"/></svg></span><div class="k">O'quvchilar</div><div class="v">{{ students_total }}</div><div class="s">jami</div></a>
+  <a class="stat" href="{% url 'panel:students' %}"><span class="ico"><svg class="ic"><use href="#p-students"/></svg></span><div class="k">O'quvchilar</div><div class="v">{{ students_total }}</div><div class="s">jami{% if seats_total > students_total %} · kurs o'rinlari: {{ seats_total }}{% endif %}</div></a>
   {% endif %}
   {% if arrived is not None %}
   <a class="stat good" href="{% url 'panel:students' %}"><span class="ico"><svg class="ic"><use href="#p-door"/></svg></span><div class="k">Bugun maktabda</div><div class="v">{{ arrived }}</div><div class="s">Face ID bo'yicha kelganlar</div></a>

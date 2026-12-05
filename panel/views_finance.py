@@ -5,7 +5,7 @@ from django import forms
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q, Sum
+from django.db.models import Count, Q, Sum
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -103,6 +103,37 @@ class SettingsForm(forms.Form):
                                help_text="Ota-ona ilovasida «To'lov» bo'limida ko'rsatiladi: hisob raqam, bank, kassa ish vaqti. Bo'sh qoldirilsa ko'rinmaydi")
 
 
+METHOD_ORDER = [v for v, _ in Payment.Method.choices]
+
+
+def daily_income(user, month):
+    """Oy kunlari bo'yicha kassa: har kun — to'lov turlari bo'yicha summa va jami (faqat to'lov bo'lgan kunlar, yangisi tepada).
+    Xodim faqat o'z filiallari (tanlangan ish maydoni) to'lovlarini ko'radi."""
+    end = (month.replace(day=28) + timedelta(days=4)).replace(day=1)
+    qs = scope_via_student(Payment.objects.filter(voided=False, paid_on__gte=month, paid_on__lt=end), user) \
+        .exclude(student__user__username__startswith='sinov_').values('paid_on', 'method').annotate(s=Sum('amount'), n=Count('id'))
+    days = {}
+    for r in qs:
+        d = days.setdefault(r['paid_on'], {'date': r['paid_on'], 'by': dict.fromkeys(METHOD_ORDER, 0), 'total': 0, 'n': 0})
+        d['by'][r['method']] = r['s']
+        d['total'] += r['s']
+        d['n'] += r['n']
+    rows = sorted(days.values(), key=lambda d: d['date'], reverse=True)
+    for d in rows:
+        d['cells'] = [d['by'][m] for m in METHOD_ORDER]
+    totals = [sum(d['by'][m] for d in rows) for m in METHOD_ORDER]
+    return {'rows': rows, 'totals': totals, 'total': sum(totals), 'n': sum(d['n'] for d in rows),
+            'methods': [n for _, n in Payment.Method.choices]}
+
+
+def _month_param(raw, today):
+    try:
+        m = date.fromisoformat(f'{raw}-01') if raw else None
+    except ValueError:
+        m = None
+    return m if m and m <= today else first_of_month(today)
+
+
 @panel_required('payments.view')
 @org_hub('finance')
 def finance(request):
@@ -117,6 +148,11 @@ def finance(request):
     ctx = {'nav': 'finance', 'cfg': BillingSettings.get(current_org(request)), 'q': q, 'found': found, 'recent': recent, 'granted': perms_of(request.user),
            'today_sum': _paid_sum(scope_via_student(Payment.objects.filter(paid_on=today), request.user)),
            'month_sum': _paid_sum(scope_via_student(Payment.objects.filter(paid_on__gte=month_start), request.user))}
+    month = _month_param(request.GET.get('oy', ''), today)
+    ctx['daily'] = daily_income(request.user, month)
+    ctx['daily_month'] = month
+    ctx['daily_prev'] = first_of_month(month - timedelta(days=1))
+    ctx['daily_next'] = (month.replace(day=28) + timedelta(days=4)).replace(day=1) if month < month_start else None
     ctx.update(totals(request.user))
     return render(request, 'panel/finance.html', ctx)
 
@@ -184,6 +220,37 @@ def pay(request, pk):
     return render(request, 'panel/pay.html', {'nav': 'finance', 'student': student, 'bill': bill, 'form': form,
                                               'quick': [(label, int(v)) for label, v in quick],
                                               'methods': METHOD_TILES, 'method': form['method'].value() or 'cash'})
+
+
+def can_change_method(granted, payment, today=None):
+    """To'lov turini (naqd / karta / ...) tuzatish: to'lovni bekor qila oladigan rahbar — har doim; to'lov qabul qiluvchi xodim —
+    faqat to'lov qabul qilingan kuni (founder, 2026-12-06). Summa va sana o'zgarmaydi."""
+    if payment.voided:
+        return False
+    if 'payments.void' in granted:
+        return True
+    today = today or timezone.localdate()
+    return 'payments.accept' in granted and timezone.localtime(payment.created_at).date() == today
+
+
+@require_POST
+@panel_required('payments.accept')
+def payment_method(request, pk):
+    p = get_object_or_404(scope_via_student(Payment.objects.all(), request.user), pk=pk)
+    method = request.POST.get('method', '')
+    if method not in Payment.Method.values:
+        messages.error(request, "To'lov turi tanlanmadi")
+    elif not can_change_method(perms_of(request.user), p):
+        messages.error(request, "To'lov turini faqat qabul qilingan kuni o'zgartirish mumkin. Keyin — markaz rahbari yoki founder.")
+    elif method != p.method:
+        before = p.get_method_display()
+        p.method = method
+        p.save(update_fields=['method'])
+        audit.log(request, "To'lov turini o'zgartirdi", p.student, label=f'{p.student} — {p.receipt_no}',
+                  details={'usul': audit.change(before, p.get_method_display()), 'summa': f'{p.amount:,}'.replace(',', ' ')},
+                  target_type='student')
+        messages.success(request, f"{p.receipt_no}: to'lov turi — {p.get_method_display()}")
+    return redirect('panel:student', pk=p.student_id)
 
 
 @require_POST

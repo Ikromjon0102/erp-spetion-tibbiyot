@@ -39,6 +39,7 @@ urlpatterns = [
     path('jadval/yangi/', views_schedule.lesson_edit, name='lesson_add'),
     path('jadval/<int:pk>/', views_schedule.lesson_edit, name='lesson_edit'),
     path('jadval/<int:pk>/olib-tashlash/', views_schedule.lesson_delete, name='lesson_delete'),
+    path('jadval/xonalar/', views_schedule.rooms, name='rooms'),
 
     path('ota-onalar/', views_parents.parents, name='parents'),
     path('ota-onalar/yangi/', views_parents.parent_create, name='parent_create'),
@@ -88,6 +89,7 @@ urlpatterns = [
     path('tolovlar/qarzdorlar/', views_finance.debtors, name='debtors'),
     path('tolovlar/oquvchi/<int:pk>/', views_finance.pay, name='pay'),
     path('tolovlar/<int:pk>/bekor/', views_finance.payment_void, name='payment_void'),
+    path('tolovlar/<int:pk>/turi/', views_finance.payment_method, name='payment_method'),
     path('tolovlar/chegirmalar/', views_finance.discounts, name='discounts'),
     path('tolovlar/chegirmalar/yangi/', views_finance.discount_edit, name='discount_add'),
     path('tolovlar/chegirmalar/<int:pk>/', views_finance.discount_edit, name='discount_edit'),

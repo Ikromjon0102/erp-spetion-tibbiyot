@@ -48,3 +48,10 @@ def avatar(user):
         src = f"{reverse('face_photo', args=[user.pk])}?s=1&v={user.photo.name.rsplit('/', 1)[-1][:-4]}"
         return format_html('<span class="av has-img"><img src="{}" alt="" loading="lazy" width="32" height="32"></span>', src)
     return format_html('<span class="av">{}</span>', initials(user))
+
+
+@register.filter
+def xona(name):
+    """Xona: raqam — «8-xona», nom — o'zicha (academics/rooms.py)."""
+    from academics.rooms import label
+    return label(name)

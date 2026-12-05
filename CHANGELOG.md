@@ -2,6 +2,13 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## To'lov turi, kunlik tushum, xonalar, joylashtirish hisobi, kurs o'rinlari (2026-12-06)
+- **To'lov turini tuzatish:** o'quvchi sahifasi → «To'lovlar tarixi»da usulni (naqd / to'lov tizimi / karta / bank) tanlab saqlash. To'lov qabul qiluvchi — faqat qabul qilingan kuni; to'lovni bekor qila oladigan rahbar — har doim. Summa va sana o'zgarmaydi, jurnalga «To'lov turini o'zgartirdi», chekda yangi turi.
+- **Kunlar bo'yicha tushum:** «To'lovlar» sahifasida oy kunlari jadvali (har kun: naqd, to'lov tizimi, karta, bank, jami, to'lovlar soni; oyni oldinga/orqaga). Filial rahbari o'z filialini ko'radi; kun bosilsa — o'sha kunning kassa hisoboti.
+- **Xonalar:** «Dars jadvali → Xonalar» — har filial xonalari (raqam yoki nom), qo'shish, nomini o'zgartirish (guruh va darslarda ham yangilanadi), olib tashlash (ishlatilgani — faqat yashiriladi). Guruh va dars formasida ro'yxatdan tanlanadi; dars formasida band xona — xato. Markaz guruhining xonasi hamma kunlarga; alohida kunga qo'yilgan boshqa xona guruh xonasi o'zgarganda saqlanadi. «8» ekranda «8-xona», nom o'zicha; ustoz ilovasida ham xona ko'rinadi. Migratsiya: mavjud «8-xona» → ro'yxatda «8».
+- **Markaz: daraja aniqlanguncha qo'yilgan guruh uchun hisob yo'q** — shu oyda qo'shilib shu oyda chiqarilgan va bu guruhda birorta darsga kelmagan (davomatda «keldi/kechikdi» yo'q) qo'shimcha guruh hisobi bekor («Joylashtirish: bu guruhda o'qimadi»). Asosiy guruhi yo'q markaz o'quvchisiga asosiy hisob yozilmaydi; birinchi tanlangan guruh asosiy bo'ladi. Asosiy guruh almashtirilsa joriy oy yangi guruh (bosqich) narxida. O'qigan guruhi qarzi saqlanadi.
+- **Kurs o'rinlari:** bosh sahifa va founder sahifasida «o'quvchilar» (odam) yonida «kurs o'rinlari» (asosiy + qo'shimcha guruhlar). Qo'shimcha guruh hisobi (kutilayotgan tushum, chegirma taqsimoti) o'sha guruh filialiga yoziladi.
+
 ## O'quv markaz: dars jadvali vaqt bo'yicha (2026-12-06)
 - Panel «Dars jadvali» markaz ish maydonida qatorlarni maktab «dars soati» (1-soat 08:30–09:15) bo'yicha emas, guruh darsining boshlanish vaqti bo'yicha ko'rsatadi; «sinf» o'rniga «guruh». Guruh darslari guruh jadvalidan tuziladi — sahifada guruh sahifasiga havola, «+ dars» katagi yo'q.
 - Ustoz bo'yicha tanlanganda faqat tanlangan ish maydonidagi darslar chiqadi: maktabda ham dars beradigan ustozning 45 daqiqalik maktab darslari markaz jadvalida endi ko'rinmaydi.

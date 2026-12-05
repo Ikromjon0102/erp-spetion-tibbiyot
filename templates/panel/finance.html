@@ -26,6 +26,20 @@
   </tbody></table></div>{% else %}<div class="empty">Topilmadi</div>{% endif %}{% endif %}</div>
 </div>
 {% endif %}
+<style>#kunlik td.n, #kunlik th.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }</style>
+<div class="card" id="kunlik"><h2 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Kunlar bo'yicha tushum
+  <span style="margin-left:auto;display:flex;gap:6px;align-items:center;font-size:14px;font-weight:500">
+    <a class="btn small" href="?oy={{ daily_prev|date:'Y-m' }}#kunlik" aria-label="Oldingi oy">‹</a>
+    <span>{{ daily_month|date:"F Y" }}</span>
+    {% if daily_next %}<a class="btn small" href="?oy={{ daily_next|date:'Y-m' }}#kunlik" aria-label="Keyingi oy">›</a>{% endif %}
+  </span></h2>
+  {% if daily.rows %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Kun</th>{% for m in daily.methods %}<th class="n">{{ m }}</th>{% endfor %}<th class="n">Jami</th><th class="n">To'lov</th></tr></thead><tbody>
+    {% for d in daily.rows %}<tr><td>{% if 'payments.reports' in panel_can %}<a class="name" href="{% url 'panel:reports' %}?r=tushum&dan={{ d.date|date:'Y-m-d' }}&gacha={{ d.date|date:'Y-m-d' }}">{{ d.date|date:"d.m.Y" }}</a>{% else %}{{ d.date|date:"d.m.Y" }}{% endif %} <span class="muted">{{ d.date|date:"D" }}</span></td>
+      {% for v in d.cells %}<td class="n">{% if v %}{{ v|money }}{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}<td class="n"><b>{{ d.total|money }}</b></td><td class="n muted">{{ d.n }}</td></tr>{% endfor %}
+  </tbody><tfoot><tr><td><b>Jami</b></td>{% for v in daily.totals %}<td class="n"><b>{{ v|money }}</b></td>{% endfor %}<td class="n"><b>{{ daily.total|money }}</b></td><td class="n muted">{{ daily.n }}</td></tr></tfoot></table></div>
+  {% if 'payments.reports' in panel_can %}<p class="muted" style="font-size:12.5px;margin:8px 0 0">Kunni bossangiz — o'sha kun to'lovlari ro'yxati (chek, o'quvchi, qabul qilgan xodim), Excel/PDF yuklash mumkin.</p>{% endif %}
+  {% else %}<div class="empty">Bu oyda to'lov yo'q</div>{% endif %}
+</div>
 <div class="card"><h2>So'nggi to'lovlar</h2>
   <div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Sana</th><th>O'quvchi</th><th>Summa</th><th>Usul</th><th>Chek</th></tr></thead><tbody>
   {% for p in recent %}<tr><td>{{ p.paid_on|date:"d.m.Y" }}</td><td><a class="name" href="{% url 'panel:student' p.student_id %}">{{ p.student.user.last_name }} {{ p.student.user.first_name }}</a> <span class="muted">{{ p.student.group|default:"" }}</span></td>

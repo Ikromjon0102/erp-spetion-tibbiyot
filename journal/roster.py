@@ -114,7 +114,7 @@ def refresh_month(student, reason):
     """Joriy oy hisobini guruhlarga moslash (hisob boshlangan bo'lsa): asosiy hisob — asosiy guruh narxi; chiqilgan qo'shimcha
     guruh hisobi bekor; qaytgan guruh hisobi tiklanadi; yetishmayotgani yoziladi."""
     from billing.models import BillingSettings, Charge
-    from billing.services import ensure_charges, first_of_month, org_of, price_after, price_for, prorate
+    from billing.services import first_of_month, org_of, price_after, price_for, prorate
     month = first_of_month(timezone.localdate())
     student.refresh_from_db()
     active = {e.group_id for e in student.enrollments.filter(left_on__isnull=True)}
@@ -136,7 +136,8 @@ def refresh_month(student, reason):
         if c.cancelled == keep:
             c.cancelled, c.cancel_reason = (not keep), ('' if keep else reason)
             c.save(update_fields=['cancelled', 'cancel_reason'])
-    ensure_charges([student.pk])
+    from billing.services import rebuild_charges
+    rebuild_charges(student)          # markaz: guruhsiz asosiy hisob, joylashtirishda vaqtincha qo'yilgan guruh (+ yetishmayotganlar)
 
 
 @transaction.atomic

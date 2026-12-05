@@ -14,6 +14,7 @@ from django.utils import timezone
 
 from academics.constants import DAY_CODES
 from academics.models import Lesson
+from academics.rooms import label as room_label
 from org.models import Branch, default_branch
 
 CENTER = 'center'
@@ -102,6 +103,6 @@ def lesson_item(l):
         'id': l.id, 'day': DAY_CODES[l.weekday], 'period': None if org and org.kind == 'center' else l.period,   # markazda «dars soati» yo'q 'start': f'{l.start:%H:%M}', 'end': f'{l.end:%H:%M}',
         'class': g.name, 'classKey': f'{g.pk}', 'subject': l.teaching.subject.name,
         'org': org.pk if org else None, 'branch': g.branch.name if g.branch_id else '',
-        'teacherId': l.teaching.teacher_id,
+        'teacherId': l.teaching.teacher_id, 'room': room_label(l.room),
         'teacher': (teacher.get_full_name() or teacher.username) if teacher else '',
     }

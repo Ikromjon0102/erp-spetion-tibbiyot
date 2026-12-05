@@ -1,0 +1,25 @@
+{% extends 'panel/base.html' %}
+{% block title %}Xonalar{% endblock %}
+{% block heading %}<a class="muted" href="{% url 'panel:schedule' %}" style="font-weight:600">Dars jadvali</a> <span class="muted">/</span> Xonalar{% endblock %}
+{% block content %}
+<style>
+  .rooms { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 12px; }
+  .room { display:flex; align-items:center; gap:6px; padding:6px 8px 6px 12px; border:1px solid var(--line); border-radius:12px; background:var(--tint); }
+  .room b { font-size:15px; } .room small { color:var(--dim); }
+  .room form { display:inline-flex; gap:4px; margin:0; } .room input { width:110px; padding:4px 8px; }
+  .room-add { display:flex; gap:8px; align-items:center; flex-wrap:wrap; } .room-add input { max-width:220px; }
+</style>
+<p class="muted" style="margin:0 0 14px">Xona raqami («8») yoki nomi («Oxford», «Kichik zal»). Guruh va dars formalarida shu ro'yxatdan tanlanadi; band xona ogohlantiriladi. Raqam ekranda «8-xona» bo'lib ko'rinadi.</p>
+{% for it in data %}<div class="card" id="b{{ it.branch.pk }}">
+  <h2>{% if multi_org %}{{ it.branch.organization.short_name|default:it.branch.organization.name }} · {% endif %}{{ it.branch.name }} <small class="muted">· {{ it.rooms|length }} ta xona</small></h2>
+  {% if it.rooms %}<div class="rooms">{% for x in it.rooms %}<div class="room">
+    <b>{{ x.r }}</b><small>{{ x.n }} dars</small>
+    {% if can_change %}<details><summary class="muted" style="cursor:pointer;font-size:12px">o'zgartirish</summary>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="rename"><input type="hidden" name="room" value="{{ x.r.pk }}"><input name="name" value="{{ x.r.name }}" maxlength="30" aria-label="Yangi nomi"><button class="btn small primary">Saqlash</button></form>
+      <form method="post" data-confirm="{{ x.r }} ro'yxatdan olib tashlansinmi?{% if x.n %} Darslarda ishlatilgan — faqat ro'yxatdan yashiriladi.{% endif %}" data-confirm-ok="Olib tashlash">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="room" value="{{ x.r.pk }}"><button class="btn small danger">Olib tashlash</button></form>
+    </details>{% endif %}
+  </div>{% endfor %}</div>{% else %}<div class="empty">Xonalar kiritilmagan</div>{% endif %}
+  {% if can_change %}<form method="post" class="room-add">{% csrf_token %}<input type="hidden" name="action" value="add"><input type="hidden" name="branch" value="{{ it.branch.pk }}">
+    <input name="name" maxlength="30" placeholder="Masalan: 9 yoki Oxford" required aria-label="Xona raqami yoki nomi"><button class="btn primary"><svg class="ic"><use href="#p-plus"/></svg>Xona qo'shish</button></form>{% endif %}
+</div>{% empty %}<div class="empty">Filial yo'q</div>{% endfor %}
+{% endblock %}

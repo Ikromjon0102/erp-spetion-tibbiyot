@@ -78,8 +78,17 @@ def build_report(user, month, today):
     pay_all = Payment.objects.filter(voided=False, student__in=sub_all)
     exp = scope_by_branch(Expense.objects.all(), user)
     n_students = per_branch(students, 'branch_id', n=Count('pk'))
+    from academics.enrollment import seats_by_branch
+    seats = seats_by_branch(students, default_id)
     charges_m = Charge.objects.filter(month=month, cancelled=False, student__in=sub)
-    expected = per_branch(charges_m, 'student__branch_id', s=Sum('amount'))
+    # qo'shimcha guruh (boshqa kurs) hisobi — o'sha guruh filialiga: Junior'dagi matematika Junior tushumiga kiradi
+    charge_branch = Coalesce('group__branch_id', 'student__branch_id', Value(default_id))
+    expected = defaultdict(lambda: defaultdict(Decimal))
+    for row in charges_m.annotate(_b=charge_branch).values('_b').annotate(s=Sum('amount')):
+        expected[row['_b']]['s'] = row['s'] or ZERO
+    priced = defaultdict(set)
+    for sid, bid in charges_m.annotate(_sb=bkey('student__branch_id')).values_list('student_id', '_sb'):
+        priced[bid].add(sid)
     income_m = per_branch(pay_all.filter(paid_on__year=month.year, paid_on__month=month.month), 'student__branch_id', s=Sum('amount'))
     income_y = per_branch(pay_all.filter(paid_on__gte=ytd_from, paid_on__lte=today), 'student__branch_id', s=Sum('amount'))
     exp_m = per_branch(exp.filter(date__year=month.year, date__month=month.month), 'branch_id', s=Sum('amount'))
@@ -113,19 +122,17 @@ def build_report(user, month, today):
 
     # chegirma bo'yicha taqsimot (kutilayotgan tushum tarkibi)
     tiers = defaultdict(lambda: defaultdict(lambda: [0, ZERO]))        # branch -> (percent, price) -> [soni, jami]
-    for row in (charges_m.annotate(_b=bkey('student__branch_id')).values('_b', 'discount_percent', 'amount').annotate(n=Count('pk'))):
+    for row in (charges_m.annotate(_b=charge_branch).values('_b', 'discount_percent', 'amount').annotate(n=Count('pk'))):
         t = tiers[row['_b']][(row['discount_percent'], row['amount'])]
         t[0] += row['n']
         t[1] += row['amount'] * row['n']
-    charged_n = defaultdict(int)
-    for bid, byp in tiers.items():
-        charged_n[bid] = sum(v[0] for v in byp.values())
 
     def row_for(b):
         i = b.pk
         inc, ex = income_m[i]['s'], exp_m[i]['s']
         return {
-            'branch': b, 'students': int(n_students[i]['n']), 'no_price': max(int(n_students[i]['n']) - charged_n[i], 0),
+            'branch': b, 'students': int(n_students[i]['n']), 'seats': seats.get(i, 0),
+            'no_price': max(int(n_students[i]['n']) - len(priced[i]), 0),
             'expected': expected[i]['s'], 'income_m': inc, 'expense_m': ex, 'salary_m': sal_m[i]['s'], 'profit_m': inc - ex,
             'income_y': income_y[i]['s'], 'expense_y': exp_y[i]['s'], 'profit_y': income_y[i]['s'] - exp_y[i]['s'],
             'debt': debt[i], 'unpaid_payroll': unpaid[i],
@@ -134,7 +141,7 @@ def build_report(user, month, today):
         }
 
     def merge(rows):
-        keys = ['students', 'no_price', 'expected', 'income_m', 'expense_m', 'salary_m', 'profit_m', 'income_y', 'expense_y', 'profit_y',
+        keys = ['students', 'seats', 'no_price', 'expected', 'income_m', 'expense_m', 'salary_m', 'profit_m', 'income_y', 'expense_y', 'profit_y',
                 'debt', 'unpaid_payroll', 'forecast', 'left']
         tot = {k: sum((r[k] for r in rows), ZERO) for k in keys}
         tot['pct'] = round(100 * tot['income_m'] / tot['expected']) if tot['expected'] else None

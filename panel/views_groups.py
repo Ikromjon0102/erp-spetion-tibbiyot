@@ -34,6 +34,7 @@ def group_edit(request, pk=None):
     before_price = group.monthly_price if group else None     # forma tekshirilganda obyekt o'zgaradi, shuning uchun eski nom oldindan olinadi
     before_branch = group.branch if group else None
     before_level = group.level if group else None
+    before_room = group.room if group else None
     form = GroupForm(request.POST or None, instance=group, branch=before_branch or pick_branch(request.user), user=request.user)
     if request.method == 'POST' and form.is_valid():
         saved = form.save(commit=False)
@@ -48,7 +49,7 @@ def group_edit(request, pk=None):
         if form.center:            # o'quv markaz: ustoz va jadval naqshidan darslar
             from academics import center_schedule as cs
             changed_teacher = cs.assign_teacher(saved, form.cleaned_data.get('teacher'))
-            sched = cs.sync_lessons(saved)
+            sched = cs.sync_lessons(saved, old_room=before_room)
         if saved.monthly_price != before_price or (group and saved.level_id != (before_level.pk if before_level else None)):
             from billing.services import recalc_current_month
             recalc_current_month(group=saved)

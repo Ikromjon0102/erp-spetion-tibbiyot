@@ -60,7 +60,7 @@
 
 <div class="grid g4" style="margin-bottom:16px">
   <div class="stat ow-kpi"><span class="ico"><svg class="ic"><use href="#p-students"/></svg></span><div class="k">O'quvchilar</div><div class="v">{{ r.grand.students|money }}</div>
-    <div class="s">hozir o'qiyotgan o'quvchilar soni{% if r.grand.no_price %} · {{ r.grand.no_price|mny }} tasiga narx belgilanmagan{% endif %}</div></div>
+    <div class="s">hozir o'qiyotgan o'quvchilar soni{% if r.grand.seats > r.grand.students %} · kurs o'rinlari: {{ r.grand.seats|money }}{% endif %}{% if r.grand.no_price %} · {{ r.grand.no_price|mny }} tasiga narx belgilanmagan{% endif %}</div></div>
   <div class="stat ow-kpi"><span class="ico"><svg class="ic"><use href="#p-money"/></svg></span><div class="k">Tushum</div><div class="v">{{ kpi.income|mny }} <small>so'm</small></div>
     <div class="s">kassaga kirgan pul — {{ period_label }}</div></div>
   <div class="stat ow-kpi"><span class="ico"><svg class="ic"><use href="#p-receipt"/></svg></span><div class="k">Xarajat</div><div class="v">{{ kpi.expense|mny }} <small>so'm</small></div>
@@ -86,7 +86,7 @@
   {% for o in r.orgs %}
   <div class="ocard" style="--c:{{ o.org.brand_color }}">
     <a href="{% url 'panel:set_scope' %}?s=org-{{ o.org.pk }}&next=/panel/%3Foy%3D{{ r.month|date:'Y-m' }}%26davr%3D{{ period }}" style="position:absolute;inset:0" aria-label="{{ o.org.label }}"></a>
-    <h3>{{ o.org.label }}<small>{{ o.total.students|money }} o'quvchi</small></h3>
+    <h3>{{ o.org.label }}<small>{{ o.total.students|money }} o'quvchi{% if o.total.seats > o.total.students %} · {{ o.total.seats|money }} kurs o'rni{% endif %}</small></h3>
     <dl>
       <dt>Kutilgan</dt><dd>{{ o.total.expected|mny }}</dd>
       <dt>To'langan</dt><dd class="pos">{{ o.total.income_m|mny }}</dd>
@@ -106,11 +106,11 @@
     <thead><tr><th>Filial</th><th class="n">O'quvchi</th><th class="n hm">Kutilgan</th><th class="n">To'langan</th><th class="n hm">%</th><th class="n hm">Xarajat</th><th class="n">Foyda</th><th class="n">Qarz</th></tr></thead>
     <tbody>
     {% for o in r.orgs %}{% for b in o.rows %}
-      <tr><td>{{ b.branch.name }}</td><td class="n">{{ b.students|money }}</td><td class="n hm">{{ b.expected|mny }}</td><td class="n">{{ b.income_m|mny }}</td>
+      <tr><td>{{ b.branch.name }}</td><td class="n">{{ b.students|money }}{% if b.seats != b.students %} <small class="muted" title="Kurs o'rinlari: asosiy + qo'shimcha guruhlar">/ {{ b.seats|money }}</small>{% endif %}</td><td class="n hm">{{ b.expected|mny }}</td><td class="n">{{ b.income_m|mny }}</td>
         <td class="n hm">{% if b.pct is not None %}{{ b.pct }}%{% else %}—{% endif %}</td><td class="n hm">{{ b.expense_m|mny }}</td>
         <td class="n {% if b.profit_m < 0 %}neg{% endif %}">{{ b.profit_m|mny }}</td><td class="n">{{ b.debt|mny }}</td></tr>
     {% endfor %}{% endfor %}
-    <tr class="tot"><td>Jami</td><td class="n">{{ r.grand.students|money }}</td><td class="n hm">{{ r.grand.expected|mny }}</td><td class="n">{{ r.grand.income_m|mny }}</td>
+    <tr class="tot"><td>Jami</td><td class="n">{{ r.grand.students|money }}{% if r.grand.seats != r.grand.students %} <small class="muted">/ {{ r.grand.seats|money }}</small>{% endif %}</td><td class="n hm">{{ r.grand.expected|mny }}</td><td class="n">{{ r.grand.income_m|mny }}</td>
       <td class="n hm">{% if r.grand.pct is not None %}{{ r.grand.pct }}%{% else %}—{% endif %}</td><td class="n hm">{{ r.grand.expense_m|mny }}</td>
       <td class="n {% if r.grand.profit_m < 0 %}neg{% endif %}">{{ r.grand.profit_m|mny }}</td><td class="n">{{ r.grand.debt|mny }}</td></tr>
     </tbody>

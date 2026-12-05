@@ -37,3 +37,16 @@ def group_ids_of(students_qs):
     ids = set(students_qs.exclude(group__isnull=True).values_list('group_id', flat=True))
     ids |= set(Enrollment.objects.filter(student__in=students_qs, left_on__isnull=True).values_list('group_id', flat=True))
     return ids
+
+
+def seats_by_branch(students_qs, default_branch_id=None):
+    """Kurs o'rinlari (guruhdagi joylar): asosiy guruh + chiqmagan qo'shimcha guruhlar, guruh filiali bo'yicha.
+    Ikki kursda o'qiydigan o'quvchi — 1 o'quvchi, 2 o'rin (founder, 2026-12-06). Guruhsiz o'quvchi — o'z filialida 1 o'rin."""
+    from collections import Counter
+    from .models import Enrollment
+    out = Counter()
+    for gb, sb in students_qs.values_list('group__branch_id', 'branch_id'):
+        out[gb or sb or default_branch_id] += 1
+    for gb in Enrollment.objects.filter(student__in=students_qs.values('pk'), left_on__isnull=True).values_list('group__branch_id', flat=True):
+        out[gb] += 1
+    return out

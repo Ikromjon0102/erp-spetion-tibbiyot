@@ -29,7 +29,10 @@ CHUNK = 400   # SQLite parametrlar cheklovidan qochish uchun
 ROUND_TO = Decimal(1000)                            # chala oy summasi shu songa yaxlitlanadi
 JOIN_REASON = "O'qish boshlanishidan oldingi oy"
 LEFT_REASON = "Chiqib ketgandan keyingi oy"
-AUTO_REASONS = (JOIN_REASON, LEFT_REASON)         # shu sabab bilan bekor qilingan oylar sana o'zgarsa o'zi tiklanadi
+PLACEMENT_REASON = "Joylashtirish: bu guruhda o'qimadi"
+NO_GROUP_REASON = "Asosiy guruhi yo'q"
+# shu sabab bilan bekor qilingan oylar sana / guruh o'zgarsa o'zi tiklanadi
+AUTO_REASONS = (JOIN_REASON, LEFT_REASON, PLACEMENT_REASON, NO_GROUP_REASON)
 
 
 def first_of_month(d):
@@ -100,6 +103,23 @@ def group_price(group, cfg):
     if group.level_id and group.level.monthly_price:
         return group.level.monthly_price
     return cfg.monthly_price
+
+
+def is_center(student):
+    return org_of(student).kind == 'center'
+
+
+def placement_only(enrollment, month):
+    """O'quv markaz: yangi o'quvchi daraja aniqlanguncha (kichik exam) vaqtincha qo'yilgan guruh — shu oyda qo'shilib shu oyda
+    chiqarilgan va bu guruhda birorta darsga kelmagan. Bunday guruh uchun o'sha oy hisobi yozilmaydi: o'quvchi faqat o'qiyotgan
+    bosqichi uchun to'laydi. Guruhda o'qigan bo'lsa (davomatda «keldi»/«kechikdi») — hisob qoladi (founder, 2026-12-06)."""
+    joined, left = enrollment.joined_on, enrollment.left_on
+    if not joined or not left or first_of_month(joined) != month or first_of_month(left) != month:
+        return False
+    from journal.models import Attendance
+    return not Attendance.objects.filter(student_id=enrollment.student_id, lesson__teaching__group_id=enrollment.group_id,
+                                         date__gte=joined, date__lte=left,
+                                         status__in=(Attendance.Status.PRESENT, Attendance.Status.LATE)).exists()
 
 
 def price_for(student, cfg):
@@ -215,7 +235,7 @@ def _ensure_charges(ids, today=None):
     for s in students:
         cfg = cfgs[org_of(s).pk]
         price = price_for(s, cfg)
-        if price <= 0:
+        if price <= 0 or (s.group_id is None and org_of(s).kind == 'center'):    # markazda hisob guruh bo'yicha
             continue
         missing += [(s, m, price, None, s.joined_on) for m in months_by_org[org_of(s).pk]
                     if (s.pk, m) not in existing and in_period(m, s.joined_on, s.left_at)]
@@ -258,8 +278,11 @@ def _missing_extra(students, cfgs, months_by_org, all_months):
         if not price or price <= 0:
             continue
         joined = e.joined_on or s.joined_on
+        center = org_of(s).kind == 'center'
         for m in months_by_org[org_id]:
             if (s.pk, m, e.group_id) in existing or not in_period(m, joined, e.left_on) or not in_period(m, None, s.left_at):
+                continue
+            if center and placement_only(e, m):
                 continue
             out.append((s, m, price, e.group, joined))
     return out
@@ -310,19 +333,40 @@ def recalc_current_month(today=None, organization=None, group=None):
     return count
 
 
+def reprice_main(student, today=None):
+    """Asosiy guruh almashtirilganda joriy oy asosiy hisobini yangi guruh narxiga moslaydi (oy bitta — o'quvchi o'tgan guruh narxini
+    to'laydi; o'tgan oylar o'zgarmaydi)."""
+    month = first_of_month(today or timezone.localdate())
+    main = student.charges.filter(month=month, group__isnull=True, cancelled=False).first()
+    if main is None:
+        return False
+    price = price_for(student, BillingSettings.get(org_of(student)))
+    if price <= 0 or main.base_price == price:
+        return False
+    main.base_price, main.amount = price, prorate(price_after(price, main.discount_percent), main.days, main.month_days)
+    main.save(update_fields=['base_price', 'amount'])
+    return True
+
+
 def rebuild_charges(student, today=None, create=True):
     """Kelgan/chiqqan sana yoki muzlatish o'zgarganda o'quvchining hisoblarini moslaydi: oraliqdan tashqaridagi oylar bekor
     (avtomatik sabab bilan), oraliqqa qaytgan oylar tiklanadi, kelgan oy va muzlatilgan oylar kunlarga bo'linadi, yetishmayotgani
     yoziladi. Kunlari o'zgarmagan oyning summasiga tegilmaydi (qo'lda tuzatilgan bo'lsa ham saqlanadi). Qaytaradi: o'zgarishlar soni."""
     from academics.models import Enrollment
-    student.refresh_from_db(fields=['joined_on', 'left_at'])
+    student.refresh_from_db(fields=['joined_on', 'left_at', 'group'])
     freezes = list(student.freezes.all())
     enrolls = {e.group_id: e for e in Enrollment.objects.filter(student=student)}
+    center = is_center(student)
     changed = 0
     for c in student.charges.all():
         e = enrolls.get(c.group_id) if c.group_id else None
         joined = (e.joined_on if e and e.joined_on else None) or student.joined_on
         reason = JOIN_REASON if not in_period(c.month, joined) else LEFT_REASON if not in_period(c.month, None, student.left_at) else ''
+        if not reason and center:
+            if c.group_id is None and student.group_id is None:
+                reason = NO_GROUP_REASON
+            elif e is not None and placement_only(e, c.month):
+                reason = PLACEMENT_REASON
         if reason:
             if not c.cancelled:
                 c.cancelled, c.cancel_reason = True, reason

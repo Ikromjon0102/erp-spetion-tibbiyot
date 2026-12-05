@@ -230,7 +230,7 @@
     {% if l.meal %}{% include 'app/_meal_row.html' %}{% else %}
     <div class="row{% if l.hw %} tap{% endif %}" data-start="{{ l.start }}" data-end="{{ l.end }}" data-subject="{{ l.subject }}">
       <div class="time">{{ l.start }}<small>{{ l.end }}</small></div>
-      <div class="info"><b>{{ l.subject }}</b><small>{{ l.teacher|default:"—" }}{% if l.room %} · {{ l.room }}-xona{% endif %}</small></div>
+      <div class="info"><b>{{ l.subject }}</b><small>{{ l.teacher|default:"—" }}{% if l.room %} · {{ l.room|xona }}{% endif %}</small></div>
       {% if l.hw %}<span class="hwb" data-hwb="{{ l.subject }}">Vazifa{% if l.hw_unread %}<i class="newdot"></i>{% endif %}</span>{% endif %}
       {% if l.mark %}<span class="st {{ l.mark.1 }}">{{ l.mark.0 }}</span>{% endif %}
       <span class="tag-now" hidden>HOZIR</span>
@@ -366,7 +366,7 @@
       <div class="row{% if l.hw %} tap{% endif %}" {% if d.is_today %}data-start="{{ l.start }}" data-end="{{ l.end }}"{% endif %} data-subject="{{ l.subject }}">
         {% if l.period %}<span class="num">{{ l.period }}</span>{% endif %}
         <div class="time">{{ l.start }}<small>{{ l.end }}</small></div>
-        <div class="info"><b>{{ l.subject }}</b><small>{{ l.teacher|default:"—" }}{% if l.room %} · {{ l.room }}-xona{% endif %}</small></div>
+        <div class="info"><b>{{ l.subject }}</b><small>{{ l.teacher|default:"—" }}{% if l.room %} · {{ l.room|xona }}{% endif %}</small></div>
         {% if l.hw %}<span class="hwb" data-hwb="{{ l.subject }}">Vazifa{% if l.hw_unread %}<i class="newdot"></i>{% endif %}</span>{% endif %}
         {% if d.is_today %}<span class="tag-now" hidden>HOZIR</span>{% endif %}
       </div>

@@ -372,7 +372,7 @@ function rowHTML(l, date, asClass){
   const isToday = date === todayStr(), now_ = isToday && state(l) === 'now';
   const primary = asClass ? l.subject : l['class'], secondary = asClass ? (l.teacher || 'Ustoz biriktirilmagan') : l.subject;
   const inner = `<div class="time">${l.start}<small>${l.end}</small></div>
-    <div class="info"><b>${esc(primary)}</b><small>${esc(secondary)}${l.branch && MULTI && !asClass ? ' · ' + esc(l.branch) : ''}</small></div>
+    <div class="info"><b>${esc(primary)}</b><small>${esc(secondary)}${l.room ? ' · ' + esc(l.room) : ''}${l.branch && MULTI && !asClass ? ' · ' + esc(l.branch) : ''}</small></div>
     ${asClass ? '' : tagFor(l, date)}${now_ ? '<span class="tag now">HOZIR</span>' : ''}`;
   return asClass ? `<div class="row">${inner}</div>` : `<button class="row ${now_ ? 'now' : ''}" data-lid="${l.id}" data-date="${date}">${inner}</button>`;
 }

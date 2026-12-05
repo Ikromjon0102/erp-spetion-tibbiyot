@@ -168,7 +168,7 @@ class MarkazImportTests(TestCase):
             s.refresh_from_db()
             s.user.refresh_from_db()
         self.gI.refresh_from_db()
-        self.assertEqual((self.gI.level, self.gI.monthly_price, self.gI.weekdays, self.gI.room), (self.ielts, None, '024', '1-xona'))
+        self.assertEqual((self.gI.level, self.gI.monthly_price, self.gI.weekdays, self.gI.room), (self.ielts, None, '024', '1'))   # «1-xona» → xonalar ro'yxatida «1»
         # 1) ID ishonchli faqat ism mos kelsa
         self.assertTrue(any('Toshev Ali' in x for x in r['id_reused']))
         self.assertEqual(self.s3.group, self.gI)

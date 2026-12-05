@@ -170,3 +170,9 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - **O'chirib qayta kiritilmaydi — mavjudi yangilanadi.** Sabab: to'lovlar va berilgan cheklar (SLS-26-…), ota-ona hisoblari (parolini almashtirgan, Telegram'ga ulangan, maktab/bog'chada ham farzandi bor), dekabr hisoblari, faoliyat jurnali; fayli kelmagan Markaz filiali.
 - ID ism mos kelsagina; faylda yo'q faol o'quvchi «Chiqqanlar»ga (to'lovi bo'lsa — tegilmaydi; fayli kelmagan filialdagi guruhi bo'lsa — o'sha qoladi); namunadan keyingi ustoz amali kuchda; «IELTS 3-5 T Qo'g'ay (Samandar)» — IELTS zone'ga; vaqt yozilmagan guruh — nomidan, 2 soat; 1% chegirma yozilmaydi; Junior — ustoz + vaqt + kunlar bo'yicha moslanadi, Matematika alohida kurs, kelgan sana 01.12, telefonlar faqat qo'shiladi; narx bosqichdan.
 - **Ustozlar ro'yxatni o'zgartira olmaydi** (import bilan birga yopildi) — o'quvchi qo'shish/chiqarish/o'tkazish faqat rahbar panelida.
+
+## To'lov turi, joylashtirish, xonalar, sanash (2026-12-06, foydalanuvchi)
+- **To'lov turi** qabul qilingandan keyin o'zgartirilishi mumkin: qabul qiluvchi xodim — faqat shu kuni, to'lovni bekor qila oladigan rahbar — har doim. Summa va sana o'zgarmaydi.
+- **Yangi o'quvchi kichik exam bilan yuqori bosqichdan boshlasa** — faqat o'sha bosqich uchun to'laydi: daraja aniqlanguncha vaqtincha qo'yilgan (shu oyda qo'shilib-chiqarilgan, darsga kelmagan) guruh uchun hisob yo'q. Beginner'dan o'qib kelgan o'quvchi — o'sha bosqich qarzini to'lab o'tadi (qarz qoladi).
+- **Xonalar** — filial bo'yicha ro'yxat (raqam yoki nom), guruh/darsda ro'yxatdan tanlanadi.
+- **Sanash:** o'quvchi — odam (Face ID, ota-ona, xabar), «kurs o'rinlari» — guruhlardagi joylar; ikkalasi ko'rsatiladi. Qo'shimcha kurs tushumi guruh filialiga.

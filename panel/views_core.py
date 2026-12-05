@@ -73,6 +73,8 @@ def dashboard(request):
     total = real_students(request.user).count()
     if 'students.view' in granted:
         ctx['students_total'] = total
+        from academics.enrollment import seats_by_branch
+        ctx['seats_total'] = sum(seats_by_branch(real_students(request.user)).values())
     if 'monitoring.view' in granted:
         events = scope_via_student(AccessEvent.objects.filter(direction='in', occurred_at__date=today, student__isnull=False), request.user)
         arrived = set(events.exclude(student__user__username__startswith='sinov_').values_list('student_id', flat=True))

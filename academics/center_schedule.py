@@ -58,7 +58,8 @@ def schedule_label(group):
         return ''
     parts = [days_label(group.weekdays), f'{group.start_time:%H:%M}–{end_time(group.start_time, group.lesson_minutes):%H:%M}']
     if group.room:
-        parts.append(group.room)
+        from .rooms import label
+        parts.append(label(group.room))
     return ' · '.join(parts)
 
 
@@ -107,9 +108,11 @@ def assign_teacher(group, teacher):
 
 
 @transaction.atomic
-def sync_lessons(group):
+def sync_lessons(group, old_room=None):
     """Guruh naqshi bo'yicha asosiy darsning jadvalini moslaydi. Natija: {'created', 'retired', 'kept', 'no_teaching'}.
-    Boshqa (2-ustoz) darslarga tegmaydi. Faqat o'quv markaz guruhi."""
+    Boshqa (2-ustoz) darslarga tegmaydi. Faqat o'quv markaz guruhi.
+    `old_room` berilsa — guruhning oldingi xonasi: faqat shu (yoki bo'sh) xonali darslar yangi xonaga o'tadi, alohida kun uchun
+    «Dars jadvali»da qo'yilgan boshqa xona saqlanadi."""
     out = {'created': 0, 'retired': 0, 'kept': 0, 'no_teaching': False}
     if not is_center(group):
         return out
@@ -126,7 +129,7 @@ def sync_lessons(group):
         slot = want.get(lesson.weekday)
         if slot and (lesson.start, lesson.end) == slot:
             want.pop(lesson.weekday)
-            if lesson.room != room:
+            if lesson.room != room and (old_room is None or lesson.room in ('', old_room)):
                 lesson.room = room
                 lesson.save(update_fields=['room'])
             out['kept'] += 1
