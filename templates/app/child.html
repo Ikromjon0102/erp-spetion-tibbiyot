@@ -336,7 +336,7 @@
     {% for i in issues %}
     <div class="row">
       <div class="time" style="width:44px">{{ i.date|date:"d.m" }}<small>{{ i.date|wd }}</small></div>
-      <div class="info"><b>{{ i.subject }}</b><small>{{ i.period }}-dars</small></div>
+      <div class="info"><b>{{ i.subject }}</b><small>{% if i.period %}{{ i.period }}-dars{% else %}{{ i.start }}{% endif %}</small></div>
       <span class="st {{ i.cls }}">{{ i.label }}</span>
     </div>
     {% endfor %}
@@ -364,7 +364,7 @@
       {% for l in d.lessons %}
       {% if l.meal %}{% include 'app/_meal_row.html' %}{% else %}
       <div class="row{% if l.hw %} tap{% endif %}" {% if d.is_today %}data-start="{{ l.start }}" data-end="{{ l.end }}"{% endif %} data-subject="{{ l.subject }}">
-        <span class="num">{{ l.period }}</span>
+        {% if l.period %}<span class="num">{{ l.period }}</span>{% endif %}
         <div class="time">{{ l.start }}<small>{{ l.end }}</small></div>
         <div class="info"><b>{{ l.subject }}</b><small>{{ l.teacher|default:"—" }}{% if l.room %} · {{ l.room }}-xona{% endif %}</small></div>
         {% if l.hw %}<span class="hwb" data-hwb="{{ l.subject }}">Vazifa{% if l.hw_unread %}<i class="newdot"></i>{% endif %}</span>{% endif %}

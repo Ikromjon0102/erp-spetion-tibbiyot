@@ -184,7 +184,8 @@ def child_context(student, viewer):
         'excused': counts[Attendance.Status.EXCUSED], 'present': counts[Attendance.Status.PRESENT],
         'rate': round(100 * (total - absent) / total) if total else None,
     }
-    issues = [{'date': a.date, 'period': a.lesson.period, 'subject': a.lesson.teaching.subject.name,
+    center = org is not None and org.kind == 'center'                 # markazda «dars soati» yo'q — vaqt ko'rsatiladi
+    issues = [{'date': a.date, 'period': None if center else a.lesson.period, 'start': f'{a.lesson.start:%H:%M}', 'subject': a.lesson.teaching.subject.name,
                'label': STATUS_UI[a.status][0], 'cls': STATUS_UI[a.status][1]}
               for a in att if a.status != Attendance.Status.PRESENT][:40]
     marks_today = {a.lesson_id: a.status for a in att if a.date == today}
@@ -198,14 +199,14 @@ def child_context(student, viewer):
     gids = student_group_ids(student)
     if gids:
         lessons = (Lesson.objects.filter(teaching__group_id__in=gids, active=True)
-                   .select_related('teaching__subject', 'teaching__teacher').order_by('weekday', 'period'))
+                   .select_related('teaching__subject', 'teaching__teacher').order_by('weekday', 'start', 'period'))
         for l in lessons:
             if l.weekday >= len(days):
                 continue
             teacher = l.teaching.teacher
             mark = marks_today.get(l.id) if l.weekday == today.weekday() else None
             days[l.weekday]['lessons'].append({
-                'id': l.id, 'period': l.period, 'start': f'{l.start:%H:%M}', 'end': f'{l.end:%H:%M}',
+                'id': l.id, 'period': None if center else l.period, 'start': f'{l.start:%H:%M}', 'end': f'{l.end:%H:%M}',
                 'subject': l.teaching.subject.name, 'room': l.room,
                 'teacher': (teacher.get_full_name() or teacher.username) if teacher else '',
                 'mark': STATUS_UI[mark] if mark else None,

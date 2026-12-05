@@ -178,3 +178,38 @@ class BranchLevelHubTests(WorkspaceFixture, TestCase):
     def test_single_branch_org_has_no_hub(self):
         self.pick(f'org-{self.school.pk}')
         self.assertNotIn('hub-card', self.students_page())
+
+
+class CenterScheduleTests(WorkspaceFixture, TestCase):
+    """Markaz ish maydonida dars jadvali: vaqt bo'yicha qatorlar, ustozning maktab darslari chiqmaydi (2026-12-06)."""
+
+    def setUp(self):
+        super().setUp()
+        import datetime
+        from academics.models import Lesson, Subject, Teaching
+        self.t = User.objects.create_user('t-both', password='x', role='teacher', first_name='Aziz', last_name='Ikkiyev')
+        self.t.branches.set([self.b_school, self.c1])
+        subj = Subject.objects.create(name='Ingliz tili')
+        school_g = Group.objects.get(name='g-Aliyev')
+        self.cg = Group.objects.create(name='CEFR 2-4 M (Aziz)', branch=self.c1)
+        for g, period, s, e in ((school_g, 1, (8, 30), (9, 15)), (self.cg, 1, (14, 0), (16, 0))):
+            Lesson.objects.create(teaching=Teaching.objects.create(group=g, subject=subj, teacher=self.t), weekday=0, period=period,
+                                  start=datetime.time(*s), end=datetime.time(*e))
+
+    def page(self, **q):
+        return self.client.get(reverse('panel:schedule'), q).content.decode()
+
+    def test_center_workspace_by_time_without_school_lessons(self):
+        self.pick(f'org-{self.center.pk}')
+        body = self.page(ustoz=self.t.pk)
+        self.assertIn('CEFR 2-4 M (Aziz)', body)
+        self.assertNotIn('g-Aliyev', body)                 # maktab darsi markaz jadvalida yo'q
+        self.assertNotIn('1-soat', body)
+        self.assertIn('14:00', body)
+        self.assertIn("guruh bo'yicha", body)
+
+    def test_school_workspace_keeps_periods(self):
+        self.pick(f'org-{self.school.pk}')
+        body = self.page(ustoz=self.t.pk)
+        self.assertIn('1-soat', body)
+        self.assertNotIn('CEFR 2-4 M (Aziz)', body)

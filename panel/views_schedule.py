@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 from academics.models import Group, Lesson, Subject, Teaching
 from accounts.models import User
 
+from org.models import Organization
 from org.scope import scope_groups, scope_teachers, scope_via_group
 
 from . import audit
@@ -81,23 +82,36 @@ def _period_times():
 @panel_required('schedule.view')
 @org_hub('schedule')
 def schedule(request):
-    groups = sorted(scope_groups(Group.objects.all(), request.user), key=lambda g: _natural(g.name))
+    groups = sorted(scope_groups(Group.objects.select_related('branch__organization'), request.user), key=lambda g: _natural(g.name))
     teachers = list(teachers_active(request.user))
     sinf, ustoz = request.GET.get('sinf', ''), request.GET.get('ustoz', '')
     group = next((g for g in groups if str(g.pk) == sinf), None)
     teacher = next((t for t in teachers if str(t.pk) == ustoz), None) if not group else None
     if not group and not teacher and groups:
         group = groups[0]
-    qs = Lesson.objects.filter(active=True).select_related('teaching__subject', 'teaching__group', 'teaching__teacher')
+    # Ustoz bir nechta tashkilotda ishlasa ham — faqat tanlangan ish maydonidagi darslari (markazda maktab darslari chiqmaydi)
+    qs = scope_via_group(Lesson.objects.filter(active=True), request.user, 'teaching__group').select_related(
+        'teaching__subject', 'teaching__group__branch__organization', 'teaching__teacher')
     qs = qs.filter(teaching__group=group) if group else qs.filter(teaching__teacher=teacher) if teacher else qs.none()
-    cells, periods = {}, set()
-    for les in qs.order_by('weekday', 'period', 'start'):
-        cells.setdefault((les.period, les.weekday), []).append(les)
-        periods.add(les.period)
-    times = _period_times()
-    grid = [{'period': p, 'time': times.get(p), 'days': [cells.get((p, d), []) for d, _ in DAYS]} for p in sorted(periods)]
+    lessons = list(qs.order_by('weekday', 'start', 'period'))
+    kinds = {g.branch.organization.kind for g in groups if g.branch_id}
+    center = kinds == {Organization.Kind.CENTER}
+    # O'quv markazida «dars soati» yo'q: guruh darsi 1,5–2 soat, qatorlar — boshlanish vaqti bo'yicha
+    by_time = center or any(l.teaching.group.branch_id and l.teaching.group.branch.organization.kind == Organization.Kind.CENTER
+                            for l in lessons)
+    cells, rows = {}, set()
+    for les in lessons:
+        key = les.start if by_time else les.period
+        cells.setdefault((key, les.weekday), []).append(les)
+        rows.add(key)
+    if by_time:
+        grid = [{'time': k, 'days': [cells.get((k, d), []) for d, _ in DAYS]} for k in sorted(rows)]
+    else:
+        times = _period_times()
+        grid = [{'period': p, 'time': times.get(p), 'days': [cells.get((p, d), []) for d, _ in DAYS]} for p in sorted(rows)]
     return render(request, 'panel/schedule.html', {'nav': 'schedule', 'groups': groups, 'teachers': teachers, 'group': group, 'teacher': teacher,
-                                                   'grid': grid, 'days': DAYS, 'total': sum(len(v) for v in cells.values())})
+                                                   'grid': grid, 'days': DAYS, 'total': len(lessons), 'by_time': by_time,
+                                                   'unit': 'guruh' if center else 'sinf'})
 
 
 def _teaching_for(d):

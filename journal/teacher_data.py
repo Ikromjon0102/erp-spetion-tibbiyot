@@ -99,7 +99,7 @@ def lesson_item(l):
     org = g.branch.organization if g.branch_id else None
     teacher = l.teaching.teacher
     return {
-        'id': l.id, 'day': DAY_CODES[l.weekday], 'period': l.period, 'start': f'{l.start:%H:%M}', 'end': f'{l.end:%H:%M}',
+        'id': l.id, 'day': DAY_CODES[l.weekday], 'period': None if org and org.kind == 'center' else l.period,   # markazda «dars soati» yo'q 'start': f'{l.start:%H:%M}', 'end': f'{l.end:%H:%M}',
         'class': g.name, 'classKey': f'{g.pk}', 'subject': l.teaching.subject.name,
         'org': org.pk if org else None, 'branch': g.branch.name if g.branch_id else '',
         'teacherId': l.teaching.teacher_id,

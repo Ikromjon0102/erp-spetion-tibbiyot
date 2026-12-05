@@ -424,13 +424,13 @@ function renderToday(){
   let hero;
   const acts = (l, primaryLabel) => `<div class="acts"><button class="p" data-act="att" data-lid="${l.id}">${primaryLabel}</button><button class="s" data-act="grade" data-lid="${l.id}">Baho</button></div>`;
   if (cur){
-    hero = `<div class="hero"><div class="lbl">Hozir · ${cur.period}-dars · ${cur.start}–${cur.end}${MULTI && ORG[cur.org] ? ' · ' + esc(ORG[cur.org].label) : ''}</div><div class="big">${esc(cur['class'])}</div><div class="sub">${esc(cur.subject)}</div>${acts(cur, m[cur.id] ? "Davomatni ko'rish" : 'Davomat olish')}</div>`;
+    hero = `<div class="hero"><div class="lbl">Hozir · ${cur.period ? cur.period + '-dars · ' : ''}${cur.start}–${cur.end}${MULTI && ORG[cur.org] ? ' · ' + esc(ORG[cur.org].label) : ''}</div><div class="big">${esc(cur['class'])}</div><div class="sub">${esc(cur.subject)}</div>${acts(cur, m[cur.id] ? "Davomatni ko'rish" : 'Davomat olish')}</div>`;
   } else if (pending.length){
     const p = pending[0];
     hero = `<div class="hero warn"><div class="lbl">Davomat olinmagan · ${pending.length} ta dars</div><div class="big">${esc(p['class'])}</div><div class="sub">${esc(p.subject)} · ${p.start}–${p.end}</div>${acts(p, 'Davomat olish')}</div>`;
   } else if (next){
     const left = mins(next.start) - nowMin;
-    hero = `<div class="hero"><div class="lbl">Keyingi dars · ${next.period}-dars</div><div class="big">${esc(next['class'])}</div><div class="sub">${esc(next.subject)} · ${next.start} da (${left >= 60 ? Math.floor(left / 60) + ' soat ' + (left % 60) + ' daq' : left + ' daqiqadan'} keyin)</div></div>`;
+    hero = `<div class="hero"><div class="lbl">Keyingi dars${next.period ? ' · ' + next.period + '-dars' : ''}</div><div class="big">${esc(next['class'])}</div><div class="sub">${esc(next.subject)} · ${next.start} da (${left >= 60 ? Math.floor(left / 60) + ' soat ' + (left % 60) + ' daq' : left + ' daqiqadan'} keyin)</div></div>`;
   } else if (ls.length){
     hero = '<div class="hero calm"><div class="lbl" style="color:var(--accent-deep)">Bugun</div><div class="big">Darslar tugadi ✓</div><div class="sub" style="color:var(--dim)">Hamma darsda davomat olingan. Rahmat!</div></div>';
   } else {
@@ -597,7 +597,7 @@ function openSheet(l, date, kind){
   if (!l || String(l.teacherId) !== meId) return;
   sh = {l, date, kind, stage: 'loading', students: [], m: [], editable: false, saved: false, given: {}, away: {}, busy: false, gkind: 'current', open: null,
         hw: {items: [], text: '', due: '', editId: null, confirmId: null}};
-  $('shMeta').textContent = `${date.slice(8)}.${date.slice(5, 7)} · ${l.period}-dars · ${l.start}–${l.end}`;
+  $('shMeta').textContent = `${date.slice(8)}.${date.slice(5, 7)} · ${l.period ? l.period + '-dars · ' : ''}${l.start}–${l.end}`;
   $('shTitle').textContent = l['class']; $('shSub').textContent = l.subject;
   overlay('sheetOv', true); loadSheet();
 }

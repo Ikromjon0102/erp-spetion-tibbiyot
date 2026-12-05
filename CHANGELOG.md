@@ -2,6 +2,12 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## O'quv markaz: dars jadvali vaqt bo'yicha (2026-12-06)
+- Panel «Dars jadvali» markaz ish maydonida qatorlarni maktab «dars soati» (1-soat 08:30–09:15) bo'yicha emas, guruh darsining boshlanish vaqti bo'yicha ko'rsatadi; «sinf» o'rniga «guruh». Guruh darslari guruh jadvalidan tuziladi — sahifada guruh sahifasiga havola, «+ dars» katagi yo'q.
+- Ustoz bo'yicha tanlanganda faqat tanlangan ish maydonidagi darslar chiqadi: maktabda ham dars beradigan ustozning 45 daqiqalik maktab darslari markaz jadvalida endi ko'rinmaydi.
+- Ustoz va ota-ona ilovasida markaz darsiga «1-dars» yozilmaydi (vaqt ko'rsatiladi); farzand jadvali vaqt bo'yicha tartiblanadi.
+- Ma'lum: `journal.test_teacher_orgs.test_meals_for_org_with_menu` yakshanba kuni yiqiladi (sanaga bog'liq, avvaldan bor).
+
 ## O'quv markaz: rahbarlar Excel'i bo'yicha yangilash — IELTS zone, Qo'g'ay, Junior (2026-12-05, prod)
 - `org/markaz_import.py`: namuna fayllari («Ustozlar/Guruhlar/O'quvchilar», yashirin ID) va Junior'ning o'z formati (varaq — bosqich, «Nigora 8-10 M» sarlavhalari). Ma'lumot o'chirib qayta kiritilmadi — mavjudi moslandi (to'lovlar, cheklar, ota-ona hisoblari, Telegram, tarix saqlandi).
 - Moslash: ID faqat ism mos kelsa (IELTS zone faylida 31 qator eski qator ustiga yozilgan edi), keyin ota-ona telefoni + ism o'xshashligi (x/h, q/k, yo/o … farqlari), keyin aniq ism. Junior guruhlari — ustoz + vaqt + kunlar bo'yicha; nomlari «Junior 1 8-10 M (Nigora)», matematika — alohida kurs.
