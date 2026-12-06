@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Hik DeviceGateway my.spetion.uz da (sinov, 2026-12-06)
+- Serverda `/opt/hikgw` papkasida alohida `hikgw` xizmati (Hikvision o'rnatish skriptisiz — tizim kutubxonalari, sysctl va firewall'ga tegmaydi; CPU/RAM chegarasi bilan). Tashqariga faqat ISUP porti 7661; web panel faqat SSH tunnel orqali.
+- Gateway'da Asosiy maktabning 4 terminali uchun ISUP yozuvlari tayyor. `deploy/hikgw/point_terminals.py` — maktabda bir marta terminalni serverga yo'naltiradi; `deploy/hikgw/gateway_sync.py` — keyin rasmlarni istalgan joydan gateway orqali yuboradi. ERP kodi o'zgarmadi, deploy qilinmadi.
+
 ## To'lov turi, kunlik tushum, xonalar, joylashtirish hisobi, kurs o'rinlari (2026-12-06)
 - **To'lov turini tuzatish:** o'quvchi sahifasi → «To'lovlar tarixi»da usulni (naqd / to'lov tizimi / karta / bank) tanlab saqlash. To'lov qabul qiluvchi — faqat qabul qilingan kuni; to'lovni bekor qila oladigan rahbar — har doim. Summa va sana o'zgarmaydi, jurnalga «To'lov turini o'zgartirdi», chekda yangi turi.
 - **Kunlar bo'yicha tushum:** «To'lovlar» sahifasida oy kunlari jadvali (har kun: naqd, to'lov tizimi, karta, bank, jami, to'lovlar soni; oyni oldinga/orqaga). Filial rahbari o'z filialini ko'radi; kun bosilsa — o'sha kunning kassa hisoboti.

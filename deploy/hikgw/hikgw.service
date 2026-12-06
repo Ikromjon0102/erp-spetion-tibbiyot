@@ -1,0 +1,31 @@
+# Hik DeviceGateway V1.8.2 - sinov (2026-12-06). install.sh ishlatilmagan: ld.so.conf, sysctl, system.conf o'zgarmagan.
+# Papka /opt/hikgw. Web/API faqat SSH tunnel orqali (ufw 8088 ni ochmaydi). Tashqariga faqat 7661/tcp (ISUP).
+[Unit]
+Description=Hik DeviceGateway (ISUP 5.0, sinov)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=forking
+GuessMainPID=no
+PIDFile=/run/DeviceGatewayService.pid
+WorkingDirectory=/opt/hikgw
+Environment=LD_LIBRARY_PATH=/opt/hikgw:/opt/hikgw/apps/das_media_x64/stream:/opt/hikgw/apps/das_media_x64/plugins/ehomeV5_plugin:/opt/hikgw/apps/das_media_x64/plugins/ehome_plugin
+ExecStartPre=/bin/mkdir -p /var/lock/subsys
+ExecStartPre=/usr/bin/touch /var/lock/subsys/DeviceGatewayService
+ExecStart=/opt/hikgw/DeviceGatewayService -service -instance=DeviceGatewayService
+LimitNOFILE=65536
+LimitMEMLOCK=infinity
+LimitCORE=0
+CPUQuota=60%
+MemoryHigh=450M
+MemoryMax=700M
+Nice=10
+ExecStop=/bin/rm -f /var/lock/subsys/DeviceGatewayService
+TimeoutStopSec=30
+KillMode=control-group
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

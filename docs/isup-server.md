@@ -65,6 +65,27 @@ Developer Guide (V1.8.2), User Manual, Release Notes, C# namunalar, WebSDK; va I
   noutbuk IP'siga o'zgartirish kerak (bitta slot; eduschool o'sha terminaldan uziladi — founder qarori bilan). Sinov: foydalanuvchi + yuz
   yuborish, hodisa to'g'ridan-to'g'ri my.spetion.uz ga kelishi.
 
+### 0.3 my.spetion.uz da o'rnatildi (2026-12-06 kunduzi, founder so'rovi: «to'g'ridan-to'g'ri serverda, alohida papkada»)
+
+- **Joy:** `/opt/hikgw`, xizmat `hikgw.service` (`deploy/hikgw/`). Hikvision `install.sh` va `DeviceGatewayService -install`
+  **ishlatilmadi** — prodga xavfli: `/etc/ld.so.conf` ga o'z `libcrypto.so.3`/`libssl` papkalarini qo'shadi (tizimdagi Python/Postgres/nginx
+  shu kutubxonani olib ketishi mumkin), 20 ta tarmoq sysctl (`tcp_syn_retries=1`, `tcp_fin_timeout=1`, `rp_filter=0`…),
+  `system.conf` limitlari, core_pattern, ufw'da 443/554/7091/7661–7667/15000–17000; `procRemainProcess` nomida «pss» bo'lgan har jarayonni o'ldiradi.
+  O'rniga: `ConfigUpgrade.sh`, `/etc/sfrzcfg` nusxasi, o'z systemd unit'i — `LD_LIBRARY_PATH` faqat xizmat ichida, `Nice=10`,
+  `CPUQuota=60%`, `MemoryMax=700M`, lock fayl `/var/lock/subsys/DeviceGatewayService` (yo'q bo'lsa dastur 15 s da o'zini to'xtatadi).
+- **Portlar:** web/API 8088 (ufw ochmaydi — faqat SSH tunnel), ISUP **7661 tcp/udp** ochildi (ufw). Gateway avval 7661 ni ichki VPC
+  manzilida (10.114.0.2) ochdi — `Config.xml` AddrList'da ISUP protokollari 46.101.207.23 ga o'tkazildi.
+- **Aktivatsiya:** web panel orqali (SSH tunnel), parol serverda yaratildi. **Admin paroli ≤16 belgi** — 18 belgili «password param is error» berdi.
+- **O'lchov (haqiqiy KVM, 2 vCPU / 2 GB):** gateway **217 MB** RAM; 8 daqiqada qayta ishga tushish yo'q (VM'dagi `drv_isapi_acs`
+  muammosi VM'niki ekan). CPU: `dg_das_media` bo'sh holatda ham ~14% (bitta yadro), qolganlari 1–4%; jami ~22% yadro, server load ~0.7.
+  Prod sezmaydi; keyinroq das_media'ni o'chirish yo'lini ko'rish mumkin (bizga video kerak emas).
+- **Gateway'da 4 ta ISUP 5.0 qurilma** (offline, terminal ulanishini kutyapti): `spetion13`…`spetion16` = panel qurilmalari 13–16
+  (Asosiy maktab kirish1/2, chiqish1/2). Kalitlar va devIndex — `/root/.hikgw-isup.json` (repoda yo'q).
+- **Terminal paroli kerak emas:** panel `Device` yozuvlarida (13–16) login/parol bor — `point_terminals.py` ularni serverdan o'qib ishlatadi.
+- **Qoldi (maktabda, bir marta):** `deploy/hikgw/point_terminals.py 13` — terminal ISUP markazini 46.101.207.23:7661 ga yo'naltiradi
+  (hozir u yerda eduschool'ning 135.181.103.251; eduschool shartnomasi bekor, HTTP push allaqachon bizda). Keyin istalgan joydan
+  `gateway_sync.py` bilan yuklanmagan rasmlar (06.12: kirish1/2 da 3, chiqish1/2 da 4) gateway orqali yuboriladi.
+
 ## 1. Qisqacha
 
 - **Maqsad:** binodagi Windows agent (`SpetionAgent.exe`, dalada ishlamadi) o'rniga terminallarni to'g'ridan-to'g'ri my.spetion.uz serveridan boshqarish —
