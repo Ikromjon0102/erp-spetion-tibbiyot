@@ -176,3 +176,7 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - **Yangi o'quvchi kichik exam bilan yuqori bosqichdan boshlasa** — faqat o'sha bosqich uchun to'laydi: daraja aniqlanguncha vaqtincha qo'yilgan (shu oyda qo'shilib-chiqarilgan, darsga kelmagan) guruh uchun hisob yo'q. Beginner'dan o'qib kelgan o'quvchi — o'sha bosqich qarzini to'lab o'tadi (qarz qoladi).
 - **Xonalar** — filial bo'yicha ro'yxat (raqam yoki nom), guruh/darsda ro'yxatdan tanlanadi.
 - **Sanash:** o'quvchi — odam (Face ID, ota-ona, xabar), «kurs o'rinlari» — guruhlardagi joylar; ikkalasi ko'rsatiladi. Qo'shimcha kurs tushumi guruh filialiga.
+
+## Kassa sahifasi (2026-12-06, founder)
+- Eduschool'dagi kassa ko'rinishi: kirim va chiqim bitta ro'yxatda, to'lov turlari bo'yicha summalar, kim va qachon qabul qilgani. Alohida «kassa» (pul qutisi) hisobi va kassalar orasida ko'chirish **qilinmadi** — bizda to'lov turi bor, kassa balansi yuritilmaydi; kerak bo'lsa keyin.
+- Chiqim (xarajatlar) faqat `expenses.view` ruxsati borlarga. Founder: xarajatlarni adminlarga ham ochish mumkin — bu xodim ruxsatlari orqali (xodim sahifasida yoki lavozimning boshlang'ich ruxsatlarida «Xarajatlar»ni yoqish), kod o'zgarmaydi.

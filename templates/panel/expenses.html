@@ -2,6 +2,7 @@
 {% block title %}Xarajatlar{% endblock %}
 {% block heading %}Xarajatlar{% endblock %}
 {% block actions %}
+<a class="btn" href="{% url 'panel:cashbox' %}"><svg class="ic"><use href="#p-receipt"/></svg>Kassa</a>
 {% if can_manage %}<a class="btn" href="{% url 'panel:recurring' %}"><svg class="ic"><use href="#p-cal"/></svg>Takroriy</a>{% endif %}
 {% if can_payroll %}<a class="btn" href="{% url 'panel:payroll' %}"><svg class="ic"><use href="#p-wallet"/></svg>Oyliklar</a>{% endif %}
 {% if can_add %}<a class="btn primary" href="{% url 'panel:expense_add' %}"><svg class="ic"><use href="#p-plus"/></svg>Yangi xarajat</a>{% endif %}

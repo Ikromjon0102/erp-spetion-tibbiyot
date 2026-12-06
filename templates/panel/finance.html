@@ -3,6 +3,7 @@
 {% block title %}To'lovlar{% endblock %}
 {% block heading %}To'lovlar{% endblock %}
 {% block actions %}
+  <a class="btn primary" href="{% url 'panel:cashbox' %}"><svg class="ic"><use href="#p-receipt"/></svg>Kassa</a>
   {% if 'payments.reports' in panel_can %}<a class="btn" href="{% url 'panel:reports' %}"><svg class="ic"><use href="#p-sheet"/></svg>Hisobotlar</a>{% endif %}
   <a class="btn" href="{% url 'panel:debtors' %}"><svg class="ic"><use href="#p-alert"/></svg>Qarzdorlar</a>
   <a class="btn" href="{% url 'panel:discounts' %}"><svg class="ic"><use href="#p-percent"/></svg>Chegirmalar</a>

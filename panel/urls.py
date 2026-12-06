@@ -2,7 +2,7 @@ from django.urls import path
 
 from ops import views as ops_views
 
-from . import views_attendance_control, views_faces, branch_assign, salary, views_staff_attendance, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox, views_courses
+from . import views_attendance_control, views_faces, branch_assign, salary, views_staff_attendance, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox, views_courses, views_cashbox
 
 app_name = 'panel'
 urlpatterns = [
@@ -86,6 +86,7 @@ urlpatterns = [
     path('elonlar/<int:pk>/ochirish/', views_news.news_delete, name='news_delete'),
 
     path('tolovlar/', views_finance.finance, name='finance'),
+    path('tolovlar/kassa/', views_cashbox.cashbox, name='cashbox'),
     path('tolovlar/qarzdorlar/', views_finance.debtors, name='debtors'),
     path('tolovlar/oquvchi/<int:pk>/', views_finance.pay, name='pay'),
     path('tolovlar/<int:pk>/bekor/', views_finance.payment_void, name='payment_void'),

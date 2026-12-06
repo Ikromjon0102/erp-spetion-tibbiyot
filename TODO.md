@@ -12,6 +12,11 @@ Server tomoni tayyor (my.spetion.uz `/opt/hikgw`, `deploy/hikgw/README.md`). Nou
 - [ ] 6. Natija: CHANGELOG / TODO / `docs/isup-server.md` 0.3 + push. Keyin: Device'ga `transport=isup`, sync'ni gateway'ga ulash
 - Eslatma: terminalda ISUP markazi bitta — eduschool (135.181.103.251) o'rniga biz yozilamiz. Chatdagi terminal parolini ishlatmaslik (panelda bor); founder'ga almashtirishni eslatish.
 
+## Kassa sahifasi (2026-12-06, founder)
+- [x] «To'lovlar → Kassa»: kirim + chiqim bitta ro'yxatda, to'lov turi plitkalari, sana/xodim/tur filtrlari, Excel (lokal sinovdan o'tdi, **deploy qilinmagan** — ruxsat kutilmoqda)
+- [ ] Founder: xarajatlarni (chiqim) adminlarga ochish — qaysi xodimlarga «Xarajatlar» ruxsati beriladi (xodim sahifasida yoqiladi, kod kerak emas)
+- [ ] Keyin kerak bo'lsa: alohida kassalar (pul qutisi) va ular orasida ko'chirish — hozir yo'q
+
 ## ▶ 2026-12-02: Tibbiyot — Face ID oralig'i (ertalab) va ko'chirish (bajarildi 2026-12-02 22:45)
 
 Qoida (founder roziligi 2026-12-01, `accounts/face_ids.tibbiyot_id`): o'quvchi 9xxx → 2xxxx (9001 → 20001), ustoz 7xxx → 27xxx, xodim 8xxx → 28xxx. 8000+ band (xodimlar 8001–8028).

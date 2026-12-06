@@ -2,6 +2,13 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Kassa sahifasi (2026-12-06, founder so'rovi — eduschool «Moliya → Kassa» ko'rinishi)
+- «To'lovlar» → **Kassa** (`/panel/tolovlar/kassa/`, Xarajatlar sahifasidan ham): kirim (o'quvchi to'lovlari) va chiqim (xarajatlar, oyliklar) bitta ro'yxatda, yangisi tepada.
+- Tepada to'lov turlari plitkalari: naqd, to'lov tizimi, plastik karta, bank — kirim, chiqim va qoldiq; plitka bosilsa shu tur bo'yicha filtr.
+- Filtrlar: bugun / kecha / shu hafta / shu oy yoki ixtiyoriy sana oralig'i, kirim yoki chiqim, to'lov turi, xodim (kim qabul qilgan / yozgan), filial, o'quvchi yoki izoh bo'yicha qidiruv. Jami kirim ↓, chiqim ↑, qoldiq va soni.
+- Har qatorda: sana va soat, kim (o'quvchi sahifasiga havola), tranzaksiya (o'quvchi to'lovi yoki xarajat kategoriyasi), summa, to'lov turi, qabul qilgan xodim, izoh, chek. Bekor qilingan to'lov chizilgan holda turadi, summaga qo'shilmaydi.
+- Chiqim faqat xarajatlarni ko'rish ruxsati borlarga ko'rinadi; filial xodimi o'z filialini ko'radi. Excel — hisobot ruxsati bilan (jurnalga yoziladi). Yangi ma'lumot yozilmaydi, bazaga o'zgarish yo'q.
+
 ## Hik DeviceGateway my.spetion.uz da (sinov, 2026-12-06)
 - Serverda `/opt/hikgw` papkasida alohida `hikgw` xizmati (Hikvision o'rnatish skriptisiz — tizim kutubxonalari, sysctl va firewall'ga tegmaydi; CPU/RAM chegarasi bilan). Tashqariga faqat ISUP porti 7661; web panel faqat SSH tunnel orqali.
 - Gateway'da Asosiy maktabning 4 terminali uchun ISUP yozuvlari tayyor. `deploy/hikgw/point_terminals.py` — maktabda bir marta terminalni serverga yo'naltiradi; `deploy/hikgw/gateway_sync.py` — keyin rasmlarni istalgan joydan gateway orqali yuboradi. ERP kodi o'zgarmadi, deploy qilinmadi.
