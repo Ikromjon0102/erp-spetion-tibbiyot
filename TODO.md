@@ -1,5 +1,17 @@
 # Qilinadigan ishlar
 
+## ▶ 2026-12-07 ertalab: Asosiy maktabda gateway sinovi (founder maktabga borganda eslatadi)
+
+Server tomoni tayyor (my.spetion.uz `/opt/hikgw`, `deploy/hikgw/README.md`). Noutbuk **`Uztelecom_5G_47FA`** Wi-Fi'da bo'lishi shart.
+
+- [ ] 1. `python deploy/hikgw/point_terminals.py 13 --dry` — kirish 1 (.190) ko'rinadimi, hozirgi ISUP sozlamasi
+- [ ] 2. `python deploy/hikgw/point_terminals.py 13` — ISUP'ni bizga yo'naltirish (eski sozlama `E:\VM\ehome-backup-13.xml` ga saqlanadi), `registerStatus=true` kutish
+- [ ] 3. Prod `pg_dump` zaxira (FaceSync yoziladi)
+- [ ] 4. `gateway_sync.py` avval `HIKGW_COMMIT=0` (holat), keyin `1` — kirish 1 dagi 3 ta yuklanmagan rasm
+- [ ] 5. Ishlasa: 14 (kirish 2, 3 rasm), 15 (chiqish 1, 4 rasm), 16 (chiqish 2, 4 rasm) — 1–4 qadam takrori
+- [ ] 6. Natija: CHANGELOG / TODO / `docs/isup-server.md` 0.3 + push. Keyin: Device'ga `transport=isup`, sync'ni gateway'ga ulash
+- Eslatma: terminalda ISUP markazi bitta — eduschool (135.181.103.251) o'rniga biz yozilamiz. Chatdagi terminal parolini ishlatmaslik (panelda bor); founder'ga almashtirishni eslatish.
+
 ## ▶ 2026-12-02: Tibbiyot — Face ID oralig'i (ertalab) va ko'chirish (bajarildi 2026-12-02 22:45)
 
 Qoida (founder roziligi 2026-12-01, `accounts/face_ids.tibbiyot_id`): o'quvchi 9xxx → 2xxxx (9001 → 20001), ustoz 7xxx → 27xxx, xodim 8xxx → 28xxx. 8000+ band (xodimlar 8001–8028).
