@@ -20,7 +20,8 @@ Server tomoni tayyor (my.spetion.uz `/opt/hikgw`, `deploy/hikgw/README.md`). Nou
 
 ## Bog'cha 2-guruh (3 yoshli) to'ldirish (2026-12-06)
 - [x] Ismlar (12), ota-ona telefonlari (20), 1 yangi bola — `datalar/bog'cha/2-guruh-toldirish-2026-12-06.md`
-- [ ] Founder'dan: 1 bolaning telefoni «?» bilan; 1 bolaning ismi ro'yxat bilan boshqacha (bazada o'zgartirilmadi); 1 bola ro'yxatda yo'q va 1-guruhda xuddi shu ismli bola bor (takror bo'lsa — o'chirish ruxsat bilan); ism yozilishidagi farqlar qaysi to'g'ri
+- [x] Takror bola o'chirildi (founder tasdiqladi; 1-guruhdagi yozuv qoldi, tug'ilgan sanasi unga ko'chirildi; zaxira `erp-before-dup-delete-20261206-1543`)
+- [ ] Founder'dan: 1 bolaning telefoni «?» bilan; 1 bolaning ismi ro'yxat bilan boshqacha (bazada o'zgartirilmadi); ism yozilishidagi farqlar qaysi to'g'ri
 
 ## Kassa sahifasi (2026-12-06, founder)
 - [x] «To'lovlar → Kassa»: kirim + chiqim bitta ro'yxatda, to'lov turi plitkalari, sana/xodim/tur filtrlari, Excel — **deploy qilindi 06.12 ~19:38** (prod `873cf3e`, migratsiyasiz)
