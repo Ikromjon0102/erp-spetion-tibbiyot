@@ -13,7 +13,7 @@ Server tomoni tayyor (my.spetion.uz `/opt/hikgw`, `deploy/hikgw/README.md`). Nou
 - Eslatma: terminalda ISUP markazi bitta — eduschool (135.181.103.251) o'rniga biz yozilamiz. Chatdagi terminal parolini ishlatmaslik (panelda bor); founder'ga almashtirishni eslatish.
 
 ## Kassa sahifasi (2026-12-06, founder)
-- [x] «To'lovlar → Kassa»: kirim + chiqim bitta ro'yxatda, to'lov turi plitkalari, sana/xodim/tur filtrlari, Excel (lokal sinovdan o'tdi, **deploy qilinmagan** — ruxsat kutilmoqda)
+- [x] «To'lovlar → Kassa»: kirim + chiqim bitta ro'yxatda, to'lov turi plitkalari, sana/xodim/tur filtrlari, Excel — **deploy qilindi 06.12 ~19:38** (prod `873cf3e`, migratsiyasiz)
 - [ ] Founder: xarajatlarni (chiqim) adminlarga ochish — qaysi xodimlarga «Xarajatlar» ruxsati beriladi (xodim sahifasida yoqiladi, kod kerak emas)
 - [ ] Keyin kerak bo'lsa: alohida kassalar (pul qutisi) va ular orasida ko'chirish — hozir yo'q
 - [ ] Vaqtga bog'liq 2 test yiqiladi (06.12 yakshanba kechqurun, kassa o'zgarishisiz ham): `journal.test_teacher_orgs…test_meals_for_org_with_menu`, `tgbot.test_leave…test_exit_before_leave_time_is_silent_break` — sanani testda qotirish kerak
