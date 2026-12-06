@@ -134,6 +134,15 @@ def _user_for(last, first, digits, role):
     return user, is_new
 
 
+def _attach(user, branch, is_new):
+    """Yangi hisob — faqat bog'cha filiali: `org.signals` yangi xodimni asosiy filialga (maktab) ham qo'shadi, u olib tashlanadi
+    (2026-12-06 xatosi: bog'cha xodimlari maktab ro'yxatlarida chiqqan). Mavjud hisob (maktabda ham ishlaydi) — filial qo'shiladi."""
+    if is_new:
+        user.branches.set([branch])
+    else:
+        user.branches.add(branch)
+
+
 def apply(data, commit=False):
     from contextlib import nullcontext
 
@@ -165,7 +174,7 @@ def apply(data, commit=False):
             # 1) xodimlar ro'yxati (telefon bilan)
             for s in data['staff']:
                 user, is_new = _user_for(s['last'], s['first'], s['phone'], s['role'])
-                user.branches.add(branch)
+                _attach(user, branch, is_new)
                 people[key_of(s['last'], s['first'])] = user
                 label = f"{s['last']} {s['first']}"
                 if s['role'] == 'head':
@@ -194,7 +203,7 @@ def apply(data, commit=False):
                     user = people.get(key_of(last, first))
                     if user is None:                       # «Xodimlar»da yo'q tarbiyachi — telefonsiz ochiladi
                         user, is_new = _user_for(last, first, None, 'teacher')
-                        user.branches.add(branch)
+                        _attach(user, branch, is_new)
                         people[key_of(last, first)] = user
                         report['teachers_new'] += is_new
                         report['staff_no_phone'].append(f'{tname} (faqat guruh varag\'ida)')

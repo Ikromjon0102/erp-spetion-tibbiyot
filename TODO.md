@@ -14,9 +14,9 @@ Server tomoni tayyor (my.spetion.uz `/opt/hikgw`, `deploy/hikgw/README.md`). Nou
 
 ## Bog'cha oyliklari (2026-12-06)
 - [x] 23 xodimga oylik kiritildi (noyabrdan) — ro'yxat `datalar/bog'cha/oylik-2026-12-06.md`
-- [ ] Excel'dagi 4 xodim tizimda yo'q (6 yoshli yordamchi, mental arifmetika, rus tili, musiqa) — founder to'liq ism + telefon bersa qo'shib, oylik belgilash
+- [x] Excel'dagi 4 xodim qo'shildi (06.12, telefon Excel'dan, birinchi parol — oxirgi 4 raqam), oyliklari belgilandi; 6 yoshli yordamchi 7-guruhga biriktirildi. Ikkitasining familiyasi Excel'da yo'q — founder'dan so'rash. Face ID uchun rasm kerak
 - [ ] Tizimdagi 3 xodim Excel oylik ro'yxatida yo'q — hali ishlayaptimi, founder'dan so'rash
-- [ ] **Xato:** `org/signals.py` yangi xodimni avval asosiy filialga (Asosiy maktab) qo'shadi, `org/bogcha_import.py` esa `branches.add` qiladi → bog'chaning 22 xodimi maktab ro'yxatlarida ham (maktabda darsi yo'q). Tuzatish: importda `set`, prod'da ulardan maktab filialini olib tashlash (ruxsat bilan)
+- [x] **Xato tuzatildi (06.12):** `org/signals.py` yangi xodimni asosiy filialga (Asosiy maktab) ham qo'shardi, `org/bogcha_import.py` uni qoldirardi → bog'chaning 22 xodimi maktab ro'yxatlarida edi. Importda yangi hisob endi faqat bog'cha filialida (test bilan); prod'da 22 kishidan maktab filiali olib tashlandi (audit jurnalida). Kod tuzatishi deploy qilinmagan — faqat import uchun, keyingi deploy bilan ketadi
 
 ## Kassa sahifasi (2026-12-06, founder)
 - [x] «To'lovlar → Kassa»: kirim + chiqim bitta ro'yxatda, to'lov turi plitkalari, sana/xodim/tur filtrlari, Excel — **deploy qilindi 06.12 ~19:38** (prod `873cf3e`, migratsiyasiz)

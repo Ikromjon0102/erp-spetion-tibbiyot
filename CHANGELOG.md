@@ -4,7 +4,8 @@ Yangi o'zgarishlar yuqoridan qo'shiladi.
 
 ## Bog'cha xodimlari oyligi kiritildi (2026-12-06, prod ma'lumot)
 - Founder Excel'i («Xodimlar» varag'i) bo'yicha bog'chaning 23 xodimiga qat'iy oylik, 2026-yil noyabrdan kuchga kiradi. Har biri audit jurnalida «Oylik belgiladi». Kod o'zgarmadi; prod zaxirasi olingan. Ro'yxat — `datalar/bog'cha/oylik-2026-12-06.md` (repoda yo'q).
-- Excel'dagi 4 xodim tizimda yo'q — kiritilmadi (TODO).
+- Excel'dagi, tizimda yo'q 4 xodim qo'shildi (telefon — login, birinchi parol — oxirgi 4 raqam, almashtirish majburiy) va oyliklari belgilandi; 6 yoshli guruh yordamchisi o'z guruhiga biriktirildi. Bog'chada jami 27 xodimga oylik.
+- **Xato tuzatildi:** bog'cha importida yangi xodim asosiy filialga (Asosiy maktab) ham biriktirilib qolardi — bog'chaning 22 xodimi maktab ro'yxatlarida chiqardi. Import endi yangi hisobni faqat bog'cha filialiga biriktiradi (test qo'shildi); prod'da 22 kishidan maktab filiali olib tashlandi (maktabda darsi yo'q edi; har biri audit jurnalida). Zaxira olingan.
 
 ## Kassa sahifasi (2026-12-06, founder so'rovi — eduschool «Moliya → Kassa» ko'rinishi)
 - «To'lovlar» → **Kassa** (`/panel/tolovlar/kassa/`, Xarajatlar sahifasidan ham): kirim (o'quvchi to'lovlari) va chiqim (xarajatlar, oyliklar) bitta ro'yxatda, yangisi tepada.

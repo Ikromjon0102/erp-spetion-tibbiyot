@@ -91,3 +91,18 @@ class BogchaImportTests(TestCase):
         self.assertEqual(StudentDiscount.objects.get(student__user__last_name='Rahimov').discount.percent, 30)
         again = bi.apply(self.data, commit=True)              # takror: telefoni bor bolalar qayta ochilmaydi
         self.assertEqual((again['groups_new'], again['kids_dup']), (0, 2))
+
+    def test_new_staff_only_in_kindergarten_branch(self):
+        """2026-12-06 xatosi: signal yangi xodimni asosiy filialga (maktab) ham qo'shardi. Yangi hisob — faqat bog'cha;
+        maktabda allaqachon ishlayotgan (telefoni bor) xodim maktab filialini saqlaydi."""
+        from unittest import mock
+        school = Branch.objects.create(organization=Organization.objects.create(name='Sinov maktab', kind='school'), name='Asosiy')
+        old = User.objects.create_user('eski', role='teacher', last_name='Karimova', first_name='Nodira', phone='90 000 00 22')
+        old.branches.set([school])
+        with mock.patch('org.models.default_branch', return_value=school):
+            bi.apply(self.data, commit=True)
+        head = User.objects.get(last_name='Aliyeva')
+        self.assertEqual(list(head.branches.all()), [self.br])
+        self.assertEqual(list(User.objects.get(last_name='Toshev').branches.all()), [self.br])
+        self.assertEqual(list(User.objects.get(last_name='Olimova').branches.all()), [self.br])    # faqat guruh varag'idagi
+        self.assertEqual(set(old.branches.all()), {school, self.br})
