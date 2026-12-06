@@ -18,6 +18,10 @@ Server tomoni tayyor (my.spetion.uz `/opt/hikgw`, `deploy/hikgw/README.md`). Nou
 - [ ] Tizimdagi 3 xodim Excel oylik ro'yxatida yo'q — hali ishlayaptimi, founder'dan so'rash
 - [x] **Xato tuzatildi (06.12):** `org/signals.py` yangi xodimni asosiy filialga (Asosiy maktab) ham qo'shardi, `org/bogcha_import.py` uni qoldirardi → bog'chaning 22 xodimi maktab ro'yxatlarida edi. Importda yangi hisob endi faqat bog'cha filialida (test bilan); prod'da 22 kishidan maktab filiali olib tashlandi (audit jurnalida). Kod tuzatishi deploy qilindi (06.12, prod `32c716d`)
 
+## Bog'cha 2-guruh (3 yoshli) to'ldirish (2026-12-06)
+- [x] Ismlar (12), ota-ona telefonlari (20), 1 yangi bola — `datalar/bog'cha/2-guruh-toldirish-2026-12-06.md`
+- [ ] Founder'dan: 1 bolaning telefoni «?» bilan; 1 bolaning ismi ro'yxat bilan boshqacha (bazada o'zgartirilmadi); 1 bola ro'yxatda yo'q va 1-guruhda xuddi shu ismli bola bor (takror bo'lsa — o'chirish ruxsat bilan); ism yozilishidagi farqlar qaysi to'g'ri
+
 ## Kassa sahifasi (2026-12-06, founder)
 - [x] «To'lovlar → Kassa»: kirim + chiqim bitta ro'yxatda, to'lov turi plitkalari, sana/xodim/tur filtrlari, Excel — **deploy qilindi 06.12 ~19:38** (prod `873cf3e`, migratsiyasiz)
 - [ ] Founder: xarajatlarni (chiqim) adminlarga ochish — qaysi xodimlarga «Xarajatlar» ruxsati beriladi (xodim sahifasida yoqiladi, kod kerak emas)
