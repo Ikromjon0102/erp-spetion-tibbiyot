@@ -16,6 +16,7 @@ Server tomoni tayyor (my.spetion.uz `/opt/hikgw`, `deploy/hikgw/README.md`). Nou
 - [x] «To'lovlar → Kassa»: kirim + chiqim bitta ro'yxatda, to'lov turi plitkalari, sana/xodim/tur filtrlari, Excel (lokal sinovdan o'tdi, **deploy qilinmagan** — ruxsat kutilmoqda)
 - [ ] Founder: xarajatlarni (chiqim) adminlarga ochish — qaysi xodimlarga «Xarajatlar» ruxsati beriladi (xodim sahifasida yoqiladi, kod kerak emas)
 - [ ] Keyin kerak bo'lsa: alohida kassalar (pul qutisi) va ular orasida ko'chirish — hozir yo'q
+- [ ] Vaqtga bog'liq 2 test yiqiladi (06.12 yakshanba kechqurun, kassa o'zgarishisiz ham): `journal.test_teacher_orgs…test_meals_for_org_with_menu`, `tgbot.test_leave…test_exit_before_leave_time_is_silent_break` — sanani testda qotirish kerak
 
 ## ▶ 2026-12-02: Tibbiyot — Face ID oralig'i (ertalab) va ko'chirish (bajarildi 2026-12-02 22:45)
 
