@@ -12,6 +12,12 @@ Server tomoni tayyor (my.spetion.uz `/opt/hikgw`, `deploy/hikgw/README.md`). Nou
 - [ ] 6. Natija: CHANGELOG / TODO / `docs/isup-server.md` 0.3 + push. Keyin: Device'ga `transport=isup`, sync'ni gateway'ga ulash
 - Eslatma: terminalda ISUP markazi bitta — eduschool (135.181.103.251) o'rniga biz yozilamiz. Chatdagi terminal parolini ishlatmaslik (panelda bor); founder'ga almashtirishni eslatish.
 
+## Bog'cha oyliklari (2026-12-06)
+- [x] 23 xodimga oylik kiritildi (noyabrdan) — ro'yxat `datalar/bog'cha/oylik-2026-12-06.md`
+- [ ] Excel'dagi 4 xodim tizimda yo'q (6 yoshli yordamchi, mental arifmetika, rus tili, musiqa) — founder to'liq ism + telefon bersa qo'shib, oylik belgilash
+- [ ] Tizimdagi 3 xodim Excel oylik ro'yxatida yo'q — hali ishlayaptimi, founder'dan so'rash
+- [ ] **Xato:** `org/signals.py` yangi xodimni avval asosiy filialga (Asosiy maktab) qo'shadi, `org/bogcha_import.py` esa `branches.add` qiladi → bog'chaning 22 xodimi maktab ro'yxatlarida ham (maktabda darsi yo'q). Tuzatish: importda `set`, prod'da ulardan maktab filialini olib tashlash (ruxsat bilan)
+
 ## Kassa sahifasi (2026-12-06, founder)
 - [x] «To'lovlar → Kassa»: kirim + chiqim bitta ro'yxatda, to'lov turi plitkalari, sana/xodim/tur filtrlari, Excel — **deploy qilindi 06.12 ~19:38** (prod `873cf3e`, migratsiyasiz)
 - [ ] Founder: xarajatlarni (chiqim) adminlarga ochish — qaysi xodimlarga «Xarajatlar» ruxsati beriladi (xodim sahifasida yoqiladi, kod kerak emas)
