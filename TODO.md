@@ -18,7 +18,9 @@ Server tomoni tayyor (my.spetion.uz `/opt/hikgw`, `deploy/hikgw/README.md`). Nou
 - [ ] Tizimdagi 3 xodim Excel oylik ro'yxatida yo'q — hali ishlayaptimi, founder'dan so'rash
 - [x] **Xato tuzatildi (06.12):** `org/signals.py` yangi xodimni asosiy filialga (Asosiy maktab) ham qo'shardi, `org/bogcha_import.py` uni qoldirardi → bog'chaning 22 xodimi maktab ro'yxatlarida edi. Importda yangi hisob endi faqat bog'cha filialida (test bilan); prod'da 22 kishidan maktab filiali olib tashlandi (audit jurnalida). Kod tuzatishi deploy qilindi (06.12, prod `32c716d`)
 
-## Bog'cha 2-guruh (3 yoshli) to'ldirish (2026-12-06)
+## Bog'cha 3-guruh (3 yoshli; avval «2-guruh» deb yozilgan) to'ldirish (2026-12-06)
+- [x] Guruh raqamlari almashtirildi: 3 yoshli → «3-guruh», 1.5 yoshli → «2-guruh» (qo'lyozma bo'yicha, founder tasdiqladi; zaxira `erp-before-group-rename-20261206-1719`)
+- [ ] Boshqa bog'cha guruhlari raqami ham qo'lyozma bilan mosmi — founder'dan so'rash
 - [x] Ismlar (12), ota-ona telefonlari (20), 1 yangi bola — `datalar/bog'cha/2-guruh-toldirish-2026-12-06.md`
 - [x] Takror bola o'chirildi (founder tasdiqladi; 1-guruhdagi yozuv qoldi, tug'ilgan sanasi unga ko'chirildi; zaxira `erp-before-dup-delete-20261206-1543`)
 - [ ] Founder'dan: 1 bolaning telefoni «?» bilan; 1 bolaning ismi ro'yxat bilan boshqacha (bazada o'zgartirilmadi); ism yozilishidagi farqlar qaysi to'g'ri

@@ -3,6 +3,7 @@
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
 ## Bog'cha «2-guruh (3 yoshli)» to'ldirildi (2026-12-06, prod ma'lumot)
+- **Guruh raqamlari tuzatildi:** qo'lyozma ro'yxatda 3 yoshlilar — 3-guruh; Excel'da 2 va 3 almashgan edi. Endi «3-guruh (3 yoshli)» va «2-guruh (1.5 yoshli)» (audit jurnalida «Guruhni o'zgartirdi»).
 - Founder'ning to'liq ro'yxati bo'yicha: 12 bolaning bosh harf bilan yozilgan ismi to'liq qilindi, 20 bolaga ota-ona telefoni biriktirildi (login — telefon, birinchi parol — oxirgi 4 raqam), ro'yxatda bor, tizimda yo'q 1 bola qo'shildi (01.12 dan, dekabr to'liq). Ikki guruhda takror yozilgan 1 bola (to'lov/davomatsiz) o'chirildi — 1-guruhdagi yozuvi qoldi. Har bir o'zgarish audit jurnalida. Kod o'zgarmadi; zaxira olingan. Batafsil — `datalar/bog'cha/` (repoda yo'q).
 
 ## Bog'cha xodimlari oyligi kiritildi (2026-12-06, prod ma'lumot)
