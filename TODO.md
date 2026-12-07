@@ -8,10 +8,12 @@
 
 Server tomoni tayyor (my.spetion.uz `/opt/hikgw`, `deploy/hikgw/README.md`). Noutbuk **`Uztelecom_5G_47FA`** Wi-Fi'da bo'lishi shart.
 
-- [ ] 1. `python deploy/hikgw/point_terminals.py 13 --dry` — kirish 1 (.190) ko'rinadimi, hozirgi ISUP sozlamasi
-- [ ] 2. `python deploy/hikgw/point_terminals.py 13` — ISUP'ni bizga yo'naltirish (eski sozlama `E:\VM\ehome-backup-13.xml` ga saqlanadi), `registerStatus=true` kutish
+- [x] 1. `python deploy/hikgw/point_terminals.py 13 --dry` — kirish 1 (.190) ko'rinadimi, hozirgi ISUP sozlamasi
+- [x] 2. `python deploy/hikgw/point_terminals.py 13` — ISUP'ni bizga yo'naltirish (eski sozlama `E:\VM\ehome-backup-13.xml` ga saqlanadi), `registerStatus=true` kutish
 - [ ] 3. Prod `pg_dump` zaxira (FaceSync yoziladi)
 - [ ] 4. `gateway_sync.py` avval `HIKGW_COMMIT=0` (holat), keyin `1` — kirish 1 dagi 3 ta yuklanmagan rasm
+- [x] **07.12 10:53: 13–16 hammasi gateway'ga ulandi** (registered, serverdan online; davomat HTTP push sozlamasi o'zgarmagan). Paneldagi terminal paroli noto'g'ri edi — founder 4 tasini yangiladi
+- [ ] **3–4 dan oldin ruxsat kerak:** sync 4–5 rasm yuboradi, lekin ro'yxatda yo'qlarni terminaldan O'CHIRADI (kirish 3, chiqish 4; bittasi o'qiyotgan, faqat panelda rasmi yo'q)
 - [ ] 5. Ishlasa: 14 (kirish 2, 3 rasm), 15 (chiqish 1, 4 rasm), 16 (chiqish 2, 4 rasm) — 1–4 qadam takrori
 - [ ] 6. Natija: CHANGELOG / TODO / `docs/isup-server.md` 0.3 + push. Keyin: Device'ga `transport=isup`, sync'ni gateway'ga ulash
 - Eslatma: terminalda ISUP markazi bitta — eduschool (135.181.103.251) o'rniga biz yozilamiz. Chatdagi terminal parolini ishlatmaslik (panelda bor); founder'ga almashtirishni eslatish.

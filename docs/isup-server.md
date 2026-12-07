@@ -86,6 +86,10 @@ Developer Guide (V1.8.2), User Manual, Release Notes, C# namunalar, WebSDK; va I
   (hozir u yerda eduschool'ning 135.181.103.251; eduschool shartnomasi bekor, HTTP push allaqachon bizda). Keyin istalgan joydan
   `gateway_sync.py` bilan yuklanmagan rasmlar (06.12: kirish1/2 da 3, chiqish1/2 da 4) gateway orqali yuboriladi.
 
+### 0.4 Asosiy maktabda ulandi (2026-12-07)
+
+4 ta DS-K1T341CM (V3.3) `point_terminals.py` bilan yo'naltirildi: har biri `registered=true`, gateway'da online, odam/yuz sonini serverdan o'qib bo'ladi. ISUP o'zgarishi `httpHosts` (davomat push) ga ta'sir qilmadi. Rasm yuborish hali sinalmagan.
+
 ## 1. Qisqacha
 
 - **Maqsad:** binodagi Windows agent (`SpetionAgent.exe`, dalada ishlamadi) o'rniga terminallarni to'g'ridan-to'g'ri my.spetion.uz serveridan boshqarish —
