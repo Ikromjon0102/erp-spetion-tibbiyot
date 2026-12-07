@@ -76,7 +76,7 @@ class Holiday(models.Model):
     start = models.DateField('Boshlanishi')
     end = models.DateField('Tugashi')
     name = models.CharField('Nomi', max_length=100)
-    message = models.CharField('Tabrik matni', max_length=200, blank=True)
+    message = models.TextField('Tabrik matni', blank=True, help_text='Boyitilgan matn (org/richtext.py)')
     created_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -86,8 +86,15 @@ class Holiday(models.Model):
         verbose_name_plural = 'Dam olish kunlari'
 
     @property
-    def text(self):
-        return self.message or self.DEFAULT_TEXT
+    def html(self):
+        """Tabrik — tozalangan, xavfsiz HTML."""
+        from .richtext import clean
+        return clean(self.message) or self.DEFAULT_TEXT
+
+    @property
+    def plain(self):
+        from .richtext import plain_of
+        return plain_of(self.message)
 
     def __str__(self):
         return f'{self.start:%d.%m.%Y}' + (f'–{self.end:%d.%m.%Y}' if self.end != self.start else '') + f' {self.name}'

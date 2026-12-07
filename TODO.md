@@ -125,7 +125,10 @@ Oxirgi deploy: `6dab297` (2026-11-30 kechqurun), my.spetion.uz ishlayapti. Zaxir
 
 ## Skan bo'lmasa davomat va baho yo'q (2026-12-07, yaqin kelajakda)
 - [ ] Skan qilmagan o'quvchiga ustoz «keldi» belgilay olmaydi va baho qo'ya olmaydi (maktablar). 07.12 hisobi: hozir yoqilsa Asosiyda «bor» belgilarining 1562/2468 tasi (292 o'quvchi), Tibbiyotda 340/503 tasi (84 o'quvchi) to'silardi; Asosiyda 74 o'quvchining rasmi yo'q.
-- [ ] Taklif (tasdiq kutmoqda): 1) ustozga «skan qilmagan» belgisi, to'sish yo'q; 2) ertalab skan 95% dan oshgach to'sish, maktab bo'yicha alohida yoqiladi; 3) zam/reception «keldi» deb tasdiqlaydi (jurnalga yoziladi); terminal/internet ishlamasa qoida o'zi to'xtaydi; rasmsizlarga qo'llanmaydi.
+- [ ] **1-bosqich — ogohlantirish:** ustoz davomat olayotganda o'quvchi yonida «skan qilmagan» yozuvi; hech narsa to'silmaydi, ustoz bolani skanga yuboradi. Istalgan vaqtda boshlash mumkin (founder/user tasdig'i bilan).
+- [ ] **2-bosqich — odat:** Asosiyda rasmi yo'q 74 o'quvchining rasmini to'ldirish; ertalab kirishda skan qilishni maktab nazorat qiladi.
+- [ ] **3-bosqich — to'sish:** ertalabki skan 95% ga yetgach yoqiladi, har maktabga alohida (Tibbiyot birinchi bo'lishi mumkin).
+- [ ] To'sishda istisnolar shart: terminal yoki internet ishlamasa qoida o'zi to'xtaydi; yuzi tanilmagan yoki rasmi yo'q bolani zam/reception «keldi» deb tasdiqlaydi (kim tasdiqlagani jurnalga yoziladi).
 
 ## Ustoz sahifasi: baho qo'yish
 

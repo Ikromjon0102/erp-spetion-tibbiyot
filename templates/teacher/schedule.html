@@ -10,6 +10,7 @@
   .hero { color:var(--on-accent); border-radius:22px; padding:16px; margin-bottom:12px; background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 70%,#000) 0%,var(--accent) 100%); box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 30%,transparent); }
   .hero.warn { background:linear-gradient(135deg,#8A4B00 0%,#B36205 100%); box-shadow:0 8px 22px rgba(179,98,5,.28); }
   .hero.calm { background:var(--card); color:var(--ink); border:1px solid var(--line); box-shadow:var(--shadow); }
+  .hero .rich { margin-top:8px; line-height:1.45; overflow-wrap:anywhere; } .rich p { margin:0 0 7px; } .rich p:last-child { margin:0; } .rich ul, .rich ol { margin:0 0 7px; padding-left:20px; }
   .hnote { display:flex; gap:9px; align-items:center; padding:11px 14px; margin-bottom:12px; border-radius:14px; background:var(--tint); border:1px solid var(--tint-line); font-size:14px; }
   .hero .lbl { font:700 11px 'Space Mono',monospace; letter-spacing:.08em; text-transform:uppercase; opacity:.85; }
   .hero .big { font-size:30px; font-weight:800; line-height:1.1; margin:6px 0 2px; }
@@ -444,7 +445,7 @@ function renderToday(){
   } else if (ls.length){
     hero = '<div class="hero calm"><div class="lbl" style="color:var(--accent-deep)">Bugun</div><div class="big">Darslar tugadi ✓</div><div class="sub" style="color:var(--dim)">Hamma darsda davomat olingan. Rahmat!</div></div>';
   } else if (off.length){
-    hero = `<div class="hero"><div class="lbl">🎉 ${esc(off[0].h.name)}</div><div class="big">Bugun dam olish kuni</div><div class="sub">${esc(off[0].h.text)}</div></div>`;
+    hero = `<div class="hero"><div class="lbl">🎉 ${esc(off[0].h.name)}</div><div class="big">Bugun dam olish kuni</div><div class="sub rich">${off[0].h.html}</div></div>`;
   } else {
     hero = `<div class="hero calm"><div class="big">${todayIdx === null ? 'Dam olish kuni' : "Bugun dars yo'q"}</div><div class="sub" style="color:var(--dim)">Yaxshi dam oling</div></div>`;
   }

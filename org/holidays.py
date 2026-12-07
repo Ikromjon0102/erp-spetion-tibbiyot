@@ -31,13 +31,13 @@ def between(org_ids, start, end):
 
 def notices(orgs, today=None):
     """Ota-ona sahifasi uchun tabrik/eslatma: bugun yoki ertaga dam olish kuni bo'lsa.
-    [{'today': bool, 'name', 'text', 'orgs': 'Tibbiyot, Asosiy' (bir nechta tashkilotda farzandi bo'lsa)}]"""
+    [{'today': bool, 'name', 'html', 'orgs': 'Tibbiyot, Asosiy' (bir nechta tashkilotda farzandi bo'lsa)}]"""
     today = today or timezone.localdate()
     orgs = {o.pk: o for o in orgs if o is not None}
     out = {}
     for h in between(orgs, today, today + timedelta(days=1)):
         is_today = h.start <= today
-        row = out.setdefault((is_today, h.name, h.text), {'today': is_today, 'name': h.name, 'text': h.text, 'orgs': []})
+        row = out.setdefault((is_today, h.name, h.message), {'today': is_today, 'name': h.name, 'html': h.html, 'orgs': []})
         row['orgs'].append(orgs[h.organization_id].label)
     for row in out.values():
         row['orgs'] = ', '.join(row['orgs']) if len(orgs) > 1 else ''

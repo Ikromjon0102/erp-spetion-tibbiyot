@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Dam olish kuni tabrigi: boyitilgan matn va tahrirlash (2026-12-07, deploy qilinmagan)
+- «Tabrik matni» katta maydon: qalin, yotiq, tagiga chizilgan, ro'yxat, emoji, 2000 belgigacha (avval 200). Server xavfsiz teglardan boshqasini olib tashlaydi (`org/richtext.py`).
+- Belgilangan kunni **tahrirlash** (qalamcha): o'chirib qayta yozish shart emas; bir xil yozuvli maktablar birga o'zgaradi. Migratsiya `org/0011_holiday_richtext`.
+
 ## Tuzatish: «kelmagan»lar soni xato edi (2026-12-07, deploy qilindi 23:25, prod `9bd30e0`)
 - «Kelmagan» filtri, bosh sahifadagi kelgan/kelmaganlar va filiallar jadvali faqat **kirish** terminali skanini sanardi: ertalab skan qilmay kirib, faqat chiqishda skan qilgan o'quvchi «kelmagan» bo'lib qolardi (Tibbiyotda 46 ko'rinardi, aslida 9). Endi istalgan terminaldagi skan — kelgan (`access/services.scans_on`). Migratsiya yo'q.
 

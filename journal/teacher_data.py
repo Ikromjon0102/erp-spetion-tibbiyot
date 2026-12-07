@@ -84,11 +84,11 @@ def week_menus(branches, monday):
 
 
 def holidays_payload(branches, today=None):
-    """Dam olish kunlari (jadvalda ko'rsatiladigan haftalar oralig'i): {org_id: [{start, end, name, text}]}."""
+    """Dam olish kunlari (jadvalda ko'rsatiladigan haftalar oralig'i): {org_id: [{start, end, name, html}]}."""
     from org.holidays import between
     today, out = today or timezone.localdate(), {}
     for h in between({b.organization_id for b in branches}, today - timedelta(weeks=10), today + timedelta(weeks=6)):
-        out.setdefault(h.organization_id, []).append({'start': h.start.isoformat(), 'end': h.end.isoformat(), 'name': h.name, 'text': h.text})
+        out.setdefault(h.organization_id, []).append({'start': h.start.isoformat(), 'end': h.end.isoformat(), 'name': h.name, 'html': h.html})
     return out
 
 

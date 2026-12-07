@@ -3,7 +3,7 @@ from datetime import date, datetime, time
 from unittest.mock import patch
 
 from django.core.cache import cache
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -15,6 +15,7 @@ from journal.views import _next_lesson_date
 from meals.models import MealPlan
 from org.holidays import holiday_on, notices, off_orgs
 from org.models import Branch, Holiday, Organization
+from org.richtext import clean, plain_of
 from panel.attendance_control import lessons_on
 from panel.models import AuditLog
 from panel.views_core import missing_attendance
@@ -66,14 +67,14 @@ class HolidayTests(TestCase):
         orgs = [self.school, self.center]
         n = notices(orgs)
         self.assertEqual([(x['today'], x['orgs']) for x in n], [(True, 'Maktab A')])
-        self.assertIn(GREETING, n[0]['text'])
+        self.assertIn(GREETING, n[0]['html'])
         self.assertEqual([x['today'] for x in notices(orgs, MON)], [False])
         self.assertEqual(notices(orgs, WED), [])
         self.assertEqual(notices([self.school, None])[0]['orgs'], '')        # bitta tashkilot — nomi shart emas
 
     def test_custom_message(self):
         self.h.message = 'Bayram muborak!'
-        self.assertEqual(self.h.text, 'Bayram muborak!')
+        self.assertEqual(self.h.html, 'Bayram muborak!')
 
     # --- ota-ona
     def test_child_not_absent_and_no_lessons(self):
@@ -174,6 +175,65 @@ class HolidayTests(TestCase):
         self.post(org=[self.center.pk], start='2026-12-31', name='X')
         self.assertEqual(Holiday.objects.count(), 1)
 
+    def test_rich_greeting_is_shown_and_safe(self):
+        self.login_staff(self.br)
+        self.post(action='edit', id=self.h.pk, org=[self.school.pk], start='2026-12-08', name='Bayram',
+                  message='<p onclick="x()"><b>Aziz</b> ustozlar!</p><script>alert(1)</script><img src=x onerror=alert(2)>')
+        self.h.refresh_from_db()
+        self.assertEqual((self.h.name, self.h.message), ('Bayram', '<p><b>Aziz</b> ustozlar!</p>'))
+        self.client.force_login(self.parent)
+        r = self.client.get(reverse('student_detail', args=[self.ali.pk]))
+        self.assertContains(r, '<p><b>Aziz</b> ustozlar!</p>')
+        Holiday.objects.filter(pk=self.h.pk).update(message='<script>alert(7)</script>Salom')      # bazada xom matn bo'lsa ham
+        self.assertNotContains(self.client.get(reverse('student_detail', args=[self.ali.pk])), 'alert(7)')
+        self.client.force_login(self.teacher)
+        self.assertNotContains(self.client.get(reverse('journal:teacher_home')), 'alert(7)')
+
+    def test_edit_changes_same_rows_together(self):
+        other = Organization.objects.create(name='Maktab C', kind='school')
+        obr = Branch.objects.create(organization=other, name='Asosiy')
+        h2 = Holiday.objects.create(organization=other, start=DAY, end=DAY, name='Konstitutsiya kuni')
+        self.login_staff(self.br, obr)
+        r = self.client.get(reverse('panel:holidays') + f'?tahrir={self.h.pk}')
+        self.assertEqual(r.context['form']['orgs'], [self.school.pk, other.pk])
+        self.post(action='edit', id=self.h.pk, org=[self.school.pk, other.pk], start='2026-12-08', end='2026-12-09', name='Yangi', message='Salom')
+        for h in (self.h, h2):
+            h.refresh_from_db()
+            self.assertEqual((h.name, h.end, h.message), ('Yangi', WED, 'Salom'))
+        self.post(action='edit', id=self.h.pk, org=[other.pk], start='2026-12-08', name='Boshqa')          # bittasi olib tashlangan
+        self.h.refresh_from_db(), h2.refresh_from_db()
+        self.assertEqual((self.h.name, h2.name, Holiday.objects.count()), ('Yangi', 'Boshqa', 2))
+
+    def test_edit_is_scoped_and_long_text_refused(self):
+        self.login_staff(self.br)
+        ok = dict(action='edit', id=self.h.pk, org=[self.school.pk], start='2026-12-08', name='X')
+        self.assertEqual(self.post(**ok, message='a' * 2001).status_code, 200)
+        self.assertEqual(self.post(**ok, message='<b>' * 9000).status_code, 200)
+        self.assertEqual(self.post(**{**ok, 'id': 'abc'}).status_code, 404)
+        self.h.refresh_from_db()
+        self.assertEqual(self.h.name, 'Konstitutsiya kuni')
+        self.assertEqual(self.post(**ok, message='a' * 2000).status_code, 302)
+        self.client.force_login(staff('m', "Zam (o'quv ishlari)", [self.cbr]))
+        self.assertEqual(self.post(**ok).status_code, 404)
+
     def test_needs_permission(self):
         self.client.force_login(self.teacher)
         self.assertNotEqual(self.client.get(reverse('panel:holidays')).status_code, 200)
+
+
+class RichTextTests(SimpleTestCase):
+    def test_clean(self):
+        for raw, want in (
+            ('', ''), ('<p><br></p>', ''), ('<b> </b>', ''), ('Salom', 'Salom'), ('a\nb', 'a<br>b'), ('3 < 5 & 7', '3 &lt; 5 &amp; 7'),
+            ('<strong>A</strong><em>B</em><u>C</u>', '<b>A</b><i>B</i><u>C</u>'),
+            ('<div>bir</div><div>ikki</div>', '<p>bir</p><p>ikki</p>'), ('<p>bir<p>ikki', '<p>bir</p><p>ikki</p>'),
+            ('<ul><li>a<li>b</ul>', '<ul><li>a</li><li>b</li></ul>'), ('<li>a', 'a'),
+            ('<a href="javascript:x">h</a>', 'h'), ('<b style="x" onmouseover="y">q</b>', '<b>q</b>'),
+            ('<svg><b>x</b></svg>y', 'y'), ('<style>p{}</style>z', 'z'), ('x<script>bad', 'x'), ('<b>ochiq', '<b>ochiq</b>'),
+            ('&lt;script&gt;', '&lt;script&gt;'), ('<p>a</p><p><br></p>', '<p>a</p>'),
+        ):
+            self.assertEqual(clean(raw), want, raw)
+            self.assertEqual(clean(clean(raw)), want, raw)          # qayta tozalash o'zgartirmaydi
+
+    def test_plain(self):
+        self.assertEqual(plain_of('<p>Aziz <b>ota</b></p><p>ona &amp; ustoz</p>'), 'Aziz ota ona & ustoz')
