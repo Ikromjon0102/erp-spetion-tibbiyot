@@ -189,6 +189,20 @@ class HolidayTests(TestCase):
         self.client.force_login(self.teacher)
         self.assertNotContains(self.client.get(reverse('journal:teacher_home')), 'alert(7)')
 
+    def test_headline_default_and_custom(self):
+        self.login_staff(self.br)
+        url = reverse('student_detail', args=[self.ali.pk])
+        self.client.force_login(self.parent)
+        self.assertContains(self.client.get(url), Holiday.DEFAULT_TITLE)
+        self.client.force_login(User.objects.get(username='z'))
+        self.post(action='edit', id=self.h.pk, org=[self.school.pk], start='2026-12-08', name='Bayram', title=' Bayram <b>muborak</b>! ')
+        self.client.force_login(self.parent)
+        r = self.client.get(url)
+        self.assertContains(r, 'Bayram &lt;b&gt;muborak&lt;/b&gt;!')             # sarlavha — oddiy matn
+        self.assertNotContains(r, Holiday.DEFAULT_TITLE)
+        self.client.force_login(self.teacher)
+        self.assertContains(self.client.get(reverse('journal:teacher_home')), 'muborak')
+
     def test_edit_changes_same_rows_together(self):
         other = Organization.objects.create(name='Maktab C', kind='school')
         obr = Branch.objects.create(organization=other, name='Asosiy')

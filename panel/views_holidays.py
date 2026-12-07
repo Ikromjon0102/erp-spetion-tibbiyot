@@ -35,7 +35,7 @@ def _date(raw):
 
 def _same(h, orgs):
     """Shu kunning boshqa tashkilotlardagi aynan bir xil yozuvlari (birga tahrirlanadi), o'zi bilan."""
-    return list(Holiday.objects.filter(organization__in=orgs, start=h.start, end=h.end, name=h.name, message=h.message)
+    return list(Holiday.objects.filter(organization__in=orgs, start=h.start, end=h.end, name=h.name, title=h.title, message=h.message)
                 .select_related('organization').order_by('organization__order'))
 
 
@@ -43,7 +43,7 @@ def _same(h, orgs):
 def holidays(request):
     orgs = _orgs(request.user)
     form = {'orgs': [o.pk for o in orgs if o.kind == Organization.Kind.SCHOOL] or [o.pk for o in orgs[:1]], 'start': '', 'end': '', 'name': '',
-            'message': ''}
+            'title': '', 'message': ''}
     edit = request.POST.get('id') if request.POST.get('action') == 'edit' else request.GET.get('tahrir')
     rows = []
     if edit:
@@ -51,7 +51,7 @@ def holidays(request):
         rows = _same(h, orgs)
         edit = h.pk
         form = {'orgs': [x.organization_id for x in rows], 'start': h.start.isoformat(), 'end': h.end.isoformat() if h.end != h.start else '',
-                'name': h.name, 'message': clean(h.message)}
+                'name': h.name, 'title': h.title, 'message': clean(h.message)}
     choices = [x.organization for x in rows] if edit else orgs
     if request.method == 'POST':
         if request.POST.get('action') == 'delete':
@@ -63,7 +63,7 @@ def holidays(request):
         raw = request.POST.get('message', '')
         form = {'orgs': [o.pk for o in choices if str(o.pk) in request.POST.getlist('org')], 'start': request.POST.get('start', ''),
                 'end': request.POST.get('end', ''), 'name': ' '.join(request.POST.get('name', '').split())[:100],
-                'message': clean(raw[:MAX_HTML])}
+                'title': ' '.join(request.POST.get('title', '').split())[:80], 'message': clean(raw[:MAX_HTML])}
         start, end = _date(form['start']), _date(form['end'] or form['start'])
         chosen = [o for o in choices if o.pk in form['orgs']]
         error = ''
@@ -87,10 +87,10 @@ def holidays(request):
         if not error:
             for x in rows:
                 if x.organization in chosen:
-                    x.start, x.end, x.name, x.message = start, end, form['name'], form['message']
+                    x.start, x.end, x.name, x.title, x.message = start, end, form['name'], form['title'], form['message']
                     x.save()
             for o in chosen if not edit else []:
-                Holiday.objects.create(organization=o, start=start, end=end, name=form['name'], message=form['message'], created_by=request.user)
+                Holiday.objects.create(organization=o, start=start, end=end, name=form['name'], title=form['title'], message=form['message'], created_by=request.user)
             when = f'{start:%d.%m.%Y}' + (f'–{end:%d.%m.%Y}' if end != start else '')
             audit.log(request, "Dam olish kunini o'zgartirdi" if edit else 'Dam olish kunini belgiladi', label=f"{when} {form['name']}", target_type='holiday',
                       details={'tashkilot': [o.label for o in chosen]})
@@ -103,4 +103,4 @@ def holidays(request):
     items = list(items)
     return render(request, 'panel/holidays.html', {'nav': 'holidays', 'orgs': orgs, 'choices': choices, 'edit': edit, 'form': form, 'today': today,
                                                    'coming': [h for h in items if h.end >= today], 'past': [h for h in reversed(items) if h.end < today],
-                                                   'default_text': Holiday.DEFAULT_TEXT})
+                                                   'default_text': Holiday.DEFAULT_TEXT, 'default_title': Holiday.DEFAULT_TITLE})

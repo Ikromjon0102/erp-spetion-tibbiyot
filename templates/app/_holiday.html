@@ -1,7 +1,7 @@
 {% for h in holiday_notices %}
 <div class="holi{% if h.today %} now{% endif %}">
   <span class="em" aria-hidden="true">{% if h.today %}🎉{% else %}📅{% endif %}</span>
-  <div><b>{% if h.today %}Bugun dam olish kuni{% else %}Ertaga dam olish kuni{% endif %}</b>
+  <div><b>{% if h.today %}{{ h.title }}{% else %}Ertaga dam olish kuni{% endif %}</b>
     <small>{% if h.orgs %}{{ h.orgs }} · {% endif %}{{ h.name }}{% if not h.today %} · dars bo'lmaydi{% endif %}</small>
     {% if h.today %}<div class="rich">{{ h.html }}</div>{% endif %}</div>
 </div>

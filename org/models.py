@@ -70,12 +70,14 @@ class Branch(models.Model):
 
 class Holiday(models.Model):
     """Tashkilotning dam olish kuni (bayram, ta'til) — dars bo'lmaydi (org/holidays.py)."""
+    DEFAULT_TITLE = 'Bugun — energiya to‘plash kuni!'
     DEFAULT_TEXT = 'Yaxshi dam oling, sizni buyuk ishlar kutmoqda!'
 
     organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name='holidays', verbose_name='Tashkilot')
     start = models.DateField('Boshlanishi')
     end = models.DateField('Tugashi')
     name = models.CharField('Nomi', max_length=100)
+    title = models.CharField('Sarlavha', max_length=80, blank=True)
     message = models.TextField('Tabrik matni', blank=True, help_text='Boyitilgan matn (org/richtext.py)')
     created_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
     created_at = models.DateTimeField(auto_now_add=True)
@@ -84,6 +86,10 @@ class Holiday(models.Model):
         ordering = ['start']
         verbose_name = 'Dam olish kuni'
         verbose_name_plural = 'Dam olish kunlari'
+
+    @property
+    def headline(self):
+        return self.title or self.DEFAULT_TITLE
 
     @property
     def html(self):

@@ -445,7 +445,7 @@ function renderToday(){
   } else if (ls.length){
     hero = '<div class="hero calm"><div class="lbl" style="color:var(--accent-deep)">Bugun</div><div class="big">Darslar tugadi ✓</div><div class="sub" style="color:var(--dim)">Hamma darsda davomat olingan. Rahmat!</div></div>';
   } else if (off.length){
-    hero = `<div class="hero"><div class="lbl">🎉 ${esc(off[0].h.name)}</div><div class="big">Bugun dam olish kuni</div><div class="sub rich">${off[0].h.html}</div></div>`;
+    hero = `<div class="hero"><div class="lbl">🎉 ${esc(off[0].h.name)}</div><div class="big">${esc(off[0].h.title)}</div><div class="sub rich">${off[0].h.html}</div></div>`;
   } else {
     hero = `<div class="hero calm"><div class="big">${todayIdx === null ? 'Dam olish kuni' : "Bugun dars yo'q"}</div><div class="sub" style="color:var(--dim)">Yaxshi dam oling</div></div>`;
   }
