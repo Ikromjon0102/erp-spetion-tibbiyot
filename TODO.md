@@ -6,19 +6,20 @@
 ## ▶ Bog'cha: founder takliflari (2026-12-08; asl chat va rasmlar `datalar/Founderdan`)
 Bajarildi: «hammada dam qilaylik» — 8-dekabr bog'cha va markazga ham belgilangan.
 
-**A. Aniq so'ralgan (navbat shu tartibda)**
-- [ ] 1. Ota-ona ilovasi, bog'cha: «Davomat» bo'limi yashiriladi; bosh sahifadagi «Davomat» katagi va «Hali maktabga kelmagan» holati ham (bog'chada terminal yo'q, shuning uchun har kuni shu yozuv chiqadi)
-- [ ] 2. «Mashg'ulot» bo'limi va «Bugungi mashg'ulotlar» — jadval berilguncha yashiriladi
-- [ ] 3. «Davomat» o'rniga **«Menyu»** bo'limi: kun rasmi (founder posterlari), bugungi kun birinchi ochiladi, kunlar suriladi
-- [ ] 4. Menyuni kiritish: 10 kunlik sikl (hozir sozlamada 14), 4 mahal (nonushta, zakuska, tushlik, ikkinchi tushlik; hozir 2). Matni tayyor: `datalar/bog'cha/menyu-10-kun.md`
+**A. Aniq so'ralgan** — 1–4 kodda tayyor (2026-12-08), **deploy kutilmoqda**. Deploydan keyin prodda menyuni yuklash: `datalar/bog'cha/menyu/yukla.py` (`MENYU_DIR` — patnis rasmlari), avval `pg_dump`
+- [x] 1. Ota-ona ilovasi, bog'cha: «Davomat» bo'limi yashiriladi; bosh sahifadagi «Davomat» katagi va «Hali maktabga kelmagan» holati ham (bog'chada terminal yo'q, shuning uchun har kuni shu yozuv chiqadi)
+- [x] 2. «Mashg'ulot» bo'limi va «Bugungi mashg'ulotlar» — jadval berilguncha yashiriladi
+- [x] 3. «Davomat» o'rniga **«Menyu»** bo'limi: kun rasmi (founder posterlari), bugungi kun birinchi ochiladi, kunlar suriladi
+- [x] 4. Menyuni kiritish: 10 kunlik sikl (hozir sozlamada 14), 4 mahal (nonushta, zakuska, tushlik, ikkinchi tushlik; hozir 2). Matni tayyor: `datalar/bog'cha/menyu-10-kun.md`
 - [ ] 5. Yuqorida bolaning rasmi (farzandlar tugmasi yonida). Joyi kodda bor, lekin 132 boladan birortasining rasmi yuklanmagan — ism harflari chiqadi
 
 **B. Javob kutilmoqda (founder)**
-- [ ] 1-kun qaysi sanadan; bog'cha haftasiga 5 kunmi yoki 6 kun; bayramda sikl to'xtaydimi (hozir to'xtaydi)
+- [x] 1-kun — har oyning 1-sanasi, bog'cha 6 kun (Du–Sha)
+- [ ] Oshxona amalda shu hisobdami: 9-dekabr 7-kun chiqadi (8-dekabr bayram, sanoqqa kirmaydi)
 - [ ] Bolalar rasmini kim yuklaydi; yuz rasmimi yoki galereyadan
 - [ ] Mashg'ulotlar (ingliz, rus, rasm, plastilin): namunaviy kun tartibi (PDF, 4 yosh guruhi) tasdiqlanadimi; tasdiqlansa 7 guruhga moslash
-- [ ] Posterlardagi imlo xatolari (3, 4, 5, 7, 8, 9, 10-kun) tuzatilgan rasm
-- [ ] Menyu reels kabi tepaga surilsinmi (taklif bizdan, javob yo'q)
+- [x] Posterlardagi imlo xatolari: matnni o'zimiz yozamiz, posterdan faqat patnis surati olindi. 10-kundagi «Shirva» → «Sho'rva», «Aturetskiy» → «Turetskiy somsa» — taxmin
+- [x] Menyu reels kabi tepaga suriladi
 
 **C. Videodagi boshqa bog'cha ilovasidan g'oyalar (so'ralmagan; ovozi eshitilmagan, faqat ekranlari ko'rildi)**
 - [ ] Kun tartibi rangli kartalarda, «Jadval / Menyu» almashtirgichi

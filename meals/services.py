@@ -1,12 +1,16 @@
 """Taomnoma xizmatlari: sana bo'yicha menyu, taomlarni nomi bo'yicha topish/yaratish, rasmni kichraytirib saqlash."""
+from datetime import timedelta
 from io import BytesIO
+from uuid import uuid4
 
 from django.core.files.base import ContentFile
 
-from .models import Dish, MealPlan, MealType, MenuDish, MenuEntry
+from .models import Dish, MealPlan, MealType, MenuDay, MenuDish, MenuEntry
 
 DEFAULT_TYPES = ['Tushlik', 'Ikkinchi tushlik (poldnik)']
 MAX_SIDE = 1000
+DAY_SIDE = 1400      # kun rasmi butun ekranga ochiladi
+LOOK_AHEAD = 45      # «Menyu» bo'limi shuncha kun oldinga qaraydi (ta'tildan keyingi kunlar ham topilsin)
 
 
 def get_plan(org, create=True):
@@ -45,6 +49,25 @@ def menu_for_date(org, d):
     return {'served': any(m['served'] for m in meals), 'cycle_day': day, 'meals': meals}
 
 
+def upcoming_days(org, today):
+    """Ota-onaning «Menyu» bo'limi: bugundan boshlab bitta to'liq sikl, kun bo'yicha
+    [{'date', 'cycle_day', 'photo': MenuDay|None, 'meals': [{'type', 'dishes'}]}]. Menyusi kiritilmagan kunlar tushib qoladi."""
+    plan = get_plan(org, create=False) if org is not None and org.meals_enabled else None
+    if plan is None:
+        return []
+    dates = sorted(plan.cycle_days(today, today + timedelta(days=LOOK_AHEAD)).items())[:plan.cycle_length]
+    photos = {p.cycle_day: p for p in MenuDay.objects.filter(organization=org)}
+    meals = {}
+    entries = (MenuEntry.objects.filter(organization=org, not_served=False, meal_type__is_active=True)
+               .select_related('meal_type').prefetch_related('items__dish').order_by('meal_type__order', 'meal_type_id'))
+    for e in entries:
+        dishes = [i.dish for i in sorted(e.items.all(), key=lambda i: (i.order, i.id))]
+        if dishes:
+            meals.setdefault(e.cycle_day, []).append({'type': e.meal_type, 'dishes': dishes})
+    return [{'date': d, 'cycle_day': n, 'photo': photos.get(n), 'meals': meals.get(n, [])}
+            for d, n in dates if n in photos or n in meals]
+
+
 def split_dishes(text):
     """«Osh, salat, non» yoki har qatorda bittadan -> ['Osh', 'salat', 'non'] (bo'sh va takrorlar tashlanadi)."""
     out, seen = [], set()
@@ -74,17 +97,33 @@ def set_entry(org, cycle_day, meal_type, names, not_served=False):
     return entry
 
 
-def save_dish_photo(dish, upload):
-    """Rasmni 1000 px gacha kichraytirib JPEG qilib saqlaydi (telefon rasmlari katta, diskni to'ldirmasin). Xato bo'lsa ValueError."""
+def _jpeg(upload, side):
+    """Rasmni kichraytirib JPEG qiladi (telefon rasmlari katta, diskni to'ldirmasin). Xato bo'lsa ValueError."""
     from PIL import Image, ImageOps, UnidentifiedImageError
     try:
         img = ImageOps.exif_transpose(Image.open(upload)).convert('RGB')
     except (UnidentifiedImageError, OSError, ValueError, SyntaxError):
         raise ValueError("Rasm fayli emas yoki buzilgan")
-    img.thumbnail((MAX_SIDE, MAX_SIDE))
+    img.thumbnail((side, side))
     buf = BytesIO()
     img.save(buf, 'JPEG', quality=82, optimize=True)
+    return ContentFile(buf.getvalue())
+
+
+def save_dish_photo(dish, upload):
+    data = _jpeg(upload, MAX_SIDE)
     if dish.photo:
         dish.photo.delete(save=False)
-    dish.photo.save(f'{dish.pk}.jpg', ContentFile(buf.getvalue()), save=True)
+    dish.photo.save(f'{dish.pk}.jpg', data, save=True)
     return dish
+
+
+def save_day_photo(org, cycle_day, upload, is_poster=False):
+    """Sikl kunining rasmini almashtiradi. Fayl nomi har safar yangi: brauzer eskisini keshdan ko'rsatmasin."""
+    data = _jpeg(upload, DAY_SIDE)
+    day = MenuDay.objects.filter(organization=org, cycle_day=cycle_day).first() or MenuDay(organization=org, cycle_day=cycle_day)
+    if day.photo:
+        day.photo.delete(save=False)
+    day.is_poster = is_poster
+    day.photo.save(f'{uuid4().hex}.jpg', data, save=True)
+    return day

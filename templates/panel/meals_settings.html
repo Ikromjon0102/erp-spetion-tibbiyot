@@ -9,8 +9,10 @@
     <div style="display:flex;gap:12px;flex-wrap:wrap">{% for n, label, on in weekdays %}<label style="font-weight:500"><input type="checkbox" name="weekdays" value="{{ n }}"{% if on %} checked{% endif %}> {{ label }}</label>{% endfor %}</div>
     <div class="hint">Masalan asosiy maktabda dekabrdan shanba qo'shilsa shu yerda belgilang: sikl hisobi buzilmaydi.</div></div>
   <div class="field"><label for="cl">Sikl uzunligi (kun)</label><input type="number" name="cycle_length" id="cl" value="{{ plan.cycle_length }}" min="1" max="31" style="width:100px"></div>
+  <div class="field"><label style="font-weight:500"><input type="checkbox" name="monthly"{% if plan.monthly %} checked{% endif %}> Har oy 1-kundan boshlansin</label>
+    <div class="hint">Oyning birinchi ovqatli kuni — 1-kun. Belgilanmasa sikl oydan oyga uzluksiz davom etadi.</div></div>
   <div class="field"><label for="td">Bugun sikldagi nechanchi kun?</label><input type="number" name="today_day" id="td" value="{{ today_day|default_if_none:'' }}" min="1" max="{{ plan.cycle_length }}" style="width:100px">
-    <div class="hint">Menyu kunlari bilan haqiqiy sana mos kelmasa, shu yerda tuzating. Sikl faqat ovqat beriladigan kunlar bo'yicha ketadi; dam olish va ta'til kunlarida to'xtab turadi.</div></div>
+    <div class="hint">{% if plan.monthly %}«Har oy 1-kundan» yoqilgan: bu raqam o'zi hisoblanadi. {% endif %}Menyu kunlari bilan haqiqiy sana mos kelmasa, shu yerda tuzating. Sikl faqat ovqat beriladigan kunlar bo'yicha ketadi; dam olish va ta'til kunlarida to'xtab turadi.</div></div>
   <button class="btn primary"><svg class="ic"><use href="#p-check"/></svg>Saqlash</button>
 </form>
 

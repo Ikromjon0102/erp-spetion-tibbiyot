@@ -128,6 +128,8 @@ def presence(student, now=None):
     holiday = holiday_on(student.branch.organization if student.branch_id else None, today)
     if holiday:
         return {'state': 'off', 'text': 'Bugun dam olish kuni', 'sub': holiday.name}
+    if student.branch_id and student.branch.organization.kind == 'kindergarten':
+        return {'state': 'none', 'text': ''}      # bog'chada terminal yo'q: skan bo'lmagani «kelmagan» degani emas
     if now.hour >= 9:
         return {'state': 'wait', 'text': 'Hali maktabga kelmagan'}
     return {'state': 'none', 'text': 'Hali kelganligi qayd etilmagan'}
@@ -228,7 +230,12 @@ def child_context(student, viewer):
             hws = homework.get(lesson['subject'], [])
             lesson['hw'] = len(hws)
             lesson['hw_unread'] = sum(1 for h in hws if not h['read'])
-    meal_rows, meal_detail = _meal_rows(org, monday, today)
+    show_schedule = not kindergarten or any(d['lessons'] for d in days)      # bog'cha: mashg'ulotlar kiritilguncha yashirin
+    meal_rows, meal_detail = ({}, {}) if kindergarten else _meal_rows(org, monday, today)     # bog'chada alohida «Menyu» bo'limi
+    menu_days = None
+    if kindergarten and org.meals_enabled:
+        from meals.services import upcoming_days
+        menu_days = upcoming_days(org, today)
     for idx, rows in meal_rows.items():      # ovqat o'z soatida jadvalga qo'shiladi (dars bilan vaqt bo'yicha tartiblanadi)
         if idx < len(days):
             days[idx]['lessons'] = sorted(days[idx]['lessons'] + rows, key=lambda x: x['start'])
@@ -259,7 +266,8 @@ def child_context(student, viewer):
 
     return {
         'student': student, 'today': today, 'presence': pres, 'has_exam': has_exam, 'kindergarten': kindergarten,
-        'meal_detail': meal_detail,
+        'meal_detail': meal_detail, 'show_schedule': show_schedule, 'menu_days': menu_days, 'tomorrow': today + timedelta(days=1),
+        'today_menu': menu_days[0] if menu_days and menu_days[0]['date'] == today else None,
         'avg': f'{overall:.1f}' if overall is not None else None,
         'avg_class': grade_class(overall) if overall is not None else '',
         'n_grades': len(grades), 'subjects': subjects, 'recent_grades': recent_grades,

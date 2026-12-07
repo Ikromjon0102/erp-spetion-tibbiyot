@@ -34,6 +34,7 @@ urlpatterns = [
     path('c/<str:token>/', billing_views.receipt_verify, name='receipt_verify'),   # chekdagi QR (ochiq)
     path('rasm/<int:pk>/', face_photo, name='face_photo'),
     path('taom/<int:pk>/rasm/', views_meals.dish_photo, name='dish_photo'),
+    path('menyu/<int:pk>/rasm/', views_meals.menu_day_photo, name='menu_day_photo'),
     path('galereya/<int:pk>/', views_gallery.photo_file, name='gallery_photo'),
     path('ustoz/galereya/', include('gallery.urls')),
     path('ustoz/', include('journal.urls')),

@@ -201,3 +201,7 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 ## Kelgan/kelmagan — faqat skan (2026-12-07)
 - Ustoz darsda «bor» deb belgilagani «kelgan» hisoblanmaydi; kelgan = shu kuni istalgan terminalda skan.
 - Yaqin kelajakda teskarisi (hali qilinmagan, TODO): skan qilmagan o'quvchiga ustoz «keldi» ham, baho ham qo'ya olmaydi.
+
+## Bog'cha menyusi (2026-12-08)
+- 10 kunlik menyu **har oyning 1-sanasidan** qayta boshlanadi; bog'cha Du–Sha ishlaydi. Yakshanba va bayram sanoqqa kirmaydi.
+- Taom nomlari panelda matn bo'lib turadi (imlo xatosi bo'lsa rasmni qayta yasash shart emas), rasm — faqat patnis surati.

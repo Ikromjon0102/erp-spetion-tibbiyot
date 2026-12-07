@@ -30,6 +30,8 @@ class MealPlan(models.Model):
     weekdays = models.CharField('Ovqat beriladigan hafta kunlari', max_length=20, default='0,1,2,3,4,5')
     anchor_date = models.DateField('Sikl hisobi boshlangan sana', default=timezone.localdate)
     anchor_day = models.PositiveSmallIntegerField('Shu sanadagi sikl kuni', default=1, validators=[MinValueValidator(1)])
+    monthly = models.BooleanField("Har oy 1-kundan boshlanadi", default=False,
+                                  help_text="Oyning birinchi ovqatli kuni — 1-kun (bog'cha). O'chirilgan bo'lsa sikl uzluksiz ketadi")
 
     class Meta:
         verbose_name = 'Taomnoma sozlamasi'
@@ -52,15 +54,21 @@ class MealPlan(models.Model):
 
     def cycle_day(self, d):
         """Berilgan sana sikldagi nechanchi kun (1..cycle_length); ovqat berilmaydigan kun yoki hisob boshidan oldingi sana bo'lsa None."""
-        if d < self.anchor_date or not self.is_served_day(d):
-            return None
-        holidays = self._off_days(self.anchor_date, d)
-        days, served, cur = self.days, 0, self.anchor_date
-        while cur < d:
-            if cur.weekday() in days and not any(h.start <= cur <= h.end for h in holidays):
-                served += 1
+        return self.cycle_days(d, d).get(d)
+
+    def cycle_days(self, first, last):
+        """Davrdagi ovqatli kunlar: {sana: sikl kuni}. `monthly` bo'lsa hisob har oyning 1-sanasidan qayta boshlanadi."""
+        cur, count = (first.replace(day=1), 0) if self.monthly else (self.anchor_date, self.anchor_day - 1)
+        days, off, out = self.days, self._off_days(cur, last), {}
+        while cur <= last:
+            if self.monthly and cur.day == 1:
+                count = 0
+            if cur.weekday() in days and not any(h.start <= cur <= h.end for h in off):
+                if cur >= first:
+                    out[cur] = count % self.cycle_length + 1
+                count += 1
             cur += timedelta(days=1)
-        return (self.anchor_day - 1 + served) % self.cycle_length + 1
+        return out
 
     def set_today(self, day, today=None):
         """«Bugun sikldagi N-kun» deb belgilash: hisob shu sanadan boshlanadi."""
@@ -142,6 +150,22 @@ class MenuDish(models.Model):
     class Meta:
         ordering = ['order', 'id']
         constraints = [models.UniqueConstraint(fields=['entry', 'dish'], name='uniq_menu_dish')]
+
+
+class MenuDay(models.Model):
+    """Sikl kunining umumiy rasmi (bog'cha: bir kunlik ovqatlar solingan patnis). Ota-onaning «Menyu» bo'limida chiqadi."""
+    organization = models.ForeignKey('org.Organization', on_delete=models.CASCADE, related_name='menu_days')
+    cycle_day = models.PositiveSmallIntegerField('Sikl kuni')
+    photo = models.ImageField('Rasmi', upload_to='menu/')
+    is_poster = models.BooleanField("Tayyor afisha (matni rasmning o'zida)", default=False)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['organization', 'cycle_day'], name='uniq_menu_day')]
+        verbose_name = 'Menyu kuni rasmi'
+        verbose_name_plural = 'Menyu kunlari rasmlari'
+
+    def __str__(self):
+        return f'{self.organization} · {self.cycle_day}-kun'
 
 
 class NoMealDay(models.Model):

@@ -137,6 +137,7 @@
   .payinfo { padding:14px; } .payinfo .txt { white-space:pre-wrap; word-break:break-word; font-size:14.5px; line-height:1.6; font-weight:500; }
   .payinfo .copy { margin-top:10px; padding:8px 14px; border-radius:10px; border:1.5px solid var(--line-strong); background:none; font-weight:700; font-size:13.5px; color:var(--accent-deep); }
   .hwall { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:13px 14px; margin-bottom:12px; border-radius:16px; border:1.5px solid var(--line); background:var(--card); font-weight:700; font-size:15px; color:var(--ink); }
+  .hwall[hidden] { display:none; }
   .hwall small { display:block; color:var(--dim); font-weight:500; font-size:12.5px; margin-top:1px; } .hwall .grow { flex:1; min-width:0; }
   .hwall .ic { color:var(--dim); } .hwall .newdot { width:9px; height:9px; }
   .hwi .subj { font-weight:800; font-size:15px; margin-bottom:6px; }
@@ -201,17 +202,20 @@
         <div class="hero-sub">{{ student.group|default:"Guruh biriktirilmagan" }}</div>
       </div>
     </div>
-    <div class="presence {{ presence.state }}">
+    {% if presence.text %}<div class="presence {{ presence.state }}">
       <span class="dot"></span>
       <div>{{ presence.text }}{% if presence.sub %}<small>{{ presence.sub }}</small>{% endif %}</div>
-    </div>
+    </div>{% endif %}
   </div>
 
   <div class="stats">
-    <button class="stat {% if att_stats.rate is not None and att_stats.rate >= 90 %}good{% endif %}" data-go="attendance">
+    {% if today_menu %}<button class="stat" data-go="menu">
+      <span class="k">Bugungi menyu</span><span class="v">{{ today_menu.cycle_day }}-kun</span><span class="s">bosib ko'ring</span>
+    </button>{% endif %}
+    {% if not kindergarten %}<button class="stat {% if att_stats.rate is not None and att_stats.rate >= 90 %}good{% endif %}" data-go="attendance">
       <span class="k">Davomat</span><span class="v">{% if att_stats.rate is not None %}{{ att_stats.rate }}%{% else %}—{% endif %}</span><span class="s">so'nggi 30 kun</span>
     </button>
-    {% if not kindergarten %}<button class="stat" data-go="grades">
+    <button class="stat" data-go="grades">
       <span class="k">O'rtacha baho</span><span class="v">{{ avg|default:"—" }}</span><span class="s">{{ n_grades }} ta baho</span>
     </button>{% endif %}
     {% if payments is not None %}
@@ -224,6 +228,13 @@
   </div>
 
   <button type="button" class="hwall" data-hwall hidden><div class="grow">Barcha vazifalar<small data-hwall-sub></small></div><i class="newdot" data-hwall-dot hidden></i><svg class="ic"><use href="#i-next"/></svg></button>
+  {% if today_menu %}
+  <h2 class="sec">Bugungi menyu <button data-go="menu">Barcha kunlar</button></h2>
+  <div class="card mn-today" data-go="menu" role="button" tabindex="0">
+    {% for m in today_menu.meals %}<div class="meal"><div class="meal-t">{{ m.type.name }}</div>{% for d in m.dishes %}{{ d.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endfor %}
+  </div>
+  {% endif %}
+  {% if show_schedule %}
   <h2 class="sec">{% if kindergarten %}Bugungi mashg'ulotlar{% else %}Bugungi darslar{% endif %} <small>{{ today|date:"j F" }}</small></h2>
   {% if today_lessons %}
   <div class="list" id="todayList">
@@ -241,6 +252,7 @@
   </div>
   {% else %}
   <div class="empty">{% if today_idx is None or today_holiday %}Bugun dam olish kuni{% elif kindergarten %}Bugun mashg'ulot yo'q{% else %}Bugun dars yo'q{% endif %}</div>
+  {% endif %}
   {% endif %}
 
   {% if recent_grades %}
@@ -303,7 +315,7 @@
 </section>{% endif %}
 
 <!-- ====================== DAVOMAT ====================== -->
-<section class="tabpane" id="tab-attendance" hidden>
+{% if not kindergarten %}<section class="tabpane" id="tab-attendance" hidden>
   <h1 class="page">Davomat</h1>
 
   <h2 class="sec" style="margin-top:6px">Maktabga kelish va ketish <small>so'nggi 14 kun</small></h2>
@@ -348,10 +360,13 @@
   {% else %}
   <div class="empty">Darslardagi davomat hali belgilanmagan</div>
   {% endif %}
-</section>
+</section>{% endif %}
+
+<!-- ====================== MENYU (bog'cha) ====================== -->
+{% if menu_days is not None %}{% include 'app/_menu_tab.html' %}{% endif %}
 
 <!-- ====================== JADVAL ====================== -->
-<section class="tabpane" id="tab-schedule" hidden>
+{% if show_schedule %}<section class="tabpane" id="tab-schedule" hidden>
   <h1 class="page">{% if kindergarten %}Mashg'ulotlar jadvali{% else %}Dars jadvali{% endif %}</h1>
   <div class="weekline">{{ week_label }}</div>
   <button type="button" class="hwall" data-hwall hidden><div class="grow">Barcha vazifalar<small data-hwall-sub></small></div><i class="newdot" data-hwall-dot hidden></i><svg class="ic"><use href="#i-next"/></svg></button>
@@ -377,7 +392,7 @@
     {% else %}<div class="empty">{% if d.holiday %}Dam olish kuni · {{ d.holiday.name }}{% elif kindergarten %}Bu kuni mashg'ulot yo'q{% else %}Bu kuni dars yo'q{% endif %}</div>{% endif %}
   </div>
   {% endfor %}
-</section>
+</section>{% endif %}
 
 <!-- ====================== TO'LOV ====================== -->
 {% if payments is not None %}
@@ -472,8 +487,9 @@
 <nav class="tabbar" aria-label="Bo'limlar"><div class="tabbar-in">
   <button data-tab="home"><span class="pill"><svg class="ic"><use href="#i-home"/></svg></span>Bosh</button>
   {% if not kindergarten %}<button data-tab="grades"><span class="pill"><svg class="ic"><use href="#i-star"/></svg></span>Baholar</button>{% endif %}
-  <button data-tab="attendance"><span class="pill"><svg class="ic"><use href="#i-check"/></svg></span>Davomat</button>
-  <button data-tab="schedule"><span class="pill"><svg class="ic"><use href="#i-cal"/></svg></span>{% if kindergarten %}Mashg'ulot{% else %}Jadval{% endif %}{% if hw_unread %}<i class="badge" id="hwBadge" title="Yangi vazifa"></i>{% endif %}</button>
+  {% if not kindergarten %}<button data-tab="attendance"><span class="pill"><svg class="ic"><use href="#i-check"/></svg></span>Davomat</button>{% endif %}
+  {% if menu_days is not None %}<button data-tab="menu"><span class="pill"><svg class="ic"><use href="#i-meal"/></svg></span>Menyu</button>{% endif %}
+  {% if show_schedule %}<button data-tab="schedule"><span class="pill"><svg class="ic"><use href="#i-cal"/></svg></span>{% if kindergarten %}Mashg'ulot{% else %}Jadval{% endif %}{% if hw_unread %}<i class="badge" id="hwBadge" title="Yangi vazifa"></i>{% endif %}</button>{% endif %}
   {% if payments is not None %}<button data-tab="payments"><span class="pill"><svg class="ic"><use href="#i-wallet"/></svg></span>To'lov</button>{% endif %}
   {% if gallery is not None %}<button data-tab="gallery"><span class="pill"><svg class="ic"><use href="#i-image"/></svg></span>Rasmlar</button>{% endif %}
 </div></nav>

@@ -33,11 +33,11 @@
     <div class="kid-name"><b>{{ c.user.last_name }} {{ c.user.first_name }}</b><small>{{ c.group|default:"Guruh biriktirilmagan" }}{% if c.branch %} · {{ c.branch.organization.label }}{% endif %}</small></div>
     <svg class="ic go"><use href="#i-next"/></svg>
   </div>
-  <div class="pres {{ c.info.presence.state }}"><span class="dot"></span>{{ c.info.presence.text }}</div>
-  <div class="mini">
-    {% if c.branch.organization.kind != 'kindergarten' %}<div><small>O'rtacha baho</small><b class="{{ c.info.avg_class }}">{{ c.info.avg|default:"—" }}</b></div>{% endif %}
+  {% if c.info.presence.text %}<div class="pres {{ c.info.presence.state }}"><span class="dot"></span>{{ c.info.presence.text }}</div>{% endif %}
+  {% if c.branch.organization.kind != 'kindergarten' %}<div class="mini">
+    <div><small>O'rtacha baho</small><b class="{{ c.info.avg_class }}">{{ c.info.avg|default:"—" }}</b></div>
     <div><small>Davomat (30 kun)</small><b>{% if c.info.rate is not None %}{{ c.info.rate }}%{% else %}—{% endif %}</b></div>
-  </div>
+  </div>{% endif %}
 </a>
 {% empty %}
 <div class="empty">Sizga hali farzand biriktirilmagan.<br>Maktab ma'muriyatiga murojaat qiling.</div>

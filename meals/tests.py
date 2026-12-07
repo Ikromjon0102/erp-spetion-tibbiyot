@@ -14,7 +14,7 @@ from django.utils import timezone
 from academics.models import Group
 from accounts.models import Student, User
 from meals import services
-from meals.models import Dish, MealPlan, MealType, MenuEntry, NoMealDay
+from meals.models import Dish, MealPlan, MealType, MenuDay, MenuEntry, NoMealDay
 from org.models import Branch, Organization, default_branch
 from panel.access import can
 from panel.models import Position, StaffProfile
@@ -100,6 +100,19 @@ class CycleTests(TestCase):
         self.plan.save()
         self.assertEqual(self.plan.cycle_day(friday), d)
         self.assertEqual(self.plan.cycle_day(friday + timedelta(days=1)), d % 14 + 1)      # shanba — keyingi kun
+
+    def test_monthly_cycle_restarts_on_the_first_served_day(self):
+        self.plan.cycle_length, self.plan.monthly = 10, True
+        self.plan.save()
+        self.assertEqual(self.day(date(2026, 11, 2)), 1)          # 1-noyabr yakshanba: 1-kun — dushanba
+        self.assertEqual(self.day(date(2026, 11, 12)), 10)
+        self.assertEqual(self.day(date(2026, 11, 13)), 1)
+        self.assertEqual(self.day(date(2026, 11, 30)), 5)
+        self.assertEqual(self.day(date(2026, 12, 1)), 1)          # yangi oy — qaytadan
+        NoMealDay.objects.create(organization=self.org, start=date(2026, 12, 8), end=date(2026, 12, 8))
+        self.assertEqual([self.day(date(2026, 12, n)) for n in (7, 8, 9)], [6, None, 7])      # bayram sanoqqa kirmaydi
+        self.assertEqual(self.plan.cycle_days(date(2026, 11, 28), date(2026, 12, 2)),
+                         {date(2026, 11, 28): 4, date(2026, 11, 30): 5, date(2026, 12, 1): 1, date(2026, 12, 2): 2})
 
     def test_set_today(self):
         self.plan.set_today(9, today=MONDAY + timedelta(days=21))
@@ -334,3 +347,53 @@ class ParentViewTests(TestCase):
             dish = Dish.objects.get(name='Osh')
             services.save_dish_photo(dish, image('a.png', (100, 100)))
             self.assertIn(reverse('dish_photo', args=[dish.pk]), self.page(self.k_med))
+
+
+@FAST
+class MenuDayPhotoTests(MediaMixin, TestCase):
+    """Kun rasmi (bog'cha): panelda yuklash, almashtirish, o'chirish; ko'rish uchun tizimga kirish shart."""
+
+    def setUp(self):
+        self.use_temp_media()
+        self.org = Organization.objects.create(name="Bog'cha R", kind='kindergarten', meals_enabled=True)
+        Branch.objects.create(organization=self.org, name='Asosiy')
+        services.get_plan(self.org)
+        self.client.force_login(User.objects.create_superuser('kgboss', password='x'))
+        self.url = reverse('panel:meals_day', args=[1])
+
+    def post(self, **data):
+        return self.client.post(self.url, {'org': self.org.pk, **data})
+
+    def test_upload_replace_and_remove(self):
+        self.post(photo=image())
+        day = MenuDay.objects.get(organization=self.org, cycle_day=1)
+        first = day.photo.name
+        self.assertLessEqual(max(day.photo.width, day.photo.height), services.DAY_SIDE)
+        self.assertFalse(day.is_poster)
+        self.post(photo=image(), is_poster='on')
+        day.refresh_from_db()
+        self.assertNotEqual(day.photo.name, first)
+        self.assertTrue(day.is_poster)
+        self.post()
+        day.refresh_from_db()
+        self.assertFalse(day.is_poster)
+        self.post(remove_photo='on')
+        self.assertFalse(MenuDay.objects.exists())
+
+    def test_broken_file_is_rejected(self):
+        self.post(photo=SimpleUploadedFile('x.jpg', b'rasm emas'))
+        self.assertFalse(MenuDay.objects.exists())
+
+    def test_photo_requires_login(self):
+        day = services.save_day_photo(self.org, 1, image())
+        url = reverse('menu_day_photo', args=[day.pk])
+        self.assertEqual(self.client.get(url)['Content-Type'], 'image/jpeg')
+        self.client.logout()
+        self.assertEqual(self.client.get(url).status_code, 302)
+
+    def test_monthly_switch_is_saved(self):
+        url = reverse('panel:meals_settings')
+        self.client.post(url, {'org': self.org.pk, 'action': 'plan', 'weekdays': ['0', '1'], 'cycle_length': '10', 'monthly': 'on'})
+        plan = MealPlan.objects.get(organization=self.org)
+        self.assertTrue(plan.monthly)
+        self.assertEqual(plan.cycle_length, 10)

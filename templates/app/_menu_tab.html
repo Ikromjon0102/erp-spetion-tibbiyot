@@ -1,0 +1,66 @@
+{% comment %}Bog'cha menyusi: founder afishalari ko'rinishida, kunlar reels kabi tepaga suriladi; bugungi kun birinchi.{% endcomment %}
+<section class="tabpane" id="tab-menu" hidden>
+  {% if menu_days %}
+  <div class="reel" tabindex="0" aria-label="Menyu, kunlar bo'yicha">
+    {% for m in menu_days %}
+    <article class="rcard">
+      <div class="poster{% if m.photo.is_poster %} full{% elif not m.photo %} nopic{% endif %}">
+        <header class="ps-head">
+          <div class="ps-brand">{{ student.branch.organization.name }}</div>
+          <div class="ps-day">{{ m.cycle_day }}-kun</div>
+          <div class="ps-date">{% if m.date == today %}<b>Bugun</b> · {% elif m.date == tomorrow %}<b>Ertaga</b> · {% endif %}{{ m.date|date:"j-F, l"|lower }}</div>
+        </header>
+        <div class="ps-body">
+          {% if not m.photo.is_poster %}
+          <div class="ps-meals">
+            {% for x in m.meals %}<div class="ps-meal"><h3><svg class="ic"><use href="#i-meal"/></svg>{{ x.type.name }}</h3><ul>{% for d in x.dishes %}<li>{{ d.name }}</li>{% endfor %}</ul></div>{% endfor %}
+          </div>
+          {% endif %}
+          {% if m.photo %}<img class="ps-pic" src="{% url 'menu_day_photo' m.photo.pk %}?v={{ m.photo.photo.name|slugify }}" alt="{{ m.cycle_day }}-kun taomlari"{% if not forloop.first %} loading="lazy"{% endif %}>{% endif %}
+        </div>
+        {% if not forloop.last %}<div class="ps-more"><svg class="ic"><use href="#i-down"/></svg></div>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <h1 class="page">Menyu</h1>
+  <div class="empty">Menyu hali kiritilmagan</div>
+  {% endif %}
+</section>
+<style>
+  .mn-today { cursor:pointer; font-weight:600; line-height:1.5; }
+  .mn-today .meal-t { margin-bottom:3px; }
+  .reel { height:calc(100vh - 54px - var(--nav-h) - 28px - env(safe-area-inset-bottom,0px)); height:calc(100dvh - 54px - var(--nav-h) - 28px - env(safe-area-inset-bottom,0px));
+    min-height:440px; margin:-6px -6px -26px; overflow-y:auto; overscroll-behavior:contain; scroll-snap-type:y mandatory; scrollbar-width:none; outline:none; }
+  .reel::-webkit-scrollbar { display:none; }
+  .rcard { height:100%; scroll-snap-align:start; scroll-snap-stop:always; padding-bottom:10px; box-sizing:border-box; }
+  /* afisha: tun rejimida ham och rangda qoladi */
+  .poster { --o:{{ student.branch.organization.brand_color|default:'#F97316' }}; height:100%; position:relative; overflow:hidden; border-radius:24px; container-type:size; background:#FFF6EE; color:#16202E; box-shadow:0 8px 24px color-mix(in srgb,var(--o) 22%,transparent); }
+  .poster::before, .poster::after { content:""; position:absolute; background:var(--o); border-radius:50%; pointer-events:none; }
+  .poster::before { width:56cqw; height:56cqw; top:-40cqw; left:-32cqw; box-shadow:calc(100cqw + 8cqw) -2cqw 0 var(--o); }
+  .poster::after { width:130cqw; height:40cqw; bottom:-33cqw; left:-38cqw; }
+  .ps-head { position:absolute; inset:0 0 auto; height:19cqh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.7cqh; z-index:1; }
+  .ps-brand { font-weight:800; font-size:clamp(13px,2.4cqh,20px); letter-spacing:.05em; text-transform:uppercase; color:#12264A; }
+  .ps-day { background:var(--o); color:#fff; font-weight:800; font-size:clamp(19px,4.2cqh,36px); line-height:1; padding:.32em 1.3em; border-radius:99px; }
+  .ps-date { font-size:clamp(12px,2.1cqh,16px); font-weight:600; color:#6B5B4E; }
+  .ps-date b { color:#B4470A; }
+  .ps-body { position:absolute; inset:19cqh 3cqw 5cqh; display:grid; grid-template-columns:minmax(0,46fr) minmax(0,54fr); gap:2.5cqw; align-items:center; z-index:1; }
+  .ps-meals { display:flex; flex-direction:column; gap:1.6cqh; min-width:0; max-height:100%; overflow:hidden; }
+  .ps-meal { border:1.5px solid color-mix(in srgb,var(--o) 45%,transparent); border-radius:14px; background:#fff; padding:0 8px .9cqh; }
+  .ps-meal h3 { display:flex; align-items:center; gap:5px; margin:0 -8px .6cqh; padding:.6cqh 8px; background:color-mix(in srgb,var(--o) 18%,#fff); border-radius:12px 12px 0 0; font-size:clamp(11.5px,min(2.4cqh,3.9cqw),18px); font-weight:800; line-height:1.15; }
+  .ps-meal h3 .ic { width:1.15em; height:1.15em; color:#C2500B; }
+  .ps-meal ul { list-style:none; margin:0; padding:0; }
+  .ps-meal li { position:relative; padding-left:12px; font-size:clamp(10.5px,min(2.25cqh,3.9cqw),17px); font-weight:600; line-height:1.22; margin-top:.35cqh; }
+  .ps-meal li::before { content:""; position:absolute; left:1px; top:.42em; width:6px; height:6px; border-radius:50%; background:var(--o); }
+  .ps-pic { display:block; max-width:100%; max-height:100%; justify-self:center; border-radius:9% / 7%; box-shadow:0 6px 18px rgba(60,30,0,.22); }
+  .poster.nopic .ps-body { grid-template-columns:minmax(0,1fr); }
+  .poster.nopic .ps-meal li { font-size:clamp(14px,2.2cqh,17px); }
+  .poster.full .ps-head { display:none; }
+  .poster.full .ps-body { inset:0; grid-template-columns:100%; }
+  .poster.full .ps-pic { width:100%; height:100%; object-fit:contain; border-radius:0; box-shadow:none; }
+  .ps-more { position:absolute; left:50%; bottom:.6cqh; transform:translateX(-50%); z-index:2; color:#fff; background:var(--o); border-radius:50%; width:30px; height:30px; display:grid; place-items:center; animation:psmore 1.8s ease-in-out infinite; pointer-events:none; }
+  .ps-more .ic { width:18px; height:18px; }
+  @keyframes psmore { 50% { transform:translate(-50%,3px); } }
+  @media (prefers-reduced-motion: reduce) { .ps-more { animation:none; } }
+</style>

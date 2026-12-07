@@ -13,7 +13,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from meals import services
-from meals.models import WEEKDAYS, Dish, MealType, MenuEntry, NoMealDay
+from meals.models import WEEKDAYS, Dish, MealType, MenuDay, MenuEntry, NoMealDay
 from org.scope import current_org, orgs_for
 
 from . import audit
@@ -39,6 +39,7 @@ def meals(request):
     plan = services.get_plan(org)
     types = list(MealType.objects.filter(organization=org, is_active=True))
     entries = {(e.cycle_day, e.meal_type_id): e for e in MenuEntry.objects.filter(organization=org).prefetch_related('items__dish')}
+    photos = {p.cycle_day: p for p in MenuDay.objects.filter(organization=org)}
     rows = []
     for day in range(1, plan.cycle_length + 1):
         cells = []
@@ -46,7 +47,7 @@ def meals(request):
             e = entries.get((day, mt.pk))
             dishes = [i.dish for i in sorted(e.items.all(), key=lambda i: (i.order, i.id))] if e else []
             cells.append({'type': mt, 'dishes': dishes, 'not_served': bool(e and e.not_served), 'empty': e is None or (not dishes and not e.not_served)})
-        rows.append({'day': day, 'cells': cells})
+        rows.append({'day': day, 'cells': cells, 'photo': photos.get(day)})
     today = timezone.localdate()
     ctx.update({'plan': plan, 'types': types, 'rows': rows, 'today': today, 'today_day': plan.cycle_day(today),
                 'no_photo': Dish.objects.filter(photo='').count() + Dish.objects.filter(photo__isnull=True).count()})
@@ -61,7 +62,20 @@ def meals_day(request, day):
         raise Http404
     types = list(MealType.objects.filter(organization=org, is_active=True))
     entries = {e.meal_type_id: e for e in MenuEntry.objects.filter(organization=org, cycle_day=day).prefetch_related('items__dish')}
+    photo = MenuDay.objects.filter(organization=org, cycle_day=day).first()
     if request.method == 'POST':
+        upload, poster = request.FILES.get('photo'), bool(request.POST.get('is_poster'))
+        try:
+            if upload:
+                services.save_day_photo(org, day, upload, poster)
+            elif photo and request.POST.get('remove_photo'):
+                photo.photo.delete(save=False)
+                photo.delete()
+            elif photo and photo.is_poster != poster:
+                photo.is_poster = poster
+                photo.save(update_fields=['is_poster'])
+        except ValueError as e:
+            messages.error(request, str(e))
         for mt in types:
             names = services.split_dishes(request.POST.get(f'meal_{mt.pk}', ''))
             services.set_entry(org, day, mt, names, not_served=bool(request.POST.get(f'ns_{mt.pk}')))
@@ -72,7 +86,7 @@ def meals_day(request, day):
     for mt in types:
         e = entries.get(mt.pk)
         fields.append({'type': mt, 'text': ', '.join(d.name for d in e.ordered_dishes()) if e else '', 'not_served': bool(e and e.not_served)})
-    return render(request, 'panel/meals_day.html', {'nav': 'meals', 'org': org, 'day': day, 'fields': fields, 'length': plan.cycle_length,
+    return render(request, 'panel/meals_day.html', {'nav': 'meals', 'org': org, 'day': day, 'fields': fields, 'length': plan.cycle_length, 'photo': photo,
                                                     'dish_names': list(Dish.objects.values_list('name', flat=True))})
 
 
@@ -186,6 +200,15 @@ def dish_photo(request, pk):
     return resp
 
 
+@login_required
+def menu_day_photo(request, pk):
+    """Sikl kunining rasmi — taom rasmi kabi, tizimga kirgan har kim ko'ra oladi."""
+    day = get_object_or_404(MenuDay, pk=pk)
+    resp = FileResponse(day.photo.open('rb'), content_type='image/jpeg')
+    resp['Cache-Control'] = 'private, max-age=86400'
+    return resp
+
+
 # ------------------------------------------------------------------ sozlamalar
 
 @panel_required('meals.manage')
@@ -208,8 +231,9 @@ def meals_settings(request):
             except ValueError:
                 length = plan.cycle_length
             plan.cycle_length = min(max(length, 1), 31)
+            plan.monthly = bool(request.POST.get('monthly'))
             today_day = request.POST.get('today_day', '').strip()
-            if today_day.isdigit():
+            if today_day.isdigit() and not plan.monthly:
                 plan.set_today(int(today_day))
             plan.save()
             audit.log(request, "Taomnoma sozlamasini o'zgartirdi", label=org.label, target_type='meals')

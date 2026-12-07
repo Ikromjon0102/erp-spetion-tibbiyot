@@ -2,7 +2,7 @@
 {% block title %}{{ day }}-kun menyusi{% endblock %}
 {% block heading %}<a class="muted" href="{% url 'panel:meals' %}?org={{ org.pk }}" style="font-weight:600">Taomnoma</a> <span class="muted">/</span> {{ day }}-kun{% endblock %}
 {% block content %}
-<form method="post" class="card" style="max-width:640px">{% csrf_token %}
+<form method="post" enctype="multipart/form-data" class="card" style="max-width:640px">{% csrf_token %}
   <input type="hidden" name="org" value="{{ org.pk }}">
   <p class="muted" style="margin-top:0">Taomlarni vergul bilan ajratib yozing (yoki har qatorga bittadan). Yangi taom avtomatik qo'shiladi; mavjud nom (masalan «Non», «Choy») bir xil rasmni ishlatadi.</p>
   {% for f in fields %}
@@ -10,6 +10,14 @@
     <textarea name="meal_{{ f.type.pk }}" id="m{{ f.type.pk }}" rows="3" style="width:100%">{{ f.text }}</textarea>
     <label style="font-weight:500;font-size:13px"><input type="checkbox" name="ns_{{ f.type.pk }}"{% if f.not_served %} checked{% endif %}> Bu kuni «{{ f.type.name }}» ko'zda tutilmagan</label></div>
   {% endfor %}
+  {% if org.kind == 'kindergarten' %}
+  <div class="field"><label for="dayPhoto">Shu kunning rasmi</label>
+    {% if photo %}<img src="{% url 'menu_day_photo' photo.pk %}?v={{ photo.photo.name|slugify }}" alt="" style="display:block;max-height:220px;border-radius:14px;margin-bottom:8px">
+    <label style="font-weight:500;font-size:13px"><input type="checkbox" name="remove_photo"> Rasmni o'chirish</label>{% endif %}
+    <input type="file" name="photo" id="dayPhoto" accept="image/*">
+    <label style="font-weight:500;font-size:13px"><input type="checkbox" name="is_poster"{% if photo.is_poster %} checked{% endif %}> Bu tayyor afisha: taomlar nomi rasmning o'zida yozilgan</label>
+    <div class="hint">Ota-onaning «Menyu» bo'limida chiqadi. Faqat ovqat surati bo'lsa belgini qo'ymang — taomlar nomi yonida o'zi yoziladi.</div></div>
+  {% endif %}
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
     <button class="btn primary"><svg class="ic"><use href="#p-check"/></svg>Saqlash</button>
     <a class="btn" href="{% url 'panel:meals' %}?org={{ org.pk }}"><svg class="ic"><use href="#p-x"/></svg>Bekor qilish</a>
