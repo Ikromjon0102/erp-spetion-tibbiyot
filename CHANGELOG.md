@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Dam olish kuni tabrigi: boyitilgan matn va tahrirlash (2026-12-07, deploy qilinmagan)
+## Dam olish kuni tabrigi: boyitilgan matn va tahrirlash (2026-12-07, deploy qilindi 23:53, prod `094a8e7`)
 - «Tabrik matni» katta maydon: qalin, yotiq, tagiga chizilgan, ro'yxat, emoji, 2000 belgigacha (avval 200). Server xavfsiz teglardan boshqasini olib tashlaydi (`org/richtext.py`).
 - Belgilangan kunni **tahrirlash** (qalamcha): o'chirib qayta yozish shart emas; bir xil yozuvli maktablar birga o'zgaradi. Migratsiya `org/0011_holiday_richtext`.
 
