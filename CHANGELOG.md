@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Tuzatish: «kelmagan»lar soni xato edi (2026-12-07, deploy qilinmagan)
+## Tuzatish: «kelmagan»lar soni xato edi (2026-12-07, deploy qilindi 23:25, prod `9bd30e0`)
 - «Kelmagan» filtri, bosh sahifadagi kelgan/kelmaganlar va filiallar jadvali faqat **kirish** terminali skanini sanardi: ertalab skan qilmay kirib, faqat chiqishda skan qilgan o'quvchi «kelmagan» bo'lib qolardi (Tibbiyotda 46 ko'rinardi, aslida 9). Endi istalgan terminaldagi skan — kelgan (`access/services.scans_on`). Migratsiya yo'q.
 
 ## Dam olish kunlari (2026-12-07, deploy qilindi 22:42, prod `1574306`; 8-dekabr ikkala maktabga belgilandi)

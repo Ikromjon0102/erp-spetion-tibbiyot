@@ -123,6 +123,10 @@ Oxirgi deploy: `6dab297` (2026-11-30 kechqurun), my.spetion.uz ishlayapti. Zaxir
 
 **Qoida:** deploy faqat founder roziligi bilan yoki 22:00 dan keyin (ustozlar ishlayotganda emas); taklif so'ralsa — avval taklif, keyin «ha»dan so'ng deploy.
 
+## Skan bo'lmasa davomat va baho yo'q (2026-12-07, yaqin kelajakda)
+- [ ] Skan qilmagan o'quvchiga ustoz «keldi» belgilay olmaydi va baho qo'ya olmaydi (maktablar). 07.12 hisobi: hozir yoqilsa Asosiyda «bor» belgilarining 1562/2468 tasi (292 o'quvchi), Tibbiyotda 340/503 tasi (84 o'quvchi) to'silardi; Asosiyda 74 o'quvchining rasmi yo'q.
+- [ ] Taklif (tasdiq kutmoqda): 1) ustozga «skan qilmagan» belgisi, to'sish yo'q; 2) ertalab skan 95% dan oshgach to'sish, maktab bo'yicha alohida yoqiladi; 3) zam/reception «keldi» deb tasdiqlaydi (jurnalga yoziladi); terminal/internet ishlamasa qoida o'zi to'xtaydi; rasmsizlarga qo'llanmaydi.
+
 ## Ustoz sahifasi: baho qo'yish
 
 - [x] **Kelmagan o'quvchiga baho qo'yishni taqiqlash.** Hozir darsda "kelmagan" deb belgilangan o'quvchiga ham baho qo'yib bo'ladi. Buni interfeysda ham (tugmalar o'chirilgan bo'lsin), serverda ham (so'rov rad etilsin) taqiqlash kerak.

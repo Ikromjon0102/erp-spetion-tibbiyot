@@ -197,3 +197,7 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 ## Dam olish kunlari (2026-12-07, founder)
 - Bayram kunlari **tashkilot bo'yicha** belgilanadi (avval maktablar uchun; markaz va bog'cha tanlansa). Ustoz va ota-onaga tabrik faqat ilovada, Telegram xabari yuborilmaydi.
 - Belgilash: `schedule.change` ruxsati bor va tashkilotning hamma filiali ochiq xodim (bitta filial rahbari butun markazni yopa olmaydi).
+
+## Kelgan/kelmagan — faqat skan (2026-12-07)
+- Ustoz darsda «bor» deb belgilagani «kelgan» hisoblanmaydi; kelgan = shu kuni istalgan terminalda skan.
+- Yaqin kelajakda teskarisi (hali qilinmagan, TODO): skan qilmagan o'quvchiga ustoz «keldi» ham, baho ham qo'ya olmaydi.
