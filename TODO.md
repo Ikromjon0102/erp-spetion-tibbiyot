@@ -1,5 +1,7 @@
 # Qilinadigan ishlar
 
+- [ ] **Deploy kutmoqda:** «Ortga» tugmasi (`templates/panel/_back.html`)
+
 ## ▶ 2026-12-07: ustoz sahifasi bo'sh (shoshilinch)
 - [x] Sabab topildi va tuzatildi (`journal/teacher_data.py`, test bilan; brauzerda tekshirildi)
 - [x] Deploy qilindi 07.12 08:39 (prod `47156c9`); 133 ustozning barcha darslarida vaqt bor

@@ -1,0 +1,62 @@
+{# «Ortga» tugmasi (2026-12-07): oldingi sahifaga — filtrlari, sahifa raqami va surilgan joyi bilan qaytaradi.
+
+   Brauzerning «orqaga»si yetmaydi: rasm qo'shish kabi har bir saqlash tarixga yangi yozuv qo'shadi. Shu sabab yo'l
+   (sahifalar ketma-ketligi) sessionStorage'da, har tab uchun alohida saqlanadi:
+   - yangi manzilga o'tilsa — ustiga qo'shiladi; yo'lda bor manzilga qaytilsa — shu yergacha qisqaradi;
+   - manzil sahifadan chiqishda yoziladi: ro'yxatdagi jonli filtr URL'ni keyin o'zgartiradi (replaceState);
+   - menyudan bo'lim tanlansa — yo'l boshidan; «yangi / tahrirlash» formalari yo'lga kirmaydi.
+   Yo'l bo'sh bo'lsa (havola yangi tabda ochilgan) — sarlavhadagi yuqori bo'lim havolasi. #}
+<script>
+(function(){
+  var KEY = 'panelYol:{{ user.pk }}', BACK_Y = 'panelYolY', btn = document.getElementById('backBtn');
+  if (!btn) return;
+  var path = location.pathname, form = /\/(yangi|tahrirlash|yuklash)\/$/.test(path), fresh = false;
+  function load(){ try { return JSON.parse(sessionStorage.getItem(KEY)) || []; } catch(e){ return []; } }
+  function store(list){ try { sessionStorage.setItem(KEY, JSON.stringify(list.slice(-30))); } catch(e){} }
+  function at(list, p){ for (var i = list.length - 1; i >= 0; i--) if (list[i].p === p) return i; return -1; }
+
+  function arrive(){
+    fresh = false;
+    var list = load(), prev, i;
+    if (form) prev = list[list.length - 1];
+    else {
+      i = at(list, path);
+      if (i > -1) list.length = i;
+      prev = list[list.length - 1];
+      list.push({p: path, u: path + location.search, y: 0});
+      store(list);
+    }
+    var crumbs = document.querySelectorAll('header.bar > h1 a');
+    crumbs.forEach(function(a){                       // «O'quvchilar / Ism» havolasi ham filtrlangan ro'yxatga olib borsin
+      var k = at(list, a.pathname);
+      if (k > -1 && a.pathname !== path) a.href = list[k].u;
+    });
+    var href = prev ? prev.u : crumbs.length ? crumbs[0].getAttribute('href') : '';
+    btn.hidden = !href;
+    if (href) btn.href = href;
+    btn.__y = prev ? prev.y : 0;
+  }
+  function leave(){
+    if (fresh) return store([]);
+    if (form) return;
+    var list = load(), top = list[list.length - 1];
+    if (top && top.p === path){ top.u = path + location.search; top.y = Math.round(scrollY); store(list); }
+  }
+
+  arrive();
+  window.addEventListener('pagehide', leave);
+  window.addEventListener('pageshow', function(e){ if (e.persisted) arrive(); });
+  btn.addEventListener('click', function(e){
+    if (e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    try { sessionStorage.setItem(BACK_Y, JSON.stringify([btn.pathname, btn.__y])); } catch(err){}
+  });
+  document.addEventListener('click', function(e){
+    if (e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    fresh = !!(e.target.closest && e.target.closest('.side a[href], .mtab a[href], .msheet a[href], .pmenu a[href]'));
+  });
+  try {
+    var y = JSON.parse(sessionStorage.getItem(BACK_Y)); sessionStorage.removeItem(BACK_Y);
+    if (y && y[0] === path && y[1]) window.addEventListener('load', function(){ scrollTo(0, y[1]); });
+  } catch(e){}
+})();
+</script>
