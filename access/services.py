@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from .models import Device, effective_direction, leave_from, org_of_student
+from .models import AccessEvent, Device, effective_direction, leave_from, org_of_student
 
 
 def day_summaries(student, days=14):
@@ -29,6 +29,12 @@ def day_summaries(student, days=14):
 def today_summary(student):
     today = timezone.localdate()
     return next((r for r in day_summaries(student, days=1) if r['date'] == today), None)
+
+
+def scans_on(day):
+    """Shu kuni kelgan o'quvchilarning skanlari: istalgan terminal, istalgan vaqt. Ertalab skan qilmay kirib, faqat chiqishda
+    skan qilgan bola ham maktabda bo'lgan — «kelmagan» emas (2026-12-07)."""
+    return AccessEvent.objects.filter(occurred_at__date=day, student__isnull=False)
 
 
 def is_break_time(now=None, org=None):

@@ -124,6 +124,20 @@ class DashboardTests(TestCase):
         self.assertEqual((r.context['students_total'], r.context['arrived'], r.context['not_arrived']), (3, 1, 2))
         self.assertNotIn('debtors', r.context)                                         # to'lov ruxsati yo'q
 
+    def test_exit_only_scan_is_arrived(self):
+        """Ertalab skan qilmay kirib, faqat chiqish terminalida skan qilgan bola «kelmagan» emas (kunning istalgan vaqtida)."""
+        out = Device.objects.create(name='Chiqish-1', direction='out')
+        for st in (self.s1, self.s2, self.demo):                                       # s1 — ikkala terminalda, bir marta sanaladi
+            AccessEvent.objects.create(device=out, student=st, employee_no='1', direction='out', occurred_at=timezone.now())
+        gone = Student.objects.create(user=User.objects.create_user(username='ketgan', role='student', is_active=False))
+        AccessEvent.objects.create(device=out, student=gone, employee_no='9', direction='out', occurred_at=timezone.now())
+        AccessEvent.objects.create(device=out, student=self.s3, employee_no='3', direction='out', occurred_at=timezone.now() - timezone.timedelta(days=2))
+        self.client.login(username='rec', password='x')
+        r = self.client.get('/panel/')
+        self.assertEqual((r.context['arrived'], r.context['not_arrived']), (2, 1))     # kecha/undan oldingi skan va maktabdan ketgan sanalmaydi
+        r = self.client.get('/panel/oquvchilar/?holat=kelmagan')
+        self.assertEqual([x['s'].pk for x in r.context['rows']], [self.s3.pk])         # filtr va bosh sahifa bir xil
+
     def test_debt_card_only_with_payment_permission(self):
         BillingSettings.objects.update_or_create(pk=1, defaults={'monthly_price': 1000000, 'billing_start': timezone.localdate().replace(day=1)})
         Payment.objects.create(student=self.s1, amount=300000)

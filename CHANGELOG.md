@@ -2,6 +2,9 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Tuzatish: «kelmagan»lar soni xato edi (2026-12-07, deploy qilinmagan)
+- «Kelmagan» filtri, bosh sahifadagi kelgan/kelmaganlar va filiallar jadvali faqat **kirish** terminali skanini sanardi: ertalab skan qilmay kirib, faqat chiqishda skan qilgan o'quvchi «kelmagan» bo'lib qolardi (Tibbiyotda 46 ko'rinardi, aslida 9). Endi istalgan terminaldagi skan — kelgan (`access/services.scans_on`). Migratsiya yo'q.
+
 ## Dam olish kunlari (2026-12-07, deploy qilindi 22:42, prod `1574306`; 8-dekabr ikkala maktabga belgilandi)
 - Panel «Sozlamalar → Dam olish kunlari» (Dars jadvali sahifasida ham tugma): tashkilot, sana (yoki davr), nomi, tabrik matni.
 - Shu kuni ustoz va ota-ona sahifasida «Bugun dam olish kuni · Yaxshi dam oling, sizni buyuk ishlar kutmoqda!», bir kun oldin — «Ertaga dam olish kuni». Faqat belgilangan tashkilotda (markaz odatdagidek).

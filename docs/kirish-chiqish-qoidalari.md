@@ -21,6 +21,8 @@ Terminal skanlari qanday saqlanishi, ota-onaga qanday ko'rinishi va qachon xabar
 | chiqish | ha | **Uyga ketdi · HH:MM** |
 | skan yo'q | — | «Hali kelmagan» (9:00 dan keyin) / dam olish kuni (yakshanba) |
 
+**Kelgan/kelmagan soni (panel):** shu kuni istalgan terminalda (kirish yoki chiqish) bitta skani bo'lsa — kelgan. Skansiz kirib, faqat chiqishda skan qilganlar ko'p (`access/services.scans_on`).
+
 «Chiqish vaqti» — paneldan sozlanadigan chegara (**boshlang'ich 16:00**): Panel → Qurilmalar → «Chiqish xabarlari».
 Shu vaqtdan oldin chiqib ketgan va qaytmagan o'quvchi, vaqt kelganda «Uyga ketdi» ga o'tadi.
 

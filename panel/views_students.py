@@ -16,7 +16,7 @@ from django.views.decorators.http import require_POST
 
 from access.models import AccessEvent
 from access.sync import sync_in_background
-from access.services import day_summaries, is_break_time
+from access.services import day_summaries, is_break_time, scans_on
 from academics.models import Group
 from accounts.models import Student, User
 from accounts.passwords import initial_password
@@ -66,8 +66,7 @@ def _filtered(request, granted):
         qs = qs.filter(member_q([int(group)])).distinct()
     today = timezone.localdate()
     if holat == 'kelmagan' and 'monitoring.view' in granted:
-        arrived = AccessEvent.objects.filter(direction='in', occurred_at__date=today, student__isnull=False).values('student_id')
-        qs = qs.exclude(pk__in=arrived).exclude(branch__organization__in=off_orgs(today))      # bayramda «kelmagan» emas
+        qs = qs.exclude(pk__in=scans_on(today).values('student_id')).exclude(branch__organization__in=off_orgs(today))      # bayramda «kelmagan» emas
     elif holat == 'qarz' and 'payments.view' in granted:
         from .views_finance import debtor_ids
         qs = qs.filter(pk__in=debtor_ids(request.user))

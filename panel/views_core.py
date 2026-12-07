@@ -5,7 +5,8 @@ from django.db.models import Count, F, Sum
 from django.shortcuts import render
 from django.utils import timezone
 
-from access.models import AccessEvent, Device
+from access.models import Device
+from access.services import scans_on
 from academics.models import Lesson
 from accounts.models import Student
 from journal.models import Attendance
@@ -51,7 +52,7 @@ def _units_summary(request, granted, today):
     arrived = {}
     if 'monitoring.view' in granted:
         key = 'student__branch' + ('__organization' if lv == 'org' else '')
-        events = scope_via_student(AccessEvent.objects.filter(direction='in', occurred_at__date=today, student__isnull=False), request.user)
+        events = scope_via_student(scans_on(today).filter(student__user__is_active=True), request.user)
         arrived = {r[key]: r['n'] for r in events.values(key).annotate(n=Count('student', distinct=True)).order_by()}
     income = counts('finance', request.user, lv) if 'payments.view' in granted else None
     expense = counts('expenses', request.user, lv) if 'expenses.view' in granted else None
@@ -80,11 +81,10 @@ def dashboard(request):
         from academics.enrollment import seats_by_branch
         ctx['seats_total'] = sum(seats_by_branch(real_students(request.user)).values())
     if 'monitoring.view' in granted:
-        events = scope_via_student(AccessEvent.objects.filter(direction='in', occurred_at__date=today, student__isnull=False), request.user)
-        arrived = set(events.exclude(student__user__username__startswith='sinov_').values_list('student_id', flat=True))
-        ctx['arrived'], ctx['not_arrived'] = len(arrived), max(total - len(arrived), 0)
-        if off:            # dam olayotgan tashkilot o'quvchilari «kelmagan» emas
-            ctx['not_arrived'] = real_students(request.user).exclude(branch__organization__in=off).exclude(pk__in=arrived).count()
+        mine, scanned = real_students(request.user), scans_on(today).values('student_id')
+        ctx['arrived'] = mine.filter(pk__in=scanned).count()
+        # dam olayotgan tashkilot o'quvchilari «kelmagan» emas
+        ctx['not_arrived'] = mine.exclude(pk__in=scanned).exclude(branch__organization__in=off).count()
         missing = missing_attendance(today, now, request.user)
         ctx['missing_count'], ctx['missing'] = len(missing), missing[:8]
         ctx['devices'] = [{'device': d, 'ok': bool(d.is_active and d.last_seen and now - d.last_seen < DEVICE_ALIVE)}
