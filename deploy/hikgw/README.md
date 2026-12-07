@@ -6,7 +6,7 @@ Batafsil: `docs/isup-server.md`, 0.3-bo'lim.
 - Hikvision `install.sh` / `-install` **ishlatilmagan**: ular `/etc/ld.so.conf` ga o'z libcrypto/libssl'ini, 20 ta
   sysctl, `system.conf` limitlari, ufw'da 443/554/7091/15000–17000 ni qo'shadi va nomida «pss» bo'lgan har jarayonni o'ldiradi.
   Faqat `ConfigUpgrade.sh` (konfiglar), `/etc/sfrzcfg` nusxasi, web port 8088 va ISUP manzili public IP qilingan.
-- Tashqariga faqat **7661/tcp+udp** (ufw). Web/API — faqat SSH tunnel:
+- Tashqariga **7661/tcp+udp**, va faqat Asosiy maktab IP'siga **7091/tcp** (terminal rasmni shu yerdan oladi) (ufw). Web/API — faqat SSH tunnel:
   `ssh -i ~/.ssh/spetion_deploy_ed25519 -N -L 18088:127.0.0.1:8088 root@46.101.207.23` → http://127.0.0.1:18088
 - Sirlar (repoda yo'q): gateway admin — serverda `/root/.hikgw-pass`, noutbukda `E:\VM\hikgw-prod-pass.txt`;
   ISUP kalitlari va devIndex — serverda `/root/.hikgw-isup.json`, noutbukda `E:\VM\hikgw-isup-keys.json`.

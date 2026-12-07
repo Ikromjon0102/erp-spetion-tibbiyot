@@ -4,6 +4,7 @@ Yangi o'zgarishlar yuqoridan qo'shiladi.
 
 ## Asosiy maktab terminallari gateway'ga ulandi (2026-12-07)
 - 4 terminal (13–16) ISUP orqali my.spetion.uz dagi Hik DeviceGateway'ga yo'naltirildi (avval eduschool). Server ularni masofadan ko'radi. Sayt kodi va bazasi o'zgarmagan, deploy yo'q.
+- Masofadan rasm yuborish sinaldi (chiqish 2, 1 kishi): ishladi. Server firewall'ida 7091/tcp faqat maktab IP'siga ochildi.
 
 ## Tuzatish: ustoz sahifasi bo'sh ochilardi (2026-12-07)
 - `44aaefe` (06.12 00:20 deploy) da `journal/teacher_data.py` dagi izoh darsning `start`/`end` maydonlarini yutib yuborgan: skript `mins(undefined)` da yiqilib, darsi bor har bir ustozda sahifa bo'sh qolgan (pastki menyudan boshqa hech narsa). Maydonlar qaytarildi; test — har bir darsda vaqt bo'lishi shart. Migratsiya yo'q.
