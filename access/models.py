@@ -1,8 +1,10 @@
 import secrets
 from datetime import time
 
+from django.conf import settings
 from django.core.cache import cache
 from django.db import models
+from django.utils import timezone
 
 
 def _new_token():
@@ -30,6 +32,7 @@ class Device(models.Model):
     use_https = models.BooleanField('HTTPS', default=False)
     username = models.CharField('Qurilma logini', max_length=60, blank=True, default='admin')
     password = models.CharField('Qurilma paroli', max_length=100, blank=True)
+    gateway_id = models.CharField('Gateway ID (devIndex)', max_length=64, blank=True, editable=False)   # `manage.py gateway_link` yozadi
     last_sync_at = models.DateTimeField('Oxirgi sync', null=True, blank=True, editable=False)
     last_sync_note = models.CharField('Oxirgi sync natijasi', max_length=300, blank=True, editable=False)
 
@@ -37,6 +40,11 @@ class Device(models.Model):
         verbose_name = 'Qurilma'
         verbose_name_plural = 'Qurilmalar'
         ordering = ['direction', 'name']
+
+    @property
+    def via_gateway(self):
+        """Terminal Hik DeviceGateway orqali boshqariladimi (rasm navbat bilan yuboriladi — access/face_queue.py)."""
+        return bool(self.gateway_id and settings.HIKGW_PASS)
 
     @property
     def push_path(self):
@@ -122,6 +130,25 @@ class FaceSync(models.Model):
         unique_together = ('device', 'user')
         verbose_name = 'Rasm sync holati'
         verbose_name_plural = 'Rasm sync holati'
+
+
+class FaceTask(models.Model):
+    """Gateway orqali yuborish navbati: shu odamning rasmi shu terminalga yuborilishi kerak. Yuborilgach yozuv o'chadi,
+    vaqtinchalik xatoda (internet, terminal offline) keyinroq qayta uriniladi. Mantiq: access/face_queue.py."""
+    device = models.ForeignKey(Device, on_delete=models.CASCADE, related_name='face_tasks')
+    user = models.ForeignKey('accounts.User', on_delete=models.CASCADE, related_name='face_tasks')
+    created_at = models.DateTimeField(default=timezone.now)
+    created_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_at = models.DateTimeField(default=timezone.now, db_index=True)
+    busy_until = models.DateTimeField(null=True, blank=True)      # hozir yuborilyapti (jarayon o'lib qolsa, o'zi bo'shaydi)
+    error = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        unique_together = ('device', 'user')
+        verbose_name = 'Rasm yuborish navbati'
+        verbose_name_plural = 'Rasm yuborish navbati'
+        ordering = ['next_at', 'pk']
 
 
 LEAVE_CACHE_KEY = 'access_leave_notify_from'

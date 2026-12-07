@@ -18,15 +18,17 @@ log = logging.getLogger(__name__)
 _lock = threading.Lock()
 
 
-def eligible_users(device=None, branch_id=None):
+def eligible_users(device=None, branch_id=None, pks=None):
     """Qurilmada bo'lishi kerak odamlar: rasmi va Face ID si bor, faol o'quvchi/ustoz/xodimlar (sinov hisoblari emas).
     `device` (yoki `branch_id`) berilsa, faqat shu filial odamlari: o'quvchilar shu filialdan, ustoz/xodimlar shu filialda
-    ishlaydiganlar (bir necha filialda ishlaydigan ustoz har birining terminaliga tushadi)."""
+    ishlaydiganlar (bir necha filialda ishlaydigan ustoz har birining terminaliga tushadi). `pks` — faqat shu odamlar orasidan."""
     if device is not None and device.branch_id:
         branch_id = device.branch_id
     users = (User.objects.filter(is_active=True, role__in=[User.Role.STUDENT, User.Role.TEACHER, User.Role.STAFF], is_demo=False)
              .exclude(photo='').exclude(photo__isnull=True).exclude(username__startswith='sinov_')
              .select_related('student'))
+    if pks is not None:
+        users = users.filter(pk__in=pks)
     if branch_id:
         users = users.filter(Q(student__branch_id=branch_id) | Q(role__in=[User.Role.TEACHER, User.Role.STAFF], branches=branch_id)).distinct()
     return [u for u in users if u.device_id]
@@ -117,16 +119,23 @@ def sync_device(device, only_user_id=None):
     return result
 
 
+def direct_devices():
+    """Server IP orqali o'zi ulanadigan terminallar (gateway'dagilar emas — ular navbat bilan, access/face_queue.py)."""
+    return [d for d in Device.objects.filter(is_active=True).exclude(host='') if not d.via_gateway]
+
+
 def sync_all(only_user_id=None):
     out = {}
-    for device in Device.objects.filter(is_active=True).exclude(host=''):
+    for device in direct_devices():
         out[device.pk] = sync_device(device, only_user_id)
     return out
 
 
 def sync_in_background(only_user_id=None):
     """Rasm yuklanganda so'rovni kutdirmasdan fonda yuboradi (qurilma yo'q bo'lsa — hech narsa qilmaydi)."""
-    if not Device.objects.filter(is_active=True).exclude(host='').exists():
+    from . import face_queue
+    face_queue.enqueue_pending(only_user_id)
+    if not direct_devices():
         return
 
     def work():

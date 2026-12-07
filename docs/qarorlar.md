@@ -180,3 +180,7 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 ## Kassa sahifasi (2026-12-06, founder)
 - Eduschool'dagi kassa ko'rinishi: kirim va chiqim bitta ro'yxatda, to'lov turlari bo'yicha summalar, kim va qachon qabul qilgani. Alohida «kassa» (pul qutisi) hisobi va kassalar orasida ko'chirish **qilinmadi** — bizda to'lov turi bor, kassa balansi yuritilmaydi; kerak bo'lsa keyin.
 - Chiqim (xarajatlar) faqat `expenses.view` ruxsati borlarga. Founder: xarajatlarni adminlarga ham ochish mumkin — bu xodim ruxsatlari orqali (xodim sahifasida yoki lavozimning boshlang'ich ruxsatlarida «Xarajatlar»ni yoqish), kod o'zgarmaydi.
+
+## Terminallarga rasm yuborish paneldan (2026-12-07, founder)
+- Yuborilmaganlarni **tanlab yuborish** tugmasi; yangi rasm o'zi yuboriladi. Odam faqat o'z filiali terminaliga.
+- Gateway orqali terminaldan avtomatik o'chirish **yo'q** — faqat founder roziligi bilan.

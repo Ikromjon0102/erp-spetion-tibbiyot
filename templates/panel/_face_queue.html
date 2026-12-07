@@ -1,0 +1,25 @@
+{# Terminallarga rasm yuborish navbati: holati o'zi yangilanadi. Kerak: queue (access.face_queue.summary) #}
+{% if queue.left %}<div class="card" id="face-queue" data-url="{% url 'panel:face_queue_state' %}" style="border:1.5px solid var(--tint-line)">
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between">
+    <div><b>Terminallarga yuborilmoqda: <span data-q="people">{{ queue.people }}</span> kishi, <span data-q="left">{{ queue.left }}</span> ta yuborish qoldi</b>
+      <div class="muted" style="font-size:13px" data-q="busy">{{ queue.busy|default:"navbatda" }}</div>
+      <div class="hint" data-q="error">{{ queue.error }}</div></div>
+    <form method="post" action="{% url 'panel:face_queue_cancel' %}" data-confirm="Hali yuborilmagan rasmlar navbatdan olinsinmi?" data-confirm-ok="Bekor qilish">{% csrf_token %}<button class="btn small"><svg class="ic"><use href="#p-x"/></svg>Navbatni bekor qilish</button></form>
+  </div>
+</div>
+<script>
+(function () {
+  var box = document.getElementById('face-queue');
+  function set(k, v) { box.querySelector('[data-q=' + k + ']').textContent = v; }
+  function tick() {
+    fetch(box.dataset.url, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+      set('people', d.people); set('left', d.left); set('busy', d.busy || 'navbatda'); set('error', d.error || '');
+      if (d.left) { setTimeout(tick, 4000); return; }
+      box.querySelector('b').textContent = 'Yuborish tugadi ✓'; set('busy', "Natijani ko'rish uchun sahifani yangilang"); set('error', '');
+      var f = box.querySelector('form'); if (f) f.remove();
+      if (!document.querySelector('.sync-one:checked')) location.reload();
+    }).catch(function () { setTimeout(tick, 15000); });
+  }
+  setTimeout(tick, 4000);
+})();
+</script>{% endif %}

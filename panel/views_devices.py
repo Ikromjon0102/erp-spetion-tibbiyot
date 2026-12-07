@@ -7,6 +7,7 @@ from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from access import face_queue
 from access.hikvision import Client, DeviceError
 from access.models import AccessSettings, Agent, AgentPairing, Device, FaceSync
 from access.sync import eligible_users, pending_count, sync_device, sync_in_background
@@ -178,12 +179,17 @@ def devices(request):
     by_branch = {}
     for a in agents:
         by_branch.setdefault(a.branch_id, []).append(a)
+    terminals = face_queue.gateway_devices(scope_devices(Device.objects.all(), request.user))
+    online = face_queue.online_map() if terminals else {}
+    missing_by = {d.pk: missing for d, _, missing in face_queue.plan(terminals)}
+    behind = set().union(*missing_by.values())
     rows, ready = [], set()
     for d in devices_qs:
         people = eligible_users(d)
         ready |= {u.pk for u in people}
         seen = [(a, a.state.get(str(d.pk))) for a in by_branch.get(d.branch_id, []) if a.state.get(str(d.pk))]
-        rows.append({'d': d, 'pending': pending_count(d, people) if d.host or d.branch_id in by_branch else None,
+        rows.append({'d': d, 'pending': len(missing_by[d.pk]) if d.pk in missing_by else pending_count(d, people) if d.host or d.branch_id in by_branch else None,
+                     'online': online.get(d.gateway_id) if d.via_gateway else None,
                      'failed': d.face_syncs.filter(ok=False).count(), 'agent': seen[0][1] if seen else None,
                      'agent_online': seen[0][0].online if seen else False})
     students = real_students(request.user)
@@ -196,6 +202,7 @@ def devices(request):
     pair_branches = list(branches_for(request.user).select_related('organization').order_by('organization__name', 'order', 'name'))
     from django.conf import settings
     return render(request, 'panel/devices.html', {'nav': 'devices', 'rows': rows, 'stats': stats, 'errors': errors, 'manage': 'devices.manage' in granted,
+                                                  'terminals': terminals, 'behind': len(behind), 'queue': face_queue.summary(terminals),
                                                   'agent_ui': getattr(settings, 'ACCESS_AGENT_UI', False),
                                                   'agents': agents, 'pair_branches': pair_branches, 'agent_release': _release(),
                                                   'new_code': request.session.pop('agent_code', None),
@@ -252,7 +259,13 @@ def device_edit(request, pk=None):
 @panel_required('devices.manage')
 def device_test(request, pk):
     device = get_object_or_404(scope_devices(Device.objects.all(), request.user), pk=pk)
-    if not device.host:
+    if device.via_gateway:
+        try:
+            users, faces = face_queue.client_for(device).user_count()
+            messages.success(request, f'{device.name}: onlayn, terminalda {users} kishi, {faces} yuz')
+        except DeviceError as e:
+            messages.error(request, f'{device.name}: {e}')
+    elif not device.host:
         messages.error(request, 'Avval qurilma manzilini kiriting')
     else:
         try:
@@ -268,6 +281,11 @@ def device_test(request, pk):
 def device_sync(request, pk=None):
     if pk:
         device = get_object_or_404(scope_devices(Device.objects.all(), request.user), pk=pk)
+        if device.via_gateway:
+            n, _ = face_queue.send([device], by=request.user)
+            messages.success(request, f"{device.name}: {n} kishining rasmi navbatga qo'yildi, fonda yuboriladi" if n else f'{device.name}: hammasi yuborilgan')
+            audit.log(request, 'Rasmlarni sync qildi', label=device.name, target_type='device', details={'odam': n})
+            return redirect('panel:devices')
         result = sync_device(device)
         if result['error']:
             messages.error(request, f"{device.name}: {result['error']}")

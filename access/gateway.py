@@ -1,4 +1,4 @@
-"""Hik DeviceGateway orqali terminal bilan ishlash (ISUP 5.0, 2026-12-06 — sinov bosqichi, hali hech qayerga ulanmagan).
+"""Hik DeviceGateway orqali terminal bilan ishlash (ISUP 5.0). Panel rasmlarni shu orqali yuboradi: `access/face_queue.py`.
 
 Terminal ISUP 5.0 bilan gateway'ga o'zi ulanadi (maktabda port ochish, kompyuter kerak emas). Biz gateway'ga oddiy ISAPI
 so'rovini yuboramiz va oxiriga `devIndex=<uuid>` qo'shamiz — gateway uni terminalga uzatadi (Developer Guide V1.8.2, 5.2.11).
@@ -36,6 +36,8 @@ def _gateway_error(resp):
         return "Qurilmaga ulanib bo'lmadi: terminal gateway'ga ulanmagan (offline)"
     if resp.status_code == 401 or sub == 'badAuthorization':
         return "Gateway logini yoki paroli noto'g'ri"
+    if resp.status_code == 403 and 'alreadyexist' not in resp.text.lower():     # aks holda `_check` «parol noto'g'ri» deb yuborardi
+        return f"Terminal rad etdi: {sub or body.get('statusString') or 'HTTP 403'}"
     return None
 
 

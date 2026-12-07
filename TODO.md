@@ -16,6 +16,9 @@ Server tomoni tayyor (my.spetion.uz `/opt/hikgw`, `deploy/hikgw/README.md`). Nou
 - [x] **07.12: bitta rasm sinovi (chiqish 2) ishladi** — 7091/tcp maktab IP'siga ochildi; skanlar 4 terminaldan ham tushyapti
 - [x] `access/gateway.py`: yuz yozish/o'chirish va odam o'chirish gateway formatida (test bilan) — `docs/isup-server.md` 0.4
 - [x] **07.12 13:45: kutilgan rasmlar 4 terminalga yuborildi**, hech kim o'chirilmadi (zaxira `erp-before-gateway-sync-20261207-0823`). Maktab interneti uzilib turgani uchun ko'p qayta urinish kerak bo'ldi (`urlDownloadFail`) — avtomatik sync'da qayta urinish shart
+- [x] Paneldan tanlab yuborish tugmasi, avtomatik yuborish va qayta urinish yozildi (`access/face_queue.py`), testlar va brauzerda sinaldi
+- [ ] **Deploy 07.12 22:00 dan keyin (founder bilan):** `deploy/hikgw/README.md` «Paneldan yuborish — deploy» bo'limi
+- [ ] Keyin: chiqib ketganlarni gateway orqali terminaldan o'chirish (hozir panel «terminaldan olinadi» deydi, aslida o'chmaydi; rozilik va sinov kerak)
 - [ ] **Ortiqcha odamlarni terminaldan o'chirish — ruxsat kerak:** sync 4–5 rasm yuboradi, lekin ro'yxatda yo'qlarni terminaldan O'CHIRADI (kirish 3, chiqish 4; bittasi o'qiyotgan, faqat panelda rasmi yo'q)
 - [ ] 5. Ishlasa: 14 (kirish 2, 3 rasm), 15 (chiqish 1, 4 rasm), 16 (chiqish 2, 4 rasm) — 1–4 qadam takrori
 - [ ] 6. Natija: CHANGELOG / TODO / `docs/isup-server.md` 0.3 + push. Keyin: Device'ga `transport=isup`, sync'ni gateway'ga ulash

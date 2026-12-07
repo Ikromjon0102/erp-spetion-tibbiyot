@@ -2,6 +2,12 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Paneldan terminallarga rasm yuborish (2026-12-07, deploy 22:00 dan keyin)
+- «Qurilmalar»da **«Terminallarga yuborish»** kartasi: nechta odamning rasmi yetmagan, «Hammasini yuborish» va «Tanlab yuborish». «Yuz rasmlari»da belgilash kataklari, «Terminalga yuborish kerak» filtri; terminal tanimayotgan odamni ham belgilab qayta yuborsa bo'ladi.
+- Rasm yuklanganda gateway'dagi terminallarga **o'zi yuboriladi**. Navbat bazada (`FaceTask`, `access/face_queue.py`): internet uzilsa 24 soat qayta uriniladi, terminal rasmni rad etsa 3 urinishdan keyin xato ko'rinadi. Navbat holati sahifada o'zi yangilanadi.
+- Gateway orqali terminaldan **hech kim o'chirilmaydi** (chiqib ketganlarni olib tashlash — keyin, alohida rozilik bilan).
+- Migratsiya `access.0009`. `.env` da `HIKGW_PASS`, cron'da `face_queue`, bir marta `gateway_link --commit` (tartib: `deploy/hikgw/README.md`). `HIKGW_PASS` bo'lmasa hammasi avvalgidek.
+
 ## Asosiy maktab terminallari gateway'ga ulandi (2026-12-07)
 - 4 terminal (13–16) ISUP orqali my.spetion.uz dagi Hik DeviceGateway'ga yo'naltirildi (avval eduschool). Server ularni masofadan ko'radi. Sayt kodi va bazasi o'zgarmagan, deploy yo'q.
 - `access/gateway.py`: yuz yozish/almashtirish va o'chirish gateway formatida (testlar bilan; deploy qilinmagan). Kutilgan rasmlar 4 terminalga gateway orqali yuborildi.

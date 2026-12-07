@@ -26,6 +26,23 @@ Batafsil: `docs/isup-server.md`, 0.3-bo'lim.
    ```
    `HIKGW_COMMIT=0` — faqat holat; `1` — yuklanmagan rasmlarni yuboradi.
 
+## Paneldan yuborish — deploy (2026-12-07)
+
+Kod: `access/face_queue.py` (navbat), panel «Qurilmalar» va «Yuz rasmlari». Kerak bo'ladigan bir martalik sozlama:
+
+1. Odatdagi deploy: `pg_dump` → kod → `migrate` (`access.0009`) → `collectstatic`.
+2. Gateway parolini `.env` ga qo'shish (ekranga chiqarmasdan; fayl egasi `erp`, 600 qoladi), keyin `systemctl restart erp`:
+   `grep -q '^HIKGW_PASS=' /var/www/erp/.env || printf "HIKGW_PASS='%s'
+" "$(tr -d '
+' < /root/.hikgw-pass)" >> /var/www/erp/.env`
+   (avval tekshirish: `.env` oxirgi qatori yangi qator bilan tugasin; parolda `'` bo'lmasin.)
+3. `manage.py gateway_link` (ko'rsatadi) → `manage.py gateway_link --commit` (13–16 ga devIndex yoziladi).
+4. Cron (`/etc/cron.d/spetion`), navbat server qayta yuklanganda ham davom etsin:
+   `*/3 * * * * erp cd /var/www/erp/app && set -a && . /var/www/erp/.env && set +a && /var/www/erp/venv/bin/python manage.py face_queue >> /var/www/erp/cron.log 2>&1`
+5. Tekshirish: «Qurilmalar»da 4 terminal «onlayn»; bitta odamni belgilab yuborish → «Terminallarda bor».
+
+Orqaga qaytarish: `.env` dan `HIKGW_PASS` ni olib tashlab, `systemctl restart erp` — panel avvalgidek ishlaydi (cron ham navbatga tegmaydi).
+
 ## Olib tashlash
 
 `systemctl disable --now hikgw && rm /etc/systemd/system/hikgw.service /etc/sfrzcfg && rm -rf /opt/hikgw /opt/hikgw-src /var/lock/subsys/DeviceGatewayService && ufw delete allow 7661/tcp && ufw delete allow 7661/udp && systemctl daemon-reload`

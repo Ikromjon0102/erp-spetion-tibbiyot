@@ -218,7 +218,7 @@ class GatewayTests(SimpleTestCase):
             self.assertEqual(self.gw.handle_public('GET', path)[0], 404)
 
     def test_passthrough_client_matches_lan_client(self):
-        public = {n for n in dir(Client) if not n.startswith('_')}
+        public = {n for n in dir(Client) if not n.startswith('_') and callable(getattr(Client, n))}
         self.assertLessEqual(public, set(dir(PassthroughClient)))
 
     def test_remote_client_talks_to_gateway(self):

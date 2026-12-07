@@ -93,6 +93,10 @@ Developer Guide (V1.8.2), User Manual, Release Notes, C# namunalar, WebSDK; va I
 - **7091/tcp** — terminal rasmni gateway'dan shu portdan yuklab oladi; yopiq bo'lsa `urlDownloadFail`. ufw'da faqat Asosiy maktab IP'siga ochilgan (IP almashsa yangilash kerak; boshqa bino uchun alohida qoida).
 - Gateway yuz formati terminalnikidan farq qiladi: `FaceDataRecord` = `{"FaceInfo": {"employeeNo", "faceLibType"}}` (`FPID` bilan `badJsonFormat`). Yuzni o'chirish — `FaceInfoDelCond`; odamni o'chirish — `UserInfoDetail/Delete`. `access/gateway.py` tuzatildi (testlar bilan, kutish 45 s); odamni o'chirish terminalda hali sinalmagan. `gateway_sync.py` endi hech kimni o'chirmaydi. 7091 ochiq bo'lsa ham internet beqarorligida `urlDownloadFail` chiqadi — qayta urinilsa o'tadi.
 
+### 0.5 Panelga ulandi (2026-12-07)
+
+`Device.gateway_id` (devIndex) va `HIKGW_PASS` bo'lsa, qurilma `via_gateway`: rasm `FaceTask` navbati orqali yuboriladi (`access/face_queue.py`), to'g'ridan-to'g'ri IP sync (`sync_device`) unga tegmaydi. Bir vaqtda bitta jarayon yuboradi (`busy_until`); fon oqimi o'lsa, cron'dagi `face_queue` davom ettiradi. Gateway paroli xato bo'lsa navbat 30 daqiqa to'xtaydi (gateway admin bloklanmasin). O'chirish yo'q.
+
 ## 1. Qisqacha
 
 - **Maqsad:** binodagi Windows agent (`SpetionAgent.exe`, dalada ishlamadi) o'rniga terminallarni to'g'ridan-to'g'ri my.spetion.uz serveridan boshqarish —

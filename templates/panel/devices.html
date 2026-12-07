@@ -8,6 +8,15 @@
   <a class="stat" href="{% url 'panel:face_status' %}?kim=ustoz&holat=yoq"><span class="ico"><svg class="ic"><use href="#p-image"/></svg></span><div class="k">Ustozlar rasmi</div><div class="v">{{ stats.teachers_photo }}<small class="muted"> / {{ stats.teachers }}</small></div><div class="s">rasmi yuklangan · rasmsizlar ro'yxati →</div></a>
   <a class="stat good" href="{% url 'panel:face_status' %}?muammo=1"><span class="ico"><svg class="ic"><use href="#p-check"/></svg></span><div class="k">Qurilmaga tayyor</div><div class="v">{{ stats.ready }}</div><div class="s">rasm va Face ID bor · yuz rasmlari holati →</div></a>
 </div>
+{% if terminals %}{% include 'panel/_face_queue.html' %}
+<div class="card"><h2>Terminallarga yuborish</h2>
+  {% if behind %}<p style="margin:4px 0 12px"><b>{{ behind }} kishining</b> hozirgi rasmi terminallarning hammasiga hali yetmagan.</p>
+  {% else %}<p class="muted" style="margin:4px 0 12px">Hammaning rasmi terminallarda bor. Yangi rasm yuklanganda o'zi yuboriladi.</p>{% endif %}
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    {% if manage and behind %}<form method="post" action="{% url 'panel:face_send' %}">{% csrf_token %}<input type="hidden" name="all" value="1"><input type="hidden" name="back" value="devices"><button class="btn primary"><svg class="ic"><use href="#p-send"/></svg>Hammasini yuborish ({{ behind }})</button></form>{% endif %}
+    <a class="btn" href="{% url 'panel:face_status' %}?{% if behind %}yubor{% else %}muammo{% endif %}=1"><svg class="ic"><use href="#p-check"/></svg>{% if manage %}Tanlab yuborish{% else %}Ro'yxatni ko'rish{% endif %}</a>
+  </div>
+</div>{% endif %}
 {% if agent_ui %}{% if new_code %}<div class="card" style="border:1px solid var(--good,#22c55e)"><h2>Ulash kodi: <span class="mono" style="font-size:28px;letter-spacing:2px">{{ new_code.code }}</span></h2>
   <p class="muted" style="margin:4px 0 0">{{ new_code.branch }} uchun. Binodagi kompyuterda Spetion agentini oching va shu kodni kiriting. Kod {{ new_code.hours }} soat amal qiladi va bir marta ishlatiladi. Bu sahifadan chiqqach, kod qayta ko'rsatilmaydi.</p></div>{% endif %}
 <div class="card" style="padding:6px 10px"><h2 style="padding:8px 8px 0;margin:0">Binodagi kompyuterlar (agent)</h2>
@@ -39,17 +48,17 @@
     <td><b>{{ r.d.name }}</b> <span class="badge gray">{{ r.d.get_direction_display }}</span>{% if not r.d.is_active %} <span class="badge gray">nofaol</span>{% endif %}</td>
     <td>{% if agent_ui and r.agent %}<span class="mono">{{ r.agent.ip|default:"—" }}</span> {% if r.agent.online and r.agent_online %}<span class="badge">agent ko'ryapti</span>{% else %}<span class="badge warn">agent ko'rmayapti</span>{% endif %}
       {% if r.agent.users is not None %}<div class="muted" style="font-size:12px">terminalda {{ r.agent.users }} kishi, {{ r.agent.faces }} yuz</div>{% endif %}{% if r.agent.error %}<div class="muted" style="font-size:12px">{{ r.agent.error }}</div>{% endif %}
-    {% elif r.d.host %}<span class="mono">{{ r.d.host }}:{{ r.d.port }}</span>{% elif agent_ui and r.pending is not None %}<span class="muted">agent orqali</span>{% elif agent_ui %}<span class="badge warn">agent ulanmagan</span><div class="muted" style="font-size:12px">rasm yuborib bo'lmaydi</div>{% else %}<span class="muted">—</span>{% endif %}</td>
+    {% elif r.d.via_gateway %}{% if r.online %}<span class="badge">onlayn</span>{% elif r.online is None %}<span class="badge gray">holati noma'lum</span>{% else %}<span class="badge bad">oflayn</span>{% endif %}<div class="muted" style="font-size:12px">masofadan boshqariladi{% if r.d.host %} · {{ r.d.host }}{% endif %}</div>{% elif r.d.host %}<span class="mono">{{ r.d.host }}:{{ r.d.port }}</span>{% elif agent_ui and r.pending is not None %}<span class="muted">agent orqali</span>{% elif agent_ui %}<span class="badge warn">agent ulanmagan</span><div class="muted" style="font-size:12px">rasm yuborib bo'lmaydi</div>{% else %}<span class="muted">—</span>{% endif %}</td>
     <td class="muted">{{ r.d.last_seen|date:"d.m.Y H:i"|default:"hali signal yo'q" }}</td>
     <td>{% if r.pending is not None %}{% if r.pending %}<a class="badge warn" href="{% url 'panel:face_status' %}?holat=yuklanmagan{% if r.d.branch_id %}&filial={{ r.d.branch_id }}{% endif %}">{{ r.pending }} ta yuborilishi kerak</a>{% else %}<span class="badge">hammasi yuborilgan</span>{% endif %}{% if r.failed %} <a class="badge bad" href="{% url 'panel:face_status' %}?holat=xato{% if r.d.branch_id %}&filial={{ r.d.branch_id }}{% endif %}">{{ r.failed }} xato →</a>{% endif %}
       {% if r.d.last_sync_at %}<div class="muted" style="font-size:12px">{{ r.d.last_sync_at|date:"d.m H:i" }} · {{ r.d.last_sync_note }}</div>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
     <td style="text-align:right;white-space:nowrap">{% if manage %}
-      {% if r.d.host %}<form method="post" action="{% url 'panel:device_test' r.d.pk %}" style="display:inline">{% csrf_token %}<button class="btn"><svg class="ic"><use href="#p-pulse"/></svg>Tekshirish</button></form>
+      {% if r.d.host or r.d.via_gateway %}<form method="post" action="{% url 'panel:device_test' r.d.pk %}" style="display:inline">{% csrf_token %}<button class="btn"><svg class="ic"><use href="#p-pulse"/></svg>Tekshirish</button></form>
       <form method="post" action="{% url 'panel:device_sync' r.d.pk %}" style="display:inline">{% csrf_token %}<button class="btn"><svg class="ic"><use href="#p-refresh"/></svg>Rasmlarni yuborish</button></form>{% endif %}
       <a class="btn" href="{% url 'panel:device_edit' r.d.pk %}"><svg class="ic"><use href="#p-gear"/></svg>Sozlash</a>{% endif %}</td>
   </tr>{% empty %}<tr><td colspan="5"><div class="empty">Qurilmalar yo'q</div></td></tr>{% endfor %}
   </tbody></table></div>
-  {% if manage and rows and not agents %}<form method="post" action="{% url 'panel:devices_sync' %}" style="padding:8px">{% csrf_token %}<button class="btn"><svg class="ic"><use href="#p-refresh"/></svg>Hamma qurilmalarga rasmlarni yuborish (fonda)</button></form>{% endif %}
+  {% if manage and rows and not agents and not terminals %}<form method="post" action="{% url 'panel:devices_sync' %}" style="padding:8px">{% csrf_token %}<button class="btn"><svg class="ic"><use href="#p-refresh"/></svg>Hamma qurilmalarga rasmlarni yuborish (fonda)</button></form>{% endif %}
 </div>
 {% if errors %}<div class="card" style="padding:6px 10px"><h2 style="padding:8px 8px 0;margin:0">So'nggi xatolar <small><a href="{% url 'panel:face_status' %}?holat=xato" style="text-decoration:underline">hammasi →</a></small></h2>
   <div class="tbl-wrap"><table class="tbl stack"><tbody>{% for e in errors %}<tr><td><b>{{ e.user.get_full_name|default:e.user.username }}</b> <span class="muted">· {{ e.device.name }}</span></td><td class="muted">{{ e.error }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
@@ -57,5 +66,5 @@
   <p class="muted">Fayl nomi — Face ID bo'lsin: <span class="mono">1001.jpg</span>, <span class="mono">7001.png</span> (o'quvchi yoki ustoz Face ID si). Bitta rasm uchun o'quvchi/ustoz kartasidan yuklang.</p>
   <form method="post" action="{% url 'panel:faces_zip' %}" enctype="multipart/form-data" class="filters">{% csrf_token %}<input type="file" name="zip" accept=".zip" required><button class="btn primary"><svg class="ic"><use href="#p-upload"/></svg>Yuklash</button></form>
 </div>{% endif %}
-<p class="hint">{% if agent_ui %}Rasm yuklanganda binodagi agent uni bir daqiqa ichida ko'radi va terminallarga yuboradi. Natija shu sahifada ko'rinadi.{% else %}Rasmlar terminallarga joyida — tashkilot tarmog'idan yuklanadi. Kimning rasmi terminalda borligini <a href="{% url 'panel:face_status' %}" style="text-decoration:underline">«Yuz rasmlari»</a> sahifasida ko'ring.{% endif %}</p>
+<p class="hint">{% if agent_ui %}Rasm yuklanganda binodagi agent uni bir daqiqa ichida ko'radi va terminallarga yuboradi. Natija shu sahifada ko'rinadi.{% elif terminals %}Rasm yuklanganda ulangan («onlayn») terminallarga o'zi yuboriladi; internet uzilsa, 24 soat davomida qayta uriniladi. Boshqa terminallarga rasmlar joyidan yuklanadi.{% else %}Rasmlar terminallarga joyida — tashkilot tarmog'idan yuklanadi. Kimning rasmi terminalda borligini <a href="{% url 'panel:face_status' %}" style="text-decoration:underline">«Yuz rasmlari»</a> sahifasida ko'ring.{% endif %}</p>
 {% endblock %}

@@ -225,6 +225,11 @@ YANDEX_VERIFICATION = os.environ.get('YANDEX_VERIFICATION', '')
 GOOGLE_HTML_TOKEN = os.environ.get('GOOGLE_HTML_TOKEN', '')      # /google<token>.html
 SITE_URL = os.environ.get('SITE_URL', 'https://med.spetion.uz')   # Mini App manzili (ota-onalarda shu; ko'chirish kuni .env da my.spetion.uz)
 
+# Hik DeviceGateway (terminallarga masofadan rasm yuborish). Parol bo'sh bo'lsa — o'chiq. Hujjat: docs/isup-server.md
+HIKGW_URL = os.environ.get('HIKGW_URL', 'http://127.0.0.1:8088')
+HIKGW_USER = os.environ.get('HIKGW_USER', 'admin')
+HIKGW_PASS = '' if 'test' in sys.argv else os.environ.get('HIKGW_PASS', '')
+
 # Exam platformasi bilan bog'lanish (bo'sh bo'lsa o'chiq)
 FACE_AGENT_TOKEN = os.environ.get('FACE_AGENT_TOKEN', '')      # tools/push_faces.py (maktab kompyuteri) uchun API kaliti
 AGENT_RELEASE_DIR = Path(os.environ.get('AGENT_RELEASE_DIR') or BASE_DIR.parent / 'agent')   # SpetionAgent.exe + SpetionAgent.json (deploy/droplet/push_agent.sh)
