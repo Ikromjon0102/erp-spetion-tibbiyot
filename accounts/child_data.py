@@ -124,6 +124,10 @@ def presence(student, now=None):
                 'arrived': row['arrived'], 'left': row['left']}
     if today.weekday() == 6:
         return {'state': 'off', 'text': 'Bugun dam olish kuni'}
+    from org.holidays import holiday_on
+    holiday = holiday_on(student.branch.organization if student.branch_id else None, today)
+    if holiday:
+        return {'state': 'off', 'text': 'Bugun dam olish kuni', 'sub': holiday.name}
     if now.hour >= 9:
         return {'state': 'wait', 'text': 'Hali maktabga kelmagan'}
     return {'state': 'none', 'text': 'Hali kelganligi qayd etilmagan'}
@@ -211,6 +215,11 @@ def child_context(student, viewer):
                 'teacher': (teacher.get_full_name() or teacher.username) if teacher else '',
                 'mark': STATUS_UI[mark] if mark else None,
             })
+    from org.holidays import between, notices
+    for h in between([org.pk] if org else [], days[0]['date'], days[-1]['date']):     # bayram kunlari: darslar ko'rinmaydi
+        for day in days:
+            if h.start <= day['date'] <= h.end:
+                day['holiday'], day['lessons'] = h, []
     today_idx = today.weekday() if today.weekday() < len(days) else None
     is_guardian = student.parents.filter(pk=viewer.pk).exists()
     homework, hw_unread = ({}, 0) if kindergarten else homework_for(student, viewer, is_guardian)
@@ -259,5 +268,6 @@ def child_context(student, viewer):
         'today_lessons': days[today_idx]['lessons'] if today_idx is not None else [],
         'payments': payments, 'debt': debt, 'bill': bill, 'news': news, 'siblings': siblings,
         'homework': homework, 'hw_unread': hw_unread,
-        'gallery': _gallery(student, org),
+        'gallery': _gallery(student, org), 'holiday_notices': notices([org], today),
+        'today_holiday': days[today_idx].get('holiday') if today_idx is not None else None,
     }

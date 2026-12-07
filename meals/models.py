@@ -39,16 +39,22 @@ class MealPlan(models.Model):
     def days(self):
         return {int(x) for x in self.weekdays.split(',') if x.strip().isdigit()}
 
+    def _off_days(self, start, end):
+        """Davrga tushadigan ovqatsiz kunlar va tashkilotning dam olish kunlari (org.Holiday)."""
+        from org.models import Holiday
+        return [h for model in (NoMealDay, Holiday)
+                for h in model.objects.filter(organization_id=self.organization_id, start__lte=end, end__gte=start)]
+
     def is_served_day(self, d):
         if d.weekday() not in self.days:
             return False
-        return not NoMealDay.objects.filter(organization_id=self.organization_id, start__lte=d, end__gte=d).exists()
+        return not self._off_days(d, d)
 
     def cycle_day(self, d):
         """Berilgan sana sikldagi nechanchi kun (1..cycle_length); ovqat berilmaydigan kun yoki hisob boshidan oldingi sana bo'lsa None."""
         if d < self.anchor_date or not self.is_served_day(d):
             return None
-        holidays = list(NoMealDay.objects.filter(organization_id=self.organization_id, end__gte=self.anchor_date, start__lte=d))
+        holidays = self._off_days(self.anchor_date, d)
         days, served, cur = self.days, 0, self.anchor_date
         while cur < d:
             if cur.weekday() in days and not any(h.start <= cur <= h.end for h in holidays):

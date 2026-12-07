@@ -1,0 +1,25 @@
+{% extends 'panel/base.html' %}
+{% block title %}Dam olish kunlari{% endblock %}
+{% block heading %}Dam olish kunlari{% endblock %}
+{% block content %}
+{% if not orgs %}<div class="empty">Sizda butun tashkilot uchun dam olish kunini belgilash huquqi yo'q. Rahbaringizga ayting.</div>{% else %}
+<form method="post" class="card" style="max-width:640px">{% csrf_token %}
+  <h2>Yangi dam olish kuni</h2>
+  <p class="hint" style="margin:0 0 14px">Shu kunlari ustoz va ota-ona sahifasida tabrik chiqadi, darslar ko'rinmaydi, o'quvchilar «kelmagan» hisoblanmaydi. Oylik to'lovga ta'sir qilmaydi.</p>
+  <div class="field"><label>Qaysi tashkilotda<span class="req">*</span></label><div style="display:flex;flex-wrap:wrap;gap:8px 18px">
+    {% for o in orgs %}<label style="display:flex;gap:7px;align-items:center;margin:0;color:inherit"><input type="checkbox" name="org" value="{{ o.pk }}"{% if o.pk in form.orgs %} checked{% endif %}> {{ o.label }}</label>{% endfor %}</div></div>
+  <div class="formgrid">
+    <div class="field"><label for="h_s">Qaysi kuni<span class="req">*</span></label><input type="date" id="h_s" name="start" value="{{ form.start }}" required></div>
+    <div class="field"><label for="h_e">Oxirgi kuni (bir kun bo'lsa, bo'sh qoldiring)</label><input type="date" id="h_e" name="end" value="{{ form.end }}"></div>
+  </div>
+  <div class="field"><label for="h_n">Nomi<span class="req">*</span></label><input type="text" id="h_n" name="name" maxlength="100" value="{{ form.name }}" placeholder="Masalan: Konstitutsiya kuni" required></div>
+  <div class="field"><label for="h_m">Tabrik matni (ixtiyoriy)</label><input type="text" id="h_m" name="message" maxlength="200" value="{{ form.message }}" placeholder="{{ default_text }}"></div>
+  <button class="btn primary"><svg class="ic"><use href="#p-check"/></svg>Belgilash</button>
+</form>
+<div class="card" style="max-width:640px;margin-top:14px">
+  <h2>Belgilangan kunlar</h2>
+  {% for h in coming %}{% include 'panel/_holiday_row.html' %}{% empty %}<div class="empty">Hozircha belgilanmagan</div>{% endfor %}
+  {% if past %}<details style="margin-top:12px"><summary class="muted" style="cursor:pointer">O'tgan kunlar: {{ past|length }}</summary>{% for h in past %}{% include 'panel/_holiday_row.html' %}{% endfor %}</details>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

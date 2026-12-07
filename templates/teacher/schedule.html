@@ -10,6 +10,7 @@
   .hero { color:var(--on-accent); border-radius:22px; padding:16px; margin-bottom:12px; background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 70%,#000) 0%,var(--accent) 100%); box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 30%,transparent); }
   .hero.warn { background:linear-gradient(135deg,#8A4B00 0%,#B36205 100%); box-shadow:0 8px 22px rgba(179,98,5,.28); }
   .hero.calm { background:var(--card); color:var(--ink); border:1px solid var(--line); box-shadow:var(--shadow); }
+  .hnote { display:flex; gap:9px; align-items:center; padding:11px 14px; margin-bottom:12px; border-radius:14px; background:var(--tint); border:1px solid var(--tint-line); font-size:14px; }
   .hero .lbl { font:700 11px 'Space Mono',monospace; letter-spacing:.08em; text-transform:uppercase; opacity:.85; }
   .hero .big { font-size:30px; font-weight:800; line-height:1.1; margin:6px 0 2px; }
   .hero .sub { opacity:.9; font-size:15px; }
@@ -354,7 +355,10 @@ function overlay(id, open){
 
 // ---------- darslar ----------
 const lessonsOf = (day, pred) => S.lessons.filter(l => l.day === DAYS[day] && pred(l)).sort((a, b) => mins(a.start) - mins(b.start) || a.period - b.period);
-const mine = day => lessonsOf(day, l => String(l.teacherId) === meId && (!selOrg || l.org === selOrg));
+// Dam olish kuni (bayram): shu tashkilotning o'sha kundagi darslari ko'rinmaydi
+const holidayOf = (orgId, date) => ((S.holidays || {})[orgId] || []).find(h => h.start <= date && date <= h.end);
+const holidaysOn = date => S.orgs.filter(o => !selOrg || o.id === selOrg).map(o => ({o, h: holidayOf(o.id, date)})).filter(x => x.h);
+const mine = (day, date) => lessonsOf(day, l => String(l.teacherId) === meId && (!selOrg || l.org === selOrg) && !holidayOf(l.org, date));
 const state = l => nowMin >= mins(l.end) ? 'past' : nowMin >= mins(l.start) ? 'now' : 'next';
 
 async function loadMarks(date){
@@ -420,9 +424,13 @@ function kidsHTML(){
 }
 function renderToday(){
   const el = $('pane-today');
-  const date = todayStr(), ls = todayIdx === null ? [] : mine(todayIdx);
+  const date = todayStr(), ls = todayIdx === null ? [] : mine(todayIdx, date);
   const cur = ls.find(l => state(l) === 'now'), next = ls.find(l => state(l) === 'next');
   const m = marks[date] || {}, pending = ls.filter(l => state(l) !== 'next' && !m[l.id]);
+  const off = holidaysOn(date), t = new Date(now); t.setDate(now.getDate() + 1);
+  const hnote = (x, when) => `<div class="hnote">${when === 'Bugun' ? '🎉' : '📅'} <span><b>${when} dam olish kuni</b> · ${MULTI && !selOrg ? esc(x.o.label) + ' · ' : ''}${esc(x.h.name)}</span></div>`;
+  // bugun boshqa tashkilotda darsi bor bo'lsa — qisqa eslatma (yo'q bo'lsa katta tabrik pastda); ertangi dam olish kuni ham
+  const notes = (ls.length ? off.map(x => hnote(x, 'Bugun')) : []).concat(holidaysOn(ymd(t)).filter(x => x.h.start === ymd(t)).map(x => hnote(x, 'Ertaga'))).join('');
   let hero;
   const acts = (l, primaryLabel) => `<div class="acts"><button class="p" data-act="att" data-lid="${l.id}">${primaryLabel}</button><button class="s" data-act="grade" data-lid="${l.id}">Baho</button></div>`;
   if (cur){
@@ -435,13 +443,15 @@ function renderToday(){
     hero = `<div class="hero"><div class="lbl">Keyingi dars${next.period ? ' · ' + next.period + '-dars' : ''}</div><div class="big">${esc(next['class'])}</div><div class="sub">${esc(next.subject)} · ${next.start} da (${left >= 60 ? Math.floor(left / 60) + ' soat ' + (left % 60) + ' daq' : left + ' daqiqadan'} keyin)</div></div>`;
   } else if (ls.length){
     hero = '<div class="hero calm"><div class="lbl" style="color:var(--accent-deep)">Bugun</div><div class="big">Darslar tugadi ✓</div><div class="sub" style="color:var(--dim)">Hamma darsda davomat olingan. Rahmat!</div></div>';
+  } else if (off.length){
+    hero = `<div class="hero"><div class="lbl">🎉 ${esc(off[0].h.name)}</div><div class="big">Bugun dam olish kuni</div><div class="sub">${esc(off[0].h.text)}</div></div>`;
   } else {
     hero = `<div class="hero calm"><div class="big">${todayIdx === null ? 'Dam olish kuni' : "Bugun dars yo'q"}</div><div class="sub" style="color:var(--dim)">Yaxshi dam oling</div></div>`;
   }
   const dt = now.getDate() + ' ' + ['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'][now.getMonth()];
   const ini = S.me.name.split(' ').map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
   const av = `<div class="me-av">${S.me.photo ? `<img src="${esc(S.me.photo)}" alt="">` : esc(ini)}</div>`;
-  el.innerHTML = `<div class="hello">${av}<div class="txt"><b>Assalomu alaykum, ${esc(S.me.name)}</b><span>${dt}</span></div></div>${kidsHTML()}${hero}
+  el.innerHTML = `<div class="hello">${av}<div class="txt"><b>Assalomu alaykum, ${esc(S.me.name)}</b><span>${dt}</span></div></div>${kidsHTML()}${notes}${hero}
     ${ls.length ? `<h2 class="sec">Bugungi darslar <small>${ls.length} ta</small></h2><div class="list" id="todayRows">${listHTML(ls, date, false)}</div>` : ''}`;
 }
 $('pane-today').onclick = e => {
@@ -464,8 +474,8 @@ function renderWeek(){
   const base = now.getDay() === 0 ? 'Keyingi hafta' : 'Bu hafta';
   $('wkSub').innerHTML = weekOff === 0 ? base : `${weekOff < 0 ? "O'tgan hafta" + (weekOff < -1 ? ' (' + -weekOff + ' hafta oldin)' : '') : (weekOff > 1 ? weekOff + ' haftadan keyin' : 'Keyingi hafta')} · <button class="back" id="wkBack">${base.toLowerCase()}ga qaytish</button>`;
   $('wkPrev').disabled = weekOff <= WEEK_MIN; $('wkNext').disabled = weekOff >= WEEK_MAX;
-  const date = dateFor(weekDay, weekOff), ls = mine(weekDay);
-  $('weekList').innerHTML = ls.length ? `<div class="list">${listHTML(ls, date, false)}</div>` : '<div class="empty">Bu kuni dars yo\'q</div>';
+  const date = dateFor(weekDay, weekOff), ls = mine(weekDay, date), off = holidaysOn(date);
+  $('weekList').innerHTML = ls.length ? `<div class="list">${listHTML(ls, date, false)}</div>` : off.length ? `<div class="empty">Dam olish kuni · ${esc(off[0].h.name)}</div>` : '<div class="empty">Bu kuni dars yo\'q</div>';
 }
 function setWeek(off){ weekOff = Math.max(WEEK_MIN, Math.min(WEEK_MAX, off)); loadMarks(dateFor(weekDay, weekOff)); loadMenus(weekOff); renderWeek(); vib(); }
 $('wkPrev').onclick = () => setWeek(weekOff - 1); $('wkNext').onclick = () => setWeek(weekOff + 1);
@@ -517,9 +527,10 @@ function renderClasses(){
   $('classChips').innerHTML = list.map(c => `<button data-c="${esc(c.key)}" class="${c.key === selClass ? 'on' : ''}">${esc(c.name)}${dup(c.name) ? ' · ' + esc(c.branch) : ''}</button>`).join('');
   $('classChips').onclick = e => { const b = e.target.closest('[data-c]'); if (b){ selClass = b.dataset.c; store.set('spetion_class', selClass); renderClasses(); } };
   dayChips('classDays', classDay, i => { classDay = i; renderClasses(); });
-  const ls = lessonsOf(classDay, l => l.classKey === selClass);
+  const classOff = org && holidayOf(org.id, dateFor(classDay));
+  const ls = classOff ? [] : lessonsOf(classDay, l => l.classKey === selClass);
   $('classList').innerHTML = !list.length ? '<div class="empty">Sinflar topilmadi</div>'
-    : ls.length ? `<div class="list">${listHTML(ls, dateFor(classDay), true, org && org.id)}</div>` : '<div class="empty">Bu kuni dars yo\'q</div>';
+    : ls.length ? `<div class="list">${listHTML(ls, dateFor(classDay), true, org && org.id)}</div>` : classOff ? `<div class="empty">Dam olish kuni · ${esc(classOff.name)}</div>` : '<div class="empty">Bu kuni dars yo\'q</div>';
 }
 
 // ---------- E'LONLAR ----------

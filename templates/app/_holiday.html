@@ -1,0 +1,12 @@
+{% for h in holiday_notices %}
+<div class="holi{% if h.today %} now{% endif %}">
+  <span class="em" aria-hidden="true">{% if h.today %}🎉{% else %}📅{% endif %}</span>
+  <div><b>{% if h.today %}Bugun dam olish kuni{% else %}Ertaga dam olish kuni{% endif %}</b>
+    <small>{% if h.orgs %}{{ h.orgs }} · {% endif %}{{ h.name }}{% if not h.today %} · dars bo'lmaydi{% endif %}</small>
+    {% if h.today %}<p>{{ h.text }}</p>{% endif %}</div>
+</div>
+{% endfor %}
+{% if holiday_notices %}<style>
+  .holi { display:flex; gap:12px; align-items:center; padding:13px 15px; margin-bottom:12px; border-radius:18px; background:var(--tint); border:1px solid var(--tint-line); }
+  .holi .em { font-size:28px; line-height:1; } .holi b { display:block; font-size:16px; } .holi small { color:var(--dim); font-size:13px; } .holi p { margin:5px 0 0; font-weight:600; }
+</style>{% endif %}

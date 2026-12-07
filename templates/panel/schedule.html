@@ -2,7 +2,7 @@
 {% load app_extras %}
 {% block title %}Dars jadvali{% endblock %}
 {% block heading %}Dars jadvali{% endblock %}
-{% block actions %}<a class="btn" href="{% url 'panel:rooms' %}"><svg class="ic"><use href="#p-door"/></svg>Xonalar</a>{% if 'schedule.change' in panel_can %}<a data-modal class="btn primary" href="{% url 'panel:lesson_add' %}{% if group %}?sinf={{ group.pk }}{% endif %}"><svg class="ic"><use href="#p-plus"/></svg>Dars qo'shish</a>{% endif %}{% endblock %}
+{% block actions %}{% if 'schedule.change' in panel_can %}<a class="btn" href="{% url 'panel:holidays' %}"><svg class="ic"><use href="#p-cal"/></svg>Dam olish kunlari</a>{% endif %}<a class="btn" href="{% url 'panel:rooms' %}"><svg class="ic"><use href="#p-door"/></svg>Xonalar</a>{% if 'schedule.change' in panel_can %}<a data-modal class="btn primary" href="{% url 'panel:lesson_add' %}{% if group %}?sinf={{ group.pk }}{% endif %}"><svg class="ic"><use href="#p-plus"/></svg>Dars qo'shish</a>{% endif %}{% endblock %}
 {% block content %}
 <form method="get" class="filters" data-live>
   <select name="sinf" onchange="this.form.elements.ustoz.value=''"><option value="">— {{ unit }} bo'yicha —</option>{% for g in groups %}<option value="{{ g.pk }}" {% if group.pk == g.pk %}selected{% endif %}>{{ g.name }}</option>{% endfor %}</select>

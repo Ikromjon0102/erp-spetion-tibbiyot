@@ -118,7 +118,9 @@ def home(request):
         request.theme_org = children[0].branch.organization if children[0].branch_id else None
         for c in children:
             c.info = overview(c)
-        return render(request, 'app/parent_home.html', {'children': children, 'news': with_read_flags(u, announcements_for(u)[:3])})
+        from org.holidays import notices
+        orgs = [c.branch.organization for c in children if c.branch_id]
+        return render(request, 'app/parent_home.html', {'children': children, 'holiday_notices': notices(orgs), 'news': with_read_flags(u, announcements_for(u)[:3])})
     if u.is_parent:
         return render(request, 'app/parent_home.html', {'children': [], 'news': with_read_flags(u, announcements_for(u)[:3])})
     if u.role == u.Role.STAFF:

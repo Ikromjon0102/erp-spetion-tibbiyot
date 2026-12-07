@@ -69,7 +69,11 @@ def dashboard(request):
         return owner_home(request)
     granted = perms_of(request.user)
     today, now = timezone.localdate(), timezone.localtime()
-    ctx = {'nav': 'dashboard', 'today': today, 'day_off': today.weekday() > 5}
+    from org.holidays import off_orgs
+    from org.scope import orgs_for
+    off = off_orgs(today)
+    ctx = {'nav': 'dashboard', 'today': today,
+           'day_off': today.weekday() > 5 or bool(off) and set(orgs_for(request.user).values_list('pk', flat=True)) <= off}
     total = real_students(request.user).count()
     if 'students.view' in granted:
         ctx['students_total'] = total
@@ -79,6 +83,8 @@ def dashboard(request):
         events = scope_via_student(AccessEvent.objects.filter(direction='in', occurred_at__date=today, student__isnull=False), request.user)
         arrived = set(events.exclude(student__user__username__startswith='sinov_').values_list('student_id', flat=True))
         ctx['arrived'], ctx['not_arrived'] = len(arrived), max(total - len(arrived), 0)
+        if off:            # dam olayotgan tashkilot o'quvchilari «kelmagan» emas
+            ctx['not_arrived'] = real_students(request.user).exclude(branch__organization__in=off).exclude(pk__in=arrived).count()
         missing = missing_attendance(today, now, request.user)
         ctx['missing_count'], ctx['missing'] = len(missing), missing[:8]
         ctx['devices'] = [{'device': d, 'ok': bool(d.is_active and d.last_seen and now - d.last_seen < DEVICE_ALIVE)}

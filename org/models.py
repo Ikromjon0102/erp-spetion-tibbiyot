@@ -68,6 +68,31 @@ class Branch(models.Model):
         return f'{self.organization.label} — {self.name}'
 
 
+class Holiday(models.Model):
+    """Tashkilotning dam olish kuni (bayram, ta'til) — dars bo'lmaydi (org/holidays.py)."""
+    DEFAULT_TEXT = 'Yaxshi dam oling, sizni buyuk ishlar kutmoqda!'
+
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name='holidays', verbose_name='Tashkilot')
+    start = models.DateField('Boshlanishi')
+    end = models.DateField('Tugashi')
+    name = models.CharField('Nomi', max_length=100)
+    message = models.CharField('Tabrik matni', max_length=200, blank=True)
+    created_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['start']
+        verbose_name = 'Dam olish kuni'
+        verbose_name_plural = 'Dam olish kunlari'
+
+    @property
+    def text(self):
+        return self.message or self.DEFAULT_TEXT
+
+    def __str__(self):
+        return f'{self.start:%d.%m.%Y}' + (f'–{self.end:%d.%m.%Y}' if self.end != self.start else '') + f' {self.name}'
+
+
 def default_branch():
     """Birinchi faol filial (yangi yozuvlar filial ko'rsatilmasa shunga bog'lanadi)."""
     return Branch.objects.filter(is_active=True).first() or Branch.objects.first()

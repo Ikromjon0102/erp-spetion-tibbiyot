@@ -129,10 +129,12 @@ def reset_password(chat_id, user):
 
 
 def today(chat_id, user):
+    from org.holidays import holiday_on
     lines = []
     for k in children_of(user):
         row = today_summary(k)
-        s = '❌ hali kelmagan'
+        holiday = holiday_on(k.branch.organization if k.branch_id else None)
+        s = f'🎉 bugun dam olish kuni ({esc(holiday.name)})' if holiday else '❌ hali kelmagan'
         if row and row['arrived']:
             s = f"✅ keldi {row['arrived']:%H:%M}"
             if row['left']:

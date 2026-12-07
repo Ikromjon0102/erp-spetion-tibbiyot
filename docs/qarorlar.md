@@ -193,3 +193,7 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - Rahbar ustozni kutmasdan ham o'zi belgilab tasdiqlay oladi. Tasdiqlash — `groups.change` + `students.move`.
 - O'rtada o'tgan guruhda joriy oy eski narxda; qayta o'qishga o'tgan o'quvchiga joriy oy ikkinchi marta yozilmaydi. Guruhning o'z narxi bo'lsa, rahbar belgilamaguncha saqlanadi.
 - «Guruhsiz kutish ro'yxati» qilinmadi: guruhsiz o'quvchining hisoblari bekor bo'ladi. O'rniga «yangi guruh ochiladi».
+
+## Dam olish kunlari (2026-12-07, founder)
+- Bayram kunlari **tashkilot bo'yicha** belgilanadi (avval maktablar uchun; markaz va bog'cha tanlansa). Ustoz va ota-onaga tabrik faqat ilovada, Telegram xabari yuborilmaydi.
+- Belgilash: `schedule.change` ruxsati bor va tashkilotning hamma filiali ochiq xodim (bitta filial rahbari butun markazni yopa olmaydi).

@@ -70,8 +70,11 @@ def _build(request):
     grid = month_grid(branch, month, people) if branch else {}
     n_days = calendar.monthrange(month.year, month.month)[1]
     today = timezone.localdate()
+    from org.holidays import between
+    off = between([branch.organization_id], month, month.replace(day=n_days)) if branch else []      # bayram — yakshanbadek ko'rinadi
+    rest = lambda d: d.weekday() == 6 or any(h.start <= d <= h.end for h in off)
     day_list = [{'n': d, 'date': month.replace(day=d), 'wd': WEEKDAYS[month.replace(day=d).weekday()],
-                 'sunday': month.replace(day=d).weekday() == 6, 'today': month.replace(day=d) == today,
+                 'sunday': rest(month.replace(day=d)), 'today': month.replace(day=d) == today,
                  'future': month.replace(day=d) > today} for d in range(1, n_days + 1)]
     for p in people:
         cells = grid.get(p['user'].access_id, {})

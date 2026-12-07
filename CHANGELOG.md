@@ -2,7 +2,13 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## O'quv markaz: bosqichni yakunlash (2026-12-07, deploy qilinmagan)
+## Dam olish kunlari (2026-12-07, deploy qilinmagan)
+- Panel «Sozlamalar → Dam olish kunlari» (Dars jadvali sahifasida ham tugma): tashkilot, sana (yoki davr), nomi, tabrik matni.
+- Shu kuni ustoz va ota-ona sahifasida «Bugun dam olish kuni · Yaxshi dam oling, sizni buyuk ishlar kutmoqda!», bir kun oldin — «Ertaga dam olish kuni». Faqat belgilangan tashkilotda (markaz odatdagidek).
+- Darslar ko'rinmaydi, o'quvchi «kelmagan» emas (ota-ona, panel, Telegram «Bugun»), davomat nazorati so'ramaydi, taomnoma sikli to'xtaydi, vazifa muddati keyingi dars kuniga. Oylik to'lovga ta'sir qilmaydi.
+- Migratsiya `org/0010_holiday` (yangi jadval). Testlar `org/test_holidays.py`.
+
+## O'quv markaz: bosqichni yakunlash (2026-12-07, deploy qilindi 22:28, prod `2d1f7a6`)
 - Ustoz ilovasi («Guruhlarim» → «Yakunlash»): tugashiga 2 hafta qolganda har o'quvchiga «o'tdi / qayta o'qiydi / ketdi» + ball, «Rahbarga yuborish».
 - Panel «Sinflar → Bosqichlar»: guruhlar muddati (boshlangan sana + necha oy, hammasi bir sahifada kiritiladi), holati; bosh sahifada eslatma.
 - Rahbar tasdiqlaydi (`groups.change` + `students.move`): guruh keyingi bosqichga / shu bosqichda davom (Junior, Matematika) / kurs tugadi; qayta o'qiydiganlar shu bosqichdagi boshqa yoki yangi guruhga; ketganlar chiqadi. Ustozga qaytarish mumkin.

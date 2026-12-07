@@ -83,6 +83,15 @@ def week_menus(branches, monday):
     return out
 
 
+def holidays_payload(branches, today=None):
+    """Dam olish kunlari (jadvalda ko'rsatiladigan haftalar oralig'i): {org_id: [{start, end, name, text}]}."""
+    from org.holidays import between
+    today, out = today or timezone.localdate(), {}
+    for h in between({b.organization_id for b in branches}, today - timedelta(weeks=10), today + timedelta(weeks=6)):
+        out.setdefault(h.organization_id, []).append({'start': h.start.isoformat(), 'end': h.end.isoformat(), 'name': h.name, 'text': h.text})
+    return out
+
+
 def org_themes(branches):
     """Har tashkilot uchun sahifa ranglari (CSS o'zgaruvchilari): tashkilot tanlanganda butun sahifa shu rangga o'tadi."""
     from org import theme

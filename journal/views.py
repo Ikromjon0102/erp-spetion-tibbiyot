@@ -41,7 +41,7 @@ def teacher_home(request):
     """Ustoz sahifasi: jadval ma'lumotlari sahifaga joylanadi. O'quvchilar ismi va baholari alohida API orqali olinadi."""
     request.session['mode'] = 'teacher'
     user = request.user
-    from .teacher_data import display_monday, lesson_item, lessons_for, org_themes, orgs_payload, teacher_branches, week_menus
+    from .teacher_data import display_monday, holidays_payload, lesson_item, lessons_for, org_themes, orgs_payload, teacher_branches, week_menus
     branches = teacher_branches(user)          # faqat o'z tashkilotlari: boshqa tashkilot darslari yuklanmaydi
     orgs = orgs_payload(branches)
     center_orgs = {o['id'] for o in orgs if o['center']}
@@ -89,6 +89,7 @@ def teacher_home(request):
         'themes': org_themes(branches),
         'menus': week_menus(branches, display_monday(timezone.localdate())),   # boshqa haftalar — /ustoz/api/taomnoma/
         'days': DAY_CODES,
+        'holidays': holidays_payload(branches),
         'dayNames': dict(zip(DAY_CODES, DAY_NAMES)),
         'periods': [{'period': p, 'start': s, 'end': e} for p, s, e in PERIODS],
         'csrf': get_token(request),
@@ -325,9 +326,11 @@ def _next_lesson_date(teaching):
     """Shu fan shu sinfda keyingi marta qachon o'tilishi (topshirish sanasi uchun taklif)."""
     weekdays = set(Lesson.objects.filter(teaching=teaching, active=True).values_list('weekday', flat=True))
     today = timezone.localdate()
+    from org.holidays import between
+    off = between([teaching.group.branch.organization_id] if teaching.group.branch_id else [], today, today + timedelta(days=15))
     for n in range(1, 15):
         d = today + timedelta(days=n)
-        if d.weekday() in weekdays:
+        if d.weekday() in weekdays and not any(h.start <= d <= h.end for h in off):      # bayramda dars yo'q
             return d
     return today + timedelta(days=1)
 

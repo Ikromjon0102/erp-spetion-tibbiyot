@@ -2,7 +2,7 @@
 
 Qoidalar:
   * Dars shu kuni jadvalda bo'lgan bo'lishi kerak (`Lesson.on_date_q`: jadvalga kirgan/chiqqan sana) va guruhida o'quvchi bo'lsin.
-  * Yakshanba hisobga olinmaydi. Sinov (demo) ustozlarning darslari hisobga olinmaydi.
+  * Yakshanba va belgilangan dam olish kunlari (`org.Holiday`) hisobga olinmaydi. Sinov (demo) ustozlarning darslari hisobga olinmaydi.
   * Filialda bu kuni BIRORTA darsda davomat olinmagan o'tgan kun — dam olish/bayram deb hisoblanadi va o'tkazib yuboriladi
     (ro'yxatda alohida ko'rsatiladi). Filialda tizimdan foydalanish boshlanmagan kunlar (birinchi davomatdan oldin) ham.
   * Bugungi kun: boshlangan darslar (yoki «faqat tugaganlar»).
@@ -14,6 +14,7 @@ from django.db.models import Min, Q
 
 from academics.models import Lesson
 from journal.models import Attendance
+from org.holidays import off_orgs
 from org.scope import scope_via_group
 
 MAX_DAYS = 92
@@ -37,7 +38,9 @@ def _lessons(user, branch_id=None, teacher_id=None):
 def lessons_on(day, user=None, branch_id=None, teacher_id=None):
     if day.weekday() > 5:
         return Lesson.objects.none()
-    return _lessons(user, branch_id, teacher_id).filter(Lesson.on_date_q(day), weekday=day.weekday())
+    qs = _lessons(user, branch_id, teacher_id).filter(Lesson.on_date_q(day), weekday=day.weekday())
+    off = off_orgs(day)                      # belgilangan dam olish kuni (org.Holiday)
+    return qs.exclude(teaching__group__branch__organization__in=off) if off else qs
 
 
 def build(user, start, end, now, branch_id=None, teacher_id=None, finished_only=False):

@@ -192,6 +192,7 @@
   </div>
   {% endif %}
 
+  {% include 'app/_holiday.html' %}
   <div class="hero">
     <div class="hero-top">
       {% photo_url student.user as ph %}<div class="hero-av">{% if ph %}<img src="{{ ph }}" alt="">{% else %}{{ student.user|initials }}{% endif %}</div>
@@ -239,7 +240,7 @@
     {% endfor %}
   </div>
   {% else %}
-  <div class="empty">{% if today_idx is None %}Bugun dam olish kuni{% elif kindergarten %}Bugun mashg'ulot yo'q{% else %}Bugun dars yo'q{% endif %}</div>
+  <div class="empty">{% if today_idx is None or today_holiday %}Bugun dam olish kuni{% elif kindergarten %}Bugun mashg'ulot yo'q{% else %}Bugun dars yo'q{% endif %}</div>
   {% endif %}
 
   {% if recent_grades %}
@@ -373,7 +374,7 @@
       {% endif %}
       {% endfor %}
     </div>
-    {% else %}<div class="empty">{% if kindergarten %}Bu kuni mashg'ulot yo'q{% else %}Bu kuni dars yo'q{% endif %}</div>{% endif %}
+    {% else %}<div class="empty">{% if d.holiday %}Dam olish kuni · {{ d.holiday.name }}{% elif kindergarten %}Bu kuni mashg'ulot yo'q{% else %}Bu kuni dars yo'q{% endif %}</div>{% endif %}
   </div>
   {% endfor %}
 </section>

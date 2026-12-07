@@ -25,6 +25,7 @@
 {% endblock %}
 
 {% block content %}
+{% include 'app/_holiday.html' %}
 {% for c in children %}
 <a class="kid" href="{% url 'student_detail' c.pk %}" style="border-left:5px solid {{ c.branch.organization.brand_color|default:'#166534' }}">
   <div class="kid-top">

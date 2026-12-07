@@ -29,6 +29,7 @@ from .models import StaffProfile
 from .hubs import org_hub
 from .access import panel_required, perms_of
 from .forms import ImportForm, ParentForm, StudentForm
+from org.holidays import off_orgs
 from org.scope import pick_branch, scope_groups, scope_students
 
 from .views_core import real_students
@@ -66,7 +67,7 @@ def _filtered(request, granted):
     today = timezone.localdate()
     if holat == 'kelmagan' and 'monitoring.view' in granted:
         arrived = AccessEvent.objects.filter(direction='in', occurred_at__date=today, student__isnull=False).values('student_id')
-        qs = qs.exclude(pk__in=arrived)
+        qs = qs.exclude(pk__in=arrived).exclude(branch__organization__in=off_orgs(today))      # bayramda «kelmagan» emas
     elif holat == 'qarz' and 'payments.view' in granted:
         from .views_finance import debtor_ids
         qs = qs.filter(pk__in=debtor_ids(request.user))
@@ -83,8 +84,9 @@ def _rasm_options():
     return RASM_OPTIONS
 
 
-def _presence_state(p, today, wait_label, org=None):
-    """Bugungi holat: (nuqta klassi, matn). Yakshanba kuni kelmagan o'quvchi "kelmagan" emas — dam olish kuni."""
+def _presence_state(p, today, wait_label, org=None, off=()):
+    """Bugungi holat: (nuqta klassi, matn). Yakshanba yoki bayramda (`off` — dam oladigan tashkilotlar) kelmagan o'quvchi
+    "kelmagan" emas — dam olish kuni."""
     if p and p['in'] and not p['out']:
         return 'in', 'Maktabda'
     if p and p['out']:
@@ -93,7 +95,7 @@ def _presence_state(p, today, wait_label, org=None):
             return 'out', 'Ketdi'
         # chiqish vaqtidan oldin chiqqan: hozir hali vaqt bo'lmasa — tanaffus; vaqt o'tib qaytmagan — erta ketgan bo'lishi mumkin
         return 'out', f"Tashqarida · {p['out']:%H:%M}" if is_break_time(org=org) else f"Erta chiqqan? · {p['out']:%H:%M}"
-    if today.weekday() > 5:
+    if today.weekday() > 5 or (org is not None and org.pk in off):
         return 'off', 'Dam olish kuni'
     return 'wait', wait_label
 
@@ -123,13 +125,13 @@ def students(request):
     if 'payments.view' in granted:
         from billing.services import summaries
         debts = {pk: x['debt'] for pk, x in summaries(ids).items()}
-    rows = []
+    rows, off = [], off_orgs(today)
     for s in page:
         parents = list(s.parents.all())
         p = presence.get(s.pk) if presence is not None else None
         state = None
         if presence is not None:
-            state = _presence_state(p, today, 'Kelmagan', s.branch.organization if s.branch_id else None)
+            state = _presence_state(p, today, 'Kelmagan', s.branch.organization if s.branch_id else None, off)
         rows.append({'s': s, 'parent': parents[0] if parents else None, 'extra_parents': max(len(parents) - 1, 0),
                      'state': state, 'debt': (debts or {}).get(s.pk, 0) if debts is not None else None})
     params = request.GET.copy()
@@ -197,7 +199,7 @@ def student_detail(request, pk):
     if 'monitoring.view' in granted:
         ctx['access_days'] = day_summaries(student, days=14)
         p = _presence_map([student.pk], today).get(student.pk)
-        ctx['presence'] = _presence_state(p, today, 'Bugun kelmagan', student.branch.organization if student.branch_id else None)
+        ctx['presence'] = _presence_state(p, today, 'Bugun kelmagan', student.branch.organization if student.branch_id else None, off_orgs(today))
     if 'sensitive.grades' in granted:
         by = defaultdict(list)
         for g in student.grades.select_related('teaching__subject').order_by('-date', '-id')[:200]:

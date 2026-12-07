@@ -2,7 +2,7 @@ from django.urls import path
 
 from ops import views as ops_views
 
-from . import views_stages, views_attendance_control, views_faces, branch_assign, salary, views_staff_attendance, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox, views_courses, views_cashbox
+from . import views_holidays, views_stages, views_attendance_control, views_faces, branch_assign, salary, views_staff_attendance, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox, views_courses, views_cashbox
 
 app_name = 'panel'
 urlpatterns = [
@@ -39,6 +39,7 @@ urlpatterns = [
     path('jadval/yangi/', views_schedule.lesson_edit, name='lesson_add'),
     path('jadval/<int:pk>/', views_schedule.lesson_edit, name='lesson_edit'),
     path('jadval/<int:pk>/olib-tashlash/', views_schedule.lesson_delete, name='lesson_delete'),
+    path('dam-olish-kunlari/', views_holidays.holidays, name='holidays'),
     path('jadval/xonalar/', views_schedule.rooms, name='rooms'),
 
     path('ota-onalar/', views_parents.parents, name='parents'),
