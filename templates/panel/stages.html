@@ -1,0 +1,28 @@
+{% extends 'panel/base.html' %}
+{% block title %}Bosqichlar{% endblock %}
+{% block heading %}<a class="muted" href="{% url 'panel:groups' %}" style="font-weight:600">Sinflar</a> <span class="muted">/</span> Bosqichlar{% endblock %}
+{% block content %}
+<div class="st-tabs">
+  <a class="btn small{% if not view %} primary{% endif %}" href="{% url 'panel:stages' %}">Hammasi · {{ counts.hammasi }}</a>
+  <a class="btn small{% if view == 'kerak' %} primary{% endif %}" href="?holat=kerak">E'tibor kerak · {{ counts.kerak }}</a>
+  <a class="btn small{% if view == 'sanasiz' %} primary{% endif %}" href="?holat=sanasiz">Sana kiritilmagan · {{ counts.sanasiz }}</a>
+  <a class="btn small{% if view == 'bosqichsiz' %} primary{% endif %}" href="?holat=bosqichsiz">Bosqich tanlanmagan · {{ counts.bosqichsiz }}</a>
+</div>
+<p class="hint" style="margin:0 0 12px">Guruh bosqichni qachon boshlaganini kiriting: tugashiga 2 hafta qolganda bosh sahifada va ustoz sahifasida eslatma chiqadi.</p>
+<form method="post" class="card">{% csrf_token %}
+<div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Guruh</th><th>Bosqich</th><th>Boshlangan · necha oy</th><th>Tugaydi</th><th>Holat</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr>
+  <td><b>{{ r.g.name }}</b><br><span class="muted" style="font-size:12.5px">{% if multi %}{{ r.g.branch.name }} · {% endif %}{{ r.teacher|default:"ustozsiz" }}</span></td>
+  <td>{% if r.g.level %}{{ r.g.level }}{% endif %}</td>
+  {% if r.g.level_id and can_change %}<td class="when"><input type="date" name="s_{{ r.g.pk }}" value="{{ r.g.stage_started_on|date:'Y-m-d' }}" aria-label="Boshlangan sana" style="width:150px">
+    <input type="number" name="m_{{ r.g.pk }}" value="{{ r.months }}" min="1" max="24" aria-label="Necha oy" style="width:64px"> oy</td>
+  {% else %}<td>{{ r.g.stage_started_on|date:"d.m.Y" }}</td>{% endif %}
+  <td>{% if r.end %}{{ r.end|date:"d.m.Y" }} <span class="muted" style="font-size:12.5px;white-space:nowrap">({{ r.progress }})</span>{% endif %}</td>
+  <td><span class="badge {{ r.badge }}">{{ r.label }}</span></td>
+  <td style="text-align:right">{% if r.g.level_id %}<a class="btn small{% if r.state == 'sent' %} primary{% endif %}" href="{% url 'panel:stage' r.g.pk %}">{% if r.state == 'sent' %}Tasdiqlash{% else %}Yakunlash{% endif %}</a>{% elif can_change %}<a class="btn small" href="{% url 'panel:group_edit' r.g.pk %}">Bosqich tanlash</a>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="6"><div class="empty">Bu ro'yxatda guruh yo'q</div></td></tr>{% endfor %}
+</tbody></table></div>
+{% if can_change and rows %}<button class="btn primary" style="margin-top:14px"><svg class="ic"><use href="#p-check"/></svg>Sanalarni saqlash</button>{% endif %}
+</form>
+<style>.st-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; } .when { white-space:nowrap; } td .btn { white-space:nowrap; }</style>
+{% endblock %}

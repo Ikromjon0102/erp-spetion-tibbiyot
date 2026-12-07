@@ -64,6 +64,7 @@ def teacher_home(request):
     from academics.enrollment import members
     # Markaz: «Guruhlarim» — biriktirilgan guruhlar (dars jadvali hali kiritilmagan bo'lsa ham ko'rinadi)
     roster_on = roster.roster_open()
+    from .views_stage import card as stage_card
     my_groups = []
     from academics.models import Group
     # Bog'cha: tarbiyachining guruhi (dars jadvali yo'q — guruh kartasi va bolalar soni)
@@ -76,6 +77,7 @@ def teacher_home(request):
             'subjects': sorted({t.subject.name for t in g.teachings.all() if t.teacher_id == user.id}),
             'n': members(g).filter(user__is_active=True).count(),
             'url': reverse('journal:roster_group', args=[g.pk]) if roster_on and center else '',
+            'stage': stage_card(g) if center else None,
         })
     school = {
         'me': {'id': user.id, 'name': user.get_full_name() or user.username, 'photo': photo_url(user)},

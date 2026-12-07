@@ -187,3 +187,9 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 
 ## Founder sahifasi (2026-12-07)
 - Summalar telefonda ham **to'liq** ko'rsatiladi, yaxlitlanmaydi (boshqa sahifalarda telefonda qisqa ko'rinish qoladi).
+
+## O'quv markaz: bosqichni yakunlash tafsilotlari (2026-12-07)
+- Bitta bosqichli kurslar (Junior, Matematika, CEFR …) tugaganda standart tanlov — **shu bosqichda davom etadi**; zanjir oxiri (IELTS Max) — kurs tugadi. Rahbar o'zgartira oladi.
+- Rahbar ustozni kutmasdan ham o'zi belgilab tasdiqlay oladi. Tasdiqlash — `groups.change` + `students.move`.
+- O'rtada o'tgan guruhda joriy oy eski narxda; qayta o'qishga o'tgan o'quvchiga joriy oy ikkinchi marta yozilmaydi. Guruhning o'z narxi bo'lsa, rahbar belgilamaguncha saqlanadi.
+- «Guruhsiz kutish ro'yxati» qilinmadi: guruhsiz o'quvchining hisoblari bekor bo'ladi. O'rniga «yangi guruh ochiladi».

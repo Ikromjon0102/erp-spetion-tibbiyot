@@ -1,0 +1,87 @@
+{% extends 'panel/base.html' %}
+{% load app_extras l10n %}
+{% block title %}Bosqichni yakunlash{% endblock %}
+{% block heading %}<a class="muted" href="{% url 'panel:stages' %}" style="font-weight:600">Bosqichlar</a> <span class="muted">/</span> {{ group.name }}{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:14px">
+  <b>{{ group.level }}</b> · {{ group.branch.name }} · {{ price|money }} so'm{% if end %} · {{ progress }}, {{ end|date:"d.m.Y" }} gacha{% endif %}
+  <div class="hint">{% if sent %}<span class="badge warn">Tasdiqlash kerak</span> {{ finish.sent_by.get_full_name }} {{ finish.sent_at|date:"d.m.Y H:i" }} da yubordi. Tekshiring, kerak bo'lsa tuzating va tasdiqlang.{% else %}Natijalarni odatda ustoz belgilab yuboradi. Kutmasdan o'zingiz belgilab, tasdiqlashingiz ham mumkin.{% endif %}</div>
+</div>
+<form method="post" id="stageForm">{% csrf_token %}
+<div class="card" style="margin-bottom:14px">
+  <h2 style="display:flex;align-items:center;gap:8px"><span style="flex:1">O'quvchilar <small>{{ rows|length }} ta</small></span>{% if can_approve and rows %}<button type="button" class="btn small" id="allPassed">Qolganlarning hammasi o'tdi</button>{% endif %}</h2>
+  <div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>O'quvchi</th><th>Natija</th><th>Ball</th><th>Qayta o'qiydigan guruhi</th></tr></thead><tbody>
+  {% for x in rows %}<tr class="strow">
+    <td><b>{{ x.s.user.last_name }} {{ x.s.user.first_name }}</b></td>
+    <td><div class="opts">{% for v, label in results %}<label class="o-{{ v }}"><input type="radio" name="r_{{ x.s.pk }}" value="{{ v }}"{% if x.r.result == v %} checked{% endif %}{% if not can_approve %} disabled{% endif %}><span>{{ label }}</span></label>{% endfor %}</div></td>
+    <td><input type="text" inputmode="decimal" name="b_{{ x.s.pk }}" value="{% if x.r.score is not None %}{{ x.r.score|unlocalize }}{% endif %}" placeholder="ball" style="width:78px" aria-label="Ball"{% if not can_approve %} disabled{% endif %}></td>
+    <td><select name="g_{{ x.s.pk }}" class="target" hidden aria-label="Qaysi guruhda qayta o'qiydi"{% if not can_approve %} disabled{% endif %}><option value="">— guruhni tanlang —</option>{% for g in targets %}<option value="{{ g.pk }}"{% if x.r.target_id == g.pk %} selected{% endif %}>{{ g.name }} · {{ g.branch.name }}</option>{% endfor %}<option value="new"{% if x.r.target_new %} selected{% endif %}>+ Yangi guruh ochiladi</option></select></td>
+  </tr>{% empty %}<tr><td colspan="4"><div class="empty">Guruhda o'quvchi yo'q</div></td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% if can_approve %}
+<div class="card" style="max-width:720px">
+  <h2>Guruh keyin</h2>
+  <div class="afters">
+    {% if next %}<label><input type="radio" name="after" value="next"{% if form.after == 'next' %} checked{% endif %}><span><b>{{ next }} bosqichiga o'tadi</b><small>{{ next.monthly_price|money }} so'm, {{ next_from|date:"d.m.Y" }} dan. Shu oy hisobi o'zgarmaydi; ustoz, jadval va chegirmalar saqlanadi.</small></span></label>{% endif %}
+    <label><input type="radio" name="after" value="same"{% if form.after == 'same' %} checked{% endif %}><span><b>Shu bosqichda davom etadi</b><small>Yangi muddat boshlanadi. «Qayta o'qiydi» belgilanganlar ham shu guruhda qoladi.</small></span></label>
+    <label><input type="radio" name="after" value="finish"{% if form.after == 'finish' %} checked{% endif %}><span><b>Kurs tugadi</b><small>«O'tdi» belgilanganlar bitiradi: guruhdan chiqadi, boshqa guruhi bo'lmasa «Chiqqanlar»ga o'tadi.</small></span></label>
+  </div>
+  <div class="field" data-for="next"><label for="f_name">Guruhning yangi nomi</label><input type="text" id="f_name" name="name" maxlength="50" value="{{ form.name }}"></div>
+  {% if group.monthly_price %}<div class="field" data-for="next"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="own_price_off"{% if form.own_price_off %} checked{% endif %}> <span>Guruhning o'z narxi ({{ group.monthly_price|money }} so'm) olib tashlansin, yangi bosqich narxi olinsin. Belgilanmasa, o'z narxi qoladi.</span></label></div>{% endif %}
+  <div class="field" data-for="next same"><label for="f_start">Yangi muddat boshlanadigan sana</label><input type="date" id="f_start" name="started_on" value="{{ form.started_on }}" style="max-width:200px"></div>
+  <div class="field" id="newGroup" hidden><label for="f_new">Qayta o'qiydiganlar uchun yangi guruh nomi</label><input type="text" id="f_new" name="new_group" maxlength="50" value="{{ form.new_group }}"><div class="hint">Guruh «{{ group.level }}» bosqichida ochiladi. Ustozi va jadvalini keyin «Sinflar»da kiritasiz.</div></div>
+  <p class="hint" id="sumHint" style="margin:0 0 12px"></p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">
+    <button class="btn primary" name="action" value="approve"><svg class="ic"><use href="#p-check"/></svg>Tasdiqlash</button>
+    <button class="btn" name="action" value="save">Saqlab qo'yish</button>
+    {% if sent %}<button class="btn" name="action" value="return">Ustozga qaytarish</button>{% endif %}
+  </div>
+</div>
+{% endif %}
+</form>
+{% if history %}<div class="card" style="margin-top:14px"><h2>Guruh tarixi</h2><div class="tbl-wrap"><table class="tbl"><tbody>{% for h in history %}<tr><td>{{ h.approved_at|date:"d.m.Y" }}</td><td><b>{{ h.level }}</b>{% if h.next_level %} → {{ h.next_level }}{% else %} · {{ h.get_after_display }}{% endif %}</td><td class="muted">{{ h.group_name }}</td><td class="muted">{{ h.approved_by.get_full_name }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+<style>
+  .opts { display:flex; gap:6px; } .opts label { position:relative; cursor:pointer; } .opts input { position:absolute; opacity:0; }
+  .opts span { display:block; padding:6px 11px; border-radius:10px; border:1.5px solid var(--line); font-weight:700; font-size:13px; color:var(--dim); white-space:nowrap; }
+  .opts input:focus-visible + span { outline:2px solid var(--accent); }
+  .o-passed input:checked + span { background:var(--tint); border-color:var(--accent); color:var(--accent-deep); }
+  .o-repeat input:checked + span { background:var(--late-tint); border-color:var(--late); color:var(--late); }
+  .o-left input:checked + span { background:var(--bad-tint); border-color:var(--bad); color:var(--bad); }
+  .target { max-width:260px; }
+  .afters { display:grid; gap:8px; margin-bottom:14px; } .afters label { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1.5px solid var(--line); border-radius:12px; cursor:pointer; }
+  .afters label:has(input:checked) { border-color:var(--accent); background:var(--tint); } .afters input { margin-top:4px; } .afters small { display:block; color:var(--dim); margin-top:2px; }
+  #stageForm [hidden] { display:none !important; }
+  @media (max-width:700px) { .opts label { flex:1; } .opts span { text-align:center; padding:9px 4px; } .target { max-width:none; } }
+</style>
+<script>
+(function(){
+  var f = document.getElementById('stageForm'), all = document.getElementById('allPassed'), hint = document.getElementById('sumHint');
+  function q(s){ return [].slice.call(f.querySelectorAll(s)); }
+  function count(v){ return q('.strow input[value=' + v + ']:checked').length; }
+  function after(){ return (f.querySelector('input[name=after]:checked') || {}).value || ''; }
+  function sync(){
+    var a = after(), fresh = false;
+    q('.strow').forEach(function(r){
+      var t = r.querySelector('.target'), on = (r.querySelector('input[type=radio]:checked') || {}).value === 'repeat' && a !== 'same';
+      t.hidden = !on; if (on && t.value === 'new') fresh = true;
+    });
+    q('[data-for]').forEach(function(d){ d.hidden = d.dataset.for.split(' ').indexOf(a) < 0; });
+    var n = document.getElementById('newGroup'); if (n) n.hidden = !fresh;
+    if (hint) { var none = q('.strow').length - count('passed') - count('repeat') - count('left');
+      hint.textContent = "O'tdi: " + count('passed') + " · qayta o'qiydi: " + count('repeat') + " · ketdi: " + count('left') + (none ? " · belgilanmagan: " + none : ''); }
+  }
+  if (all) all.onclick = function(){ q('.strow').forEach(function(r){ if (!r.querySelector('input[type=radio]:checked')) r.querySelector('input[value=passed]').checked = true; }); sync(); };
+  f.addEventListener('change', sync); sync();
+  f.addEventListener('click', function(e){                 // savol oynasi faqat «Tasdiqlash» va «Qaytarish»da
+    var b = e.target.closest('button[name=action]'); if (!b) return;
+    delete f.dataset.confirm; delete f.dataset.confirmReason; delete f.dataset.confirmOk;
+    if (b.value === 'approve') {
+      var out = count('left') + (after() === 'finish' ? count('passed') : 0);
+      f.dataset.confirm = hint.textContent + '. ' + (out ? out + " ta o'quvchi guruhdan chiqadi. " : '') + "Tasdiqlangach, ortga qaytarib bo'lmaydi. Tasdiqlaysizmi?";
+      f.dataset.confirmOk = 'Tasdiqlash';
+    } else if (b.value === 'return') { f.dataset.confirm = 'Natijalar ustozga qaytarilsinmi?'; f.dataset.confirmReason = 'Nimani tuzatish kerak'; f.dataset.confirmOk = 'Qaytarish'; }
+  }, true);
+})();
+</script>
+{% endblock %}

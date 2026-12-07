@@ -93,13 +93,31 @@ def org_of(student):
     return branch.organization
 
 
-def group_price(group, cfg):
+def stage_prices(group_ids=None):
+    """Bosqichdan o'tgan guruhlar (o'quv markaz): {guruh_id: [(yangi narx oyi, undan oldingi narx), ...]} — oy bo'yicha tartibda."""
+    from academics.models import StageFinish
+    qs = StageFinish.objects.filter(status=StageFinish.Status.APPROVED, price_from__isnull=False, old_price__isnull=False)
+    if group_ids is not None:
+        qs = qs.filter(group_id__in=group_ids)
+    out = defaultdict(list)
+    for gid, start, old in qs.order_by('price_from', 'pk').values_list('group_id', 'price_from', 'old_price'):
+        out[gid].append((start, old))
+    return out
+
+
+def group_price(group, cfg, month=None, stages=None):
     """Guruh oylik narxi: guruhning o'z narxi → (o'quv markazda) bosqich narxi → tashkilotning umumiy narxi.
-    Bosqich faqat markaz guruhlarida bo'ladi, maktab/bog'chada natija avvalgidek."""
+    Bosqich faqat markaz guruhlarida bo'ladi, maktab/bog'chada natija avvalgidek.
+    `month` berilsa — o'sha oydagi narx: guruh keyingi bosqichga o'tgan bo'lsa, yangi narx belgilangan oydan (undan oldin — eskisi).
+    `stages` — `stage_prices()` natijasi (ko'p o'quvchi uchun bir marta olinadi)."""
     if group is None:
         return cfg.monthly_price
     if group.monthly_price:
         return group.monthly_price
+    if month is not None and group.level_id:
+        for start, old in (stages if stages is not None else stage_prices([group.pk])).get(group.pk, ()):
+            if month < start:
+                return old
     if group.level_id and group.level.monthly_price:
         return group.level.monthly_price
     return cfg.monthly_price
@@ -122,9 +140,9 @@ def placement_only(enrollment, month):
                                          status__in=(Attendance.Status.PRESENT, Attendance.Status.LATE)).exists()
 
 
-def price_for(student, cfg):
+def price_for(student, cfg, month=None, stages=None):
     """O'quvchining asosiy guruhi bo'yicha oylik narx (qarang `group_price`)."""
-    return group_price(student.group, cfg)
+    return group_price(student.group, cfg, month, stages)
 
 
 def _cfg_by_org(students):
@@ -232,14 +250,14 @@ def _ensure_charges(ids, today=None):
     for chunk in _chunks(ids):
         existing |= set(Charge.objects.filter(student_id__in=chunk, month__in=all_months, group__isnull=True).values_list('student_id', 'month'))
     missing = []     # (o'quvchi, oy, narx, qo'shimcha guruh|None, kelgan sana)
+    stages = stage_prices()
     for s in students:
         cfg = cfgs[org_of(s).pk]
-        price = price_for(s, cfg)
-        if price <= 0 or (s.group_id is None and s.left_at is None and org_of(s).kind == 'center'):    # markazda hisob guruh bo'yicha
+        if price_for(s, cfg) <= 0 or (s.group_id is None and s.left_at is None and org_of(s).kind == 'center'):    # markazda hisob guruh bo'yicha
             continue
-        missing += [(s, m, price, None, s.joined_on) for m in months_by_org[org_of(s).pk]
+        missing += [(s, m, price_for(s, cfg, m, stages), None, s.joined_on) for m in months_by_org[org_of(s).pk]
                     if (s.pk, m) not in existing and in_period(m, s.joined_on, s.left_at)]
-    missing += _missing_extra(students, cfgs, months_by_org, all_months)
+    missing += _missing_extra(students, cfgs, months_by_org, all_months, stages)
     if not missing:
         return 0
     assignments = _assignments({row[0].pk for row in missing})
@@ -256,7 +274,7 @@ def _ensure_charges(ids, today=None):
     return len(created)
 
 
-def _missing_extra(students, cfgs, months_by_org, all_months):
+def _missing_extra(students, cfgs, months_by_org, all_months, stages):
     """Qo'shimcha guruhlar (o'quv markaz: bir o'quvchi bir nechta kursda) hisoblari: guruh narxi (bo'lmasa tashkilotniki),
     qo'shilgan oydan chiqqan oygacha. Har guruh alohida hisob."""
     from academics.models import Enrollment
@@ -284,7 +302,7 @@ def _missing_extra(students, cfgs, months_by_org, all_months):
                 continue
             if center and placement_only(e, m):
                 continue
-            out.append((s, m, price, e.group, joined))
+            out.append((s, m, group_price(e.group, cfgs[org_id], m, stages), e.group, joined))
     return out
 
 
@@ -317,12 +335,13 @@ def recalc_current_month(today=None, organization=None, group=None):
         qs = qs.filter(Q(student__group=group, group__isnull=True) | Q(group=group))
     if organization is not None:
         qs = qs.filter(student__branch__organization=organization)
-    cfgs, count = {}, 0
+    cfgs, count, stages = {}, 0, stage_prices()
     for charge in qs:
         org = org_of(charge.student)
         cfg = cfgs.setdefault(org.pk, BillingSettings.get(org))
         # qo'shimcha guruh hisobi — o'sha guruh narxi (oldin asosiy guruh narxi yozilib qolardi)
-        price = group_price(charge.group, cfg) if charge.group_id else price_for(charge.student, cfg)
+        price = (group_price(charge.group, cfg, month, stages) if charge.group_id
+                 else price_for(charge.student, cfg, month, stages))
         if price <= 0:
             continue
         amount = prorate(price_after(price, charge.discount_percent), charge.days, charge.month_days)
@@ -340,7 +359,7 @@ def reprice_main(student, today=None):
     main = student.charges.filter(month=month, group__isnull=True, cancelled=False).first()
     if main is None:
         return False
-    price = price_for(student, BillingSettings.get(org_of(student)))
+    price = price_for(student, BillingSettings.get(org_of(student)), month)
     if price <= 0 or main.base_price == price:
         return False
     main.base_price, main.amount = price, prorate(price_after(price, main.discount_percent), main.days, main.month_days)
@@ -413,7 +432,7 @@ def account(student, today=None):
         'debt': sum((r['debt'] for r in rows), ZERO), 'advance': remaining,
         'overdue': sum((r['debt'] for r in rows if r['overdue']), ZERO),
         'discounts': list(student.discounts.select_related('discount', 'assigned_by')),
-        'price': price_for(student, cfg), 'pay_info': cfg.pay_info.strip(),
+        'price': price_for(student, cfg, first_of_month(today)), 'pay_info': cfg.pay_info.strip(),
     }
 
 

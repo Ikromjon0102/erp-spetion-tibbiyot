@@ -17,6 +17,10 @@ class Group(models.Model):
     start_time = models.TimeField('Dars boshlanishi', null=True, blank=True)
     lesson_minutes = models.PositiveSmallIntegerField('Dars davomiyligi (daqiqa)', null=True, blank=True)
     room = models.CharField('Xona', max_length=30, blank=True)
+    # Faqat o'quv markaz: hozirgi bosqich muddati (academics/stages.py)
+    stage_started_on = models.DateField('Bosqich boshlangan sana', null=True, blank=True)
+    stage_months = models.PositiveSmallIntegerField('Bosqich davomiyligi (oy)', null=True, blank=True,
+                                                    help_text="Bo'sh qoldirilsa — bosqichniki (odatda 3 oy)")
 
     class Meta:
         verbose_name = 'Guruh'
@@ -185,6 +189,69 @@ class Level(models.Model):
     def next_level(self):
         """Zanjirdagi keyingi faol bosqich; oxirgisi bo'lsa None (masalan IELTS Max — kurs tugaydi)."""
         return self.course.levels.filter(is_active=True, order__gt=self.order).order_by('order', 'pk').first()
+
+
+class StageFinish(models.Model):
+    """Guruh bosqichini yakunlash: ustoz natijalarni belgilaydi → rahbar tasdiqlaydi (academics/stages.py).
+    Tasdiqlangani — guruhning bosqichlar tarixi; `price_from` oyigacha hisob `old_price` bo'yicha (billing.services.group_price)."""
+    class Status(models.TextChoices):
+        DRAFT = 'draft', "Ustoz to'ldiryapti"
+        SENT = 'sent', 'Tasdiqlash kutilmoqda'
+        APPROVED = 'approved', 'Tasdiqlangan'
+
+    class After(models.TextChoices):
+        NEXT = 'next', "Keyingi bosqichga o'tadi"
+        SAME = 'same', 'Shu bosqichda davom etadi'
+        FINISH = 'finish', 'Kurs tugadi'
+
+    group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name='stage_finishes', verbose_name='Guruh')
+    level = models.ForeignKey(Level, on_delete=models.PROTECT, related_name='+', verbose_name='Yakunlangan bosqich')
+    group_name = models.CharField('Guruh nomi (yakunlangan paytda)', max_length=50, blank=True)
+    started_on = models.DateField('Bosqich boshlangan', null=True, blank=True)
+    status = models.CharField('Holat', max_length=10, choices=Status.choices, default=Status.DRAFT)
+    note = models.CharField('Izoh (qaytarish sababi)', max_length=300, blank=True)
+    sent_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    sent_at = models.DateTimeField(null=True, blank=True)
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    approved_at = models.DateTimeField(null=True, blank=True)
+    after = models.CharField('Guruh keyin', max_length=10, choices=After.choices, blank=True)
+    next_level = models.ForeignKey(Level, on_delete=models.PROTECT, null=True, blank=True, related_name='+', verbose_name='Keyingi bosqich')
+    old_price = models.DecimalField('Oldingi oylik narx', max_digits=12, decimal_places=0, null=True, blank=True)
+    price_from = models.DateField('Yangi narx qaysi oydan', null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Bosqichni yakunlash'
+        verbose_name_plural = 'Bosqichni yakunlashlar'
+        ordering = ['-pk']
+        constraints = [models.UniqueConstraint(fields=['group'], condition=~models.Q(status='approved'), name='uniq_open_stage_finish')]
+
+    def __str__(self):
+        return f'{self.group_name or self.group}: {self.level}'
+
+
+class StageResult(models.Model):
+    """O'quvchining bosqich natijasi (tasdiqlangach — uning bosqichlar tarixi)."""
+    class Result(models.TextChoices):
+        PASSED = 'passed', "O'tdi"
+        REPEAT = 'repeat', "Qayta o'qiydi"
+        LEFT = 'left', 'Ketdi'
+
+    finish = models.ForeignKey(StageFinish, on_delete=models.CASCADE, related_name='results')
+    student = models.ForeignKey('accounts.Student', on_delete=models.CASCADE, related_name='stage_results', verbose_name="O'quvchi")
+    result = models.CharField('Natija', max_length=10, choices=Result.choices, blank=True)
+    score = models.DecimalField('Ball', max_digits=5, decimal_places=1, null=True, blank=True)
+    # «Qayta o'qiydi»: qaysi guruhga; ikkalasi ham bo'sh — hali tanlanmagan
+    target = models.ForeignKey(Group, on_delete=models.SET_NULL, null=True, blank=True, related_name='+', verbose_name="Qayta o'qiydigan guruh")
+    target_new = models.BooleanField('Yangi ochiladigan guruhga', default=False)
+
+    class Meta:
+        verbose_name = "O'quvchining bosqich natijasi"
+        verbose_name_plural = "O'quvchilarning bosqich natijalari"
+        constraints = [models.UniqueConstraint(fields=['finish', 'student'], name='uniq_stage_result')]
+
+    def __str__(self):
+        return f'{self.student}: {self.get_result_display() or "—"}'
 
 
 class Room(models.Model):

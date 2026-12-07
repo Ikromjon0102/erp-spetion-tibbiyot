@@ -109,9 +109,9 @@ class StaffCreateForm(forms.Form):
 class GroupForm(forms.ModelForm):
     class Meta:
         model = Group
-        fields = ['name', 'year', 'level', 'monthly_price', 'start_time', 'lesson_minutes', 'room']
+        fields = ['name', 'year', 'level', 'stage_started_on', 'stage_months', 'monthly_price', 'start_time', 'lesson_minutes', 'room']
         labels = {'name': 'Sinf nomi', 'year': "O'quv yili (boshlanishi)", 'monthly_price': "Oylik narx (so'm), ixtiyoriy"}
-        widgets = {'start_time': forms.TimeInput(attrs={'type': 'time'}, format='%H:%M')}
+        widgets = {'start_time': forms.TimeInput(attrs={'type': 'time'}, format='%H:%M'), 'stage_started_on': DATE}
         help_texts = {'monthly_price': "Bo'sh qoldirilsa, tashkilotning umumiy oylik narxi olinadi. O'quv markazda kursga qarab alohida narx qo'yish mumkin"}
 
     def __init__(self, *args, branch=None, user=None, **kwargs):
@@ -122,7 +122,7 @@ class GroupForm(forms.ModelForm):
         self.center = org is not None and org.kind == 'center'
         self.warnings = []
         if not self.center:
-            for name in ('level', 'start_time', 'lesson_minutes', 'room'):
+            for name in ('level', 'stage_started_on', 'stage_months', 'start_time', 'lesson_minutes', 'room'):
                 del self.fields[name]
         else:
             self._center_fields(org)
@@ -135,7 +135,8 @@ class GroupForm(forms.ModelForm):
             f.queryset = qs
             f.empty_label = '— bosqich tanlanmagan —'
             f.label_from_instance = lambda lv: f"{lv} · {int(lv.monthly_price):,} so'm".replace(',', ' ')
-            f.help_text = "Kurs bosqichi. Narx bosqichdan olinadi (pastdagi narx bo'sh bo'lsa)"
+            f.help_text = ("Kurs bosqichi. Narx bosqichdan olinadi (pastdagi narx bo'sh bo'lsa). Guruh bosqichni tugatgan bo'lsa, bu yerda "
+                           "o'zgartirmang — «Sinflar → Bosqichlar» orqali o'tkazing: yangi narx keyingi oydan boshlanadi")
             self.fields['monthly_price'].help_text = ("Bo'sh qoldirilsa — bosqich narxi olinadi (bosqich tanlanmagan bo'lsa — tashkilot narxi). "
                                                       "Faqat shu guruhga alohida narx kerak bo'lsa yozing")
         # Filial: shu tashkilotning foydalanuvchiga ochiq filiallari orasida tanlash (guruhni boshqa filialga o'tkazish ham shu yerda)
@@ -185,7 +186,7 @@ class GroupForm(forms.ModelForm):
         else:
             self.fields['room'].label = 'Xona (ixtiyoriy)'
             self.fields['room'].help_text = "Filial xonalari ro'yxatini «Dars jadvali → Xonalar» bo'limida tuzing — keyin ro'yxatdan tanlanadi"
-        self.order_fields(['branch', 'name', 'year', 'level', 'monthly_price', 'teacher', 'days', 'custom_days',
+        self.order_fields(['branch', 'name', 'year', 'level', 'stage_started_on', 'stage_months', 'monthly_price', 'teacher', 'days', 'custom_days',
                            'start_time', 'lesson_minutes', 'room'])
 
     def _clean_center(self, data):

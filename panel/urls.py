@@ -2,7 +2,7 @@ from django.urls import path
 
 from ops import views as ops_views
 
-from . import views_attendance_control, views_faces, branch_assign, salary, views_staff_attendance, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox, views_courses, views_cashbox
+from . import views_stages, views_attendance_control, views_faces, branch_assign, salary, views_staff_attendance, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox, views_courses, views_cashbox
 
 app_name = 'panel'
 urlpatterns = [
@@ -80,6 +80,8 @@ urlpatterns = [
     path('sinflar/', views_groups.groups, name='groups'),
     path('sinflar/yangi/', views_groups.group_edit, name='group_add'),
     path('sinflar/<int:pk>/', views_groups.group_edit, name='group_edit'),
+    path('sinflar/bosqichlar/', views_stages.stages, name='stages'),
+    path('sinflar/<int:pk>/bosqich/', views_stages.stage, name='stage'),
 
     path('elonlar/', views_news.news, name='news'),
     path('elonlar/yangi/', views_news.news_add, name='news_add'),

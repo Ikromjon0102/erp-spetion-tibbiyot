@@ -2,7 +2,14 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Tuzatish: panel sahifalari pastida ortiqcha matn (2026-12-07, deploy qilinmagan)
+## O'quv markaz: bosqichni yakunlash (2026-12-07, deploy qilinmagan)
+- Ustoz ilovasi («Guruhlarim» → «Yakunlash»): tugashiga 2 hafta qolganda har o'quvchiga «o'tdi / qayta o'qiydi / ketdi» + ball, «Rahbarga yuborish».
+- Panel «Sinflar → Bosqichlar»: guruhlar muddati (boshlangan sana + necha oy, hammasi bir sahifada kiritiladi), holati; bosh sahifada eslatma.
+- Rahbar tasdiqlaydi (`groups.change` + `students.move`): guruh keyingi bosqichga / shu bosqichda davom (Junior, Matematika) / kurs tugadi; qayta o'qiydiganlar shu bosqichdagi boshqa yoki yangi guruhga; ketganlar chiqadi. Ustozga qaytarish mumkin.
+- Narx keyingi oyning 1-sanasidan: joriy oy hisobi o'zgarmaydi (`billing.services.group_price(month=…)`), chegirma saqlanadi.
+- Migratsiya `academics/0014_stage_finish` (yangi ustun va jadvallar; mavjud ma'lumot o'zgarmaydi). Testlar `academics/test_stages.py`.
+
+## Tuzatish: panel sahifalari pastida ortiqcha matn (2026-12-07, deploy qilindi 22:02, prod `8e16595`)
 - `_back.html` dagi ko'p qatorli `{# #}` izoh sahifada matn bo'lib chiqardi — `{% comment %}` ga o'tkazildi; barcha shablonlar uchun test qo'shildi (`panel/test_templates.py`).
 
 ## «Ortga» tugmasi (2026-12-07, deploy qilindi 21:13, prod `733d749`)

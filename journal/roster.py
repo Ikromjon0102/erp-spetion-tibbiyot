@@ -125,7 +125,7 @@ def refresh_month(student, reason):
         return
     main = student.charges.filter(month=month, group__isnull=True).first()
     if main is not None:
-        price = price_for(student, BillingSettings.get(org_of(student)))
+        price = price_for(student, BillingSettings.get(org_of(student)), month)
         if main.cancelled and price > 0:
             main.cancelled, main.cancel_reason = False, ''
         if price > 0 and main.base_price != price:

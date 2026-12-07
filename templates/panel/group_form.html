@@ -6,7 +6,9 @@
   {% if form.branch %}{% include 'panel/_field.html' with f=form.branch %}{% endif %}
   {% include 'panel/_field.html' with f=form.name %}
   {% include 'panel/_field.html' with f=form.year %}
-  {% if form.level %}{% include 'panel/_field.html' with f=form.level %}{% endif %}
+  {% if form.level %}{% include 'panel/_field.html' with f=form.level %}
+  {% include 'panel/_field.html' with f=form.stage_started_on %}
+  {% include 'panel/_field.html' with f=form.stage_months %}{% endif %}
   {% include 'panel/_field.html' with f=form.monthly_price %}
   {% if form.days %}
   <h4 style="margin:14px 0 6px">Ustoz va dars jadvali</h4>

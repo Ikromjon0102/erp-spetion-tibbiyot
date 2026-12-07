@@ -4,7 +4,9 @@ from django.contrib import messages
 from django.db import transaction
 from django.db.models import Q, Count
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
+from academics import stages
 from academics.models import Group
 from accounts.models import Student
 from org.scope import pick_branch, scope_groups
@@ -24,7 +26,8 @@ def _natural(group):
 @org_hub('groups')
 def groups(request):
     qs = scope_groups(Group.objects.exclude(name__startswith='Sinov-').select_related('level__course'), request.user).annotate(n=Count('students', distinct=True) + Count('enrollments', filter=Q(enrollments__left_on__isnull=True), distinct=True))
-    return render(request, 'panel/groups.html', {'nav': 'groups', 'groups': sorted(qs, key=_natural)})
+    center = stages.center_groups(scope_groups(Group.objects.all(), request.user)).exists()
+    return render(request, 'panel/groups.html', {'nav': 'groups', 'groups': sorted(qs, key=_natural), 'center': center})
 
 
 @panel_required('groups.change')
@@ -35,10 +38,14 @@ def group_edit(request, pk=None):
     before_branch = group.branch if group else None
     before_level = group.level if group else None
     before_room = group.room if group else None
+    before_start = group.stage_started_on if group else None
     form = GroupForm(request.POST or None, instance=group, branch=before_branch or pick_branch(request.user), user=request.user)
     if request.method == 'POST' and form.is_valid():
         saved = form.save(commit=False)
         saved.branch = form.cleaned_data.get('branch') or before_branch or pick_branch(request.user)
+        if form.center and before_start and saved.level_id and saved.level_id != (before_level.pk if before_level else None) \
+                and saved.stage_started_on == before_start:
+            saved.stage_started_on = timezone.localdate()      # bosqich qo'lda almashtirildi — muddat yangidan
         moved = 0
         with transaction.atomic():
             saved.save()

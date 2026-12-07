@@ -92,6 +92,11 @@ def dashboard(request):
         from finance.salary import reminders
         ctx['paydays'] = reminders(request.user, today)
         ctx['paydays_multi'] = len({p['org'].pk for p in ctx['paydays']}) > 1
+    if 'groups.view' in granted:
+        from academics import stages
+        from org.scope import scope_groups
+        from academics.models import Group
+        ctx['stage_alerts'] = stages.reminders(stages.center_groups(scope_groups(Group.objects.all(), request.user)), today)
     if 'announcements.view' in granted:
         latest = scope_announcements(Announcement.objects.exclude(title__startswith='[Sinov]'), request.user).order_by('-created_at').first()
         if latest:

@@ -10,6 +10,12 @@
 {% block content %}
 {% if request.GET.kunlik %}<p class="muted" style="margin:0 0 10px"><a href="{% url 'panel:dashboard' %}">← Raqamlar sahifasiga qaytish</a></p>{% endif %}
 {% include 'panel/_paydays.html' %}
+{% if stage_alerts %}
+<a class="stage-alert" href="{% url 'panel:stages' %}?holat=kerak"><svg class="ic"><use href="#p-alert"/></svg>
+  <span><b>Guruh bosqichlari</b><br><span class="s">{% if stage_alerts.sent %}{{ stage_alerts.sent }} ta tasdiqlash kutmoqda{% endif %}{% if stage_alerts.over %}{% if stage_alerts.sent %} · {% endif %}{{ stage_alerts.over }} tasining muddati o'tgan{% endif %}{% if stage_alerts.soon %}{% if stage_alerts.sent or stage_alerts.over %} · {% endif %}{{ stage_alerts.soon }} tasi 2 hafta ichida tugaydi{% endif %}</span></span>
+  <span style="margin-left:auto;font-weight:800">→</span></a>
+<style>.stage-alert { display:flex; align-items:center; gap:12px; padding:10px 14px; margin:0 0 10px; border-radius:14px; border:1px solid var(--line); border-left:4px solid var(--late); background:var(--card); color:inherit; text-decoration:none; } .stage-alert .s { font-size:13px; color:var(--dim); }</style>
+{% endif %}
 <form method="get" action="{% url 'panel:students' %}" class="filters" style="max-width:560px">
   {% if 'students.view' in panel_can %}<input type="search" name="q" placeholder="O'quvchini qidirish: ism, familiya{% if 'sensitive.phones' in panel_can %}, ota-ona telefoni{% endif %}…" style="flex:1;min-width:0">{% endif %}
 </form>

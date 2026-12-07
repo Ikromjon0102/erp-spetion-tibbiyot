@@ -174,6 +174,8 @@
   .gcard[data-href] { cursor:pointer; }
   .gcard .gmeta { color:var(--dim); font-size:13px; margin-top:3px; } .gcard .gmeta .go { color:var(--accent, #2563eb); font-weight:600; }
   .gcard .gslot.none { color:var(--dim); font-style:italic; }
+  .gstage { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px; padding-top:9px; border-top:1px solid var(--line); font-size:13px; color:var(--dim); }
+  .gstage a { flex-shrink:0; padding:7px 12px; border-radius:10px; background:var(--tint); color:var(--accent-deep); font-weight:700; text-decoration:none; } .gstage a.hot { background:var(--accent); color:var(--on-accent, #fff); }
   .gcard b { font-size:16px; } .gcard .subj { color:var(--dim); font-size:13px; margin-left:6px; }
   .gslot { display:flex; justify-content:space-between; gap:10px; margin-top:8px; font-size:14px; }
   .gslot .d { font-weight:700; } .gslot .t { font:700 13.5px 'Space Mono',monospace; white-space:nowrap; }
@@ -474,7 +476,7 @@ function groupsSummary(orgId){
   const own = S.lessons.filter(l => l.org === orgId && String(l.teacherId) === meId);
   const groups = {};
   (S.groups || []).filter(g => g.org === orgId).forEach(g => {   // biriktirilgan guruhlar — jadvalsiz ham
-    groups[g.key] = {name: g.name, subjects: new Set(g.subjects), byDay: {}, n: g.n, url: g.url, branch: g.branch}; });
+    groups[g.key] = {name: g.name, subjects: new Set(g.subjects), byDay: {}, n: g.n, url: g.url, branch: g.branch, stage: g.stage}; });
   own.forEach(l => { (groups[l.classKey] = groups[l.classKey] || {name: l['class'], subjects: new Set(), byDay: {}}); groups[l.classKey].subjects.add(l.subject);
     (groups[l.classKey].byDay[l.day] = groups[l.classKey].byDay[l.day] || []).push(l); });
   return Object.values(groups).map(g => {
@@ -484,13 +486,17 @@ function groupsSummary(orgId){
       ls.forEach(l => { if (cur && mins(l.start) - mins(cur.end) <= 15) cur.end = l.end; else { if (cur) (slots[cur.start + '–' + cur.end] = slots[cur.start + '–' + cur.end] || []).push(d); cur = {start: l.start, end: l.end}; } });
       if (cur) (slots[cur.start + '–' + cur.end] = slots[cur.start + '–' + cur.end] || []).push(d);
     });
-    return {name: g.name, subjects: [...g.subjects], n: g.n, url: g.url, branch: g.branch, slots: Object.entries(slots).sort((a, b) => mins(a[0].split('–')[0]) - mins(b[0].split('–')[0]))};
+    return {name: g.name, subjects: [...g.subjects], n: g.n, url: g.url, branch: g.branch, stage: g.stage, slots: Object.entries(slots).sort((a, b) => mins(a[0].split('–')[0]) - mins(b[0].split('–')[0]))};
   }).sort((a, b) => (a.slots[0] ? mins(a.slots[0][0]) : 9999) - (b.slots[0] ? mins(b.slots[0][0]) : 9999));
+}
+function stageHTML(s){                                  // markaz: guruh bosqichi, muddati va yakunlash
+  if (!s) return '';
+  return `<div class="gstage"><span>${esc(s.text)}</span>${s.url ? `<a href="${esc(s.url)}" class="${s.hot ? 'hot' : ''}">${esc(s.action)}</a>` : ''}</div>`;
 }
 function renderClasses(){
   $('orgChips').innerHTML = MULTI ? S.orgs.map(o => `<button data-o="${o.id}" class="${o.id === classOrg() ? 'on' : ''}"><i style="background:${esc(o.color)}"></i>${esc(o.label)}</button>`).join('') : '';
   $('orgChips').onclick = e => { const b = e.target.closest('[data-o]'); if (b) pickOrg(+b.dataset.o); };
-  $('classList').onclick = e => { const c = e.target.closest('.gcard[data-href]'); if (c) location.href = c.dataset.href; };
+  $('classList').onclick = e => { if (e.target.closest('a')) return; const c = e.target.closest('.gcard[data-href]'); if (c) location.href = c.dataset.href; };
   const org = ORG[classOrg()];
   const kg = org && org.kind === 'kindergarten';      // bog'cha: tarbiyachining guruhi (jadvalsiz)
   if (org && (org.center || kg)){                       // markaz: faqat o'z guruhlari
@@ -500,7 +506,7 @@ function renderClasses(){
     $('classList').innerHTML = gs.length ? gs.map(g => `<div class="gcard"${g.url ? ` data-href="${esc(g.url)}" role="link" tabindex="0"` : ''}><b>${esc(g.name)}</b><span class="subj">${kg ? '' : esc(g.subjects.join(', '))}</span>
       <div class="gmeta">${g.branch ? esc(g.branch) + ' · ' : ''}${g.n != null ? g.n + (kg ? ' bola' : " o'quvchi") : ''}${g.url ? ' <span class="go">Ro&#39;yxat ›</span>' : ''}</div>
       ${g.slots.length ? g.slots.map(([t, ds]) => `<div class="gslot"><span class="d">${ds.map(d => esc(d)).join(', ')}</span><span class="t">${esc(t)}</span></div>`).join('')
-        : kg ? '' : '<div class="gslot none">Dars jadvali hali kiritilmagan</div>'}</div>`).join('')
+        : kg ? '' : '<div class="gslot none">Dars jadvali hali kiritilmagan</div>'}${stageHTML(g.stage)}</div>`).join('')
       : '<div class="empty">Sizga hali guruh biriktirilmagan</div>';
     return;
   }

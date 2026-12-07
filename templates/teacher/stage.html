@@ -1,0 +1,42 @@
+{% extends 'app/base.html' %}
+{% load l10n %}
+{% block title %}Bosqichni yakunlash{% endblock %}
+{% block heading %}{{ group.name }}{% endblock %}
+{% block content %}
+<div class="card"><b>{{ group.level }}</b>{% if end %} <span class="muted">· {{ end|date:"d.m.Y" }} gacha</span>{% endif %}
+  <div class="hint">{% if sent %}Natijalar rahbarga yuborilgan, tasdiqlanishi kutilmoqda. Xato bo'lsa, rahbar sizga qaytaradi.{% else %}Har o'quvchiga natijani belgilang va rahbarga yuboring. Rahbar tasdiqlamaguncha hech narsa o'zgarmaydi.{% endif %}</div></div>
+{% if finish.note and not sent %}<div class="msg error">Rahbar qaytardi: {{ finish.note }}</div>{% endif %}
+<form method="post" id="stageForm">{% csrf_token %}
+{% if not sent and rows %}<button type="button" class="btn ghost" id="allPassed" style="margin-bottom:12px">Qolganlarning hammasi o'tdi</button>{% endif %}
+{% for x in rows %}
+<div class="card strow"><div class="top"><b>{{ forloop.counter }}. {{ x.name }}</b>
+  <input name="b_{{ x.s.pk }}" inputmode="decimal" placeholder="ball" aria-label="Ball" value="{% if x.r.score is not None %}{{ x.r.score|unlocalize }}{% endif %}"{% if sent %} disabled{% endif %}></div>
+  <div class="opts">{% for v, label in results %}<label class="o-{{ v }}"><input type="radio" name="r_{{ x.s.pk }}" value="{{ v }}"{% if x.r.result == v %} checked{% endif %}{% if sent %} disabled{% endif %}><span>{{ label }}</span></label>{% endfor %}</div>
+</div>
+{% empty %}<div class="empty">Guruhda o'quvchi yo'q</div>{% endfor %}
+{% if not sent and rows %}
+<p class="hint" id="leftHint" style="margin:0 4px 10px"></p>
+<button class="btn" name="action" value="send">Rahbarga yuborish</button>
+<button class="btn ghost" name="action" value="save" style="margin-top:8px">Hozircha saqlab qo'yish</button>
+{% endif %}
+</form>
+<style>
+  .strow .top { display:flex; align-items:center; justify-content:space-between; gap:10px; } .strow .top b { min-width:0; }
+  .strow .top input { width:74px; flex-shrink:0; font:600 16px 'Inter',sans-serif; text-align:center; padding:8px; border-radius:10px; border:1.5px solid var(--line-strong); background:var(--card); color:var(--ink); }
+  .opts { display:flex; gap:6px; margin-top:10px; } .opts label { position:relative; flex:1; } .opts input { position:absolute; opacity:0; }
+  .opts span { display:block; text-align:center; padding:10px 4px; border-radius:11px; border:1.5px solid var(--line-strong); font-weight:700; font-size:13.5px; color:var(--dim); }
+  .opts input:focus-visible + span { outline:2px solid var(--accent); }
+  .o-passed input:checked + span { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  .o-repeat input:checked + span { background:var(--late-tint); border-color:var(--late); color:var(--late); }
+  .o-left input:checked + span { background:var(--bad-tint); border-color:var(--bad); color:var(--bad); }
+  .btn.ghost { background:var(--tint); color:var(--accent-deep); }
+</style>
+<script>
+(function(){
+  var f = document.getElementById('stageForm'), all = document.getElementById('allPassed'), hint = document.getElementById('leftHint');
+  function count(){ if (!hint) return; var n = [].filter.call(f.querySelectorAll('.strow'), function(r){ return !r.querySelector('input[type=radio]:checked'); }).length; hint.textContent = n ? n + " ta o'quvchi hali belgilanmagan" : "Hamma o'quvchi belgilandi"; }
+  if (all) all.onclick = function(){ f.querySelectorAll('.strow').forEach(function(r){ if (!r.querySelector('input[type=radio]:checked')) r.querySelector('input[value=passed]').checked = true; }); count(); };
+  f.addEventListener('change', count); count();
+})();
+</script>
+{% endblock %}

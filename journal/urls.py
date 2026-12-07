@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, views_roster
+from . import views, views_roster, views_stage
 
 app_name = 'journal'
 urlpatterns = [
@@ -11,6 +11,7 @@ urlpatterns = [
     path('oquvchilar/<int:gid>/<int:sid>/', views_roster.edit, name='roster_edit'),
     path('oquvchilar/<int:gid>/<int:sid>/chiqarish/', views_roster.remove, name='roster_remove'),
     path('oquvchilar/<int:gid>/<int:sid>/otkazish/', views_roster.move, name='roster_move'),
+    path('bosqich/<int:gid>/', views_stage.stage, name='stage'),
     path('api/status/', views.api_status, name='api_status'),
     path('api/taomnoma/', views.api_menus, name='api_menus'),
     path('api/elonlar/', views.api_news, name='api_news'),
