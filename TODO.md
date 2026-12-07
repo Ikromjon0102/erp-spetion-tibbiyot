@@ -1,6 +1,6 @@
 # Qilinadigan ishlar
 
-- [ ] **Deploy kutmoqda:** «Ortga» tugmasi (`templates/panel/_back.html`)
+- [x] «Ortga» tugmasi deploy qilindi 07.12 21:13 (prod `733d749`)
 
 ## ▶ 2026-12-07: ustoz sahifasi bo'sh (shoshilinch)
 - [x] Sabab topildi va tuzatildi (`journal/teacher_data.py`, test bilan; brauzerda tekshirildi)

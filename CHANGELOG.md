@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## «Ortga» tugmasi (2026-12-07, deploy qilinmagan)
+## «Ortga» tugmasi (2026-12-07, deploy qilindi 21:13, prod `733d749`)
 - Panelda sarlavha yonida **«Ortga»**: oldingi sahifaga filtrlari, sahifa raqami va surilgan joyi bilan qaytaradi (masalan, rasmsizlar → 4-B → o'quvchi → rasm qo'shish → Ortga). Sarlavhadagi «O'quvchilar /» havolasi ham filtrlangan ro'yxatga olib boradi. `templates/panel/_back.html`, migratsiya yo'q.
 
 ## Founder sahifasi: summalar to'liq (2026-12-07, deploy qilindi 20:25, prod `81fd4b3`)
