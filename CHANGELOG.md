@@ -2,6 +2,9 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Tuzatish: panel sahifalari pastida ortiqcha matn (2026-12-07, deploy qilinmagan)
+- `_back.html` dagi ko'p qatorli `{# #}` izoh sahifada matn bo'lib chiqardi — `{% comment %}` ga o'tkazildi; barcha shablonlar uchun test qo'shildi (`panel/test_templates.py`).
+
 ## «Ortga» tugmasi (2026-12-07, deploy qilindi 21:13, prod `733d749`)
 - Panelda sarlavha yonida **«Ortga»**: oldingi sahifaga filtrlari, sahifa raqami va surilgan joyi bilan qaytaradi (masalan, rasmsizlar → 4-B → o'quvchi → rasm qo'shish → Ortga). Sarlavhadagi «O'quvchilar /» havolasi ham filtrlangan ro'yxatga olib boradi. `templates/panel/_back.html`, migratsiya yo'q.
 

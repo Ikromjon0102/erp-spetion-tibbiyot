@@ -1,5 +1,6 @@
 # Qilinadigan ishlar
 
+- [ ] **Deploy kutmoqda:** sahifalar pastidagi ortiqcha matn tuzatildi
 - [x] «Ortga» tugmasi deploy qilindi 07.12 21:13 (prod `733d749`)
 
 ## ▶ 2026-12-07: ustoz sahifasi bo'sh (shoshilinch)
