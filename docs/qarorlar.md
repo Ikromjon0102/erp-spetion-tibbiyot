@@ -184,3 +184,6 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 ## Terminallarga rasm yuborish paneldan (2026-12-07, founder)
 - Yuborilmaganlarni **tanlab yuborish** tugmasi; yangi rasm o'zi yuboriladi. Odam faqat o'z filiali terminaliga.
 - Gateway orqali terminaldan avtomatik o'chirish **yo'q** — faqat founder roziligi bilan.
+
+## Founder sahifasi (2026-12-07)
+- Summalar telefonda ham **to'liq** ko'rsatiladi, yaxlitlanmaydi (boshqa sahifalarda telefonda qisqa ko'rinish qoladi).

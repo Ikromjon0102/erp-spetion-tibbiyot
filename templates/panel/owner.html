@@ -19,7 +19,9 @@
   .ow-seg a.on { background:var(--accent); color:var(--on-accent); }
   .ow-where { font-size:13.5px; color:var(--dim); } .ow-where b { color:var(--ink); }
   .ow-dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
-  .ow-kpi .v { font-size:30px; } .ow-kpi .v small { font-size:14px; font-weight:600; color:var(--dim); }
+  /* founder (2026-12-07): bu sahifada summalar telefonda ham to'liq, yaxlitlanmaydi */
+  .ow-page .mny { white-space:nowrap; font-variant-numeric:tabular-nums; } .ow-page .mny .f { display:inline; } .ow-page .mny .s { display:none; }
+  .ow-kpi .v { font-size:clamp(21px,1.9vw,30px); } .ow-kpi .v small { font-size:14px; font-weight:600; color:var(--dim); }
   .ow-kpi .s { line-height:1.35; }
   .ow-neg .v { color:var(--bad); }
   .ow-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:10px 0 4px; }
@@ -46,8 +48,16 @@
   .mob-only { display:none; }
   @media (max-width:600px){ .mob-only { display:block; font-size:12px; } .card { padding:14px; } .tbl-wrap .tbl th { letter-spacing:0; font-size:10.5px; } .ow-tbl td, .ow-tbl th { padding:9px 8px; font-size:13px; } .ow-tbl td:first-child { white-space:normal; } details.ow-d .grid { grid-template-columns:minmax(0,1fr); } }
   @media (max-width:960px){ .ow-3 { grid-template-columns:1fr; } .ow-kpi .v { font-size:25px; } }
+  @media (max-width:700px){      /* to'liq raqamlar sig'ishi uchun: ko'rsatkichlar bir ustun, filiallar jadvali — kartalar */
+    .ow-kpis { grid-template-columns:minmax(0,1fr) !important; } .ow-kpis .ico { display:none; }
+    .ow-br, .ow-br tbody { display:block; } .ow-br thead { display:none; }
+    .ow-br tr { display:block; padding:10px 2px 12px; border-bottom:1px solid var(--line); } .ow-br tr.tot { border-top:2px solid var(--line-strong); border-bottom:0; }
+    .ow-page .ow-br td, .ow-page .ow-br td.hm { display:flex !important; justify-content:space-between; gap:12px; padding:3px 4px; border:0 !important; font-size:14px; }
+    .ow-page .ow-br td:first-child { font-weight:800; font-size:15px; } .ow-br td[data-l]::before { content:attr(data-l); color:var(--dim); font-weight:500; }
+  }
 </style>
 
+<div class="ow-page">
 {% include 'panel/_paydays.html' %}
 <div class="ow-bar">
   <div class="ow-month">
@@ -58,7 +68,7 @@
   <div class="ow-where">Ko'rsatilmoqda: <b>{{ scope.label|default:"Hammasi" }}</b>{% if founder_lean %} · bitta tashkilotni ko'rish: chapdagi «Tashkilotlar»{% elif scope and scope.selectable %} · o'zgartirish: «Ish maydoni» tanlagichida{% endif %}</div>
 </div>
 
-<div class="grid g4" style="margin-bottom:16px">
+<div class="grid g4 ow-kpis" style="margin-bottom:16px">
   <div class="stat ow-kpi"><span class="ico"><svg class="ic"><use href="#p-students"/></svg></span><div class="k">O'quvchilar</div><div class="v">{{ r.grand.students|money }}</div>
     <div class="s">hozir o'qiyotgan o'quvchilar soni{% if r.grand.seats > r.grand.students %} · kurs o'rinlari: {{ r.grand.seats|money }}{% endif %}{% if r.grand.no_price %} · {{ r.grand.no_price|mny }} tasiga narx belgilanmagan{% endif %}</div></div>
   <div class="stat ow-kpi"><span class="ico"><svg class="ic"><use href="#p-money"/></svg></span><div class="k">Tushum</div><div class="v">{{ kpi.income|mny }} <small>so'm</small></div>
@@ -102,17 +112,17 @@
 {% else %}
 <div class="card">
   <h2>{% if scope.kind == 'branch' %}{{ scope.label }}{% elif r.orgs|length == 1 %}{{ r.orgs.0.org.label }}{% else %}Filiallar{% endif %} <small>{{ month_label }}</small></h2>
-  <div class="tbl-wrap"><table class="tbl ow-tbl">
+  <div class="tbl-wrap"><table class="tbl ow-tbl ow-br">
     <thead><tr><th>Filial</th><th class="n">O'quvchi</th><th class="n hm">Kutilgan</th><th class="n">To'langan</th><th class="n hm">%</th><th class="n hm">Xarajat</th><th class="n">Foyda</th><th class="n">Qarz</th></tr></thead>
     <tbody>
     {% for o in r.orgs %}{% for b in o.rows %}
-      <tr><td>{{ b.branch.name }}</td><td class="n">{{ b.students|money }}{% if b.seats != b.students %} <small class="muted" title="Kurs o'rinlari: asosiy + qo'shimcha guruhlar">/ {{ b.seats|money }}</small>{% endif %}</td><td class="n hm">{{ b.expected|mny }}</td><td class="n">{{ b.income_m|mny }}</td>
-        <td class="n hm">{% if b.pct is not None %}{{ b.pct }}%{% else %}—{% endif %}</td><td class="n hm">{{ b.expense_m|mny }}</td>
-        <td class="n {% if b.profit_m < 0 %}neg{% endif %}">{{ b.profit_m|mny }}</td><td class="n">{{ b.debt|mny }}</td></tr>
+      <tr><td>{{ b.branch.name }}</td><td class="n" data-l="O'quvchi"><span>{{ b.students|money }}{% if b.seats != b.students %} <small class="muted" title="Kurs o'rinlari: asosiy + qo'shimcha guruhlar">/ {{ b.seats|money }}</small>{% endif %}</span></td><td class="n hm" data-l="Kutilgan">{{ b.expected|mny }}</td><td class="n" data-l="To'langan">{{ b.income_m|mny }}</td>
+        <td class="n hm" data-l="Yig'ildi">{% if b.pct is not None %}{{ b.pct }}%{% else %}—{% endif %}</td><td class="n hm" data-l="Xarajat">{{ b.expense_m|mny }}</td>
+        <td class="n {% if b.profit_m < 0 %}neg{% endif %}" data-l="Foyda">{{ b.profit_m|mny }}</td><td class="n" data-l="Qarz">{{ b.debt|mny }}</td></tr>
     {% endfor %}{% endfor %}
-    <tr class="tot"><td>Jami</td><td class="n">{{ r.grand.students|money }}{% if r.grand.seats != r.grand.students %} <small class="muted">/ {{ r.grand.seats|money }}</small>{% endif %}</td><td class="n hm">{{ r.grand.expected|mny }}</td><td class="n">{{ r.grand.income_m|mny }}</td>
-      <td class="n hm">{% if r.grand.pct is not None %}{{ r.grand.pct }}%{% else %}—{% endif %}</td><td class="n hm">{{ r.grand.expense_m|mny }}</td>
-      <td class="n {% if r.grand.profit_m < 0 %}neg{% endif %}">{{ r.grand.profit_m|mny }}</td><td class="n">{{ r.grand.debt|mny }}</td></tr>
+    <tr class="tot"><td>Jami</td><td class="n" data-l="O'quvchi"><span>{{ r.grand.students|money }}{% if r.grand.seats != r.grand.students %} <small class="muted">/ {{ r.grand.seats|money }}</small>{% endif %}</span></td><td class="n hm" data-l="Kutilgan">{{ r.grand.expected|mny }}</td><td class="n" data-l="To'langan">{{ r.grand.income_m|mny }}</td>
+      <td class="n hm" data-l="Yig'ildi">{% if r.grand.pct is not None %}{{ r.grand.pct }}%{% else %}—{% endif %}</td><td class="n hm" data-l="Xarajat">{{ r.grand.expense_m|mny }}</td>
+      <td class="n {% if r.grand.profit_m < 0 %}neg{% endif %}" data-l="Foyda">{{ r.grand.profit_m|mny }}</td><td class="n" data-l="Qarz">{{ r.grand.debt|mny }}</td></tr>
     </tbody>
   </table></div>
 </div>
@@ -142,6 +152,7 @@
   </details>
 </div>
 
+</div>
 {{ r.series|json_script:"ow-series" }}
 <script>
 (function(){

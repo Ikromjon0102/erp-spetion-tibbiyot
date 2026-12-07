@@ -17,6 +17,8 @@ Server tomoni tayyor (my.spetion.uz `/opt/hikgw`, `deploy/hikgw/README.md`). Nou
 - [x] `access/gateway.py`: yuz yozish/o'chirish va odam o'chirish gateway formatida (test bilan) — `docs/isup-server.md` 0.4
 - [x] **07.12 13:45: kutilgan rasmlar 4 terminalga yuborildi**, hech kim o'chirilmadi (zaxira `erp-before-gateway-sync-20261207-0823`). Maktab interneti uzilib turgani uchun ko'p qayta urinish kerak bo'ldi (`urlDownloadFail`) — avtomatik sync'da qayta urinish shart
 - [x] Paneldan tanlab yuborish tugmasi, avtomatik yuborish va qayta urinish yozildi (`access/face_queue.py`), testlar va brauzerda sinaldi
+- [x] Founder sahifasida summalar to'liq (telefonda ham) — shu deploy bilan chiqadi
+- [ ] **Tibbiyot terminallarini gateway'ga ulash — 08.12 (founder boradi):** panelda 25–28 ga terminal paroli, noutbuk 192.168.68.x Wi-Fi'da; gateway'ga qo'shish, avval bitta terminal (DS-K1T343EFWX, sinalmagan), 7091 ni Tibbiyot IP'siga ochish (ruxsat so'rab)
 - [ ] **Deploy 07.12 22:00 dan keyin (founder bilan):** `deploy/hikgw/README.md` «Paneldan yuborish — deploy» bo'limi
 - [ ] Keyin: chiqib ketganlarni gateway orqali terminaldan o'chirish (hozir panel «terminaldan olinadi» deydi, aslida o'chmaydi; rozilik va sinov kerak)
 - [ ] **Ortiqcha odamlarni terminaldan o'chirish — ruxsat kerak:** sync 4–5 rasm yuboradi, lekin ro'yxatda yo'qlarni terminaldan O'CHIRADI (kirish 3, chiqish 4; bittasi o'qiyotgan, faqat panelda rasmi yo'q)
