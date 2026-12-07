@@ -2,10 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Founder sahifasi: summalar to'liq (2026-12-07, deploy 22:00 dan keyin)
+## Founder sahifasi: summalar to'liq (2026-12-07, deploy qilindi 20:25, prod `81fd4b3`)
 - «Raqamlar» sahifasida telefonda ham summalar yaxlitlanmaydi («20.9 mln» emas, «20 900 000»). Telefonda ko'rsatkichlar bir ustunda, filiallar jadvali karta ko'rinishida. Migratsiya yo'q.
 
-## Paneldan terminallarga rasm yuborish (2026-12-07, deploy 22:00 dan keyin)
+## Paneldan terminallarga rasm yuborish (2026-12-07, deploy qilindi 20:25, prod `81fd4b3`)
 - «Qurilmalar»da **«Terminallarga yuborish»** kartasi: nechta odamning rasmi yetmagan, «Hammasini yuborish» va «Tanlab yuborish». «Yuz rasmlari»da belgilash kataklari, «Terminalga yuborish kerak» filtri; terminal tanimayotgan odamni ham belgilab qayta yuborsa bo'ladi.
 - Rasm yuklanganda gateway'dagi terminallarga **o'zi yuboriladi**. Navbat bazada (`FaceTask`, `access/face_queue.py`): internet uzilsa 24 soat qayta uriniladi, terminal rasmni rad etsa 3 urinishdan keyin xato ko'rinadi. Navbat holati sahifada o'zi yangilanadi.
 - Gateway orqali terminaldan **hech kim o'chirilmaydi** (chiqib ketganlarni olib tashlash — keyin, alohida rozilik bilan).
