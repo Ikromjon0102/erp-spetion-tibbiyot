@@ -32,9 +32,7 @@ Kod: `access/face_queue.py` (navbat), panel «Qurilmalar» va «Yuz rasmlari». 
 
 1. Odatdagi deploy: `pg_dump` → kod → `migrate` (`access.0009`) → `collectstatic`.
 2. Gateway parolini `.env` ga qo'shish (ekranga chiqarmasdan; fayl egasi `erp`, 600 qoladi), keyin `systemctl restart erp`:
-   `grep -q '^HIKGW_PASS=' /var/www/erp/.env || printf "HIKGW_PASS='%s'
-" "$(tr -d '
-' < /root/.hikgw-pass)" >> /var/www/erp/.env`
+   `grep -q '^HIKGW_PASS=' /var/www/erp/.env || printf "HIKGW_PASS='%s'\n" "$(tr -d '\r\n' < /root/.hikgw-pass)" >> /var/www/erp/.env`
    (avval tekshirish: `.env` oxirgi qatori yangi qator bilan tugasin; parolda `'` bo'lmasin.)
 3. `manage.py gateway_link` (ko'rsatadi) → `manage.py gateway_link --commit` (13–16 ga devIndex yoziladi).
 4. Cron (`/etc/cron.d/spetion`), navbat server qayta yuklanganda ham davom etsin:
