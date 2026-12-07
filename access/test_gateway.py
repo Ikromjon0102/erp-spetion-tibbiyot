@@ -45,6 +45,38 @@ class GatewayClientTests(SimpleTestCase):
         kw = req.call_args_list[-1][1]
         self.assertIn('FaceImage', kw['files'])
         self.assertIn(f'devIndex={DEV}', req.call_args_list[-1][0][1])
+        self.assertEqual(req.call_count, 1)                        # yangi yuz: hech narsa o'chirilmaydi
+        meta = json.loads(kw['files']['FaceDataRecord'][1])
+        self.assertEqual(meta, {'FaceInfo': {'employeeNo': '9001', 'faceLibType': 'blackFD'}})   # FPID — badJsonFormat
+        self.assertEqual(kw['timeout'], 45)
+
+    def test_existing_face_replaced(self):
+        exist = resp(400, {'statusCode': 6, 'subStatusCode': 'deviceUserAlreadyExistFace'})
+        ok = resp(200, {'statusCode': 1})
+        with mock.patch.object(self.c.s, 'request', side_effect=[exist, ok, ok]) as req:
+            self.c.set_face('9001', b'jpeg')
+        method, url = req.call_args_list[1][0][:2]
+        self.assertEqual(method, 'PUT')
+        self.assertIn('/FDSearch/Delete?', url)
+        self.assertEqual(json.loads(req.call_args_list[1][1]['data'])['FaceInfoDelCond']['EmployeeNoList'], [{'employeeNo': '9001'}])
+
+    def test_failed_face_is_error_and_keeps_old(self):
+        fail = resp(400, {'statusCode': 6, 'subStatusCode': 'urlDownloadFail'})
+        with mock.patch.object(self.c.s, 'request', return_value=fail) as req:
+            with self.assertRaisesMessage(DeviceError, 'urlDownloadFail'):
+                self.c.set_face('9001', b'jpeg')
+        self.assertEqual(req.call_count, 1)
+
+    def test_delete_user_only_by_number(self):
+        with mock.patch.object(self.c.s, 'request', return_value=resp(200, {'statusCode': 1})) as req:
+            self.c.delete_user('9001')
+        self.assertEqual(json.loads(req.call_args[1]['data']), {'UserInfoDetail': {
+            'mode': 'byEmployeeNo', 'EmployeeNoList': [{'employeeNo': '9001'}]}})
+        with mock.patch.object(self.c.s, 'request') as req:
+            for bad in ('', None):
+                with self.assertRaises(DeviceError):
+                    self.c.delete_user(bad)
+        req.assert_not_called()
 
 
 class GatewayAdminTests(SimpleTestCase):

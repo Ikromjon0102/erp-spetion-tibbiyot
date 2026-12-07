@@ -14,8 +14,9 @@ Server tomoni tayyor (my.spetion.uz `/opt/hikgw`, `deploy/hikgw/README.md`). Nou
 - [ ] 4. `gateway_sync.py` avval `HIKGW_COMMIT=0` (holat), keyin `1` — kirish 1 dagi 3 ta yuklanmagan rasm
 - [x] **07.12 10:53: 13–16 hammasi gateway'ga ulandi** (registered, serverdan online; davomat HTTP push sozlamasi o'zgarmagan). Paneldagi terminal paroli noto'g'ri edi — founder 4 tasini yangiladi
 - [x] **07.12: bitta rasm sinovi (chiqish 2) ishladi** — 7091/tcp maktab IP'siga ochildi; skanlar 4 terminaldan ham tushyapti
-- [ ] `access/gateway.py`: yuz yozish/o'chirish va odam o'chirish gateway formatida (test bilan) — `docs/isup-server.md` 0.4
-- [ ] **3–4 dan oldin ruxsat kerak:** sync 4–5 rasm yuboradi, lekin ro'yxatda yo'qlarni terminaldan O'CHIRADI (kirish 3, chiqish 4; bittasi o'qiyotgan, faqat panelda rasmi yo'q)
+- [x] `access/gateway.py`: yuz yozish/o'chirish va odam o'chirish gateway formatida (test bilan) — `docs/isup-server.md` 0.4
+- [x] **07.12 13:45: kutilgan rasmlar 4 terminalga yuborildi**, hech kim o'chirilmadi (zaxira `erp-before-gateway-sync-20261207-0823`). Maktab interneti uzilib turgani uchun ko'p qayta urinish kerak bo'ldi (`urlDownloadFail`) — avtomatik sync'da qayta urinish shart
+- [ ] **Ortiqcha odamlarni terminaldan o'chirish — ruxsat kerak:** sync 4–5 rasm yuboradi, lekin ro'yxatda yo'qlarni terminaldan O'CHIRADI (kirish 3, chiqish 4; bittasi o'qiyotgan, faqat panelda rasmi yo'q)
 - [ ] 5. Ishlasa: 14 (kirish 2, 3 rasm), 15 (chiqish 1, 4 rasm), 16 (chiqish 2, 4 rasm) — 1–4 qadam takrori
 - [ ] 6. Natija: CHANGELOG / TODO / `docs/isup-server.md` 0.3 + push. Keyin: Device'ga `transport=isup`, sync'ni gateway'ga ulash
 - Eslatma: terminalda ISUP markazi bitta — eduschool (135.181.103.251) o'rniga biz yozilamiz. Chatdagi terminal parolini ishlatmaslik (panelda bor); founder'ga almashtirishni eslatish.

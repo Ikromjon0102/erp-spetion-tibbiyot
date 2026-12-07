@@ -91,7 +91,7 @@ Developer Guide (V1.8.2), User Manual, Release Notes, C# namunalar, WebSDK; va I
 4 ta DS-K1T341CM (V3.3) `point_terminals.py` bilan yo'naltirildi: har biri `registered=true`, gateway'da online, odam/yuz sonini serverdan o'qib bo'ladi. ISUP o'zgarishi `httpHosts` (davomat push) ga ta'sir qilmadi. 
 **Rasm yuborish sinaldi (chiqish 2, 1 kishi):** serverdan gateway orqali 1.6 s da yozildi, terminal tanidi, skan davomatga tushdi. Ikki shart:
 - **7091/tcp** — terminal rasmni gateway'dan shu portdan yuklab oladi; yopiq bo'lsa `urlDownloadFail`. ufw'da faqat Asosiy maktab IP'siga ochilgan (IP almashsa yangilash kerak; boshqa bino uchun alohida qoida).
-- Gateway yuz formati terminalnikidan farq qiladi: `FaceDataRecord` = `{"FaceInfo": {"employeeNo", "faceLibType"}}` (`FPID` bilan `badJsonFormat`). Yuzni o'chirish — `FaceInfoDelCond`; odamni o'chirish — `UserInfoDetail/Delete`. **`access/gateway.py` hali eski formatda** — `gateway_sync.py` ni `HIKGW_COMMIT=1` bilan ishlatishdan oldin tuzatish kerak. 12 s kutish ham kam bo'lishi mumkin.
+- Gateway yuz formati terminalnikidan farq qiladi: `FaceDataRecord` = `{"FaceInfo": {"employeeNo", "faceLibType"}}` (`FPID` bilan `badJsonFormat`). Yuzni o'chirish — `FaceInfoDelCond`; odamni o'chirish — `UserInfoDetail/Delete`. `access/gateway.py` tuzatildi (testlar bilan, kutish 45 s); odamni o'chirish terminalda hali sinalmagan. `gateway_sync.py` endi hech kimni o'chirmaydi. 7091 ochiq bo'lsa ham internet beqarorligida `urlDownloadFail` chiqadi — qayta urinilsa o'tadi.
 
 ## 1. Qisqacha
 

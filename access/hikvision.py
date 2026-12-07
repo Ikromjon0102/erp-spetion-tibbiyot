@@ -32,6 +32,8 @@ def _check(resp, what):
 
 
 class Client:
+    timeout = TIMEOUT
+
     def __init__(self, device):
         scheme = 'https' if device.use_https else 'http'
         self.base = f'{scheme}://{device.host}:{device.port}'
@@ -49,7 +51,7 @@ class Client:
         # Digest nonce bir necha so'rovdan keyin eskirib 401 berishi mumkin: yangi sessiya bilan qayta uriniladi
         for attempt in range(3):
             try:
-                r = self.s.request(method, self.base + path, timeout=TIMEOUT, **kw)
+                r = self.s.request(method, self.base + path, timeout=self.timeout, **kw)
             except requests.exceptions.RequestException as e:
                 raise DeviceError(f"Qurilmaga ulanib bo'lmadi: {e.__class__.__name__}")
             if r.status_code != 401 or attempt == 2:

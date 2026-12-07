@@ -4,6 +4,7 @@ Yangi o'zgarishlar yuqoridan qo'shiladi.
 
 ## Asosiy maktab terminallari gateway'ga ulandi (2026-12-07)
 - 4 terminal (13–16) ISUP orqali my.spetion.uz dagi Hik DeviceGateway'ga yo'naltirildi (avval eduschool). Server ularni masofadan ko'radi. Sayt kodi va bazasi o'zgarmagan, deploy yo'q.
+- `access/gateway.py`: yuz yozish/almashtirish va o'chirish gateway formatida (testlar bilan; deploy qilinmagan). Kutilgan rasmlar 4 terminalga gateway orqali yuborildi.
 - Masofadan rasm yuborish sinaldi (chiqish 2, 1 kishi): ishladi. Server firewall'ida 7091/tcp faqat maktab IP'siga ochildi.
 
 ## Tuzatish: ustoz sahifasi bo'sh ochilardi (2026-12-07)

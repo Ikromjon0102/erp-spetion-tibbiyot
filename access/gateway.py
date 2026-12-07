@@ -2,7 +2,9 @@
 
 Terminal ISUP 5.0 bilan gateway'ga o'zi ulanadi (maktabda port ochish, kompyuter kerak emas). Biz gateway'ga oddiy ISAPI
 so'rovini yuboramiz va oxiriga `devIndex=<uuid>` qo'shamiz — gateway uni terminalga uzatadi (Developer Guide V1.8.2, 5.2.11).
-Shuning uchun `access.hikvision.Client` dagi hamma ISAPI chaqiruvlar (foydalanuvchi, yuz, sanash, o'chirish) o'zgarmaydi.
+Ko'p chaqiruvlar (foydalanuvchi yozish, ro'yxat, sanash) `access.hikvision.Client` dagidek; yuz yozish/o'chirish va odamni
+o'chirish gateway'da boshqa formatda (2026-12-07 da maktabda aniqlandi: `FPID` bilan `badJsonFormat`). Rasmni terminal
+gateway'ning 7091-portidan o'zi yuklab oladi — port terminal IP'siga ochiq bo'lmasa `urlDownloadFail`.
 
 Gateway'ning o'zi (qurilma qo'shish/ro'yxat) — `GatewayAdmin`. Kirish — HTTP Digest (gateway admin). Parol koddan/repodan
 tashqarida saqlanadi. Eslatma: noto'g'ri parol bilan bir necha urinishdan keyin gateway admin'ni vaqtincha bloklaydi.
@@ -12,7 +14,7 @@ import json
 import requests
 from requests.auth import HTTPDigestAuth
 
-from .hikvision import TIMEOUT, Client, DeviceError
+from .hikvision import TIMEOUT, Client, DeviceError, _check
 
 OFFLINE = 'theDeviceIsOffline'
 
@@ -39,6 +41,7 @@ def _gateway_error(resp):
 
 class GatewayClient(Client):
     """`Client` bilan bir xil, lekin so'rovlar gateway orqali: base = gateway, har so'rovga devIndex qo'shiladi."""
+    timeout = 45        # terminal rasmni yuklab olguncha gateway javob bermaydi
 
     def __init__(self, base_url, username, password, dev_index):
         self.base = base_url.rstrip('/')
@@ -54,6 +57,31 @@ class GatewayClient(Client):
         if err:
             raise DeviceError(err)
         return r
+
+    def _send(self, method, path, body):
+        return self._req(method, path, data=json.dumps(body), headers={'Content-Type': 'application/json'})
+
+    def _post_face(self, employee_no, jpeg):
+        meta = json.dumps({'FaceInfo': {'employeeNo': employee_no, 'faceLibType': 'blackFD'}})
+        return self._req('POST', '/ISAPI/Intelligent/FDLib/FaceDataRecord?format=json',
+                         files={'FaceDataRecord': (None, meta, 'application/json'), 'FaceImage': ('face.jpg', jpeg, 'image/jpeg')})
+
+    def set_face(self, employee_no, jpeg):
+        # avval yozib ko'riladi: eski yuz faqat terminal «bor» desagina o'chiriladi (yuborish yiqilsa, odam yuzsiz qolmasin)
+        r = self._post_face(employee_no, jpeg)
+        if 'alreadyexist' in r.text.lower():
+            d = self._send('PUT', '/ISAPI/Intelligent/FDLib/FDSearch/Delete?format=json', {'FaceInfoDelCond': {
+                'faceLibType': 'blackFD', 'EmployeeNoList': [{'employeeNo': employee_no}]}})
+            _check(d, "Eski yuz rasmini o'chirish")
+            r = self._post_face(employee_no, jpeg)
+        _check(r, 'Yuz rasmini yozish')
+
+    def delete_user(self, employee_no):
+        if not employee_no:         # «mode: all» yoki bo'sh ro'yxat hech qachon yuborilmasin — terminaldagi hamma o'chib ketadi
+            raise DeviceError("O'chirish uchun Face ID berilmagan")
+        r = self._send('PUT', '/ISAPI/AccessControl/UserInfoDetail/Delete?format=json', {'UserInfoDetail': {
+            'mode': 'byEmployeeNo', 'EmployeeNoList': [{'employeeNo': employee_no}]}})
+        _check(r, "Foydalanuvchini o'chirish")
 
 
 class GatewayAdmin:
