@@ -23,7 +23,7 @@ Server tomoni tayyor (my.spetion.uz `/opt/hikgw`, `deploy/hikgw/README.md`). Nou
 - [ ] **Tibbiyot terminallarini gateway'ga ulash — 08.12 (founder boradi):** panelda 25–28 ga terminal paroli, noutbuk 192.168.68.x Wi-Fi'da; gateway'ga qo'shish, avval bitta terminal (DS-K1T343EFWX, sinalmagan), 7091 ni Tibbiyot IP'siga ochish (ruxsat so'rab)
 - [x] **Deploy qilindi 07.12 20:25** (prod `81fd4b3`; zaxira `erp-before-deploy-81fd4b3-20261207-1524`, kod `app-code-before-81fd4b3.tgz`); 4 terminal bog'landi, cron qo'shildi
 - [x] Maktab tashqi IP'si o'zgargan ekan → 7091 qoidasi yangi IP'ga ko'chirildi (ruxsat bilan), eskisi yopildi; navbat sinovi 4 terminalda o'tdi (20:33)
-- [ ] Maktab IP'si dinamik: yana o'zgarsa rasm `urlDownloadFail` bo'ladi. Doimiy yechim — statik IP yoki qoida o'zi yangilansin (founder tanlaydi)
+- [ ] **Taklif (07.12, hali boshlanmagan):** maktabning tashqi internet manzili dinamik — o'zgarsa rasm o'tmaydi (`urlDownloadFail`). Server 7091 qoidasini o'zi yangilasin: terminallar ulangan yangi manzilga ochib, eskisiga yopsin (ikkala maktab uchun). Manzil faqat tasdiqlangan terminaldan (gateway'da ro'yxatdan o'tgan yoki maxfiy tokenli davomat so'rovi) olinsin — istalgan ulanishga port ochilmasin. Terminallarning ichki IP'si statik bo'lishi bunga ta'sir qilmaydi
 - [ ] Keyin: chiqib ketganlarni gateway orqali terminaldan o'chirish (hozir panel «terminaldan olinadi» deydi, aslida o'chmaydi; rozilik va sinov kerak)
 - [ ] **Ortiqcha odamlarni terminaldan o'chirish — ruxsat kerak:** sync 4–5 rasm yuboradi, lekin ro'yxatda yo'qlarni terminaldan O'CHIRADI (kirish 3, chiqish 4; bittasi o'qiyotgan, faqat panelda rasmi yo'q)
 - [ ] 5. Ishlasa: 14 (kirish 2, 3 rasm), 15 (chiqish 1, 4 rasm), 16 (chiqish 2, 4 rasm) — 1–4 qadam takrori
