@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Dam olish kuni: katta sarlavha (2026-12-08, deploy qilinmagan)
+## Dam olish kuni: katta sarlavha (2026-12-08, deploy qilindi 00:07, prod `3bcef34`)
 - Tabrik sarlavhasi «Bugun dam olish kuni» o'rniga «Bugun — energiya to‘plash kuni!»; har kun uchun «Katta sarlavha» maydonida o'zgartiriladi. Migratsiya `org/0012_holiday_title`.
 
 ## Dam olish kuni tabrigi: boyitilgan matn va tahrirlash (2026-12-07, deploy qilindi 23:53, prod `094a8e7`)
