@@ -66,6 +66,19 @@ class TeacherOrgTests(TestCase):
         self.assertTrue(center['center'])
         self.assertTrue(all(l['org'] in {o['id'] for o in p['orgs']} for l in p['lessons']))
 
+    def test_every_lesson_has_times(self):
+        """2026-12-06 xatosi: izoh «start»/«end» ni yutib yuborgan, skript yiqilib, ustoz sahifasi bo'sh qolgan edi."""
+        lessons = self.payload()['lessons']
+        self.assertTrue(lessons)
+        for item in lessons:
+            self.assertRegex(item.get('start') or '', r'^\d\d:\d\d$')
+            self.assertRegex(item.get('end') or '', r'^\d\d:\d\d$')
+            self.assertIn('period', item)
+        own = next(x for x in lessons if x['id'] == self.l_own_school.pk)
+        self.assertEqual((own['start'], own['end'], own['period']), ('09:00', '10:00', 1))
+        center = next(o['id'] for o in self.payload()['orgs'] if o['center'])
+        self.assertTrue(all(x['period'] is None for x in lessons if x['org'] == center))
+
     def test_status_api_only_own_lessons(self):
         student_user = User.objects.create_user('s1', password='x', role='student')
         from accounts.models import Student

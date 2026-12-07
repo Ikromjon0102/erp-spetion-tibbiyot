@@ -1,5 +1,9 @@
 # Qilinadigan ishlar
 
+## ▶ 2026-12-07: ustoz sahifasi bo'sh (shoshilinch)
+- [x] Sabab topildi va tuzatildi (`journal/teacher_data.py`, test bilan; brauzerda tekshirildi)
+- [ ] Deploy — ruxsat kutilmoqda
+
 ## ▶ 2026-12-07 ertalab: Asosiy maktabda gateway sinovi (founder maktabga borganda eslatadi)
 
 Server tomoni tayyor (my.spetion.uz `/opt/hikgw`, `deploy/hikgw/README.md`). Noutbuk **`Uztelecom_5G_47FA`** Wi-Fi'da bo'lishi shart.
