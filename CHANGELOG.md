@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Dam olish kunlari (2026-12-07, deploy qilinmagan)
+## Dam olish kunlari (2026-12-07, deploy qilindi 22:42, prod `1574306`; 8-dekabr ikkala maktabga belgilandi)
 - Panel «Sozlamalar → Dam olish kunlari» (Dars jadvali sahifasida ham tugma): tashkilot, sana (yoki davr), nomi, tabrik matni.
 - Shu kuni ustoz va ota-ona sahifasida «Bugun dam olish kuni · Yaxshi dam oling, sizni buyuk ishlar kutmoqda!», bir kun oldin — «Ertaga dam olish kuni». Faqat belgilangan tashkilotda (markaz odatdagidek).
 - Darslar ko'rinmaydi, o'quvchi «kelmagan» emas (ota-ona, panel, Telegram «Bugun»), davomat nazorati so'ramaydi, taomnoma sikli to'xtaydi, vazifa muddati keyingi dars kuniga. Oylik to'lovga ta'sir qilmaydi.
