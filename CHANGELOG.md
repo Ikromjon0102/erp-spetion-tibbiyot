@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Ustoz va xodimni o'chirish (2026-12-08, deploy kutilmoqda)
+## Ustoz va xodimni o'chirish (2026-12-08, deploy qilindi 12:03, prod `909a16f`)
 - Ustoz: nofaol qilingach «Butunlay o'chirish» tugmasi chiqadi. Xodim: «Xodimni o'chirish». Oylik, dars, baho, to'lov tarixi yoki farzandi bor odam o'chmaydi — nofaol saqlanadi.
 - O'chirilgan, nofaol qilingan, rasmi o'chirilgan yoki filialdan olingan ustoz/xodimning yuzi terminallardan ham olinadi (`FaceRemoval` navbati, terminal o'chiq bo'lsa qayta uriniladi); qayta faol qilinsa, yuzi o'zi qaytadi. Chiqib ketgan o'quvchilarga hozircha tegilmaydi.
 - O'chirilgan xodimning skan qilingan Face ID raqami yangi odamga berilmaydi. Avval o'chirilgan xodim qayta qo'shilsa, hisobi yana faol bo'ladi.
