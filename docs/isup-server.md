@@ -97,6 +97,10 @@ Developer Guide (V1.8.2), User Manual, Release Notes, C# namunalar, WebSDK; va I
 
 `Device.gateway_id` (devIndex) va `HIKGW_PASS` bo'lsa, qurilma `via_gateway`: rasm `FaceTask` navbati orqali yuboriladi (`access/face_queue.py`), to'g'ridan-to'g'ri IP sync (`sync_device`) unga tegmaydi. Bir vaqtda bitta jarayon yuboradi (`busy_until`); fon oqimi o'lsa, cron'dagi `face_queue` davom ettiradi. Gateway paroli xato bo'lsa navbat 30 daqiqa to'xtaydi (gateway admin bloklanmasin). O'chirish yo'q.
 
+### 0.6 Tibbiyot ulandi (2026-12-08)
+
+4 ta DS-K1T343EFWX (V4.48) xuddi shu usulda: gateway'ga `spetion25`…`spetion28` qo'shildi, terminalda ISUP slot bo'sh edi. Rasm ~3 s da yetadi. Bu firmware'da ISUP yozilgach eski digest sessiya bilan o'qish yaroqsiz javob beradi — holatni har safar yangi sessiya bilan o'qish kerak.
+
 ## 1. Qisqacha
 
 - **Maqsad:** binodagi Windows agent (`SpetionAgent.exe`, dalada ishlamadi) o'rniga terminallarni to'g'ridan-to'g'ri my.spetion.uz serveridan boshqarish —

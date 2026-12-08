@@ -2,6 +2,9 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Tibbiyot terminallari serverga ulandi (2026-12-08, kod o'zgarmadi)
+- 4 ta DS-K1T343EFWX gateway'da (ISUP 5.0): rasm panelda yuklansa, terminalga o'zi boradi. Davomat yuborish sozlamasi o'zgarmadi. Zaxira `erp-before-tibbiyot-gateway-20261208-0552`.
+
 ## Bog'cha: «Menyu» bo'limi (2026-12-08, deploy qilindi 08:33, prod `bab4863`; menyu yuklandi)
 - Ota-ona ilovasida «Davomat» o'rniga «Menyu»: kunlar afisha ko'rinishida, bugungi kun birinchi, qolganlari tepaga suriladi. Bosh sahifada «Bugungi menyu».
 - Bog'chada «Davomat» va «Hali maktabga kelmagan» yozuvi yo'q; «Mashg'ulot» jadval kiritilganda o'zi chiqadi.
