@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Bog'cha: «Menyu» bo'limi (2026-12-08, deploy kutilmoqda)
+## Bog'cha: «Menyu» bo'limi (2026-12-08, deploy qilindi 08:33, prod `bab4863`; menyu yuklandi)
 - Ota-ona ilovasida «Davomat» o'rniga «Menyu»: kunlar afisha ko'rinishida, bugungi kun birinchi, qolganlari tepaga suriladi. Bosh sahifada «Bugungi menyu».
 - Bog'chada «Davomat» va «Hali maktabga kelmagan» yozuvi yo'q; «Mashg'ulot» jadval kiritilganda o'zi chiqadi.
 - Taomnoma: kun rasmini yuklash (kun sahifasida), sozlamada «Har oy 1-kundan boshlansin». Maktablar taomnomasi o'zgarmadi.

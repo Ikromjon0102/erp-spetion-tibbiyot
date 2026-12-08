@@ -6,7 +6,7 @@
 ## ▶ Bog'cha: founder takliflari (2026-12-08; asl chat va rasmlar `datalar/Founderdan`)
 Bajarildi: «hammada dam qilaylik» — 8-dekabr bog'cha va markazga ham belgilangan.
 
-**A. Aniq so'ralgan** — 1–4 kodda tayyor (2026-12-08), **deploy kutilmoqda**. Deploydan keyin prodda menyuni yuklash: `datalar/bog'cha/menyu/yukla.py` (`MENYU_DIR` — patnis rasmlari), avval `pg_dump`
+**A. Aniq so'ralgan** — 1–4 deploy qilindi va menyu yuklandi 08.12 08:33 (prod `bab4863`). 8-dekabr (bayram) uchun 7-kun ko'rsatildi; 9-dekabr ham 7-kun — oshxona bilan tasdiqlash kerak
 - [x] 1. Ota-ona ilovasi, bog'cha: «Davomat» bo'limi yashiriladi; bosh sahifadagi «Davomat» katagi va «Hali maktabga kelmagan» holati ham (bog'chada terminal yo'q, shuning uchun har kuni shu yozuv chiqadi)
 - [x] 2. «Mashg'ulot» bo'limi va «Bugungi mashg'ulotlar» — jadval berilguncha yashiriladi
 - [x] 3. «Davomat» o'rniga **«Menyu»** bo'limi: kun rasmi (founder posterlari), bugungi kun birinchi ochiladi, kunlar suriladi
