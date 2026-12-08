@@ -2,6 +2,12 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Ustoz va xodimni o'chirish (2026-12-08, deploy kutilmoqda)
+- Ustoz: nofaol qilingach «Butunlay o'chirish» tugmasi chiqadi. Xodim: «Xodimni o'chirish». Oylik, dars, baho, to'lov tarixi yoki farzandi bor odam o'chmaydi — nofaol saqlanadi.
+- O'chirilgan, nofaol qilingan, rasmi o'chirilgan yoki filialdan olingan ustoz/xodimning yuzi terminallardan ham olinadi (`FaceRemoval` navbati, terminal o'chiq bo'lsa qayta uriniladi); qayta faol qilinsa, yuzi o'zi qaytadi. Chiqib ketgan o'quvchilarga hozircha tegilmaydi.
+- O'chirilgan xodimning skan qilingan Face ID raqami yangi odamga berilmaydi. Avval o'chirilgan xodim qayta qo'shilsa, hisobi yana faol bo'ladi.
+- Migratsiya `access/0010_face_removal`. Testlar `panel/test_people_delete.py`.
+
 ## Tibbiyot terminallari serverga ulandi (2026-12-08, kod o'zgarmadi)
 - 4 ta DS-K1T343EFWX gateway'da (ISUP 5.0): rasm panelda yuklansa, terminalga o'zi boradi. Davomat yuborish sozlamasi o'zgarmadi. Zaxira `erp-before-tibbiyot-gateway-20261208-0552`.
 

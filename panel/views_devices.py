@@ -134,6 +134,7 @@ def teacher_photo(request, pk):
 def teacher_photo_delete(request, pk):
     user = person_user(request, teacher_pk=pk)
     remove_photo(user)
+    face_queue.release(user, branch_ids=set(user.branches.values_list('pk', flat=True)))
     audit.log(request, "Yuz rasmini o'chirdi", user, label=user.get_full_name(), target_type='photo')
     sync_in_background()
     messages.success(request, "Rasm o'chirildi (qurilmadan ham olib tashlanadi)")
@@ -164,6 +165,7 @@ def staff_photo(request, pk):
 def staff_photo_delete(request, pk):
     user = _staff_user(request, pk)
     remove_photo(user)
+    face_queue.release(user, branch_ids=set(user.branches.values_list('pk', flat=True)))
     audit.log(request, "Yuz rasmini o'chirdi", user, label=user.get_full_name(), target_type='photo')
     sync_in_background()
     messages.success(request, "Rasm o'chirildi (qurilmadan ham olib tashlanadi)")

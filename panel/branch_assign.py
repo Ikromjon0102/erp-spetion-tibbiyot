@@ -104,7 +104,12 @@ def apply_branches(request, target, label, target_type):
         target.branches.set(new)
     audit.log(request, "Filiallarini o'zgartirdi", target, label=label, target_type=target_type,
               details={'filiallar': audit.change(', '.join(sorted(names[i] for i in current)), ', '.join(sorted(names[i] for i in new)))})
-    messages.success(request, 'Filiallar saqlandi.')
+    from access import face_queue
+    from access.sync import sync_in_background
+    n = face_queue.release(target, branch_ids=current - new)
+    if new - current:
+        sync_in_background(target.pk)           # qo'shilgan filial terminallariga
+    messages.success(request, 'Filiallar saqlandi.' + (f" Yuzi {n} ta terminaldan o'chiriladi." if n else ''))
     return True
 
 

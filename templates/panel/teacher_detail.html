@@ -23,8 +23,10 @@
     {% if 'teachers.change' in panel_can %}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       <form method="post" action="{% url 'panel:teacher_password' u.pk %}" data-confirm="Parol telefonning oxirgi 4 raqamiga qaytarilsinmi?" data-confirm-ok="Parolni tiklash">{% csrf_token %}<button class="btn"><svg class="ic"><use href="#p-key"/></svg>Parolni tiklash</button></form>
-      <form method="post" action="{% url 'panel:teacher_toggle' u.pk %}">{% csrf_token %}<button class="btn">{% if u.is_active %}Nofaol qilish{% else %}Faollashtirish{% endif %}</button></form>
+      <form method="post" action="{% url 'panel:teacher_toggle' u.pk %}"{% if u.is_active %} data-confirm="Ustoz nofaol qilinsinmi? Tizimga kira olmaydi, yuzi terminallardan ham o'chiriladi." data-confirm-ok="Nofaol qilish" data-confirm-danger{% endif %}>{% csrf_token %}<button class="btn">{% if u.is_active %}Nofaol qilish{% else %}Faollashtirish{% endif %}</button></form>
+      {% if not u.is_active and not traces %}<form method="post" action="{% url 'panel:teacher_delete' u.pk %}" data-confirm="{{ u.get_full_name }} butunlay o'chirilsinmi? Hisobi, rasmi va terminallardagi yuzi o'chadi. Qaytarib bo'lmaydi." data-confirm-ok="O'chirish" data-confirm-danger>{% csrf_token %}<button class="btn danger"><svg class="ic"><use href="#p-trash"/></svg>Butunlay o'chirish</button></form>{% endif %}
     </div>
+    {% if u.is_active %}<div class="hint">Butunlay o'chirish uchun avval nofaol qiling.</div>{% elif traces %}<div class="hint">Butunlay o'chirib bo'lmaydi: {{ traces|join:", " }} bor. Nofaol holda saqlanadi.</div>{% endif %}
     <div class="hint">Parol tiklansa, boshlang'ich parol — telefonning oxirgi 4 raqami; ustoz kirgach yangisini qo'yadi.</div>
     {% endif %}
   </div>

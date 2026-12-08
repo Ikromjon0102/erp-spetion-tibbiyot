@@ -183,7 +183,7 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 
 ## Terminallarga rasm yuborish paneldan (2026-12-07, founder)
 - Yuborilmaganlarni **tanlab yuborish** tugmasi; yangi rasm o'zi yuboriladi. Odam faqat o'z filiali terminaliga.
-- Gateway orqali terminaldan avtomatik o'chirish **yo'q** — faqat founder roziligi bilan.
+- Gateway orqali terminaldan avtomatik o'chirish **yo'q** — faqat founder roziligi bilan. (2026-12-08: ustoz/xodim uchun panelda o'chirilganda yoki nofaol qilinganda olinadi; o'quvchilar uchun qoida o'sha-o'sha.)
 
 ## Founder sahifasi (2026-12-07)
 - Summalar telefonda ham **to'liq** ko'rsatiladi, yaxlitlanmaydi (boshqa sahifalarda telefonda qisqa ko'rinish qoladi).
@@ -205,3 +205,7 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 ## Bog'cha menyusi (2026-12-08)
 - 10 kunlik menyu **har oyning 1-sanasidan** qayta boshlanadi; bog'cha Du–Sha ishlaydi. Yakshanba va bayram sanoqqa kirmaydi.
 - Taom nomlari panelda matn bo'lib turadi (imlo xatosi bo'lsa rasmni qayta yasash shart emas), rasm — faqat patnis surati.
+
+## 2026-12-08: ustoz/xodimni o'chirish
+- Butunlay o'chirish faqat izi yo'q hisob uchun (adashib yoki ikki marta qo'shilgan). Tarixi borlar nofaol saqlanadi: baho, davomat va oylik hisobotlari buzilmasin.
+- Terminaldan olib tashlash rasm navbatidan alohida va faqat panelda tasdiqlangan amaldan keyin, aniq bitta raqam bo'yicha. Raqam boshqa odamga o'tgan yoki odam qaytarilgan bo'lsa, o'chirilmaydi.

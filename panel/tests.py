@@ -606,7 +606,7 @@ class StaffTests(TestCase):
         self.client.logout()
         self.assertEqual(self.client.post('/login/', {'username': 'rec', 'password': 'x'}).status_code, 200)
 
-    def test_remove_panel_access_deactivates_panel_only_account_but_keeps_teacher_account(self):
+    def test_remove_panel_access_deletes_panel_only_account_but_keeps_teacher_account(self):
         teacher = User.objects.create_user(username='dil', password='keep', role='teacher', phone='+998 90 555-66-77')
         self.client.login(username='egasi', password='x')
         self.add()
@@ -617,8 +617,7 @@ class StaffTests(TestCase):
         self.assertFalse(has_panel(User.objects.get(pk=teacher.pk)))
         pid = self.rec.staff_profile.pk
         self.client.post(f'/panel/xodimlar/{pid}/olib-tashlash/')
-        self.rec.refresh_from_db()
-        self.assertFalse(self.rec.is_active)                                              # faqat panel uchun ochilgan hisob yopildi
+        self.assertFalse(User.objects.filter(pk=self.rec.pk).exists())                    # tarixi yo'q, faqat panel uchun ochilgan hisob o'chdi
 
     def test_reset_password_rules(self):
         self.client.login(username='egasi', password='x')

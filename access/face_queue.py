@@ -4,7 +4,9 @@ Nega navbat: terminal rasmni maktab internetidan o'zi yuklab oladi — bitta ras
 uzilsa `urlDownloadFail`. So'rov kutib turmaydi: FaceTask yoziladi, fon oqimi (`kick`) yuboradi, o'tmaganini keyinroq qayta
 uradi. Fon oqimi server qayta yuklanganda o'ladi — cron'dagi `manage.py face_queue` navbatni davom ettiradi.
 
-Terminaldan HECH KIM o'chirilmaydi: chiqib ketganlarni olib tashlash — alohida, founder roziligi bilan."""
+Rasm yuborish hech kimni o'chirmaydi. Terminaldan olib tashlash — alohida navbat (FaceRemoval, `release`): faqat xodim/ustoz panelda
+o'chirilganda, nofaol qilinganda, rasmi o'chirilganda yoki filialdan olinganda, aniq shu odamning raqami bo'yicha (2026-12-08).
+Chiqib ketgan o'quvchilar hozircha olib tashlanmaydi."""
 import logging
 import threading
 import time
@@ -21,7 +23,7 @@ from accounts.photos import photo_bytes
 from .face_status import current_digest
 from .gateway import GatewayAdmin, GatewayClient
 from .hikvision import DeviceError
-from .models import Device, FaceSync, FaceTask
+from .models import AccessAlias, Device, FaceRemoval, FaceSync, FaceTask
 from .sync import _digest, _display_name, eligible_users
 
 log = logging.getLogger(__name__)
@@ -31,6 +33,7 @@ GIVE_UP_HOURS = 24          # internet/terminal yo'q bo'lsa, shuncha vaqt urinil
 REFUSED_TRIES = 3           # terminal rasmni o'zi rad etsa (yuz aniq emas va h.k.)
 OFFLINE_PAUSE = 120         # terminal offline: shu terminal navbati shuncha soniya kutadi
 AUTH_PAUSE = 1800           # gateway paroli noto'g'ri: qayta-qayta urinish gateway admin'ni bloklaydi
+REMOVE_DAYS = 30            # terminaldan olib tashlashga shuncha kun uriniladi
 TEMPORARY = ("ulanib bo'lmadi", 'urldownloadfail', 'timeout', 'busy', 'network')
 
 
@@ -119,9 +122,73 @@ def summary(devices):
     now = timezone.now()
     busy = next((t for t in tasks if t.busy_until and t.busy_until > now), None)
     bad = next((t for t in tasks if t.error), None)
-    return {'left': len(tasks), 'people': len({t.user_id for t in tasks}),
-            'busy': f'{_display_name(busy.user)} → {busy.device.name}' if busy else '',
-            'error': f'{_display_name(bad.user)} ({bad.device.name}): {bad.error}' if bad else ''}
+    off = list(FaceRemoval.objects.filter(device__in=devices).select_related('device'))
+    bad_off = next((r for r in off if r.error), None)
+    error = f'{_display_name(bad.user)} ({bad.device.name}): {bad.error}' if bad else ''
+    if not error and bad_off:
+        error = f"{bad_off.name}ni olib tashlash ({bad_off.device.name}): {bad_off.error}"
+    return {'left': len(tasks) + len(off), 'people': len({t.user_id for t in tasks}) + len({r.employee_no for r in off}),
+            'busy': f'{_display_name(busy.user)} → {busy.device.name}' if busy else '', 'error': error}
+
+
+# ---- terminaldan olib tashlash ------------------------------------------------------------------------------------------------
+
+def release(user, branch_ids=(), gone=False):
+    """Odam endi bo'lmasligi kerak bo'lgan terminallardan olib tashlashni navbatga qo'yadi; nechta terminal ekanini qaytaradi.
+    Qaraladigan terminallar: rasmi yuborilganlari va `branch_ids` filiallari. `gone` — hisob hozir butunlay o'chiriladi."""
+    emp, count = user.device_id, 0
+    if not emp:
+        return 0
+    synced = dict(FaceSync.objects.filter(user=user).values_list('device_id', 'employee_no'))
+    aliases = set(AccessAlias.objects.filter(access_id=emp).values_list('employee_no', flat=True))   # eski raqami bilan turgan bo'lishi mumkin
+    for d in gateway_devices():
+        if d.pk not in synced and d.branch_id not in branch_ids:
+            continue
+        if not gone and eligible_users(d, pks=[user.pk]):       # bu yerda qoladi
+            continue
+        FaceTask.objects.filter(device=d, user=user).delete()
+        now = timezone.now()
+        for no in {emp, synced.get(d.pk) or emp} | aliases:
+            FaceRemoval.objects.update_or_create(device=d, employee_no=no, defaults={
+                'name': _display_name(user)[:200], 'created_at': now, 'next_at': now, 'attempts': 0, 'error': ''})
+        count += 1
+    if count:
+        kick()
+    return count
+
+
+def _claim_removal():
+    now = timezone.now()
+    free = Q(busy_until__isnull=True) | Q(busy_until__lte=now)
+    r = FaceRemoval.objects.filter(free, next_at__lte=now).select_related('device').first()
+    if r and FaceRemoval.objects.filter(free, pk=r.pk).update(busy_until=now + timedelta(seconds=BUSY_SECONDS)):
+        return r
+    return None
+
+
+def _remove(r):
+    device, mine = r.device, FaceRemoval.objects.filter(pk=r.pk)
+    numbers = {r.employee_no, AccessAlias.canonical(r.employee_no)}
+    if not device.is_active or not device.via_gateway or any(u.device_id in numbers for u in eligible_users(device)):
+        mine.delete()           # terminal uzilgan, odam qaytarilgan yoki raqam endi boshqa odamniki — tegilmaydi
+        return
+    try:
+        client_for(device).delete_user(r.employee_no)
+    except DeviceError as e:
+        text, now = str(e), timezone.now()
+        if 'notexist' in text.lower().replace(' ', ''):
+            pass                # terminalda yo'q ekan — maqsad bajarilgan
+        elif now - r.created_at > timedelta(days=REMOVE_DAYS):
+            log.error('Terminaldan olib tashlanmadi: %s, %s — %s', device, r.employee_no, text)
+            mine.delete()
+            return
+        else:
+            delay = AUTH_PAUSE if 'paroli' in text.lower() else min(15 * 2 ** min(r.attempts, 7), 1800)
+            mine.update(busy_until=None, attempts=min(r.attempts + 1, 1000), error=text[:300], next_at=now + timedelta(seconds=delay))
+            return
+    FaceSync.objects.filter(device=device, employee_no=r.employee_no).delete()
+    mine.delete()
+    _note(device)
 
 
 # ---- yuborish --------------------------------------------------------------------------------------------------------------
@@ -194,7 +261,7 @@ def _failed(task, user, text):
 
 
 def _note(device):
-    left = FaceTask.objects.filter(device=device).count()
+    left = FaceTask.objects.filter(device=device).count() + FaceRemoval.objects.filter(device=device).count()
     Device.objects.filter(pk=device.pk).update(last_sync_at=timezone.now(),
                                                last_sync_note=f'Navbatda: {left}' if left else 'Navbat tugadi')
 
@@ -205,11 +272,21 @@ def run(budget=600, wait=60):
         return 0
     end, sent = time.monotonic() + budget, 0
     while time.monotonic() < end:
+        removal = _claim_removal()
+        if removal is not None:
+            try:
+                _remove(removal)
+            except Exception:
+                log.exception('Terminaldan olib tashlash: %s', removal.pk)
+                FaceRemoval.objects.filter(pk=removal.pk).update(busy_until=None, error='Ichki xato', next_at=timezone.now() + timedelta(minutes=10))
+            sent += 1
+            continue
         task = _claim()
         if task is False:
             break
         if task is None:
-            nxt = FaceTask.objects.order_by('next_at').values_list('next_at', flat=True).first()
+            nxt = min((m for m in (model.objects.order_by('next_at').values_list('next_at', flat=True).first()
+                                   for model in (FaceTask, FaceRemoval)) if m), default=None)
             left = (nxt - timezone.now()).total_seconds() if nxt else None
             if left is None or left > wait:
                 break

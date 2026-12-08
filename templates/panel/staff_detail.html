@@ -47,7 +47,8 @@
     {% if editable %}
     <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
       <form method="post" action="{% url 'panel:staff_password' p.pk %}">{% csrf_token %}<button class="btn small"><svg class="ic"><use href="#p-key"/></svg>Parolni tiklash (oxirgi 4 raqam)</button></form>
-      <form method="post" action="{% url 'panel:staff_remove' p.pk %}" data-confirm="Xodimdan panel ruxsati olib tashlansinmi? U boshqaruv paneliga kira olmay qoladi." data-confirm-ok="Olib tashlash" data-confirm-danger>{% csrf_token %}<button class="btn small danger">Paneldan olib tashlash</button></form>
+      {% if p.user.role == 'staff' %}<form method="post" action="{% url 'panel:staff_remove' p.pk %}" data-confirm="{{ p.user.get_full_name }} o'chirilsinmi? Tizimga kira olmaydi, yuzi terminallardan ham o'chadi. Oylik yoki to'lov tarixi bo'lsa, hisobi nofaol saqlanadi; bo'lmasa butunlay o'chadi, qaytarib bo'lmaydi." data-confirm-ok="O'chirish" data-confirm-danger>{% csrf_token %}<button class="btn small danger"><svg class="ic"><use href="#p-trash"/></svg>Xodimni o'chirish</button></form>
+      {% else %}<form method="post" action="{% url 'panel:staff_remove' p.pk %}" data-confirm="Xodimdan panel ruxsati olib tashlansinmi? U boshqaruv paneliga kira olmay qoladi." data-confirm-ok="Olib tashlash" data-confirm-danger>{% csrf_token %}<button class="btn small danger">Paneldan olib tashlash</button></form>{% endif %}
     </div>{% endif %}</div>
     {% include 'panel/_branches_card.html' %}
     {% include 'panel/_salary_card.html' %}

@@ -33,6 +33,7 @@ urlpatterns = [
     path('ustozlar/<int:pk>/dars/<int:teaching_id>/olib-tashlash/', views_teachers.teacher_unassign, name='teacher_unassign'),
     path('ustozlar/<int:pk>/parol/', views_teachers.teacher_password, name='teacher_password'),
     path('ustozlar/<int:pk>/holat/', views_teachers.teacher_toggle, name='teacher_toggle'),
+    path('ustozlar/<int:pk>/ochirish/', views_teachers.teacher_delete, name='teacher_delete'),
     path('ustozlar/<int:pk>/filiallar/', branch_assign.teacher_branches, name='teacher_branches'),
 
     path('jadval/', views_schedule.schedule, name='schedule'),

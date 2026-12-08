@@ -14,7 +14,7 @@ from accounts.student_import import _unique_username
 
 from org.scope import scope_groups, scope_teachers
 
-from . import audit
+from . import audit, people_delete
 from .hubs import org_hub
 from .access import panel_required, perms_of
 from .forms import PhoneField
@@ -154,7 +154,7 @@ def teacher_detail(request, pk):
     lessons = Lesson.objects.filter(teaching__teacher=user, active=True).count()
     ctx = {'nav': 'teachers', 'u': user, 'teachings': teachings, 'lessons': lessons, 'granted': granted,
            'children': list(user.children.select_related('user', 'group')) if user.has_children else [],
-           'assign': AssignForm(user=request.user)}
+           'assign': AssignForm(user=request.user), 'traces': None if user.is_active else people_delete.history(user)}
     from .salary import card
     ctx['salary'] = card(request.user, user)
     from .branch_assign import branch_choices
@@ -232,5 +232,38 @@ def teacher_toggle(request, pk):
         user.is_active = not user.is_active
         user.save(update_fields=['is_active'])
         audit.log(request, 'Ustozni faollashtirdi' if user.is_active else 'Ustozni nofaol qildi', user, label=user.get_full_name(), target_type='teacher')
-        messages.success(request, 'Ustoz faol' if user.is_active else "Ustoz nofaol qilindi — tizimga kira olmaydi")
+        if user.is_active:
+            from access.sync import sync_in_background
+            sync_in_background(user.pk)          # yuzi terminallarga qaytadi
+            messages.success(request, 'Ustoz faol')
+        else:
+            note = people_delete.terminal_note(people_delete.deactivated(user))
+            messages.success(request, f"Ustoz nofaol qilindi — tizimga kira olmaydi.{note}")
     return redirect('panel:teacher', pk=user.pk)
+
+
+@require_POST
+@panel_required('teachers.change')
+def teacher_delete(request, pk):
+    """Butunlay o'chirish: faqat nofaol va izi yo'q ustoz (adashib yoki ikki marta qo'shilgan)."""
+    from .models import StaffProfile
+    user = get_object_or_404(teachers_qs(request.user), pk=pk)
+    label, traces = user.get_full_name() or user.username, people_delete.history(user)
+    error = ''
+    if user.pk == request.user.pk:
+        error = "O'zingizni o'chirib bo'lmaydi"
+    elif user.is_active:
+        error = "Avval ustozni nofaol qiling, so'ng butunlay o'chirish mumkin."
+    elif StaffProfile.objects.filter(user=user).exists():
+        error = "Bu ustozda panel ruxsati ham bor — avval «Xodimlar» sahifasida paneldan olib tashlang."
+    elif people_delete.outside(request.user, user):
+        error = "Bu ustoz sizga ochiq bo'lmagan filialda ham ishlaydi. «Ish filiallari»dan o'z filialingizni olib tashlang."
+    elif traces:
+        error = f"{label}ni o'chirib bo'lmaydi: {', '.join(traces)} bor. Nofaol holda qoladi."
+    if error:
+        messages.error(request, error)
+        return redirect('panel:teacher', pk=pk)
+    terminals = people_delete.delete_person(user)
+    audit.log(request, "Ustozni butunlay o'chirdi", label=label, target_type='teacher', details={'terminal': terminals})
+    messages.success(request, f"{label} butunlay o'chirildi.{people_delete.terminal_note(terminals)}")
+    return redirect('panel:teachers')

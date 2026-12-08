@@ -151,6 +151,25 @@ class FaceTask(models.Model):
         ordering = ['next_at', 'pk']
 
 
+class FaceRemoval(models.Model):
+    """Terminaldan olib tashlash navbati (gateway): xodim o'chirildi, nofaol bo'ldi yoki filialdan olindi. Odam hisobi o'chib
+    ketgan bo'lishi mumkin, shuning uchun raqam bo'yicha. Olib tashlangach yozuv o'chadi. Mantiq: access/face_queue.py."""
+    device = models.ForeignKey(Device, on_delete=models.CASCADE, related_name='face_removals')
+    employee_no = models.CharField(max_length=64)
+    name = models.CharField(max_length=200, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_at = models.DateTimeField(default=timezone.now, db_index=True)
+    busy_until = models.DateTimeField(null=True, blank=True)
+    error = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        unique_together = ('device', 'employee_no')
+        verbose_name = 'Terminaldan olib tashlash navbati'
+        verbose_name_plural = 'Terminaldan olib tashlash navbati'
+        ordering = ['next_at', 'pk']
+
+
 LEAVE_CACHE_KEY = 'access_leave_notify_from'
 
 

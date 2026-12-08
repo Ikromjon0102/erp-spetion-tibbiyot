@@ -12,7 +12,9 @@ from accounts.student_import import _unique_username
 
 from org.scope import scope_staff
 
-from . import audit
+from access.sync import sync_in_background
+
+from . import audit, people_delete
 from .hubs import org_hub
 from .branch_assign import branch_choices, chosen_branches, default_selection, follow_to, picker_groups
 from .access import is_owner, panel_required, perms_of
@@ -93,6 +95,9 @@ def staff_add(request):
                 else:
                     user = existing
                     user.branches.add(*selected)
+                    if user.role == User.Role.STAFF and not user.is_active:      # avval o'chirilgan xodim qaytdi
+                        user.is_active = True
+                        user.save(update_fields=['is_active'])
                 profile = StaffProfile.objects.create(user=user, position=position, perms=perms)
                 salary.apply(request, user, selected, pay)
             audit.log(request, "Xodim qo'shdi", profile, label=f"{user.get_full_name() or user.username} — {position.name}",
@@ -149,6 +154,10 @@ def staff_detail(request, pk):
             if profile.user.role == User.Role.STAFF and profile.user.is_active != active:
                 profile.user.is_active = active
                 profile.user.save(update_fields=['is_active'])
+                if active:
+                    sync_in_background(profile.user_id)
+                else:
+                    people_delete.deactivated(profile.user)
         details = _perm_diff(before_perms, perms)
         if before_pos != position.name:
             details['lavozim'] = audit.change(before_pos, position.name)
@@ -189,21 +198,32 @@ def staff_password(request, pk):
 @panel_required('staff.manage')
 @require_POST
 def staff_remove(request, pk):
+    """Ustoz/ota-onadan faqat panel ruxsati olinadi. Xodim hisobi esa o'chiriladi: izi (oylik, to'lov...) bo'lsa — nofaol saqlanadi."""
     me = request.user
-    profile = get_object_or_404(StaffProfile.objects.select_related('user', 'position'), pk=pk)
+    profile = get_object_or_404(scope_staff(StaffProfile.objects.select_related('user', 'position'), me), pk=pk)
     if profile.user_id == me.id or (profile.is_owner and not is_owner(me)):
         messages.error(request, "Bu xodimdan panel ruxsatini olib bo'lmaydi.")
     elif profile.is_owner and not _other_owner_exists(profile.user_id):
         messages.error(request, "Bu oxirgi 'to'liq ruxsatli' xodim — uni olib tashlab bo'lmaydi.")
+    elif profile.user.role == User.Role.STAFF and people_delete.outside(me, profile.user):
+        messages.error(request, "Bu xodim sizga ochiq bo'lmagan filialda ham ishlaydi. «Ish filiallari»dan o'z filialingizni olib tashlang.")
     else:
         user, label = profile.user, f"{profile.user.get_full_name() or profile.user.username} — {profile.position.name}"
+        verb, text = "Xodimdan panel ruxsatini oldi", 'Xodim paneldan olib tashlandi.'
         with transaction.atomic():
             profile.delete()
-            if user.role == User.Role.STAFF:       # faqat panel uchun ochilgan hisob: kirishni ham yopamiz
-                user.is_active = False
-                user.save(update_fields=['is_active'])
-        audit.log(request, "Xodimdan panel ruxsatini oldi", label=label, target_type='staff')
-        messages.success(request, 'Xodim paneldan olib tashlandi.')
+            if user.role == User.Role.STAFF and not user.is_superuser:       # hisob faqat panel uchun ochilgan
+                traces = people_delete.history(user)
+                if traces:
+                    user.is_active = False
+                    user.save(update_fields=['is_active'])
+                    n, verb = people_delete.deactivated(user), "Xodimni o'chirdi (tarixi bor, hisobi nofaol saqlandi)"
+                    text = f"Xodim ro'yxatdan olindi va tizimga kira olmaydi. Hisobi nofaol saqlandi: {', '.join(traces)} bor."
+                else:
+                    n, verb, text = people_delete.delete_person(user), "Xodimni butunlay o'chirdi", "Xodim butunlay o'chirildi."
+                text += people_delete.terminal_note(n)
+        audit.log(request, verb, label=label, target_type='staff')
+        messages.success(request, text)
         return redirect('panel:staff')
     return redirect('panel:staff_detail', pk=profile.pk)
 

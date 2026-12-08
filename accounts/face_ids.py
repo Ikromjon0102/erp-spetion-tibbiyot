@@ -29,11 +29,20 @@ def next_student_id(taken=None):
 
 
 def next_teacher_id(taken=None):
-    return _next(TEACHER_BASE, _used() if taken is None else taken)
+    return _unscanned(_next(TEACHER_BASE, _used())) if taken is None else _next(TEACHER_BASE, taken)
 
 
 def next_staff_id(taken=None):
-    return _next(STAFF_BASE, _used() if taken is None else taken)
+    return _unscanned(_next(STAFF_BASE, _used())) if taken is None else _next(STAFF_BASE, taken)
+
+
+def _unscanned(number):
+    """O'chirilgan xodimning raqami yangi odamga berilmasin: aks holda eski skanlari yangi odamniki bo'lib ko'rinadi."""
+    from access.models import AccessEvent
+    taken = _used()
+    while number in taken or AccessEvent.objects.filter(employee_no=number).exists():
+        number = str(int(number) + 1)
+    return number
 
 
 # ---- Tibbiyot maktabi: eski med.spetion.uz raqamlari -> umumiy tizimdagi raqam (founder 2026-12-01) --------------------------
