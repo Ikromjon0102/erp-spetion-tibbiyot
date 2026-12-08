@@ -99,7 +99,7 @@ Developer Guide (V1.8.2), User Manual, Release Notes, C# namunalar, WebSDK; va I
 
 ### 0.6 Tibbiyot ulandi (2026-12-08)
 
-4 ta DS-K1T343EFWX (V4.48) xuddi shu usulda: gateway'ga `spetion25`…`spetion28` qo'shildi, terminalda ISUP slot bo'sh edi. Rasm ~3 s da yetadi. Bu firmware'da ISUP yozilgach eski digest sessiya bilan o'qish yaroqsiz javob beradi — holatni har safar yangi sessiya bilan o'qish kerak.
+4 ta DS-K1T343EFWX (V4.48) xuddi shu usulda: gateway'ga `spetion25`…`spetion28` qo'shildi, terminalda ISUP slot bo'sh edi. Rasm ~3 s da yetadi. Bu firmware'da ISUP yozilgach eski digest sessiya bilan o'qish yaroqsiz javob beradi — holatni har safar yangi sessiya bilan o'qish kerak. Odamni gateway orqali o'chirish (`delete_user`) ham shu terminallarda sinaldi: bitta sinov odami yuborildi va o'chirildi, qolganlarga tegilmadi.
 
 ## 1. Qisqacha
 
