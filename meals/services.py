@@ -55,7 +55,8 @@ def upcoming_days(org, today):
     plan = get_plan(org, create=False) if org is not None and org.meals_enabled else None
     if plan is None:
         return []
-    dates = sorted(plan.cycle_days(today, today + timedelta(days=LOOK_AHEAD)).items())[:plan.cycle_length]
+    days = plan.cycle_days(today, today + timedelta(days=LOOK_AHEAD))
+    dates = sorted(days.items())[:plan.cycle_length + (plan.extra_date in days)]
     photos = {p.cycle_day: p for p in MenuDay.objects.filter(organization=org)}
     meals = {}
     entries = (MenuEntry.objects.filter(organization=org, not_served=False, meal_type__is_active=True)

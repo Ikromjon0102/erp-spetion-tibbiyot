@@ -7,7 +7,8 @@ Yangi o'zgarishlar yuqoridan qo'shiladi.
 - Bog'chada «Davomat» va «Hali maktabga kelmagan» yozuvi yo'q; «Mashg'ulot» jadval kiritilganda o'zi chiqadi.
 - Taomnoma: kun rasmini yuklash (kun sahifasida), sozlamada «Har oy 1-kundan boshlansin». Maktablar taomnomasi o'zgarmadi.
 - Tuzatish: vazifasi yo'q o'quvchida «Barcha vazifalar» tugmasi yashirinmasdi.
-- Migratsiya `meals/0003_menu_day_monthly`.
+- Bir martalik ko'rsatish: `MealPlan.extra_date/extra_day` — shu sanada (bayram bo'lsa ham) tanlangan kun menyusi chiqadi, sanoq o'zgarmaydi (8-dekabr: 7-kun, founder ko'rishi uchun).
+- Migratsiyalar `meals/0003_menu_day_monthly`, `0004_meal_plan_extra_date`.
 
 ## Dam olish kuni: katta sarlavha (2026-12-08, deploy qilindi 00:07, prod `3bcef34`)
 - Tabrik sarlavhasi «Bugun dam olish kuni» o'rniga «Bugun — energiya to‘plash kuni!»; har kun uchun «Katta sarlavha» maydonida o'zgartiriladi. Migratsiya `org/0012_holiday_title`.

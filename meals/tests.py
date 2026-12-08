@@ -397,3 +397,17 @@ class MenuDayPhotoTests(MediaMixin, TestCase):
         plan = MealPlan.objects.get(organization=self.org)
         self.assertTrue(plan.monthly)
         self.assertEqual(plan.cycle_length, 10)
+
+    def test_extra_date_shows_menu_on_holiday_without_shifting_the_count(self):
+        from org.models import Holiday
+        d8 = date(2026, 12, 8)
+        Holiday.objects.create(organization=self.org, start=d8, end=d8, name='Bayram')
+        plan = MealPlan.objects.get(organization=self.org)
+        plan.cycle_length, plan.monthly, plan.extra_date, plan.extra_day = 10, True, d8, 7
+        plan.save()
+        for day in range(1, 11):
+            services.save_day_photo(self.org, day, image())
+        days = [(x['date'].day, x['cycle_day']) for x in services.upcoming_days(self.org, d8)]
+        self.assertEqual(days[:3], [(8, 7), (9, 7), (10, 8)])
+        self.assertEqual({n for _, n in days}, set(range(1, 11)))
+        self.assertEqual(services.upcoming_days(self.org, date(2026, 12, 9))[0]['cycle_day'], 7)

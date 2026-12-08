@@ -32,6 +32,9 @@ class MealPlan(models.Model):
     anchor_day = models.PositiveSmallIntegerField('Shu sanadagi sikl kuni', default=1, validators=[MinValueValidator(1)])
     monthly = models.BooleanField("Har oy 1-kundan boshlanadi", default=False,
                                   help_text="Oyning birinchi ovqatli kuni — 1-kun (bog'cha). O'chirilgan bo'lsa sikl uzluksiz ketadi")
+    extra_date = models.DateField('Alohida sana', null=True, blank=True,
+                                  help_text="Shu sanada (bayram bo'lsa ham) quyidagi kun menyusi ko'rinadi; oddiy sanoq o'zgarmaydi")
+    extra_day = models.PositiveSmallIntegerField('Alohida sanadagi sikl kuni', null=True, blank=True)
 
     class Meta:
         verbose_name = 'Taomnoma sozlamasi'
@@ -68,6 +71,8 @@ class MealPlan(models.Model):
                     out[cur] = count % self.cycle_length + 1
                 count += 1
             cur += timedelta(days=1)
+        if self.extra_date and self.extra_day and first <= self.extra_date <= last:
+            out[self.extra_date] = self.extra_day      # bir martalik ko'rsatish: sanoqqa kirmaydi
         return out
 
     def set_today(self, day, today=None):
