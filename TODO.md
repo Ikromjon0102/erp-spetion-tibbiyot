@@ -3,9 +3,9 @@
 ## ▶ Shu yerdan davom (2026-12-09)
 Prod = `909a16f` (08.12 12:03), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
-**Bugun tekshirish kerak**
-- [ ] Tibbiyot: ertalabki skanlar davomatga tushyaptimi (terminallar 08.12 da gateway'ga ulangan, bayram bo'lgani uchun haqiqiy skan sinalmagan). Panel → Qurilmalar, `AccessEvent` 25–28
-- [ ] Bog'cha: oshxona 9-dekabrda 7-kunni pishiradimi (ota-onaga 7-kun ko'rinyapti). Mos kelmasa: panel → Taomnoma → Sozlamalar
+**Tekshirildi (09.12)**
+- [x] Tibbiyot: gateway'dan keyingi birinchi o'quv kuni skanlar davomatga tushdi — 09.12 da 112/121 keldi (founder tasdiqladi)
+- [x] Bog'cha: oshxona 9-dekabrda 7-kun taomnomasini pishirdi — sikl hisobi to'g'ri (founder tasdiqladi)
 - [ ] 8-dekabr uchun qo'yilgan bir martalik menyu (`MealPlan.extra_date`) o'zi eskiradi — tegish shart emas
 
 **Founder javobini kutayotganlar**
@@ -32,7 +32,7 @@ Bajarildi: «hammada dam qilaylik» — 8-dekabr bog'cha va markazga ham belgila
 
 **B. Javob kutilmoqda (founder)**
 - [x] 1-kun — har oyning 1-sanasi, bog'cha 6 kun (Du–Sha)
-- [ ] Oshxona amalda shu hisobdami: 9-dekabr 7-kun chiqadi (8-dekabr bayram, sanoqqa kirmaydi)
+- [x] Oshxona amalda shu hisobda: 9-dekabr 7-kun pishirildi (tasdiqlandi 09.12)
 - [ ] Bolalar rasmini kim yuklaydi; yuz rasmimi yoki galereyadan
 - [ ] Mashg'ulotlar (ingliz, rus, rasm, plastilin): namunaviy kun tartibi (PDF, 4 yosh guruhi) tasdiqlanadimi; tasdiqlansa 7 guruhga moslash
 - [x] Posterlardagi imlo xatolari: matnni o'zimiz yozamiz, posterdan faqat patnis surati olindi. 10-kundagi «Shirva» → «Sho'rva», «Aturetskiy» → «Turetskiy somsa» — taxmin
