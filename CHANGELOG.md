@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## O'quvchi rasmi o'chirilganda yuzi terminallardan ham olinadi (2026-12-10, deploy qilinmagan)
+- Xato: o'quvchi kartasidagi «Rasmni o'chirish» faqat panelda o'chirardi, yuz terminallarda qolardi (ustoz/xodimda 08.12 da tuzatilgan edi). Endi `FaceRemoval` navbatiga qo'yiladi. Test `panel/test_people_delete.py`.
+- Topilgan holat: Asosiyda bir o'quvchining noto'g'ri biriktirilgan Telegram rasmi 04.12 da paneldan o'chirilgan, lekin terminallarda qolgan — har kuni ~16:00 da kirish terminali oldidagi boshqa bola uning nomiga yozilgan (ertalab bitta ham skan yo'q). 09.12 kechasi bu Face ID 4 terminaldan olib tashlashga navbatga qo'yildi (zaxira `erp-before-face9288-removal-20261209-2032`); terminallar o'sha payt offline edi, navbat ulanganda bajaradi.
+
 ## Ustoz va xodimni o'chirish (2026-12-08, deploy qilindi 12:03, prod `909a16f`)
 - Ustoz: nofaol qilingach «Butunlay o'chirish» tugmasi chiqadi. Xodim: «Xodimni o'chirish». Oylik, dars, baho, to'lov tarixi yoki farzandi bor odam o'chmaydi — nofaol saqlanadi.
 - O'chirilgan, nofaol qilingan, rasmi o'chirilgan yoki filialdan olingan ustoz/xodimning yuzi terminallardan ham olinadi (`FaceRemoval` navbati, terminal o'chiq bo'lsa qayta uriniladi); qayta faol qilinsa, yuzi o'zi qaytadi. Chiqib ketgan o'quvchilarga hozircha tegilmaydi.

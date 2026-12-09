@@ -111,6 +111,7 @@ def student_photo(request, pk):
 def student_photo_delete(request, pk):
     user = person_user(request, student_pk=pk)
     remove_photo(user)
+    face_queue.release(user, branch_ids={user.student.branch_id})     # 04.12 da bu yo'q edi: yuz terminalda qolib, boshqa bola shu nomga yozilgan
     audit.log(request, "Yuz rasmini o'chirdi", user, label=user.get_full_name(), target_type='photo')
     sync_in_background()
     messages.success(request, "Rasm o'chirildi (qurilmadan ham olib tashlanadi)")

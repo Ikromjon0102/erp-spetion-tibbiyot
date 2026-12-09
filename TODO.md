@@ -8,6 +8,11 @@ Prod = `909a16f` (08.12 12:03), `main` = origin/main. Deploy tartibi — `docs/r
 - [x] Bog'cha: oshxona 9-dekabrda 7-kun taomnomasini pishirdi — sikl hisobi to'g'ri (founder tasdiqladi)
 - [ ] 8-dekabr uchun qo'yilgan bir martalik menyu (`MealPlan.extra_date`) o'zi eskiradi — tegish shart emas
 
+**10.12 tekshirish**
+- [ ] Asosiy: Face ID 9288 4 terminaldan olindimi (`FaceRemoval` bo'sh, `FaceSync` yo'q) va kechki soxta «kirish» yozuvlari to'xtadimi. O'quvchining o'zini rasmga olish kerak
+- [ ] O'quvchi rasmini o'chirish tuzatishini deploy qilish (ruxsat bilan)
+- [ ] Aka-uka/opa-singil adashishi: founder'dan adashayotgan juftlar ro'yxati; tavsiya — terminal oldida yangi rasm, bitta terminalda 1:N chegarasini oshirib sinash, kerak bo'lsa faqat shularga yuz+karta/PIN. Asosiyda bir ota-onali 55 oila (121 bola)
+
 **Founder javobini kutayotganlar**
 - Bog'cha: bolalar rasmi (kim yuklaydi, yuz rasmimi yoki galereyadan), mashg'ulotlar jadvali; 10-kundagi «Sho'rva», «Turetskiy somsa» nomlari to'g'rimi
 - Markaz filiali Excel; «Xarajatlar» ruxsati kimlarga; «ish haqi» kategoriyasi; terminal parolini almashtirish; repo Private; Asosiyning 14 xodimi rasmi

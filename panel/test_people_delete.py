@@ -106,6 +106,15 @@ class TeacherTests(DeleteBase):
         self.run_queue()
         self.assertEqual(len(Terminal.removed), 2)
 
+    def test_student_photo_delete_removes_face(self):
+        for d in (self.d1, self.d2):
+            self.synced(d, self.a)
+        self.post('student_photo_delete', self.a.student.pk)
+        self.run_queue()
+        self.assertEqual(sorted(Terminal.removed), [('Chiqish', '9001'), ('Kirish', '9001')])
+        self.assertFalse(FaceSync.objects.filter(user=self.a).exists())
+        self.assertFalse(FaceRemoval.objects.exists())
+
 
 class QueueTests(DeleteBase):
     def off(self):
