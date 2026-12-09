@@ -165,6 +165,29 @@ class Freeze(models.Model):
         return f'{self.student} {self.start:%d.%m}–{self.end:%d.%m}'
 
 
+class Waiting(models.Model):
+    """O'quv markaz: guruhsiz kutish davri (founder 2026-12-10). Guruhdan chiqarilgan o'quvchi «Kutayotganlar»ga tushadi: chiqarilgan oy
+    to'liq qoladi, `start` (keyingi oyning 1-kuni) dan guruhga joylanguncha (`end`, shu kun ham) oylik yozilmaydi.
+    `end` bo'sh — hali kutyapti. Yangi kelgan (hali o'qimagan) o'quvchiga yozuv kerak emas: joylanganda «kelgan sana» qo'yiladi."""
+    student = models.ForeignKey('accounts.Student', on_delete=models.CASCADE, related_name='waits')
+    start = models.DateField('Qaysi kundan (hisob yozilmaydi)')
+    end = models.DateField('Qaysi kungacha (shu kun ham)', null=True, blank=True)
+    from_group = models.CharField('Qaysi guruhdan chiqqan', max_length=60, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-start', '-id']
+        verbose_name = 'Kutish davri'
+        verbose_name_plural = 'Kutish davrlari'
+
+    def covers(self, month_start, month_last):
+        """Shu oy butunlay kutishda o'tganmi."""
+        return self.start <= month_start and (self.end is None or self.end >= month_last)
+
+    def __str__(self):
+        return f"{self.student} {self.start:%d.%m.%Y}–{self.end:%d.%m.%Y}" if self.end else f'{self.student} {self.start:%d.%m.%Y}–'
+
+
 class ReceiptCounter(models.Model):
     """Chek raqami hisoblagichi: har tashkilot va yil uchun alohida, uzluksiz (bekor qilingan chek ham raqamini saqlaydi)."""
     organization = models.ForeignKey('org.Organization', on_delete=models.CASCADE, related_name='+')

@@ -24,7 +24,7 @@ from django.utils import timezone
 
 from accounts.models import Student
 
-from .models import BillingSettings, Charge, Freeze, Payment, StudentDiscount
+from .models import BillingSettings, Charge, Freeze, Payment, StudentDiscount, Waiting
 
 ZERO = Decimal(0)
 CHUNK = 400   # SQLite parametrlar cheklovidan qochish uchun
@@ -33,8 +33,9 @@ JOIN_REASON = "O'qish boshlanishidan oldingi oy"
 LEFT_REASON = "Chiqib ketgandan keyingi oy"
 PLACEMENT_REASON = "Joylashtirish: bu guruhda o'qimadi"
 NO_GROUP_REASON = "Asosiy guruhi yo'q"
+WAIT_REASON = "Kutish ro'yxatida (guruhsiz)"
 # shu sabab bilan bekor qilingan oylar sana / guruh o'zgarsa o'zi tiklanadi
-AUTO_REASONS = (JOIN_REASON, LEFT_REASON, PLACEMENT_REASON, NO_GROUP_REASON)
+AUTO_REASONS = (JOIN_REASON, LEFT_REASON, PLACEMENT_REASON, NO_GROUP_REASON, WAIT_REASON)
 
 
 def first_of_month(d):
@@ -204,11 +205,33 @@ def _chunks(items, size=CHUNK):
         yield items[i:i + size]
 
 
+class _Pause:
+    """Kutish davri `billable_days` uchun muzlatishdek: ochiq davr (end bo'sh) — cheksiz."""
+    def __init__(self, w):
+        self.start, self.end = w.start, w.end or date.max
+
+
+def _waits(student_ids):
+    result = defaultdict(list)
+    for chunk in _chunks(student_ids):
+        for w in Waiting.objects.filter(student_id__in=chunk):
+            result[w.student_id].append(w)
+    return result
+
+
+def waited(month, waits):
+    """Oy butunlay kutish davrida o'tganmi (hisob yozilmaydi / bekor)."""
+    return any(w.covers(month, month_end(month)) for w in waits)
+
+
 def _freezes(student_ids):
+    """Hisobdan chiqadigan kunlar: muzlatishlar va kutish davrlari."""
     result = defaultdict(list)
     for chunk in _chunks(student_ids):
         for f in Freeze.objects.filter(student_id__in=chunk):
             result[f.student_id].append(f)
+    for sid, ws in _waits(student_ids).items():
+        result[sid] += [_Pause(w) for w in ws]
     return result
 
 
@@ -253,13 +276,14 @@ def _ensure_charges(ids, today=None):
         existing |= set(Charge.objects.filter(student_id__in=chunk, month__in=all_months, group__isnull=True).values_list('student_id', 'month'))
     missing = []     # (o'quvchi, oy, narx, qo'shimcha guruh|None, kelgan sana)
     stages = stage_prices()
+    waits = _waits(ids)
     for s in students:
         cfg = cfgs[org_of(s).pk]
         if price_for(s, cfg) <= 0 or (s.group_id is None and s.left_at is None and org_of(s).kind == 'center'):    # markazda hisob guruh bo'yicha
             continue
         missing += [(s, m, price_for(s, cfg, m, stages), None, s.joined_on) for m in months_by_org[org_of(s).pk]
-                    if (s.pk, m) not in existing and in_period(m, s.joined_on, s.left_at)]
-    missing += _missing_extra(students, cfgs, months_by_org, all_months, stages)
+                    if (s.pk, m) not in existing and in_period(m, s.joined_on, s.left_at) and not waited(m, waits[s.pk])]
+    missing += [row for row in _missing_extra(students, cfgs, months_by_org, all_months, stages) if not waited(row[1], waits[row[0].pk])]
     if not missing:
         return 0
     assignments = _assignments({row[0].pk for row in missing})
@@ -375,7 +399,8 @@ def rebuild_charges(student, today=None, create=True):
     yoziladi. Kunlari o'zgarmagan oyning summasiga tegilmaydi (qo'lda tuzatilgan bo'lsa ham saqlanadi). Qaytaradi: o'zgarishlar soni."""
     from academics.models import Enrollment
     student.refresh_from_db(fields=['joined_on', 'left_at', 'group'])
-    freezes = list(student.freezes.all())
+    waits = list(student.waits.all())
+    freezes = list(student.freezes.all()) + [_Pause(w) for w in waits]
     enrolls = {e.group_id: e for e in Enrollment.objects.filter(student=student)}
     center = is_center(student)
     changed = 0
@@ -384,7 +409,10 @@ def rebuild_charges(student, today=None, create=True):
         joined = (e.joined_on if e and e.joined_on else None) or student.joined_on
         reason = JOIN_REASON if not in_period(c.month, joined) else LEFT_REASON if not in_period(c.month, None, student.left_at) else ''
         if not reason and center:
-            if c.group_id is None and student.group_id is None and student.left_at is None:   # chiqqanda guruh bo'shaydi — chiqqan oy to'liq qoladi
+            if waited(c.month, waits):
+                reason = WAIT_REASON
+            elif c.group_id is None and student.group_id is None and student.left_at is None and not waits:
+                # chiqqanda guruh bo'shaydi — chiqqan oy to'liq qoladi; kutish ro'yxatidagilarda chiqarilgan oy va undan oldingilar qoladi
                 reason = NO_GROUP_REASON
             elif e is not None and placement_only(e, c.month):
                 reason = PLACEMENT_REASON

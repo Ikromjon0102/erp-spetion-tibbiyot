@@ -209,3 +209,9 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 ## 2026-12-08: ustoz/xodimni o'chirish
 - Butunlay o'chirish faqat izi yo'q hisob uchun (adashib yoki ikki marta qo'shilgan). Tarixi borlar nofaol saqlanadi: baho, davomat va oylik hisobotlari buzilmasin.
 - Terminaldan olib tashlash rasm navbatidan alohida va faqat panelda tasdiqlangan amaldan keyin, aniq bitta raqam bo'yicha. Raqam boshqa odamga o'tgan yoki odam qaytarilgan bo'lsa, o'chirilmaydi.
+
+## 2026-12-10: to'lov oyi, davomat jurnali, chek, kutish ro'yxati (founder)
+- **To'lov qaysi oy uchun:** to'lov qabul qilishda oy tanlanadi (standart — joriy oy; ro'yxatda joriy oydan iyungacha va qarzi qolgan oldingi oylar). Tanlangan oy **avval shu oyni** yopadi, ortgani keyingi oylarga, so'ng eng eski qarzga (`billing.services.allocate`). Jami qarz/avans o'zgarmaydi. Eski to'lovlarda oy yo'q — eng eski qarzdan.
+- **Davomat jurnali** (panel, «Kunlik nazorat» ruxsati): sinf/guruh + oy, katakda kun xulosasi (✓, K, ✗, S, 4/6), fan bo'yicha, Excel.
+- **Chek:** o'quv markaz va filiallarida Xprinter 58 mm — standart 58 mm (tik, QR bilan); boshqa tashkilotlarda 80 mm. QR kattalashtirildi (80 mm da 25 mm, 58 mm da 34 mm).
+- **Kutayotganlar (faqat o'quv markaz):** guruhsiz o'quvchilar — yangi kelganlar va guruhdan chiqarilganlar. Guruhdan chiqarilgan oy to'liq hisoblanadi, keyingi oydan guruhga joylanguncha hisob yozilmaydi (`billing.Waiting`). Ro'yxatdan belgilab guruhga joylanadi; hisob boshlanish sanasidan (standart — keyingi oyning 1-kuni). O'qishni tashlaganlar — «Markazdan chiqarish». Maktab va bog'chada o'zgarish yo'q; chiqqanlarni qaytarishda sinf/guruh tanlash mumkin.

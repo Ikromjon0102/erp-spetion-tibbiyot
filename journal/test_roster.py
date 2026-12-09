@@ -135,12 +135,14 @@ class RosterTests(TestCase):
         live = {(c.group_id, int(c.amount)) for c in Charge.objects.filter(student=s, cancelled=False)}
         self.assertEqual(live, {(None, due(295_000)), (self.math.pk, due(295_000))})
 
-    def test_remove_from_only_group_moves_to_left(self):
+    def test_remove_from_only_group_moves_to_waiting(self):
+        from academics.waiting import waiting_qs
         self.add(self.eng)
         s = Student.objects.get()
         self.client.post(f'/ustoz/oquvchilar/{self.eng.pk}/{s.pk}/chiqarish/')
         s.refresh_from_db()
-        self.assertTrue(s.has_left)
+        self.assertFalse(s.has_left)                                  # 2026-12-10 dan: chiqqanlarga emas, kutayotganlarga
+        self.assertIn(s, waiting_qs())
         self.assertFalse(Charge.objects.filter(student=s, cancelled=False).exists())
         self.assertNotIn(s.pk, member_ids(self.eng))
 

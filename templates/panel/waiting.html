@@ -1,0 +1,40 @@
+{% extends 'panel/base.html' %}
+{% block title %}Kutayotganlar{% endblock %}
+{% block heading %}Kutayotganlar{% endblock %}
+{% block actions %}{% if can_group %}<a class="btn" href="{% url 'panel:group_add' %}"><svg class="ic"><use href="#p-plus"/></svg>Yangi guruh ochish</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="hint" style="margin:-4px 2px 14px">Guruhi yo'q o'quvchilar: yangi kelganlar va guruhidan chiqarilganlar. Ulardan oylik olinmaydi. Guruhdan chiqarilgan oy to'liq hisoblanadi, keyingi oydan — guruhga joylanguncha hisob yozilmaydi. O'qishni butunlay tashlaganlarni o'quvchi kartasidagi «Markazdan chiqarish» tugmasi bilan chiqaring.</div>
+<form method="get" class="filters">
+  <input type="search" name="q" value="{{ q }}" placeholder="Ism yoki familiya">
+  <button class="btn"><svg class="ic"><use href="#p-search"/></svg>Qidirish</button>
+  {% if q %}<a class="btn" href="{% url 'panel:waiting' %}">Tozalash</a>{% endif %}
+</form>
+<form method="post" action="{% url 'panel:waiting_place' %}" class="card">{% csrf_token %}
+  <h2>{{ rows|length }} ta o'quvchi kutmoqda</h2>
+  {% if rows %}
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr>{% if can_place %}<th style="width:34px"><input type="checkbox" aria-label="Hammasini belgilash" onclick="document.querySelectorAll('input[name=ids]').forEach(function(b){ b.checked = this.checked; }, this)"></th>{% endif %}
+      <th>O'quvchi</th><th>Filial</th><th>Qayerdan</th><th>Qachondan</th>{% if show_phone %}<th>Ota-ona</th>{% endif %}</tr></thead>
+    <tbody>{% for r in rows %}<tr>
+      {% if can_place %}<td><input type="checkbox" name="ids" value="{{ r.s.pk }}" aria-label="{{ r.s.user.last_name }} {{ r.s.user.first_name }}"></td>{% endif %}
+      <td><a class="name" href="{% url 'panel:student' r.s.pk %}">{{ r.s.user.last_name }} {{ r.s.user.first_name }}</a></td>
+      <td class="muted">{{ r.s.branch.name|default:"—" }}</td>
+      <td>{% if r.back %}<span class="badge">guruhdan chiqarilgan</span>{% if r.from_group %} <span class="muted">{{ r.from_group }}</span>{% endif %}{% else %}<span class="badge good">yangi</span>{% endif %}</td>
+      <td class="mono">{{ r.since|date:"d.m.Y" }}</td>
+      {% if show_phone %}<td class="mono">{{ r.parent.phone|default:"—" }}</td>{% endif %}
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% if can_place %}
+  <div class="filters" style="margin-top:14px;align-items:flex-end">
+    <div class="field" style="margin:0"><label for="wg">Qaysi guruhga</label>
+      <select id="wg" name="group" required><option value="">Guruhni tanlang</option>
+        {% regroup groups by branch as by_branch %}{% for b in by_branch %}<optgroup label="{{ b.grouper.name }}">{% for g in b.list %}<option value="{{ g.pk }}">{{ g.name }}{% if g.schedule_label %} · {{ g.schedule_label }}{% endif %}</option>{% endfor %}</optgroup>{% endfor %}
+      </select></div>
+    <div class="field" style="margin:0"><label for="ws">O'qish boshlanadi</label><input id="ws" type="date" name="start" value="{{ start|date:'Y-m-d' }}" required></div>
+    <button class="btn primary"><svg class="ic"><use href="#p-check"/></svg>Belgilanganlarni guruhga joylash</button>
+  </div>
+  <div class="hint" style="margin-top:8px">Oylik hisob boshlanish sanasidan yoziladi (standart — keyingi oyning 1-kuni). Kerakli guruh yo'q bo'lsa, avval «Yangi guruh ochish».</div>
+  {% endif %}
+  {% else %}<div class="empty">Hozir kutayotgan o'quvchi yo'q.</div>{% endif %}
+</form>
+{% endblock %}

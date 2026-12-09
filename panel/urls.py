@@ -2,7 +2,7 @@ from django.urls import path
 
 from ops import views as ops_views
 
-from . import views_holidays, views_stages, views_attendance_control, views_attendance_journal, views_faces, branch_assign, salary, views_staff_attendance, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox, views_courses, views_cashbox
+from . import views_holidays, views_stages, views_attendance_control, views_attendance_journal, views_waiting, views_faces, branch_assign, salary, views_staff_attendance, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox, views_courses, views_cashbox
 
 app_name = 'panel'
 urlpatterns = [
@@ -17,6 +17,8 @@ urlpatterns = [
     path('davomat-jurnali/', views_attendance_journal.attendance_journal, name='attendance_journal'),
 
     path('oquvchilar/', views_students.students, name='students'),
+    path('kutayotganlar/', views_waiting.waiting, name='waiting'),
+    path('kutayotganlar/joylash/', views_waiting.place, name='waiting_place'),
     path('oquvchilar/yangi/', views_students.student_add, name='student_add'),
     path('oquvchilar/yuklash/', views_students.students_import, name='students_import'),
     path('oquvchilar/royxat.xlsx', views_students.students_xlsx, name='students_xlsx'),

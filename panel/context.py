@@ -26,9 +26,10 @@ def _section_nav(perms, scope):
     """Tashkilot turiga bog'liq menyu bo'limlari (foydalanuvchi qarori, 2026-12-03): «Galereya» — faqat bog'cha, «Taomnoma» —
     markazda yo'q, markazda ularning o'rnida «Kurslar va narxlar» (narx sozlash huquqi bilan). Ish maydonidagi tashkilot(lar)ga qarab."""
     if scope is None:
-        return {'courses_nav': False, 'gallery_nav': 'gallery.view' in perms, 'meals_nav': 'meals.view' in perms}
+        return {'courses_nav': False, 'gallery_nav': 'gallery.view' in perms, 'meals_nav': 'meals.view' in perms, 'waiting_nav': False}
     orgs = [scope.org] if getattr(scope, 'org', None) is not None else [t['org'] for t in scope.tree]
     kinds = {o.kind for o in orgs}
     return {'courses_nav': 'payments.settings' in perms and 'center' in kinds,
             'gallery_nav': 'gallery.view' in perms and 'kindergarten' in kinds,
-            'meals_nav': 'meals.view' in perms and bool(kinds - {'center'})}
+            'meals_nav': 'meals.view' in perms and bool(kinds - {'center'}),
+            'waiting_nav': 'students.view' in perms and 'center' in kinds}       # «Kutayotganlar» — o'quv markaz (2026-12-10)

@@ -5,8 +5,8 @@ Qoidalar:
 - Bo'lim `settings.TEACHER_ROSTER_UNTIL` kunigacha (shu kun ham) ochiq, keyin o'zi yopiladi.
 - Qo'shish: shu tashkilotda ism-familiyasi va ota-ona telefoni bir xil o'quvchi bo'lsa — yangi o'quvchi ochilmaydi, shu guruhga
   qo'shimcha guruh sifatida yoziladi (bir bola — ingliz tili ham, matematika ham).
-- O'chirish — shu guruhdan chiqarish: boshqa guruhi bo'lsa o'sha qoladi, bo'lmasa o'quvchi «Chiqqanlar»ga o'tadi (tarixi saqlanadi,
-  rahbar qaytara oladi). Joriy oy hisobi shunga moslanadi.
+- O'chirish — shu guruhdan chiqarish: boshqa guruhi bo'lsa o'sha qoladi, bo'lmasa o'quvchi «Kutayotganlar»ga o'tadi (2026-12-10 gacha
+  «Chiqqanlar»ga o'tardi): faol qoladi, chiqarilgan oy to'liq, keyingi oydan joylanguncha hisob yo'q (`academics/waiting.py`).
 - O'tkazish — shu tashkilotdagi boshqa guruhga.
 - Har o'zgarish faoliyat jurnaliga yoziladi (rahbar kim nima qilganini ko'radi).
 """
@@ -176,14 +176,23 @@ def enroll(student, group):
 
 @transaction.atomic
 def remove_from_group(student, group, reason):
-    """Shu guruhdan chiqarish. Qaytaradi: 'left' (boshqa guruhi yo'q — o'quvchi chiqqanlarga o'tdi) | 'removed'."""
+    """Shu guruhdan chiqarish. Qaytaradi: 'waiting' (boshqa guruhi yo'q — kutayotganlarga o'tdi) | 'removed'."""
     today = timezone.localdate()
     if student.group_id == group.pk:
         rest = [e for _, e in memberships(student) if e is not None]
         if not rest:
-            student.leave()
-            refresh_month(student, reason)
-            return 'left'
+            from academics.waiting import send_to_waiting
+            from journal.models import Attendance
+            month = today.replace(day=1)
+            studied = Attendance.objects.filter(student=student, lesson__teaching__group=group, date__gte=month,
+                                                status__in=(Attendance.Status.PRESENT, Attendance.Status.LATE)).exists()
+            if student.joined_on and student.joined_on >= month and not studied:
+                # shu oy qo'shilgan va bir marta ham kelmagan — xato kiritilgan: joriy oy hisobi ham bekor (oldingidek)
+                student.charges.filter(month__gte=month, cancelled=False).update(cancelled=True, cancel_reason=reason)
+            student.group = None
+            student.save(update_fields=['group'])
+            send_to_waiting(student, from_group=group.name, today=today)
+            return 'waiting'
         first = rest[0]                    # qolgan guruhlardan biri asosiy bo'ladi
         student.group = first.group
         student.save(update_fields=['group'])

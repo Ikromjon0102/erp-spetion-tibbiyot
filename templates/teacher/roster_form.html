@@ -28,7 +28,7 @@
 <div class="sec">Guruhdan chiqarish</div>
 <form method="post" action="{% url 'journal:roster_remove' group.pk student.pk %}" class="card one"
       onsubmit="return confirm('{{ student.user.get_full_name|escapejs }} — {{ group.name|escapejs }} guruhidan chiqarilsinmi?')">{% csrf_token %}
-  <p class="hint" style="margin:0 0 12px">Ketgan yoki xato kiritilgan o'quvchi. {% if others %}Boshqa guruhlarida qoladi.{% else %}Boshqa guruhi yo'q — «Chiqqanlar»ga o'tadi, rahbar qaytara oladi.{% endif %}</p>
+  <p class="hint" style="margin:0 0 12px">Ketgan yoki xato kiritilgan o'quvchi. {% if others %}Boshqa guruhlarida qoladi.{% else %}Boshqa guruhi yo'q — «Kutayotganlar» ro'yxatiga o'tadi, rahbar yangi guruhga joylaydi.{% endif %}</p>
   <button class="btn danger">Guruhdan chiqarish</button>
 </form>
 {% endif %}

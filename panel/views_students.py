@@ -227,6 +227,13 @@ def student_detail(request, pk):
     if ctx['can_change'] and student.branch_id:
         taken = {e.group_id for e in ctx['enrollments'] if e.left_on is None} | {student.group_id}
         ctx['enroll_choices'] = [g for g in Group.objects.filter(branch_id=student.branch_id).order_by('name') if g.pk not in taken]
+    kind = student.branch.organization.kind if student.branch_id else Organization.Kind.SCHOOL
+    ctx['leave_label'] = {Organization.Kind.CENTER: 'Markazdan chiqarish', Organization.Kind.KINDERGARTEN: "Bog'chadan chiqarish"}.get(kind, 'Maktabdan chiqarish')
+    ctx['waiting'] = kind == Organization.Kind.CENTER and not student.has_left and student.group_id is None and         not any(e.left_on is None for e in ctx['enrollments'])
+    if student.has_left and ctx['can_change']:       # qaytarishda sinf/guruh tanlanadi (standart — oxirgisi)
+        org_id = student.branch.organization_id if student.branch_id else None
+        ctx['restore_groups'] = sorted(scope_groups(Group.objects.filter(branch__organization_id=org_id).select_related('branch'), request.user),
+                                       key=lambda g: (g.branch.name if g.branch_id else '', g.name))
     return render(request, 'panel/student_detail.html', ctx)
 
 
@@ -410,8 +417,11 @@ def student_edit(request, pk):
                 student.joined_on = d['joined_on']
             student.save()
             if joined_changed or group_changed:
+                from academics.waiting import is_center, send_to_waiting
                 from billing.services import rebuild_charges, reprice_main
-                if group_changed and not student.has_left:
+                if group_changed and not student.has_left and student.group_id is None and is_center(student):
+                    send_to_waiting(student, from_group=before['group'] or '')    # markaz: guruhsiz — kutayotganlarga (2026-12-10)
+                elif group_changed and not student.has_left and student.group_id:
                     reprice_main(student)         # shu oy — yangi guruh (bosqich) narxi; oldingi bosqich uchun alohida hisob yo'q
                 rebuild_charges(student)          # kelgan oy qayta bo'linadi, oldingi oylar bekor / qaytadi
         after = _student_state(student)
@@ -514,8 +524,11 @@ def student_restore(request, pk):
     student = get_object_or_404(scope_students(Student.objects.select_related('user'), request.user), pk=pk)
     if student.has_left:
         label = student.user.get_full_name()
-        student.restore()
-        audit.log(request, "O'quvchini qaytardi", student, label=label, target_type='student')
+        raw = request.POST.get('group', '')
+        group = scope_groups(Group.objects.filter(pk=raw, branch__organization_id=student.branch.organization_id),
+                             request.user).first() if raw.isdigit() and student.branch_id else None
+        student.restore(group)
+        audit.log(request, "O'quvchini qaytardi", student, label=label + (f' → {group.name}' if group else ''), target_type='student')
         sync_in_background()
         messages.success(request, f"{label} qaytarildi" + ('' if student.group_id else " (sinfi topilmadi, sinfni tanlang)") + '.')
     return redirect('panel:student', pk=pk)

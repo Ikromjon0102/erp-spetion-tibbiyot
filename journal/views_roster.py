@@ -157,8 +157,8 @@ def remove(request, gid, sid):
     name = student.user.get_full_name()
     state = roster.remove_from_group(student, group, REASON)
     audit.log(request, "O'quvchini guruhdan chiqardi (ustoz)", student, label=f'{name} ← {group.name}', target_type='student',
-              details={'natija': "boshqa guruhi yo'q — chiqqanlarga o'tdi" if state == 'left' else 'boshqa guruh(lar)i qoldi'})
-    messages.success(request, f"{name} guruhdan chiqarildi" + (" (rahbar «Chiqqanlar»dan qaytara oladi)" if state == 'left' else ''))
+              details={'natija': "boshqa guruhi yo'q — kutayotganlarga o'tdi" if state == 'waiting' else 'boshqa guruh(lar)i qoldi'})
+    messages.success(request, f"{name} guruhdan chiqarildi" + (" — «Kutayotganlar» ro'yxatiga o'tdi, rahbar yangi guruhga joylaydi" if state == 'waiting' else ''))
     return redirect('journal:roster_group', gid=group.pk)
 
 

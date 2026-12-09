@@ -355,6 +355,7 @@
     {% if inbox_has %}<a class="item {% if nav == 'inbox' %}on{% endif %}" href="{% url 'panel:inbox' %}"><svg class="ic"><use href="#p-send"/></svg>Xabarlar{% if inbox_unread %}<span class="nbadge">{{ inbox_unread }}</span>{% endif %}</a>{% endif %}
     {% if 'students.view' in panel_can or 'groups.view' in panel_can %}<div class="sec">Maktab</div>{% endif %}
     {% if 'students.view' in panel_can %}<a class="item {% if nav == 'students' %}on{% endif %}" href="{% url 'panel:students' %}"><svg class="ic"><use href="#p-students"/></svg>O'quvchilar</a>{% endif %}
+    {% if waiting_nav %}<a class="item {% if nav == 'waiting' %}on{% endif %}" href="{% url 'panel:waiting' %}"><svg class="ic"><use href="#p-students"/></svg>Kutayotganlar</a>{% endif %}
     {% if 'parents.view' in panel_can %}<a class="item {% if nav == 'parents' %}on{% endif %}" href="{% url 'panel:parents' %}"><svg class="ic"><use href="#p-user"/></svg>Ota-onalar</a>{% endif %}
     {% if 'schedule.view' in panel_can %}<a class="item {% if nav == 'schedule' %}on{% endif %}" href="{% url 'panel:schedule' %}"><svg class="ic"><use href="#p-cal"/></svg>Dars jadvali</a>{% endif %}
     {% if 'teachers.view' in panel_can %}<a class="item {% if nav == 'teachers' %}on{% endif %}" href="{% url 'panel:teachers' %}"><svg class="ic"><use href="#p-book"/></svg>Ustozlar</a>{% endif %}
@@ -460,6 +461,7 @@
     {% if 'devices.view' in panel_can %}<a href="{% url 'panel:devices' %}"><svg class="ic"><use href="#p-cam"/></svg>Qurilmalar</a>{% endif %}
     {% if 'groups.view' in panel_can %}<a href="{% url 'panel:groups' %}"><svg class="ic"><use href="#p-groups"/></svg>Sinflar</a>{% endif %}
     {% if 'monitoring.view' in panel_can %}<a href="{% url 'panel:attendance_journal' %}"><svg class="ic"><use href="#p-cal"/></svg>Davomat jurnali</a>{% endif %}
+    {% if waiting_nav %}<a href="{% url 'panel:waiting' %}"><svg class="ic"><use href="#p-students"/></svg>Kutayotganlar</a>{% endif %}
     {% endif %}
     {% if panel_owner %}<a href="{% url 'panel:org_settings' %}"><svg class="ic"><use href="#p-gear"/></svg>Tashkilot va brend</a>{% endif %}
     {% if 'schedule.change' in panel_can %}<a href="{% url 'panel:holidays' %}"><svg class="ic"><use href="#p-cal"/></svg>Dam olish kunlari</a>{% endif %}
