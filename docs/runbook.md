@@ -2,7 +2,30 @@
 
 Bu hujjat parol yoki token saqlamaydi. Maxfiy qiymatlar serverdagi `.env` faylida turadi.
 
-## Server (med.spetion.uz)
+## Production: my.spetion.uz (2026-12-02 dan; quyidagi «med.spetion.uz» bo'limi — arxiv)
+
+- Droplet `root@46.101.207.23` (2 CPU / 2 GB), kalit `~/.ssh/spetion_deploy_ed25519`. Ilova `/var/www/erp/app`, venv `/var/www/erp/venv`,
+  `.env` `/var/www/erp/.env`, xizmat `erp` (gunicorn 127.0.0.1:8010), PostgreSQL, zaxiralar `/var/backups/erp/`. Server soati UTC.
+  Hik DeviceGateway `/opt/hikgw` (`deploy/hikgw/README.md`). med.spetion.uz eski serverda faqat yo'naltiradi.
+- **Deploy faqat foydalanuvchining shu deploy uchun aniq roziligi bilan.** `push.sh` ishlatilmaydi.
+- Tartib (noutbukdan, Git Bash):
+  ```bash
+  python manage.py test                                    # ~9 daqiqa: DEBUG=1 SECRET_KEY=local-test
+  git push; H=$(git rev-parse --short HEAD); git archive --format=tar.gz -o /tmp/erp-$H.tgz $H
+  K="ssh -i ~/.ssh/spetion_deploy_ed25519 -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=10 root@46.101.207.23"
+  $K "cat > /root/erp-$H.tgz" < /tmp/erp-$H.tgz            # keyin sha256 ni ikkala tomonda solishtiring
+  $K "cat > /root/deploy_erp.sh" < deploy/droplet/deploy_erp.sh
+  $K "systemd-run --unit=dep-$H --collect bash -c 'bash /root/deploy_erp.sh $H > /root/dep-$H.log 2>&1; echo EXIT \$? >> /root/dep-$H.log'"
+  $K "cat /root/dep-$H.log"                                # EXIT 0 chiqquncha qayta o'qing
+  ```
+  `systemd-run` — internet uzilsa ham deploy serverda oxirigacha boradi (to'g'ridan-to'g'ri `ssh 'bash -s'` 08.12 da osilib qolgan).
+  Skript: pg_dump, kod zaxirasi, arxivni ochish, chown, check, migrate, collectstatic, restart, login tekshiruvi.
+- Keyin: CHANGELOG'da «deploy qilindi HH:MM, prod `<hash>`», commit, push.
+- Prodda ma'lumot o'zgartirish: avval `pg_dump`; skriptni `/tmp/q.py` ga yozib
+  `cd /var/www/erp/app; set -a; . /var/www/erp/.env; set +a; sudo -E -u erp /var/www/erp/venv/bin/python manage.py shell -v0 -c "exec(open('/tmp/q.py').read())"`.
+- Prodda test client bilan `excel=1` sinamang (audit jurnaliga yozadi). Sahifani tekshirish — RequestFactory + `render_to_string`.
+
+## Server (med.spetion.uz) — arxiv
 
 - **VPS:** DigitalOcean, Ubuntu 24.04, **1 CPU / ~1 GB RAM**, SSH kalit bilan (`root@164.90.162.22`). Server vaqti **UTC** (Toshkent = UTC+5).
 - **Server umumiy:** boshqa loyihalar ham ishlaydi (spetion.uz, exam.spetion.uz, ishonch.spetion.uz, qarzdaptar.uz, norin.kodyoz.uz, tunl.uz, te_report_bot). **Ularga tegmang.**

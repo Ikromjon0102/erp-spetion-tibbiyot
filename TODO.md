@@ -1,5 +1,22 @@
 # Qilinadigan ishlar
 
+## ▶ Shu yerdan davom (2026-12-09)
+Prod = `909a16f` (08.12 12:03), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
+
+**Bugun tekshirish kerak**
+- [ ] Tibbiyot: ertalabki skanlar davomatga tushyaptimi (terminallar 08.12 da gateway'ga ulangan, bayram bo'lgani uchun haqiqiy skan sinalmagan). Panel → Qurilmalar, `AccessEvent` 25–28
+- [ ] Bog'cha: oshxona 9-dekabrda 7-kunni pishiradimi (ota-onaga 7-kun ko'rinyapti). Mos kelmasa: panel → Taomnoma → Sozlamalar
+- [ ] 8-dekabr uchun qo'yilgan bir martalik menyu (`MealPlan.extra_date`) o'zi eskiradi — tegish shart emas
+
+**Founder javobini kutayotganlar**
+- Bog'cha: bolalar rasmi (kim yuklaydi, yuz rasmimi yoki galereyadan), mashg'ulotlar jadvali; 10-kundagi «Sho'rva», «Turetskiy somsa» nomlari to'g'rimi
+- Markaz filiali Excel; «Xarajatlar» ruxsati kimlarga; «ish haqi» kategoriyasi; terminal parolini almashtirish; repo Private; Asosiyning 14 xodimi rasmi
+
+**Navbatdagi ishlar (boshlanmagan)**
+- [ ] Taklif qilingan: 7091-port qoidasini server o'zi yangilasin — ikkala maktabning tashqi IP'si dinamik (Asosiy 08.12 da yana o'zgargan edi, qo'lda tuzatildi). Hozirgi qoidalar: `ufw status | grep 7091`
+- [ ] Chiqib ketgan o'quvchilarni terminaldan olib tashlash (ustoz/xodim uchun 08.12 da qilindi — `FaceRemoval`; o'quvchilar uchun founder roziligi kerak)
+- [ ] Skansiz davomat/baho yo'q (3 bosqich, pastda), Markaz ro'yxati (pastda)
+
 - [x] Sahifalar pastidagi ortiqcha matn tuzatildi, deploy 07.12 22:02 (prod `8e16595`)
 - [x] «Ortga» tugmasi deploy qilindi 07.12 21:13 (prod `733d749`)
 
