@@ -360,6 +360,7 @@
     {% if 'teachers.view' in panel_can %}<a class="item {% if nav == 'teachers' %}on{% endif %}" href="{% url 'panel:teachers' %}"><svg class="ic"><use href="#p-book"/></svg>Ustozlar</a>{% endif %}
     {% if 'staff.view' in panel_can %}<a class="item {% if nav == 'staff_attendance' %}on{% endif %}" href="{% url 'panel:staff_attendance' %}"><svg class="ic"><use href="#p-cal"/></svg>Xodimlar davomati</a>{% endif %}
     {% if 'groups.view' in panel_can %}<a class="item {% if nav == 'groups' %}on{% endif %}" href="{% url 'panel:groups' %}"><svg class="ic"><use href="#p-groups"/></svg>Sinflar</a>{% endif %}
+    {% if 'monitoring.view' in panel_can %}<a class="item {% if nav == 'attendance_journal' %}on{% endif %}" href="{% url 'panel:attendance_journal' %}"><svg class="ic"><use href="#p-cal"/></svg>Davomat jurnali</a>{% endif %}
     {% if 'payments.view' in panel_can %}<a class="item {% if nav == 'finance' %}on{% endif %}" href="{% url 'panel:finance' %}"><svg class="ic"><use href="#p-wallet"/></svg>To'lovlar</a>{% endif %}
     {% if 'announcements.view' in panel_can %}<a class="item {% if nav == 'news' %}on{% endif %}" href="{% url 'panel:news' %}"><svg class="ic"><use href="#p-news"/></svg>E'lonlar</a>{% endif %}
     {% if meals_nav %}<a class="item {% if nav == 'meals' %}on{% endif %}" href="{% url 'panel:meals' %}"><svg class="ic"><use href="#p-book"/></svg>Taomnoma</a>{% endif %}
@@ -458,6 +459,7 @@
     {% if 'schedule.view' in panel_can %}<a href="{% url 'panel:schedule' %}"><svg class="ic"><use href="#p-cal"/></svg>Dars jadvali</a>{% endif %}
     {% if 'devices.view' in panel_can %}<a href="{% url 'panel:devices' %}"><svg class="ic"><use href="#p-cam"/></svg>Qurilmalar</a>{% endif %}
     {% if 'groups.view' in panel_can %}<a href="{% url 'panel:groups' %}"><svg class="ic"><use href="#p-groups"/></svg>Sinflar</a>{% endif %}
+    {% if 'monitoring.view' in panel_can %}<a href="{% url 'panel:attendance_journal' %}"><svg class="ic"><use href="#p-cal"/></svg>Davomat jurnali</a>{% endif %}
     {% endif %}
     {% if panel_owner %}<a href="{% url 'panel:org_settings' %}"><svg class="ic"><use href="#p-gear"/></svg>Tashkilot va brend</a>{% endif %}
     {% if 'schedule.change' in panel_can %}<a href="{% url 'panel:holidays' %}"><svg class="ic"><use href="#p-cal"/></svg>Dam olish kunlari</a>{% endif %}

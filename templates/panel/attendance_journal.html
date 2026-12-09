@@ -1,0 +1,59 @@
+{% extends 'panel/base.html' %}
+{% block title %}Davomat jurnali{% endblock %}
+{% block heading %}Davomat jurnali{% endblock %}
+{% block actions %}{% if data %}<a class="btn" href="?{{ qs }}&export=xlsx"><svg class="ic"><use href="#p-sheet"/></svg>Excel</a>{% endif %}{% endblock %}
+{% block content %}
+<style>
+  .aj-wrap { overflow:auto; max-height:72vh; border:1px solid var(--line); border-radius:12px; }
+  .aj { border-collapse:separate; border-spacing:0; font-size:13px; min-width:100%; }
+  .aj th, .aj td { border-bottom:1px solid var(--line); border-right:1px solid var(--line); padding:5px 6px; text-align:center; white-space:nowrap; background:var(--card); }
+  .aj thead th { position:sticky; top:0; z-index:2; font:700 11px 'Space Mono',monospace; color:var(--dim); }
+  .aj thead th.d small { display:block; font-weight:500; }
+  .aj thead th.nt { color:var(--bad); }
+  .aj .nm { position:sticky; left:0; z-index:1; text-align:left; font-weight:700; min-width:200px; }
+  .aj thead th.nm { z-index:3; }
+  .aj .nm.gone { color:var(--dim); font-weight:500; }
+  .aj td.ok { color:#15803d; } .aj td.late { color:#b45309; font-weight:800; } .aj td.bad { color:var(--bad); background:var(--bad-tint); font-weight:800; }
+  .aj td.exc { color:#4338ca; font-weight:800; } .aj td.part { color:#c2410c; font-weight:700; font-size:12px; }
+  .aj td.sum { font-weight:700; } .aj td.pct { font-weight:800; }
+  .aj-legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin:10px 2px 0; }
+  .aj-legend b { color:var(--ink); }
+</style>
+<form method="get" class="filters">
+  <select name="guruh" onchange="this.form.submit()" required>
+    <option value="">Sinf / guruhni tanlang</option>
+    {% regroup groups by branch.organization as by_org %}
+    {% for o in by_org %}{% if many_orgs %}<optgroup label="{{ o.grouper.name }}">{% endif %}
+      {% for x in o.list %}<option value="{{ x.pk }}" {% if group and x.pk == group.pk %}selected{% endif %}>{{ x.name }}{% if many_orgs and x.branch.name != o.grouper.name %} · {{ x.branch.name }}{% endif %}</option>{% endfor %}
+    {% if many_orgs %}</optgroup>{% endif %}{% endfor %}
+  </select>
+  <select name="oy" onchange="this.form.submit()">{% for m in months %}<option value="{{ m|date:'Y-m' }}" {% if m == month %}selected{% endif %}>{{ m|date:"F Y" }}</option>{% endfor %}</select>
+  {% if subjects|length > 1 %}<select name="fan" onchange="this.form.submit()"><option value="">Hamma fanlar</option>{% for s in subjects %}<option value="{{ s.pk }}" {% if subject and s.pk == subject.pk %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>{% endif %}
+  <noscript><button class="btn">Ko'rsatish</button></noscript>
+</form>
+{% if not group %}
+<div class="card"><div class="empty">Sinf yoki guruhni tanlang — o'sha oyning to'liq davomati chiqadi (ustozlar olgan davomat asosida).</div></div>
+{% else %}
+<div class="grid g4" style="margin-bottom:14px">
+  <div class="stat"><div class="k">O'quvchilar</div><div class="v">{{ data.rows|length }}</div><div class="s">{{ group.name }}</div></div>
+  <div class="stat"><div class="k">Dars kunlari</div><div class="v">{{ data.days|length }}</div><div class="s">{{ month|date:"F Y" }}{% if subject %} · {{ subject.name }}{% endif %}</div></div>
+  <div class="stat {% if data.pct is not None and data.pct < 85 %}warn{% else %}good{% endif %}"><div class="k">Qatnashish</div><div class="v">{% if data.pct is not None %}{{ data.pct }}%{% else %}—{% endif %}</div><div class="s">keldi + kechikdi</div></div>
+  <div class="stat {% if data.not_taken %}warn{% endif %}"><div class="k">Davomat olinmagan</div><div class="v">{{ data.not_taken }}</div><div class="s">kun (jadvalda darsi bor)</div></div>
+</div>
+<div class="card">
+  {% if data.rows and data.days %}
+  <div class="aj-wrap"><table class="aj">
+    <thead><tr><th class="nm">O'quvchi</th>
+      {% for d in data.days %}<th class="d{% if not d.taken %} nt{% endif %}" title="{% if d.taken %}{{ d.date|date:'d.m.Y' }}{% else %}{{ d.date|date:'d.m.Y' }} — davomat olinmagan{% endif %}">{{ d.day }}<small>{{ d.wd }}</small></th>{% endfor %}
+      <th>Keldi</th><th>Kech.</th><th>Sab.</th><th>Kelm.</th><th>%</th></tr></thead>
+    <tbody>{% for r in data.rows %}<tr>
+      <td class="nm{% if r.gone %} gone{% endif %}"><a href="{% url 'panel:student' r.student.pk %}">{{ r.name }}</a>{% if r.gone %} <small>(guruhda emas)</small>{% endif %}</td>
+      {% for c in r.cells %}<td class="{{ c.1 }}">{{ c.0 }}</td>{% endfor %}
+      <td class="sum">{{ r.present }}</td><td class="sum">{{ r.late }}</td><td class="sum">{{ r.excused }}</td><td class="sum">{{ r.absent }}</td>
+      <td class="pct">{% if r.pct is not None %}{{ r.pct }}%{% else %}—{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="aj-legend">{% for a, b in legend %}<span><b>{{ a }}</b> — {{ b }}</span>{% endfor %}<span><b style="color:var(--bad)">qizil sana</b> — jadvalda darsi bor, davomat olinmagan</span></div>
+  {% else %}<div class="empty">Bu oyda {{ group.name }} uchun dars yoki davomat topilmadi.</div>{% endif %}
+</div>
+{% endif %}
+{% endblock %}
