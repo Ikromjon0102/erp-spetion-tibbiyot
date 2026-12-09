@@ -387,11 +387,12 @@ class ReceiptLandscapeTests(TestCase):
         url = f'/oquvchi/{s.pk}/chek/{p.pk}/'
         self.client.force_login(User.objects.create_superuser('boss', password='x'))
         r = self.client.get(url)
-        self.assertContains(r, "localStorage.getItem('receiptPaper2') || '80'")
+        self.assertContains(r, "localStorage.getItem(key) || '80'")
+        self.assertContains(r, "var key = 'receiptPaper2';")
         self.assertContains(r, '<span class="k">Guruh:</span> 1-guruh (2 yoshli)', html=False)
         self.assertNotContains(r, 'Sinf')
         self.client.force_login(parent)
-        self.assertContains(self.client.get(url), "localStorage.getItem('receiptPaper2') || 'a4'")
+        self.assertContains(self.client.get(url), "localStorage.getItem(key) || 'a4'")
 
     def test_qr_verify_page(self):
         """Chekdagi QR: imzoli havola, kirishsiz ochiladi, soxta imzo — 404, bekor qilingan — «bekor qilingan»."""

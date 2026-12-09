@@ -42,6 +42,9 @@
     html.thermal .stamp { position:static; transform:none; display:block; text-align:center; margin:6px 0 0; border:2px solid #000; color:#000; font-size:13px; padding:2px; border-radius:0; }
     html.thermal .foot { color:#000; border-top:1px dashed #000; margin-top:6px; padding-top:4px; font-size:11px; text-align:center; }
     html.thermal .th-only { display:block; }
+    html.thermal .rc-qr { text-align:center; font-size:10px; margin:3mm 0 1mm; }
+    html.thermal .rc-qr svg { display:block; margin:0 auto 1mm; width:40mm; height:40mm; }
+    html.paper-58 .rc-qr svg { width:34mm; height:34mm; }
     .paper, .actions { display:none !important; }
     /* «Termal 80 mm» — namunadagidek yonboshiga: 190×66 mm blok 90° burilib lenta bo'ylab chiqadi (logo boshida).
        66 mm — chop maydoni ~70 mm (03.12 o'lchov cheki), 4 mm zaxira. */
@@ -66,7 +69,7 @@
   .land .slogan { margin-top:auto; text-align:center; font-style:italic; }
   /* QR — guruh nomi tagida, shior tepasida (chek haqiqiyligi: /c/<imzo>/) */
   .land .l-qr { margin-top:auto; text-align:center; font-size:9px; line-height:1.1; }
-  .land .l-qr svg { display:block; margin:0 auto 1mm; }
+  .land .l-qr svg { display:block; margin:0 auto 1mm; width:25mm; height:25mm; }   /* 17 mm edi — telefon kamerasi qiynalardi (2026-12-10) */
   .land .l-qr + .slogan { margin-top:0; }
   .land .l-stamp { border:2px solid #000; text-align:center; font-weight:800; padding:1mm; letter-spacing:.05em; }
 </style>
@@ -75,9 +78,10 @@
   (function(){
     /* Standart: xodimga namunadagi «Termal 80 mm» (yonboshiga), ota-onaga A4. Tanlov faqat tugma bosilganda saqlanadi (receiptPaper2):
        eski kalit sahifa ochilishi bilan «a4» ni o'zi yozib qo'yardi — yangi kassa kompyuterlarida eski ko'rinish chiqardi. */
-    var paper = localStorage.getItem('receiptPaper2') || '{{ default_paper|default:"a4" }}';
+    var key = '{{ paper_key|default:"receiptPaper2" }}';
+    var paper = localStorage.getItem(key) || '{{ default_paper|default:"a4" }}';
     function apply(v, save){
-      paper = v; if (save) localStorage.setItem('receiptPaper2', v);
+      paper = v; if (save) localStorage.setItem(key, v);
       var h = document.documentElement;
       h.classList.toggle('thermal', v !== 'a4'); h.classList.toggle('land', v === '80'); h.classList.toggle('paper-58', v === '58');
       var st = document.getElementById('page-size');
@@ -115,12 +119,17 @@
   <div class="amount">{{ p.amount|money }} so'm</div>
   <dl>
     <dt>Sana</dt><dd>{{ p.paid_on|date:"d.m.Y" }}</dd>
+    {% if p.for_month %}<dt>To'lov oyi</dt><dd>{{ p.for_month|date:"F Y" }}</dd>{% endif %}
+    {% if branch %}<dt class="th-only">Filial</dt><dd class="th-only">{{ branch.name }}</dd>{% endif %}
     <dt>O'quvchi</dt><dd>{{ student.user.last_name }} {{ student.user.first_name }}</dd>
     <dt>{% if org and org.kind != 'school' %}Guruh{% else %}Sinf{% endif %}</dt><dd>{{ student.group|default:"—" }}</dd>
     <dt>To'lov usuli</dt><dd>{{ p.get_method_display }}</dd>
     <dt>Qabul qilgan</dt><dd>{% if p.received_by %}{{ p.received_by.get_full_name|default:p.received_by.username }}{% else %}—{% endif %}</dd>
     {% if p.note %}<dt>Izoh</dt><dd>{{ p.note }}</dd>{% endif %}
+    {% if teachers %}<dt class="th-only">O'qituvchi</dt><dd class="th-only">{{ teachers|join:", " }}</dd>{% endif %}
+    {% if days %}<dt class="th-only">Kurs kunlari</dt><dd class="th-only">{{ days }}</dd>{% endif %}
   </dl>
+  {% if qr and not p.voided %}<div class="rc-qr th-only">{{ qr }}<div>To'lovni tekshirish</div></div>{% endif %}
   {% if p.voided %}<div class="stamp">BEKOR QILINGAN</div>
   <div class="foot">Bekor qilingan: {{ p.voided_at|date:"d.m.Y H:i" }}{% if p.void_reason %} · {{ p.void_reason }}{% endif %}</div>
   {% else %}<div class="foot">Rahmat! Bu chek to'lov qabul qilinganini tasdiqlaydi.<span class="th-only">Chop etildi: {% now "d.m.Y H:i" %}</span></div>{% endif %}
@@ -139,6 +148,7 @@
     <tr><td class="k">O'quvchi:</td><td class="v">{{ student.user.last_name }} {{ student.user.first_name }}</td></tr>
     {% if parent_phone %}<tr><td class="k">Telefon raqam:</td><td class="v">{{ parent_phone }}</td></tr>{% endif %}
     {% if p.note %}<tr><td class="k">Izoh:</td><td class="v">{{ p.note|truncatechars:60 }}</td></tr>{% endif %}
+    {% if p.for_month %}<tr><td class="k">To'lov oyi:</td><td class="v">{{ p.for_month|date:"F Y" }}</td></tr>{% endif %}
     <tr><td class="k">To'lov turi:</td><td class="v">{{ p.get_method_display }}</td></tr>
     <tr class="sum"><td class="k">Miqdori:</td><td class="v">{{ p.amount|money }} so'm</td></tr>
   </table></div>

@@ -16,7 +16,7 @@ from academics.models import Group
 from accounts.models import Student
 from billing import exports, reports
 from billing.models import BillingSettings, Discount, Payment, StudentDiscount
-from billing.services import account, first_of_month, recalc_charges, recalc_current_month, summaries
+from billing.services import account, first_of_month, pay_months, recalc_charges, recalc_current_month, summaries
 
 from org.scope import current_org, orgs_for, pick_branch, scope_discounts, scope_groups, scope_via_student
 
@@ -62,11 +62,26 @@ METHOD_TILES = [   # (qiymat, nom, izoh, ikonka) — to'lov formasidagi tanlov p
     ('card', 'Plastik karta', 'terminal orqali', 'p-wallet'), ('transfer', "Bank o'tkazmasi", 'hisob raqamga', 'p-sheet')]
 
 
+def _month_label(month, debt):
+    from django.utils.dateformat import format as dformat
+    label = dformat(month, 'F Y')
+    return f"{label} — qarz {int(debt):,} so'm".replace(',', ' ') if debt else label
+
+
 class PaymentForm(forms.Form):
     amount = MoneyField(label="Summa (so'm)", min_value=1)
     method = forms.ChoiceField(label="To'lov usuli", choices=Payment.Method.choices)
     paid_on = forms.DateField(label="Sana", widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'))
     note = forms.CharField(label='Izoh', max_length=200, required=False)
+    for_month = forms.ChoiceField(label='Qaysi oy uchun', required=False)     # yuborilmasa — joriy oy
+
+    def __init__(self, *args, months=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['for_month'].choices = [(m.isoformat(), _month_label(m, debt)) for m, debt in months.items()]
+
+    def clean_for_month(self):
+        value = self.cleaned_data['for_month']
+        return date.fromisoformat(value) if value else first_of_month(timezone.localdate())
 
     def clean_paid_on(self):
         d = self.cleaned_data['paid_on']
@@ -193,7 +208,10 @@ DUP_SECONDS = 30      # shu vaqt ichida aynan bir xil to'lov qayta kelsa — tak
 def pay(request, pk):
     student = get_object_or_404(real_students(request.user), pk=pk)
     bill = account(student)
-    form = PaymentForm(request.POST or None, initial={'amount': int(bill['debt']) or None, 'method': 'cash', 'paid_on': timezone.localdate()})
+    months = dict(pay_months(bill['rows']))
+    form = PaymentForm(request.POST or None, months=months, initial={
+        'amount': int(bill['debt']) or None, 'method': 'cash', 'paid_on': timezone.localdate(),
+        'for_month': first_of_month(timezone.localdate()).isoformat()})
     if request.method == 'POST' and form.is_valid():
         d = form.cleaned_data
         with transaction.atomic():
@@ -204,9 +222,10 @@ def pay(request, pk):
                 messages.info(request, f"Bu to'lov allaqachon qabul qilingan. Chek: {dup.receipt_no}")
                 return redirect(reverse('receipt', kwargs={'pk': student.pk, 'pay': dup.pk}) + '?chop=1')   # birinchi javob ko'rilmagan
             p = Payment.objects.create(student=student, amount=d['amount'], method=d['method'], paid_on=d['paid_on'], note=d['note'],
-                                       received_by=request.user)
+                                       for_month=d['for_month'], received_by=request.user)
         audit.log(request, "To'lov qabul qildi", student, label=f'{student} — {p.receipt_no}',
-                  details={'summa': f'{p.amount:,}'.replace(',', ' '), 'usul': p.get_method_display(), 'chek': p.receipt_no},
+                  details={'summa': f'{p.amount:,}'.replace(',', ' '), 'usul': p.get_method_display(), 'chek': p.receipt_no,
+                           'oy': f'{p.for_month:%m.%Y}'},
                   target_type='student')
         messages.success(request, f"To'lov qabul qilindi. Chek: {p.receipt_no}")
         # ?chop=1 — yangi to'lov: «avtomatik chop etish» yoqilgan kompyuterda chek o'zi chop etiladi (billing/receipt.html)

@@ -442,7 +442,7 @@
     {% for p in bill.payments %}
     <a class="pay payrow {% if p.voided %}void{% endif %}" href="{% url 'receipt' student.pk p.pk %}">
       <div class="top"><span>{{ p.amount|money }} so'm</span>{% if p.voided %}<span class="st bad">Bekor qilingan</span>{% else %}<span class="st ok">Chek</span>{% endif %}</div>
-      <div class="sub"><span>{{ p.paid_on|date:"d.m.Y" }} · {{ p.get_method_display }}</span><span class="mono">{{ p.receipt_no }}</span></div>
+      <div class="sub"><span>{{ p.paid_on|date:"d.m.Y" }}{% if p.for_month %} · {{ p.for_month|date:"F" }} uchun{% endif %} · {{ p.get_method_display }}</span><span class="mono">{{ p.receipt_no }}</span></div>
     </a>
     {% endfor %}
   </div>

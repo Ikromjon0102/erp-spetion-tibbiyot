@@ -44,7 +44,7 @@
 <div class="card"><h2>So'nggi to'lovlar</h2>
   <div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Sana</th><th>O'quvchi</th><th>Summa</th><th>Usul</th><th>Chek</th></tr></thead><tbody>
   {% for p in recent %}<tr><td>{{ p.paid_on|date:"d.m.Y" }}</td><td><a class="name" href="{% url 'panel:student' p.student_id %}">{{ p.student.user.last_name }} {{ p.student.user.first_name }}</a> <span class="muted">{{ p.student.group|default:"" }}</span></td>
-    <td>{% if p.voided %}<s class="muted">{{ p.amount|money }}</s> <span class="badge bad">bekor</span>{% else %}<b>{{ p.amount|money }}</b>{% endif %}</td><td>{{ p.get_method_display }}</td><td><a class="mono" href="{% url 'receipt' p.student_id p.pk %}">{{ p.receipt_no }}</a></td></tr>
+    <td>{% if p.voided %}<s class="muted">{{ p.amount|money }}</s> <span class="badge bad">bekor</span>{% else %}<b>{{ p.amount|money }}</b>{% endif %}{% if p.for_month %} <small class="muted">{{ p.for_month|date:"F" }} uchun</small>{% endif %}</td><td>{{ p.get_method_display }}</td><td><a class="mono" href="{% url 'receipt' p.student_id p.pk %}">{{ p.receipt_no }}</a></td></tr>
   {% empty %}<tr><td colspan="5"><div class="empty">To'lovlar yo'q</div></td></tr>{% endfor %}
   </tbody></table></div>
 </div>

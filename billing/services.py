@@ -4,6 +4,8 @@ Qoidalar:
 - O'quv yili sentabrdan iyungacha (10 oy). Har oy uchun o'quvchiga hisob (Charge) yoziladi: asosiy narx − chegirma.
 - Chegirma standart holatda yo'q; o'quvchiga qo'lda biriktiriladi. Bir necha bo'lsa, eng kattasi qo'llanadi.
 - To'lovlar eng eski oydan boshlab taqsimlanadi (qisman to'lov mumkin). Ortiqcha summa (avans) keyingi oylar hisobiga o'tadi.
+  Oyi ko'rsatilgan to'lov (`Payment.for_month`, 2026-12-10) avval shu oyni, keyin keyingi oylarni yopadi; ortgani umumiy
+  qoldiqqa qo'shiladi (`allocate`). Jami qarz va avans bundan o'zgarmaydi — faqat qaysi oy yopilgani.
 - Muddati o'tgan qarz: to'lov muddati (oyning X-kuni) o'tgan, lekin to'lanmagan summa. Jarima yo'q.
 - Kelgan sana (founder qarori 2026-12-01): hisob o'quvchi kelgan oydan yoziladi; kelgan oy kalendar kunlari bo'yicha bo'linadi
   (narx x qolgan kunlar / oydagi kunlar, 1000 so'mga yaxlitlanadi). Chiqqan oy to'liq, keyingi oylar yozilmaydi.
@@ -17,7 +19,7 @@ from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.core.cache import cache
-from django.db.models import Q, Sum
+from django.db.models import Q
 from django.utils import timezone
 
 from accounts.models import Student
@@ -409,6 +411,55 @@ def rebuild_charges(student, today=None, create=True):
     return changed + (ensure_charges([student.pk], today) if create else 0)
 
 
+def allocate(charges, payments):
+    """To'lovlarni oylarga taqsimlash. charges — (oy, summa) ketma-ketligi, oy bo'yicha tartiblangan;
+    payments — (summa, for_month yoki None). Qaytaradi: (har hisobga tushgan summa ro'yxati, ortgan avans).
+    1) Oyi ko'rsatilgan to'lov shu oy va keyingi oylarning qolgan qarzini yopadi, ortgani umumiy qoldiqqa o'tadi.
+    2) Umumiy qoldiq (oyisiz to'lovlar + ortganlar) eng eski qarzdan boshlab taqsimlanadi."""
+    charges = list(charges)
+    applied = [ZERO] * len(charges)
+    pool = ZERO
+    targeted = []
+    for amount, month in payments:
+        if month is None:
+            pool += amount
+        else:
+            targeted.append((month, amount))
+    for month, amount in sorted(targeted, key=lambda t: t[0]):
+        left = amount
+        for i, (m, total) in enumerate(charges):
+            if left <= 0:
+                break
+            if m >= month:
+                take = min(left, total - applied[i])
+                if take > 0:
+                    applied[i] += take
+                    left -= take
+        pool += left
+    for i, (_, total) in enumerate(charges):
+        if pool <= 0:
+            break
+        take = min(pool, total - applied[i])
+        if take > 0:
+            applied[i] += take
+            pool -= take
+    return applied, pool
+
+
+def pay_months(rows, today=None):
+    """To'lov formasidagi «Qaysi oy uchun» tanlovi: [(oy, qolgan qarz)] — o'quv yilining qarzi qolgan o'tgan oylari, bugungi oy
+    va iyungacha keyingi oylar (founder 2026-12-10). Yozda (iyul–avgust) — keyingi o'quv yili oylari."""
+    today = today or timezone.localdate()
+    current = first_of_month(today)
+    debt = defaultdict(lambda: ZERO)
+    for r in rows:
+        debt[r['charge'].month] += r['debt']
+    year = today.year if today.month in (7, 8) else academic_year_start(today)
+    months = [m for m in academic_months(year) if m >= current or debt[m] > 0]
+    months += sorted(m for m in debt if debt[m] > 0 and m not in months)     # oldingi o'quv yilidan qolgan qarz
+    return [(m, debt[m]) for m in sorted(months)]
+
+
 def account(student, today=None):
     """Bitta o'quvchining to'liq hisobi: oylar bo'yicha taqsimot, qarz, avans, to'lovlar tarixi."""
     today = today or timezone.localdate()
@@ -417,10 +468,10 @@ def account(student, today=None):
     charges = list(student.charges.filter(cancelled=False).select_related('group').order_by('month', 'group_id'))
     payments = list(student.fee_payments.select_related('received_by').order_by('-paid_on', '-id'))
     paid_total = sum((p.amount for p in payments if not p.voided), ZERO)
-    remaining, rows = paid_total, []
-    for c in charges:
-        applied = min(remaining, c.amount)
-        remaining -= applied
+    shares, remaining = allocate([(c.month, c.amount) for c in charges],
+                                 [(p.amount, p.for_month) for p in sorted(payments, key=lambda p: (p.paid_on, p.pk)) if not p.voided])
+    rows = []
+    for c, applied in zip(charges, shares):
         debt = c.amount - applied
         due = due_date(c.month, cfg)
         rows.append({'charge': c, 'paid': applied, 'debt': debt, 'due': due,
@@ -450,19 +501,24 @@ def summaries(student_ids, today=None):
     orgs = {o.pk: o for o in Organization.objects.filter(pk__in=set(org_of_student.values()))}
     cfg_by_org = {oid: BillingSettings.get(o) for oid, o in orgs.items()}
     due_cfg = {sid: cfg_by_org[oid] for sid, oid in org_of_student.items()}      # har o'quvchining o'z tashkiloti to'lov muddati
-    charged, overdue_charged, paid = defaultdict(lambda: ZERO), defaultdict(lambda: ZERO), defaultdict(lambda: ZERO)
+    charges, pays = defaultdict(list), defaultdict(list)       # `account` bilan bir xil taqsimot (qarang `allocate`)
     for chunk in _chunks(ids):
-        for sid, month, amount in Charge.objects.filter(student_id__in=chunk, cancelled=False).values_list('student_id', 'month', 'amount'):
-            charged[sid] += amount
-            if today > due_date(month, due_cfg[sid]):
-                overdue_charged[sid] += amount
-        for row in Payment.objects.filter(student_id__in=chunk, voided=False).values('student_id').annotate(t=Sum('amount')):
-            paid[row['student_id']] = row['t']
+        for sid, month, amount in (Charge.objects.filter(student_id__in=chunk, cancelled=False)
+                                   .order_by('month', 'group_id').values_list('student_id', 'month', 'amount')):
+            charges[sid].append((month, amount))
+        for sid, amount, month in (Payment.objects.filter(student_id__in=chunk, voided=False)
+                                   .order_by('paid_on', 'pk').values_list('student_id', 'amount', 'for_month')):
+            pays[sid].append((amount, month))
     result = {}
     for sid in ids:
-        debt = max(charged[sid] - paid[sid], ZERO)
-        result[sid] = {'charged': charged[sid], 'paid': paid[sid], 'debt': debt, 'advance': max(paid[sid] - charged[sid], ZERO),
-                       'overdue': min(max(overdue_charged[sid] - paid[sid], ZERO), debt)}
+        shares, advance = allocate(charges[sid], pays[sid])
+        debt = overdue = ZERO
+        for (month, amount), applied in zip(charges[sid], shares):
+            debt += amount - applied
+            if today > due_date(month, due_cfg[sid]):
+                overdue += amount - applied
+        result[sid] = {'charged': sum((a for _, a in charges[sid]), ZERO), 'paid': sum((a for a, _ in pays[sid]), ZERO),
+                       'debt': debt, 'advance': advance, 'overdue': overdue}
     return result
 
 

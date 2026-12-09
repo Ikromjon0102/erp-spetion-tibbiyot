@@ -65,9 +65,14 @@ def receipt(request, pk, pay):
         if '/tolovlar/oquvchi/' in back:
             back = reverse('panel:finance')
         debtors = reverse('panel:debtors')
+    extra = receipt_extra(student)
+    center = bool(extra['org'] and extra['org'].kind == extra['org'].Kind.CENTER)
+    # O'quv markaz va filiallarida Xprinter 58 mm, qolgan tashkilotlarda 80 mm (founder, 2026-12-10). Tanlov tashkilot turi
+    # bo'yicha alohida saqlanadi: markaz kassasida oldin bosilgan «80» yangi standartni yopib qo'ymasin.
+    paper = ('58' if center else '80') if staff_ok else 'a4'
     return render(request, 'billing/receipt.html', {'p': p, 'student': student, 'back': back, 'debtors': debtors,
-                                                    'default_paper': '80' if staff_ok else 'a4', 'qr': _verify_qr(request, p),
-                                                    **receipt_extra(student)})
+                                                    'default_paper': paper, 'paper_key': 'receiptPaper2' + ('-58' if center else ''),
+                                                    'qr': _verify_qr(request, p), **extra})
 
 
 def _verify_qr(request, payment):

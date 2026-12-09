@@ -207,6 +207,9 @@ class Payment(models.Model):
     amount = models.DecimalField('Summa', max_digits=12, decimal_places=0, validators=[MinValueValidator(1)])
     method = models.CharField('Usul', max_length=10, choices=Method.choices, default=Method.CASH)
     paid_on = models.DateField('To\'lov sanasi', default=timezone.localdate)
+    # Qaysi oy uchun (1-sana; founder 2026-12-10): to'lov avval shu oy hisobini, ortgani keyingi oylarni yopadi (`services.allocate`).
+    # Bo'sh — eski to'lovlar: eng eski qarzdan boshlab.
+    for_month = models.DateField('Qaysi oy uchun', null=True, blank=True)
     receipt_no = models.CharField('Chek raqami', max_length=20, blank=True, db_index=True)
     note = models.CharField('Izoh', max_length=200, blank=True)
     received_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')

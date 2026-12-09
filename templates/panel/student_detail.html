@@ -127,8 +127,8 @@
   </tbody></table></div>{% else %}<div class="empty">Hisob hali yozilmagan (oylik narx belgilanganmi?)</div>{% endif %}
 </div>
 <div class="card"><h2>To'lovlar tarixi</h2>
-  {% if bill.payments %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Sana</th><th>Summa</th><th>Usul</th><th>Chek</th><th></th></tr></thead><tbody>
-    {% for p in bill.payments %}<tr><td>{{ p.paid_on|date:"d.m.Y" }}</td>
+  {% if bill.payments %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Sana</th><th>Qaysi oy uchun</th><th>Summa</th><th>Usul</th><th>Chek</th><th></th></tr></thead><tbody>
+    {% for p in bill.payments %}<tr><td>{{ p.paid_on|date:"d.m.Y" }}</td><td>{% if p.for_month %}{{ p.for_month|date:"F Y" }}{% else %}<span class="muted">—</span>{% endif %}</td>
       <td>{% if p.voided %}<s class="muted">{{ p.amount|money }}</s> <span class="badge bad">bekor</span>{% else %}<b>{{ p.amount|money }}</b>{% endif %}</td>
       <td>{% if p.method_editable %}<form method="post" action="{% url 'panel:payment_method' p.pk %}" style="display:flex;gap:6px;align-items:center">{% csrf_token %}<select name="method" aria-label="To'lov turi" onchange="this.form.querySelector('button').hidden = this.value === '{{ p.method }}'">{% for v, n in pay_methods %}<option value="{{ v }}" {% if v == p.method %}selected{% endif %}>{{ n }}</option>{% endfor %}</select><button class="btn small primary" hidden>Saqlash</button></form>{% else %}{{ p.get_method_display }}{% endif %}</td><td><a class="mono" href="{% url 'receipt' s.pk p.pk %}">{{ p.receipt_no }}</a></td>
       <td>{% if not p.voided and 'payments.void' in panel_can %}<form method="post" action="{% url 'panel:payment_void' p.pk %}" data-confirm="{{ p.receipt_no }} — {{ p.amount|money }} so'm to'lov bekor qilinsinmi? Yozuv o'chmaydi, lekin hisobga olinmaydi." data-confirm-ok="To'lovni bekor qilish" data-confirm-danger data-confirm-reason="Bekor qilish sababi">{% csrf_token %}<button class="btn small danger"><svg class="ic"><use href="#p-x"/></svg>Bekor qilish</button></form>{% endif %}</td></tr>{% endfor %}

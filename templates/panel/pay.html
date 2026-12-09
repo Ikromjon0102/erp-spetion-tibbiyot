@@ -25,6 +25,7 @@
      {% elif bill.advance %}Avans: <b>{{ bill.advance|money }} so'm</b>{% else %}Qarz yo'q{% endif %}
      {% for d in bill.discounts %}<br><span class="badge">{{ d.discount.name }} −{{ d.discount.percent|floatformat:"-2" }}%</span>{% endfor %}</p>
   <form method="post">{% csrf_token %}
+    {% include 'panel/_field.html' with f=form.for_month %}
     {% include 'panel/_field.html' with f=form.amount %}
     {% if quick %}<div class="quick" style="display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 16px">
       {% for label, v in quick %}<button type="button" class="btn small" data-sum="{{ v }}">{{ label }} · {{ v|money }}</button>{% endfor %}
@@ -37,7 +38,7 @@
     </div>
     {% include 'panel/_field.html' with f=form.paid_on %}
     {% include 'panel/_field.html' with f=form.note %}
-    <div class="hint" style="margin-bottom:12px">Qisman to'lov mumkin. Qarzdan ortiqcha summa keyingi oylar hisobiga o'tadi.</div>
+    <div class="hint" style="margin-bottom:12px">Qisman to'lov mumkin. To'lov avval tanlangan oyni yopadi, ortgani keyingi oylar hisobiga o'tadi.</div>
     <button class="btn primary"><svg class="ic"><use href="#p-check"/></svg>Qabul qilish va chek chiqarish</button> <a class="btn" href="{% url 'panel:finance' %}"><svg class="ic"><use href="#p-x"/></svg>Bekor qilish</a>
   </form>
 </div>
