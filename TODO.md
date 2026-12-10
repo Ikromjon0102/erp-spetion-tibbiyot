@@ -28,6 +28,10 @@ Prod = `cc098b4` (10.12 22:46), `main` = origin/main. Deploy tartibi — `docs/r
 - [x] (10.12 22:46 deploy) «Kursni bitirgan» holati (accounts 0011)
 - [ ] **Bosqich tugashi — Telegram ogohlantirish (founder, 10.12):** tugashiga 14 kun qolganda va tugash kuni ustozga (guruh ustozi) va filial rahbariga (`stages.change` ruxsati borlar) Telegram xabari; kuniga bir marta (cron, `send_leave_notices` kabi), takror yubormaslik uchun yozuv (guruh + bosqich boshlangan sana + tur). Panel eslatmasi hozir faqat panel ochilganda ko'rinadi
 
+**Ustozlarga e'lon bildirishnomasi (founder 10.12 — hozir kerak emas)**
+- [ ] Brauzer bildirishnomasi (Web Push): service worker bor; kerak — VAPID kalit, obuna modeli, «Ruxsat berish» tugmasi, e'lon yaratilganda yuborish (~1 kun). Android/kompyuter Chrome'da ishlaydi; iPhone — faqat bosh ekranga o'rnatilgan bo'lsa (iOS 16.4+)
+- [ ] Muqobil (oson): Telegram bot ustozni qabul qilmaydi (faqat ota-ona va panel xodimi) — `tgbot/bot.py` kontakt tekshiruviga `role=teacher` qo'shish + ustoz sahifasida «Telegram'ga ulash» (LinkCode). Hozir Tibbiyotda 20 ustozdan 0 tasi ulangan, e'lon xabari hech kimga bormaydi
+
 **Founder uchun AI agent (g'oya, founder 10.12 — hozir ish yo'q)**
 - [ ] Founderga shaxsiy AI yordamchi: boshqaruvni osonlashtirish. Misollar: «bugun qaysi filialda nima muammo bor» (kelmaganlar, qarzdorlar, tugayotgan bosqichlar, terminal holati) — ertalabki qisqa xulosa; savolga raqam bilan javob («Markazda dekabr tushumi qancha»); rahbarlar takliflari va savollarini yig'ib berish; xavfli ishni (pul, o'chirish) o'zi qilmaydi — faqat tavsiya, tasdiq founderda
 - [ ] Rahbarlar guruhi uchun bot (shu bilan bog'liq): 1) «/taklif» — takliflar panelda ro'yxat (holati: ko'rildi/qilinadi/rad); 2) «qanday qilaman?» savollariga javob — faqat rahbarlar uchun o'zbekcha qo'llanmaga tayanib, bilmasa «adminga yuborildi»; 3) keyinroq raqamli savollar — faqat shaxsiy chatda, ERP hisobi va filial ruxsati bo'yicha
