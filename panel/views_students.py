@@ -30,7 +30,7 @@ from .hubs import org_hub
 from .access import panel_required, perms_of
 from .forms import ImportForm, ParentForm, StudentForm
 from org.holidays import off_orgs
-from org.scope import pick_branch, scope_groups, scope_students
+from org.scope import branches_for, pick_branch, scope_groups, scope_students
 
 from .views_core import real_students
 from .views_devices import apply_photo, photo_ok as _photo_ok
@@ -44,9 +44,11 @@ def _back(student):
 
 def _filtered(request, granted):
     holat = request.GET.get('holat', '')
-    if holat == 'chiqqan' and 'students.change' in granted:      # maktabdan chiqqanlar (arxiv)
+    if holat in ('chiqqan', 'bitirgan') and 'students.change' in granted:      # maktabdan chiqqanlar (arxiv); bitirganlar — ularning bir qismi
         qs = (scope_students(Student.objects.exclude(user__username__startswith='sinov_').filter(user__is_active=False, left_at__isnull=False),
                              request.user).select_related('user', 'group'))
+        if holat == 'bitirgan':
+            qs = qs.filter(left_reason=Student.GRADUATED)
     else:
         qs = real_students(request.user).select_related('user', 'group')
     qs = qs.prefetch_related('parents').order_by('user__last_name', 'user__first_name')
@@ -140,6 +142,7 @@ def students(request):
         'sinf': request.GET.get('sinf', ''), 'holat': request.GET.get('holat', ''), 'qs': params.urlencode(),
         'rasm': request.GET.get('rasm', ''), 'rasm_options': _rasm_options(),
         'show_phone': 'sensitive.phones' in granted, 'can_change': 'students.change' in granted, 'show_state': presence is not None, 'show_debt': debts is not None,
+        'has_center': branches_for(request.user).filter(organization__kind='center').exists(),     # «Kursni bitirganlar» — faqat markazda
     })
 
 

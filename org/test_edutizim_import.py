@@ -62,7 +62,8 @@ class EdutizimImportTests(TestCase):
                          {'_id': 't2', 'firstName': 'Ranoxon', 'lastName': 'Madaminova', 'phoneNumber': '+998977777777'}],
             'groups': [
                 {'_id': 'g1', 'name': 'Matematika MM 3-5 M', 'teacher': {'_id': 't1'}, 'course': {'name': 'Matematika M'},
-                 'courseDay': {'days': [2, 4, 6]}, 'courseShift': {'startHour': '15:00', 'endHour': '17:00'}, 'room': {'name': '4-room asosiy'}},
+                 'courseDay': {'days': [2, 4, 6]}, 'courseShift': {'startHour': '15:00', 'endHour': '17:00'}, 'room': {'name': '4-room asosiy'},
+                 'startsAt': '2026-10-01T00:00:00.000Z', 'endsAt': '2026-12-30T00:00:00.000Z'},
                 {'_id': 'g2', 'name': 'Biologiya  1-3 T  Katta', 'teacher': {'_id': 't2'}, 'course': {'name': 'Biologiya'},
                  'courseDay': {'days': [3, 5, 7]}, 'courseShift': {'startHour': '13:00', 'endHour': '15:00'}, 'room': {'name': 'Offmart  10'}},
             ],
@@ -131,3 +132,36 @@ class EdutizimImportTests(TestCase):
         self.assertEqual(s.parents.first().phone_digits, '998933333333')
         again = mi.add_waiting(data, commit=True)                                                  # ikkinchi marta — takror ochilmaydi
         self.assertEqual((len(again.get('added', [])), len(again['exists'])), (0, 1))
+
+    def test_stage_dates(self):
+        from academics import stages
+        mi.apply([mi.parse_edutizim(self.path)], commit=True)
+        data = mi.parse_edutizim(self.path)
+        rep = mi.set_stage_dates(data, commit=False)
+        self.old.refresh_from_db()
+        self.assertIsNone(self.old.stage_started_on)                                  # sinov — yozilmadi
+        rep = mi.set_stage_dates(data, commit=True)
+        self.assertEqual(len(rep['set']), 1)
+        self.assertEqual(rep['no_dates'], ['Biologiya 1-3 T Katta (Ranoxon)'])
+        self.old.refresh_from_db()
+        self.assertEqual((self.old.stage_started_on, self.old.stage_months), (datetime.date(2026, 10, 1), 3))
+        self.assertEqual(stages.ends_on(self.old), datetime.date(2026, 12, 31))
+        again = mi.set_stage_dates(data, commit=True)                                  # qo'lda kiritilgan/bor sanaga tegilmaydi
+        self.assertEqual((len(again.get('set', [])), len(again['kept'])), (0, 1))
+
+    def test_months_between(self):
+        d = datetime.date
+        self.assertEqual(mi.stage_months_between(d(2026, 10, 1), d(2026, 12, 30)), 3)
+        self.assertEqual(mi.stage_months_between(d(2026, 11, 1), d(2027, 1, 30)), 3)
+        self.assertEqual(mi.stage_months_between(d(2026, 10, 1), d(2026, 11, 30)), 2)
+        self.assertEqual(mi.stage_months_between(d(2025, 10, 1), d(2026, 12, 30)), 15)
+
+    def test_stage_dates_wrong_year(self):
+        raw = json.loads(self.path.read_text(encoding='utf-8'))
+        raw['groups'][0]['startsAt'] = '2025-10-01T00:00:00.000Z'                      # edutizim'da yili xato
+        self.path.write_text(json.dumps(raw), encoding='utf-8')
+        mi.apply([mi.parse_edutizim(self.path)], commit=True)
+        rep = mi.set_stage_dates(mi.parse_edutizim(self.path), commit=True)
+        self.assertEqual(len(rep['check']), 1)
+        self.old.refresh_from_db()
+        self.assertEqual((self.old.stage_started_on, self.old.stage_months), (datetime.date(2026, 10, 1), 3))

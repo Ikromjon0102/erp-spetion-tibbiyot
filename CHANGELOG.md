@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Markaz: bosqich sanalari va «Kursni bitirgan» holati (2026-12-10, deploy qilinmagan)
+- Bosqich sanalari edutizim'dan (`org.markaz_import.set_stage_dates`, prodga 22:33 yozildi — kod deploysiz): 63 Markaz guruhiga `stage_started_on`/`stage_months`. Edutizim'da yili xato (7 oydan uzun) — tugash sanasi saqlanib, darajaning muddati olinadi; hisobotda «check». Sana kiritilgan guruhga tegilmaydi.
+- «Kursni bitirgan»: `Student.left_reason` (accounts 0011). Bosqichni yakunlashda «Kurs tugadi» + «o'tdi» belgilangan, boshqa guruhi yo'q o'quvchi «Chiqqanlar»ga «bitirgan» belgisi bilan o'tadi (tashlab ketgan — oddiy chiqqan). Panel → O'quvchilar → «Kursni bitirganlar» filtri (faqat markaz filiali bor xodimga), ro'yxatda «bitirgan DD.MM.YYYY», kartada «Kursni bitirgan». Qaytarilsa belgi tozalanadi. Testlar: `academics/test_stages.py`, `org/test_edutizim_import.py`.
+
 ## Terminali yo'q filialda «Hali kelmagan» ko'rsatilmaydi (2026-12-10, deploy qilindi 21:47, prod `9a95b88`)
 - O'quv markaz va bog'chada yuz terminali yo'q — ota-ona sahifasida qizil «Hali maktabga kelmagan», Telegram «/bugun»da «❌ hali kelmagan» chiqardi. Endi holat faqat filialda faol terminal (`access.Device`) bo'lsa ko'rsatiladi (`accounts.child_data.has_terminal`); botda «kelish-ketish qayd etilmaydi (terminal yo'q)»; «Davomat» bo'limidagi «Maktabga kelish va ketish» ham yashirinadi. Terminal panelda shu filialga qo'shilsa — o'zi qaytadi. Testlar: `accounts/test_child_app.py`, `tgbot/tests.py`.
 

@@ -9,7 +9,7 @@
 
 {% block content %}
 {% if waiting %}<div class="msg" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:220px"><b>Kutayotganlar ro'yxatida</b> — guruhi yo'q, oylik yozilmaydi.</span><a class="btn primary" href="{% url 'panel:waiting' %}">Guruhga joylash →</a></div>{% endif %}
-{% if s.has_left %}<div class="msg" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:220px"><b>Maktabdan chiqqan</b> ({{ s.left_at|date:"d.m.Y" }}{% if s.left_group_name %}, oxirgi sinfi: {{ s.left_group_name }}{% endif %}). Ro'yxatlarda va terminalda yo'q, tarixi saqlangan.</span>
+{% if s.has_left %}<div class="msg" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:220px"><b>{% if s.graduated %}Kursni bitirgan{% else %}Maktabdan chiqqan{% endif %}</b> ({{ s.left_at|date:"d.m.Y" }}{% if s.left_group_name %}, oxirgi {% if s.graduated %}guruhi{% else %}sinfi{% endif %}: {{ s.left_group_name }}{% endif %}). Ro'yxatlarda va terminalda yo'q, tarixi saqlangan.</span>
   {% if can_change %}<form method="post" action="{% url 'panel:student_restore' s.pk %}" style="display:flex;gap:6px;align-items:center">{% csrf_token %}
     {% if restore_groups %}<select name="group" aria-label="Qaysi sinf/guruhga qaytariladi"><option value="">{% if s.left_group_name %}Oxirgi: {{ s.left_group_name }}{% else %}Sinfsiz{% endif %}</option>{% for g in restore_groups %}<option value="{{ g.pk }}">{{ g.name }}{% if restore_groups.0.branch_id != g.branch_id %} · {{ g.branch.name }}{% endif %}</option>{% endfor %}</select>{% endif %}
     <button class="btn primary">Qaytarish</button></form>

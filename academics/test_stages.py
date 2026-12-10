@@ -165,6 +165,7 @@ class ApproveTests(Base):
         self.approve(self.mark(ali='passed', vali='left', gani='passed'))
         self.vali.refresh_from_db()
         self.assertTrue(self.vali.has_left)
+        self.assertFalse(self.vali.graduated)                              # tashlab ketgan — «bitirgan» emas
         self.assertEqual(self.charges(self.vali, DEC), [295_000])
         self.assertEqual(self.charges(self.vali, JAN), [])
 
@@ -194,6 +195,20 @@ class ApproveTests(Base):
         self.approve(f, after='finish')
         self.assertEqual(st.students_of(self.g), [])
         self.assertEqual(self.charges(self.ali, JAN), [])
+        self.ali.refresh_from_db()
+        self.assertTrue(self.ali.graduated)                                # kursni bitirdi (2026-12-10)
+        self.assertEqual(self.ali.left_group_name, self.g.name)
+        self.ali.restore(self.g)                                           # qaytarilsa — belgi tozalanadi
+        self.assertEqual(self.ali.left_reason, '')
+
+    def test_finish_course_mixed_results(self):
+        self.g.level = self.upper
+        self.g.save()
+        self.approve(self.mark(ali='passed', vali='left', gani='passed'), after='finish')
+        for s in (self.ali, self.vali, self.gani):
+            s.refresh_from_db()
+        self.assertEqual([s.graduated for s in (self.ali, self.vali, self.gani)], [True, False, True])
+        self.assertTrue(self.vali.has_left)
 
     def test_all_must_be_marked_and_only_once(self):
         f = self.mark(ali='passed', vali='passed')
@@ -304,3 +319,16 @@ class PageTests(Base):
         self.client.force_login(staff('dir', 'Direktor', [school]))
         self.assertEqual(self.client.get(reverse('panel:stages')).status_code, 404)
         self.assertNotContains(self.client.get(reverse('panel:groups')), 'Bosqichlar')
+
+    def test_graduates_list_in_panel(self):
+        self.g.level = self.upper
+        self.g.save()
+        self.approve(self.mark(ali='passed', vali='left', gani='passed'), after='finish')
+        self.client.force_login(staff('boss3', 'Filial rahbari', [self.br]))
+        url = reverse('panel:students')
+        r = self.client.get(url, {'holat': 'bitirgan'})
+        names = {x['s'].pk for x in r.context['rows']}
+        self.assertEqual(names, {self.ali.pk, self.gani.pk})                    # tashlab ketgan Vali — faqat «Chiqqanlar»da
+        self.assertContains(r, 'Kursni bitirganlar')
+        self.assertEqual(len(self.client.get(url, {'holat': 'chiqqan'}).context['rows']), 3)
+        self.assertContains(self.client.get(reverse('panel:student', args=[self.ali.pk])), 'Kursni bitirgan')

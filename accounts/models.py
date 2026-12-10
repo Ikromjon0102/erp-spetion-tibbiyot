@@ -97,6 +97,11 @@ class Student(models.Model):
     joined_on = models.DateField("O'qishni boshlagan sana", null=True, blank=True)
     left_at = models.DateField('Maktabdan chiqqan sana', null=True, blank=True, editable=False)
     left_group_name = models.CharField('Chiqqandagi sinfi', max_length=60, blank=True, editable=False)
+    # Faqat o'quv markaz: kursni to'liq tugatib chiqqan (bosqichni yakunlash → «Kurs tugadi», academics/stages.py) — 2026-12-10.
+    # Bo'sh — oddiy chiqish (tashlab ketgan, chiqarilgan).
+    GRADUATED = 'graduated'
+    left_reason = models.CharField('Chiqish sababi', max_length=12, blank=True, editable=False,
+                                   choices=[(GRADUATED, 'Kursni bitirgan')])
 
     class Meta:
         verbose_name = 'O\'quvchi'
@@ -128,14 +133,20 @@ class Student(models.Model):
     def has_left(self):
         return self.left_at is not None and not self.user.is_active
 
-    def leave(self):
-        """Maktabdan chiqarish: ro'yxatlar, sinf va terminaldan chiqadi, tarixi (baho, davomat, to'lov) saqlanadi."""
+    @property
+    def graduated(self):
+        return self.has_left and self.left_reason == self.GRADUATED
+
+    def leave(self, reason=''):
+        """Maktabdan chiqarish: ro'yxatlar, sinf va terminaldan chiqadi, tarixi (baho, davomat, to'lov) saqlanadi.
+        `reason=Student.GRADUATED` — kursni bitirgan (markaz)."""
         from django.utils import timezone
         with transaction.atomic():
             self.left_group_name = self.group.name if self.group_id else ''
             self.left_at = timezone.localdate()
+            self.left_reason = reason
             self.group = None
-            self.save(update_fields=['left_at', 'left_group_name', 'group'])
+            self.save(update_fields=['left_at', 'left_group_name', 'left_reason', 'group'])
             self.user.is_active = False
             self.user.save(update_fields=['is_active'])
             from billing.services import rebuild_charges
@@ -146,8 +157,8 @@ class Student(models.Model):
         from academics.models import Group
         with transaction.atomic():
             self.group = group or (Group.objects.filter(name=self.left_group_name, branch_id=self.branch_id).first() if self.left_group_name else None)
-            self.left_at, self.left_group_name = None, ''
-            self.save(update_fields=['left_at', 'left_group_name', 'group'])
+            self.left_at, self.left_group_name, self.left_reason = None, '', ''
+            self.save(update_fields=['left_at', 'left_group_name', 'left_reason', 'group'])
             self.user.is_active = True
             self.user.save(update_fields=['is_active'])
             from billing.services import rebuild_charges

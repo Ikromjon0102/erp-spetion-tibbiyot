@@ -324,7 +324,8 @@ def parse_edutizim(path, branch='Markaz'):
         gname[g['_id']] = name
         groups.append({'id': None, 'branch': branch, 'name': name, 'subject': (g.get('course') or {}).get('name') or '',
                        'teacher': label, 'teacher2': '', 'days': days, 'start': start, 'minutes': minutes,
-                       'room': ((g.get('room') or {}).get('name') or '').strip(), 'price': price, 'row': g['name'], 'ext': g['_id']})
+                       'room': ((g.get('room') or {}).get('name') or '').strip(), 'price': price, 'row': g['name'], 'ext': g['_id'],
+                       'starts': (g.get('startsAt') or '')[:10] or None, 'ends': (g.get('endsAt') or '')[:10] or None})
     info = {s['_id']: s for s in raw['active'] + raw['newStudents'] + raw['archive']}
     by_student = defaultdict(list)
     for gid, rows in raw['groupStudents'].items():
@@ -1063,6 +1064,61 @@ def add_waiting(data, commit=False):
                 rebuild_charges(student)
                 pool.append(student)
                 report['added'].append(f"{name} ({', '.join(fmt_phone(p) for p in w['phones']) or 'telefonsiz'})")
+            if not commit:
+                raise _Rollback
+    except _Rollback:
+        pass
+    return dict(report)
+
+
+def stage_months_between(starts, ends):
+    """edutizim bosqich muddati (startsAt..endsAt) → oylar soni (01.10–30.12 → 3)."""
+    days = (ends - starts).days + 1
+    return max(1, round(days / 30.4))
+
+
+def set_stage_dates(data, commit=False):
+    """edutizim guruhining bosqich sanalarini (startsAt/endsAt) tizimdagi guruhga yozish (2026-12-10).
+    Guruh nomi bo'yicha (import nomlarni moslagan), topilmasa — o'quvchilari bo'yicha. Sana allaqachon kiritilgan guruhga tegilmaydi.
+    7 oydan uzun muddat — boshlanish yili xato kiritilgan (prodda 4 guruh: 01.10.2025, ochilgan 2026-10): tugash sanasi saqlanadi,
+    bosqich darajaning odatdagi muddati (3 oy) deb olinadi. Bunday va tugashi edutizim'dan 7 kundan ko'p farq qilganlar — «check»."""
+    from django.db import transaction
+
+    from academics.models import Group
+    from academics.stages import add_months
+    from org.models import Organization
+    org = Organization.objects.get(kind='center')
+    branch = org.branches.get(name=data['branch'])
+    by_name = {g.name: g for g in Group.objects.filter(branch=branch)}
+    match_groups(data, branch)
+    report = defaultdict(list)
+    try:
+        with transaction.atomic():
+            for g in data['groups']:
+                grp = by_name.get(g['name']) or (Group.objects.filter(pk=g['id'], branch=branch).first() if g.get('id') else None)
+                if grp is None:
+                    report['not_found'].append(g['name'])
+                    continue
+                if not (g.get('starts') and g.get('ends')):
+                    report['no_dates'].append(grp.name)
+                    continue
+                starts, ends = datetime.date.fromisoformat(g['starts']), datetime.date.fromisoformat(g['ends'])
+                months, fixed = stage_months_between(starts, ends), False
+                if months > 7:
+                    months = grp.level.duration_months if grp.level_id else 3
+                    starts, fixed = add_months(ends.replace(day=1), 1 - months), True       # 30.12 → 01.10
+                if grp.stage_started_on:
+                    report['kept'].append(f'{grp.name}: {grp.stage_started_on:%d.%m.%Y} (o\'zgarmadi)')
+                    continue
+                grp.stage_started_on, grp.stage_months = starts, months
+                grp.save(update_fields=['stage_started_on', 'stage_months'])
+                end = add_months(starts, months) - datetime.timedelta(days=1)
+                line = f'{grp.name}: {starts:%d.%m.%Y} – {end:%d.%m.%Y} ({months} oy)'
+                if fixed:
+                    line += f" — edutizim'da {g['starts']} dan (yili xato?)"
+                elif abs((end - ends).days) > 7:
+                    line += f" — edutizim'da tugashi {ends:%d.%m.%Y}"
+                report['check' if fixed or abs((end - ends).days) > 7 else 'set'].append(line)
             if not commit:
                 raise _Rollback
     except _Rollback:

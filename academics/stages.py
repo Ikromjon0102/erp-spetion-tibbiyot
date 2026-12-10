@@ -212,8 +212,9 @@ def _end_enrollment(e, today):
         .update(cancelled=True, cancel_reason='Guruhdan chiqdi')
 
 
-def _leave(student, group, today):
-    """Guruhdan chiqadi. Boshqa guruhi bo'lmasa o'quvchi «Chiqqanlar»ga o'tadi (True). Joriy oy hisobi qoladi."""
+def _leave(student, group, today, graduated=False):
+    """Guruhdan chiqadi. Boshqa guruhi bo'lmasa o'quvchi «Chiqqanlar»ga o'tadi (True); kursni tugatgan bo'lsa — «Bitirgan» belgisi
+    bilan. Joriy oy hisobi qoladi."""
     extra = student.enrollments.filter(left_on__isnull=True).select_related('group__branch', 'student')
     if student.group_id != group.pk:
         for e in extra.filter(group=group):
@@ -221,7 +222,7 @@ def _leave(student, group, today):
         return False
     other = extra.exclude(group=group).order_by('pk').first()
     if other is None:
-        student.leave()
+        student.leave(reason=student.GRADUATED if graduated else '')
         return True
     student.group = other.group                # qolgan guruhi asosiy bo'ladi: keyingi oydan asosiy hisob shu guruhniki
     student.save(update_fields=['group'])
@@ -308,7 +309,7 @@ def approve(finish_id, user, *, after, allowed_targets, name='', new_group='', s
     for s in students:
         r = results[s.pk]
         if r.result == Result.LEFT or (r.result == Result.PASSED and after == After.FINISH):
-            gone += _leave(s, group, today)
+            gone += _leave(s, group, today, graduated=r.result == Result.PASSED and after == After.FINISH)
         elif r.result == Result.REPEAT and after != After.SAME:
             target = fresh if r.target_new else allowed[r.target_id]
             _move(s, group, target, today)

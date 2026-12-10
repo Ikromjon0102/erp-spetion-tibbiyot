@@ -163,7 +163,8 @@ def _approved(request, done, after):
     if done['moved']:
         text.append(f"{done['moved']} ta o'quvchi qayta o'qishga o'tkazildi")
     if done['gone']:
-        text.append(f"{done['gone']} ta o'quvchi «Chiqqanlar»ga o'tdi")
+        text.append(f"{done['gone']} ta o'quvchi «Chiqqanlar»ga o'tdi" + (" (kursni bitirganlar — «Kursni bitirganlar» ro'yxatida)"
+                                                                         if after == st.After.FINISH else ''))
     if done['next_level'] and done['old_price'] != done['new_price']:
         text.append(f"Yangi narx {done['price_from']:%d.%m.%Y} dan")
     messages.success(request, '. '.join(text) + '.')

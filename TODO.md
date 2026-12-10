@@ -23,6 +23,10 @@ Prod = `9a95b88` (10.12 21:47), `main` = origin/main. Deploy tartibi — `docs/r
 - [ ] Rahbar: 7 muzlatilganni panelda muzlatish; «Ism tekshiruvi» (35) va «Chiqqanlarga o'tdi» (43) varaqlarini ko'rish; bo'sh «Guruh T 17-19»ni arxivlash
 - [x] (10.12 21:26) edutizim «yangi» 77 tadan 76 tasi guruhida bor; 1 guruhsiz «Kutayotganlar»ga qo'shildi (jami 2) — rahbar guruhga joylaydi
 - [ ] Founderga: edutizim parolini almashtirish
+- [x] (10.12 22:33) Bosqich sanalari edutizim'dan (`set_stage_dates`, zaxira `erp-before-markaz-stagedates-20261210-1733.sql.gz`): 63 guruh; 55 tasi 31.12 da tugaydi (17.12 dan «Tugayapti»), 2 — 31.01, 1 — muddati o'tgan (30.11). 5 ta «tekshiring»: 4 tasida edutizim'da yil 2025 deb yozilgan (01.10.2026 deb olindi), 1 tasi 15.10–30.04 (7 oy deb, 14.05 tugaydi) — rahbar panel «Bosqichlar»da to'g'rilaydi
+- [ ] Junior, IELTS zone, Qo'g'ay (94 guruh): bosqich sanalarini rahbarlar panel → «Bosqichlar»da kiritadi (sanasiz guruh eslatma bermaydi)
+- [ ] «Kursni bitirgan» holati (kod tayyor, deploy kutilmoqda; migratsiya accounts 0011)
+- [ ] **Bosqich tugashi — Telegram ogohlantirish (founder, 10.12):** tugashiga 14 kun qolganda va tugash kuni ustozga (guruh ustozi) va filial rahbariga (`stages.change` ruxsati borlar) Telegram xabari; kuniga bir marta (cron, `send_leave_notices` kabi), takror yubormaslik uchun yozuv (guruh + bosqich boshlangan sana + tur). Panel eslatmasi hozir faqat panel ochilganda ko'rinadi
 
 **Edutizim'dan g'oyalar (10.12, ko'rib chiqish uchun)**
 - [ ] Bosh sahifa kartalari: «Birinchi darsga kelmaganlar», «Birinchi to'lovni qilganlar», «Aktivdan ketganlar», «Muzlatilgan», «Qarzdorlar» — bosilsa ro'yxat
