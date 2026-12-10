@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Terminali yo'q filialda «Hali kelmagan» ko'rsatilmaydi (2026-12-10, deploy qilinmagan)
+## Terminali yo'q filialda «Hali kelmagan» ko'rsatilmaydi (2026-12-10, deploy qilindi 21:47, prod `9a95b88`)
 - O'quv markaz va bog'chada yuz terminali yo'q — ota-ona sahifasida qizil «Hali maktabga kelmagan», Telegram «/bugun»da «❌ hali kelmagan» chiqardi. Endi holat faqat filialda faol terminal (`access.Device`) bo'lsa ko'rsatiladi (`accounts.child_data.has_terminal`); botda «kelish-ketish qayd etilmaydi (terminal yo'q)»; «Davomat» bo'limidagi «Maktabga kelish va ketish» ham yashirinadi. Terminal panelda shu filialga qo'shilsa — o'zi qaytadi. Testlar: `accounts/test_child_app.py`, `tgbot/tests.py`.
 
 ## Markaz filiali: edutizim'dan import (2026-12-10, prodga yozildi 20:08–20:18, kod deploy qilindi 21:05)
