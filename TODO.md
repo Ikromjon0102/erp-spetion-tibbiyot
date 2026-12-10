@@ -28,6 +28,9 @@ Prod = `cc098b4` (10.12 22:46), `main` = origin/main. Deploy tartibi — `docs/r
 - [x] (10.12 22:46 deploy) «Kursni bitirgan» holati (accounts 0011)
 - [ ] **Bosqich tugashi — Telegram ogohlantirish (founder, 10.12):** tugashiga 14 kun qolganda va tugash kuni ustozga (guruh ustozi) va filial rahbariga (`stages.change` ruxsati borlar) Telegram xabari; kuniga bir marta (cron, `send_leave_notices` kabi), takror yubormaslik uchun yozuv (guruh + bosqich boshlangan sana + tur). Panel eslatmasi hozir faqat panel ochilganda ko'rinadi
 
+**E'longa rasm qo'shish (founder 11.12)**
+- [ ] `notices.Announcement` ga rasm maydoni (siqish), ota-ona/ustoz/o'quvchi sahifalarida e'lon ichida ko'rinadi, Telegram'ga rasm bilan (`sendPhoto`). Kerak: tadbir afishalari, tabriklar, jadval rasmi (~yarim kun, deploy)
+
 **Kassa: naqd pulni bankka topshirish va qoldiq (founder 10.12 — javob kutilmoqda)**
 - [ ] Edutizim «Moliya → Kassalar»: to'lov turi kartalarida qoldiq va «Ko'chirish» (summa, qaysi turga, izoh). Taklif: «Bankka topshirish» yozuvi (sana, summa, turdan-turga, kim, izoh, kvitansiya rasmi; kirim ham chiqim ham emas; bekor qilish sabab bilan, audit) + Kassa sahifasida turlar bo'yicha qoldiq (boshlang'ich + kirim − chiqim ± ko'chirish)
 - [ ] Founder savollari: 1) kassa filial bo'yichami yoki odam (kassir) bo'yicha; 2) boshlang'ich qoldiq qaysi sanadan (sanab kiritiladi); 3) topshirishni ikkinchi kishi (hisobchi) tasdiqlaydimi; 4) faqat markazmi yoki maktab/bog'cha ham
