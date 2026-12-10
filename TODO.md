@@ -17,7 +17,7 @@ Prod = `909a16f` (08.12 12:03), `main` = origin/main. Deploy tartibi — `docs/r
 **Markaz filiali: edutizim'dan ko'chirish (10.12)**
 - [x] Ma'lumot olindi (founder bergan hisob bilan, faqat o'qish): 63 guruh (ustoz, kunlar 246=Du/Ch/Ju · 357=Se/Pa/Sh, vaqt, xona, kurs/daraja), 808 guruhdagi o'quvchi (7 muzlatilgan), 416 guruhdan chiqqan, 77 yangi (guruhsiz), 213 arxiv, 21 ustoz, 9 kurs. Fayl: `datalar/o'quv markaz/markaz-edutizim-2026-12-10/edutizim_markaz_2026-12-10.json` (shaxsiy ma'lumot, repoda emas) + 63 guruh Excel
 - [ ] Import (05.12 dagidek yangilash, o'chirmasdan): mavjud 29 guruh/358 o'quvchi moslanadi; ~34 yangi guruh (kimyo, biologiya, matematika IDC, ona tili, tarix, rus tili, SAT …) jadvali bilan; ustozlar telefon bo'yicha; 77 yangi → «Kutayotganlar»; arxiv import qilinmaydi. Founder qarori kerak: eski balans o'tkazilsinmi (tavsiya — yo'q, 01.12 dan toza, eski qarzlar rahbarga Excel). Avval sinov rejimi → hisobot → zaxira → prod
-- [ ] Founderga: edutizim parolini almashtirish (chatda yozildi, telefon raqami bilan bir xil)
+- [ ] Founderga: edutizim parolini almashtirish
 
 **Edutizim'dan g'oyalar (10.12, ko'rib chiqish uchun)**
 - [ ] Bosh sahifa kartalari: «Birinchi darsga kelmaganlar», «Birinchi to'lovni qilganlar», «Aktivdan ketganlar», «Muzlatilgan», «Qarzdorlar» — bosilsa ro'yxat
