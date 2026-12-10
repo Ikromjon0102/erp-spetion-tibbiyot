@@ -43,6 +43,12 @@
   .row .info b { display:block; font-size:16px; }
   .row .info small { display:block; color:var(--dim); font-size:12.5px; margin-top:1px; }
   .row.now { border-color:var(--accent); background:var(--tint); }
+  /* maktab: dars soati raqami; darsi yo'q soat — «Bo'sh» qatori */
+  .row .pn { width:26px; height:26px; border-radius:8px; background:var(--bg); color:var(--dim); display:grid; place-items:center; font:700 13px 'Space Mono',monospace; flex-shrink:0; margin-right:-4px; }
+  .row.now .pn { background:var(--accent); color:#fff; }
+  .row.free { background:transparent; box-shadow:none; border-style:dashed; padding:8px 12px; color:var(--faint); }
+  .row.free .time { color:var(--faint); }
+  .row.free .info b { font-size:14px; font-weight:600; color:var(--faint); }
   .row.gap { background:transparent; box-shadow:none; border-style:dashed; color:var(--faint); font-size:13px; justify-content:center; padding:8px; }
   .tag { font:700 10.5px 'Space Mono',monospace; padding:4px 8px; border-radius:8px; flex-shrink:0; text-transform:uppercase; }
   .tag.ok { background:var(--tint); color:var(--accent-deep); }
@@ -375,10 +381,11 @@ function tagFor(l, date){
   if (date === todayStr() && state(l) !== 'next') return '<span class="tag warn">Olinmagan</span>';
   return '';
 }
-function rowHTML(l, date, asClass){
+const pnHTML = p => p ? `<span class="pn">${p}</span>` : '';
+function rowHTML(l, date, asClass, numbered){
   const isToday = date === todayStr(), now_ = isToday && state(l) === 'now';
   const primary = asClass ? l.subject : l['class'], secondary = asClass ? (l.teacher || 'Ustoz biriktirilmagan') : l.subject;
-  const inner = `<div class="time">${l.start}<small>${l.end}</small></div>
+  const inner = `${numbered ? pnHTML(l.period) : ''}<div class="time">${l.start}<small>${l.end}</small></div>
     <div class="info"><b>${esc(primary)}</b><small>${esc(secondary)}${l.room ? ' · ' + esc(l.room) : ''}${l.branch && MULTI && !asClass ? ' · ' + esc(l.branch) : ''}</small></div>
     ${asClass ? '' : tagFor(l, date)}${now_ ? '<span class="tag now">HOZIR</span>' : ''}`;
   return asClass ? `<div class="row">${inner}</div>` : `<button class="row ${now_ ? 'now' : ''}" data-lid="${l.id}" data-date="${date}">${inner}</button>`;
@@ -392,15 +399,29 @@ function mealRow(m, date){
   return `<button class="row meal ${now_ ? 'now' : ''}" data-meal="${esc(m.key)}"><span class="mi"><svg class="ic"><use href="#i-meal"/></svg></span>
     <div class="time">${m.start}<small>${m.end}</small></div><div class="info"><b>${esc(m.type)}</b><small>${esc(m.dishes.map(d => d.name).join(', '))}</small></div><span class="mchip">Menyu</span></button>`;
 }
+// Maktab: har dars soati o'z qatorida (1, 2, 3 …), darsi yo'q soat — «Bo'sh». Sinf jadvalida oxirgi darsdan keyingi soatlar ko'rsatilmaydi
+function slotItems(ls, grid, asClass){
+  const slots = grid.map(g => ({g, ls: ls.filter(l => l.period === g.period)}));
+  if (asClass) while (slots.length && !slots[slots.length - 1].ls.length) slots.pop();
+  const known = new Set(grid.map(g => g.period));
+  return slots.flatMap(s => s.ls.length ? s.ls.map(l => ({l, start: l.start, end: l.end})) : [{free: s.g, start: s.g.start, end: s.g.end}])
+    .concat(ls.filter(l => !known.has(l.period)).map(l => ({l, start: l.start, end: l.end})));
+}
+function freeRow(g, date, asClass){
+  const now_ = date === todayStr() && nowMin >= mins(g.start) && nowMin < mins(g.end);
+  return `<div class="row free ${now_ ? 'now' : ''}">${pnHTML(g.period)}<div class="time">${g.start}<small>${g.end}</small></div><div class="info"><b>${asClass ? "Dars yo'q" : "Bo'sh"}</b></div>${now_ ? '<span class="tag now">HOZIR</span>' : ''}</div>`;
+}
 function plainList(ls, date, asClass, orgId){
   const meals = orgId ? mealsFor(orgId, date) : [];
-  const items = ls.map(l => ({l, start: l.start, end: l.end})).concat(meals.map(m => ({m, start: m.start, end: m.end})))
-    .sort((a, b) => mins(a.start) - mins(b.start));
+  const grid = orgId && ls.length ? (S.grids || {})[orgId] : null;
+  const items = (grid ? slotItems(ls, grid, asClass) : ls.map(l => ({l, start: l.start, end: l.end})))
+    .concat(meals.map(m => ({m, start: m.start, end: m.end})))
+    .sort((a, b) => mins(a.start) - mins(b.start) || (a.l && b.l ? a.l.period - b.l.period : 0));
   let html = '', prev = null;
   items.forEach(it => {
-    // haqiqiy taomnoma bo'lmasa (masalan markazda) — eski belgi: uzun tanaffus
-    if (!meals.length && it.l && prev && mins(it.start) - mins(prev.end) >= 20) html += `<div class="row gap">${asClass ? 'Tanaffus' : "Bo'sh vaqt"} · ${prev.end} – ${it.start}</div>`;
-    html += it.m ? mealRow(it.m, date) : rowHTML(it.l, date, asClass); prev = it;
+    // haqiqiy taomnoma bo'lmasa (masalan markazda) — eski belgi: uzun tanaffus (maktab jadvalida bo'sh soatlar o'z qatorida, bu yerda faqat tanaffus)
+    if (!meals.length && !it.m && prev && mins(it.start) - mins(prev.end) >= 20) html += `<div class="row gap">${asClass || grid ? 'Tanaffus' : "Bo'sh vaqt"} · ${prev.end} – ${it.start}</div>`;
+    html += it.m ? mealRow(it.m, date) : it.free ? freeRow(it.free, date, asClass) : rowHTML(it.l, date, asClass, !!grid); prev = it;
   });
   return html;
 }

@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Ustoz sahifasi: maktabda dars soatlari raqamlangan (2026-12-10, deploy qilinmagan)
+- Maktab ustozi «Bugun» va «Hafta»da kunni dars soatlari bo'yicha ko'radi: 1, 2, 3 … raqamli qatorlar, darsi yo'q soat — «Bo'sh» (hozirgi bo'sh soat belgilanadi), katta tanaffus alohida qator. «Sinflar jadvali»da ham raqam va oradagi bo'sh soat («Dars yo'q»), oxirgi darsdan keyingilar ko'rsatilmaydi.
+- Soatlar har maktabning o'z jadvalidan olinadi (`journal.teacher_data.period_grids`: barcha sinflar darslari, har soat uchun eng ko'p uchraydigan vaqt) — maktablarda 8 va 9 soat, vaqtlari har xil. O'quv markaz va bog'chada o'zgarish yo'q. Test `journal/test_teacher_orgs.py`.
+
 ## To'lov oyi, davomat jurnali, 58 mm chek, kutish ro'yxati (2026-12-10, deploy qilinmagan)
 - To'lov formasida «Qaysi oy uchun» (standart — joriy oy; joriy oydan iyungacha + qarzi qolgan oldingi oylar). `Payment.for_month` (migratsiya `billing/0009`); to'lov avval tanlangan oyni yopadi (`allocate`, `account` va `summaries` bir xil hisoblaydi). Oy chekda, o'quvchi kartasida, ota-ona ilovasida va to'lovlar ro'yxatida.
 - Panel → «Davomat jurnali» (`/panel/davomat-jurnali/`, ruxsat `monitoring.view`): sinf/guruh + oy, kun xulosasi, fan filtri, jami va %, Excel. Test `panel/test_attendance_journal.py`.

@@ -41,11 +41,12 @@ def teacher_home(request):
     """Ustoz sahifasi: jadval ma'lumotlari sahifaga joylanadi. O'quvchilar ismi va baholari alohida API orqali olinadi."""
     request.session['mode'] = 'teacher'
     user = request.user
-    from .teacher_data import display_monday, holidays_payload, lesson_item, lessons_for, org_themes, orgs_payload, teacher_branches, week_menus
+    from .teacher_data import display_monday, holidays_payload, lesson_item, lessons_for, org_themes, orgs_payload, period_grids, teacher_branches, week_menus
     branches = teacher_branches(user)          # faqat o'z tashkilotlari: boshqa tashkilot darslari yuklanmaydi
     orgs = orgs_payload(branches)
     center_orgs = {o['id'] for o in orgs if o['center']}
     data = [lesson_item(l) for l in lessons_for(user, branches) if l.weekday < len(DAY_CODES)]
+    grids = period_grids(data, orgs)           # maktab: barcha sinflar darslaridan (filtrdan oldin)
     # markazda faqat o'z guruhlari, maktab/bog'chada — filialdagi barcha sinflar
     data = [d for d in data if d['org'] not in center_orgs or d['teacherId'] == user.id]
     seen, classes = set(), []
@@ -92,6 +93,7 @@ def teacher_home(request):
         'holidays': holidays_payload(branches),
         'dayNames': dict(zip(DAY_CODES, DAY_NAMES)),
         'periods': [{'period': p, 'start': s, 'end': e} for p, s, e in PERIODS],
+        'grids': grids,
         'csrf': get_token(request),
     }
     from gallery.services import teacher_groups

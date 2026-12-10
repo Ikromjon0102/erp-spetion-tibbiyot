@@ -116,3 +116,19 @@ class TeacherOrgTests(TestCase):
         body = self.client.get(reverse('journal:teacher_home')).content.decode()
         self.assertIn('themebtn', body)
         self.assertIn('id="orgChips"', body)
+
+    def test_school_period_grid(self):
+        """2026-12-10: maktabda har dars soati o'z qatorida — soatlar shu maktabning barcha sinflari jadvalidan olinadi."""
+        p = self.payload()
+        grids = {int(k): v for k, v in p['grids'].items()}
+        self.assertEqual(grids, {self.school.pk: [{'period': 1, 'start': '09:00', 'end': '10:00'}]})   # markazga jadval yo'q
+
+    def test_period_grid_most_common_time(self):
+        from journal.teacher_data import period_grids
+        orgs = [{'id': 1, 'kind': 'school'}, {'id': 2, 'kind': 'center'}]
+        items = [{'org': 1, 'period': 8, 'start': '14:45', 'end': '15:30'}] * 3 + [
+            {'org': 1, 'period': 8, 'start': '17:00', 'end': '17:45'},          # bitta sinfda boshqa vaqt — jadvalga ta'sir qilmaydi
+            {'org': 1, 'period': 2, 'start': '09:20', 'end': '10:05'},
+            {'org': 2, 'period': None, 'start': '08:00', 'end': '09:30'}]
+        self.assertEqual(period_grids(items, orgs), {1: [{'period': 2, 'start': '09:20', 'end': '10:05'},
+                                                         {'period': 8, 'start': '14:45', 'end': '15:30'}]})

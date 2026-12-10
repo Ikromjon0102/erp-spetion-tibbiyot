@@ -49,6 +49,23 @@ def orgs_payload(branches):
     return out
 
 
+def period_grids(items, orgs):
+    """Maktab: dars soatlari jadvali {org_id: [{period, start, end}]} — shu maktabdagi barcha sinflar darslaridan
+    (har soat uchun eng ko'p uchraydigan vaqt). Ustoz sahifasida har soat o'z qatorida, darsi yo'q soat «Bo'sh» bo'lib turadi.
+    Maktablarda soatlar soni va vaqti har xil (8 yoki 9 soat), shuning uchun o'zgarmas ro'yxat emas, jadvaldan olinadi."""
+    from collections import Counter, defaultdict
+    schools = {o['id'] for o in orgs if o['kind'] == 'school'}
+    seen = defaultdict(Counter)
+    for d in items:
+        if d['org'] in schools and d['period']:
+            seen[(d['org'], d['period'])][(d['start'], d['end'])] += 1
+    out = defaultdict(list)
+    for (org, period), times in sorted(seen.items()):
+        start, end = times.most_common(1)[0][0]
+        out[org].append({'period': period, 'start': start, 'end': end})
+    return dict(out)
+
+
 def display_monday(day):
     """Jadval ko'rsatadigan haftaning dushanbasi (yakshanba kuni — keyingi hafta, sahifadagi kabi)."""
     return day - timedelta(days=day.weekday()) if day.weekday() < 6 else day + timedelta(days=1)
