@@ -344,7 +344,8 @@ def parse_edutizim(path, branch='Markaz'):
         students.append({'id': None, 'last': p[0], 'first': p[1], 'birth': None, 'group': gname[items[0][1]],
                          'extra': [gname[x[1]] for x in items[1:] if gname[x[1]] != gname[items[0][1]]],
                          'parent': _s(par.get('motherName') or par.get('fatherName')), 'phones': phones, 'bad_phones': [],
-                         'joined': joined, 'discount': 0, 'discount_reason': '', 'note': '', 'row': sid})
+                         'joined': joined, 'joined_by_group': {gname[x[1]]: (x[0][:10] or None) for x in items},
+                         'discount': 0, 'discount_reason': '', 'note': '', 'row': sid})
         frozen += [f"{p[0]} {p[1]} — {gname[x[1]]}" for x in items if x[2].get('q') == 'frozen']
     waiting = []
     for s in raw['newStudents']:
@@ -821,6 +822,16 @@ def apply(files, commit=False):
                         rebuild_charges(st)
                         for gid_ in want[1:]:
                             roster.enroll(st, Group.objects.get(pk=gid_))
+                        # qo'shimcha guruh: roster.enroll bugungi sanani qo'yadi — fayldagi kelgan sana (kamida 01.12) bo'lishi kerak
+                        # (10.12 xatosi: 51 ta ikkinchi fan hisobi 10.12 dan bo'lingan edi)
+                        by_group = r.get('joined_by_group') or {}
+                        for x in r['extra']:
+                            if x in gmap and gmap[x].pk in want[1:]:
+                                j = by_group.get(x) or r['joined']
+                                j = max(datetime.date.fromisoformat(j), START) if j else START
+                                Enrollment.objects.filter(student=st, group=gmap[x], left_on__isnull=True).update(joined_on=j)
+                        if want[1:]:
+                            rebuild_charges(st)
                         students[st.pk] = st
                         nname[st.pk] = norm(name)
                         counts['students_new'] += 1

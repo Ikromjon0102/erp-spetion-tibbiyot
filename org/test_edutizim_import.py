@@ -67,9 +67,11 @@ class EdutizimImportTests(TestCase):
                  'courseDay': {'days': [3, 5, 7]}, 'courseShift': {'startHour': '13:00', 'endHour': '15:00'}, 'room': {'name': 'Offmart  10'}},
             ],
             'groupStudents': {
-                'g1': [edu_student('s1', 'Xoshimova', 'Xurshida'), edu_student('s2', 'Jasur', 'Aliyev', '+998911111111'),
+                'g1': [edu_student('s6', 'Ikki', 'Fanli', '+998944444444', joined='2026-10-02T09:00:00.000Z'),
+                       edu_student('s1', 'Xoshimova', 'Xurshida'), edu_student('s2', 'Jasur', 'Aliyev', '+998911111111'),
                        edu_student('s3', 'Karimova', 'Laylo 01.10'), edu_student('s9', 'Eski', 'Bola', q='left')],
                 'g2': [edu_student('s2', 'Jasur', 'Aliyev', '+998911111111'),
+                       edu_student('s6', 'Ikki', 'Fanli', '+998944444444', joined='2026-11-02T09:00:00.000Z'),
                        edu_student('s4', 'Yangi', 'Qiz', '+998922222222', joined='2026-12-07T09:00:00.000Z')],
             },
             'active': [], 'archive': [], 'teachers_extra': [],
@@ -85,7 +87,7 @@ class EdutizimImportTests(TestCase):
         self.assertEqual((g2['name'], g2['days']), ('Biologiya 1-3 T Katta (Ranoxon)', '135'))
         jasur = next(s for s in d['students'] if s['first'] == 'Jasur')
         self.assertEqual((jasur['last'], {jasur['group']} | set(jasur['extra'])), ('Aliyev', {g1['name'], g2['name']}))
-        self.assertEqual(len(d['students']), 4)                                  # chiqqan (left) — yo'q
+        self.assertEqual(len(d['students']), 5)                                  # chiqqan (left) — yo'q
         self.assertEqual(len(d['waiting']), 1)
 
     def test_commit(self):
@@ -105,6 +107,11 @@ class EdutizimImportTests(TestCase):
         self.assertTrue(self.b.enrollments.filter(group=bio, left_on__isnull=True).exists())       # ikkinchi guruh
         new = Student.objects.get(user__last_name='Yangi')
         self.assertEqual((new.group_id, str(new.joined_on)), (bio.pk, '2026-12-07'))
+        two = Student.objects.get(user__last_name='Ikki')                                        # yangi, ikki fanda
+        e = two.enrollments.get(left_on__isnull=True)
+        self.assertEqual(str(e.joined_on), '2026-12-01')                                          # bugun emas — 01.12 dan
+        extra = two.charges.get(month=DEC, group=e.group)
+        self.assertEqual(extra.days, extra.month_days)                                           # dekabr to'liq
         self.gone.refresh_from_db()
         self.assertTrue(self.gone.has_left)
         self.assertFalse(Student.objects.filter(user__last_name='Kutayotgan').exists())           # guruhsizlar — alohida
