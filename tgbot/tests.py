@@ -93,6 +93,9 @@ class BotTests(TestCase):
     def test_today_and_unlink(self):
         TelegramLink.objects.create(user=self.parent, chat_id=5)
         self.post(self.msg(text='/bugun'))
+        self.assertIn("terminal yo'q", self.texts()[-1])                 # filialda terminal yo'q — «kelmagan» deyilmaydi
+        Device.objects.create(name='K1', direction='in', branch=self.st.branch)
+        self.post(self.msg(text='/bugun'))
         self.assertIn('hali kelmagan', self.texts()[-1])
         self.post(self.msg(text='/chiqish'))
         self.assertFalse(TelegramLink.objects.exists())

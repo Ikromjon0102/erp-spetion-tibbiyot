@@ -318,6 +318,7 @@
 {% if not kindergarten %}<section class="tabpane" id="tab-attendance" hidden>
   <h1 class="page">Davomat</h1>
 
+  {% if terminal or access_days %}
   <h2 class="sec" style="margin-top:6px">Maktabga kelish va ketish <small>so'nggi 14 kun</small></h2>
   {% if access_days %}
   <div class="card" style="padding:4px 14px">
@@ -335,6 +336,7 @@
   {% else %}
   <div class="empty">So'nggi 14 kunda kirish-chiqish ma'lumoti yo'q</div>
   {% endif %}
+  {% endif %}{# terminal yo'q filialda (markaz) — bu bo'lim ko'rinmaydi #}
 
   <h2 class="sec">Darslardagi davomat <small>so'nggi 30 kun</small></h2>
   {% if att_stats.total %}

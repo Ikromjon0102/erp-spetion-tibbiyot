@@ -148,3 +148,23 @@ class WeekLabelTests(TestCase):
         from accounts.child_data import _week_label
         self.assertEqual(_week_label(datetime.date(2026, 11, 30), datetime.date(2026, 12, 5)), '30-noyabr – 5-dekabr')
         self.assertEqual(_week_label(datetime.date(2026, 12, 7), datetime.date(2026, 12, 12)), '7–12-dekabr')
+
+
+class TerminalPresenceTests(TestCase):
+    """2026-12-10: terminali yo'q filialda (o'quv markaz, bog'cha) ota-onaga «Hali kelmagan» ko'rsatilmaydi; terminal qo'shilsa — qaytadi."""
+
+    def test_absent_only_where_terminal_exists(self):
+        import datetime as dt
+        from django.utils import timezone as tz
+        from access.models import Device
+        from accounts.child_data import presence
+        from org.models import Branch, Organization
+        org = Organization.objects.create(name='Sinov markaz', kind='center')
+        br = Branch.objects.create(organization=org, name='Filial')
+        u = User.objects.create_user('kid-t', role='student', first_name='Ali', last_name='Valiyev')
+        s = Student.objects.create(user=u, branch=br)
+        monday = tz.make_aware(dt.datetime(2026, 12, 14, 10, 0))
+        self.assertEqual(presence(s, now=monday), {'state': 'none', 'text': ''})
+        Device.objects.create(name='Kirish', direction='in', branch=br)
+        s = Student.objects.get(pk=s.pk)
+        self.assertEqual(presence(s, now=monday)['state'], 'wait')

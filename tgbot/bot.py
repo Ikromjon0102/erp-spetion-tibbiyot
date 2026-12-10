@@ -134,7 +134,9 @@ def today(chat_id, user):
     for k in children_of(user):
         row = today_summary(k)
         holiday = holiday_on(k.branch.organization if k.branch_id else None)
-        s = f'🎉 bugun dam olish kuni ({esc(holiday.name)})' if holiday else '❌ hali kelmagan'
+        from accounts.child_data import has_terminal
+        s = (f'🎉 bugun dam olish kuni ({esc(holiday.name)})' if holiday else '❌ hali kelmagan' if has_terminal(k)
+             else "kelish-ketish qayd etilmaydi (terminal yo'q)")
         if row and row['arrived']:
             s = f"✅ keldi {row['arrived']:%H:%M}"
             if row['left']:

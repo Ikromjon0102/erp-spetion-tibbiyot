@@ -106,6 +106,18 @@ def grade_class(avg):
 LATE_EVENING = time(18, 0)
 
 
+def has_terminal(student):
+    """Filialda faol yuz terminali bormi. Yo'q bo'lsa (o'quv markaz, bog'cha — 2026-12-10) skan bo'lmagani «kelmagan» degani emas:
+    ota-onaga «Hali kelmagan» ko'rsatilmaydi. Terminal panelda shu filialga qo'shilsa — o'zi qaytadi."""
+    if not student.branch_id:
+        return False
+    cache = getattr(student, '_has_terminal', None)
+    if cache is None:
+        from access.models import Device
+        cache = student._has_terminal = Device.objects.filter(branch_id=student.branch_id, is_active=True).exists()
+    return cache
+
+
 def presence(student, now=None):
     """Bugungi holat: maktabdami, ketdimi yoki hali kelmaganmi (Hikvision kirish-chiqishidan)."""
     now = now or timezone.localtime()
@@ -128,8 +140,8 @@ def presence(student, now=None):
     holiday = holiday_on(student.branch.organization if student.branch_id else None, today)
     if holiday:
         return {'state': 'off', 'text': 'Bugun dam olish kuni', 'sub': holiday.name}
-    if student.branch_id and student.branch.organization.kind == 'kindergarten':
-        return {'state': 'none', 'text': ''}      # bog'chada terminal yo'q: skan bo'lmagani «kelmagan» degani emas
+    if not has_terminal(student):
+        return {'state': 'none', 'text': ''}      # terminal yo'q (markaz, bog'cha): skan bo'lmagani «kelmagan» degani emas
     if now.hour >= 9:
         return {'state': 'wait', 'text': 'Hali maktabga kelmagan'}
     return {'state': 'none', 'text': 'Hali kelganligi qayd etilmagan'}
@@ -271,7 +283,7 @@ def child_context(student, viewer):
         'avg': f'{overall:.1f}' if overall is not None else None,
         'avg_class': grade_class(overall) if overall is not None else '',
         'n_grades': len(grades), 'subjects': subjects, 'recent_grades': recent_grades,
-        'att_stats': att_stats, 'issues': issues, 'access_days': day_summaries(student),
+        'att_stats': att_stats, 'issues': issues, 'access_days': day_summaries(student), 'terminal': has_terminal(student),
         'days': days, 'week_label': week_label, 'today_idx': today_idx, 'default_day': today_idx if today_idx is not None else 0,
         'today_lessons': days[today_idx]['lessons'] if today_idx is not None else [],
         'payments': payments, 'debt': debt, 'bill': bill, 'news': news, 'siblings': siblings,

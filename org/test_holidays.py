@@ -79,7 +79,7 @@ class HolidayTests(TestCase):
     # --- ota-ona
     def test_child_not_absent_and_no_lessons(self):
         self.assertEqual(presence(self.ali)['state'], 'off')
-        self.assertEqual(presence(self.vali)['state'], 'wait')               # markazda dars bor
+        self.assertEqual(presence(self.vali)['state'], 'none')               # markaz: dam olish emas, terminal yo'q — «kelmagan» ham emas
         ctx = child_context(self.ali, self.parent)
         self.assertEqual(ctx['today_lessons'], [])
         self.assertEqual(ctx['today_holiday'], self.h)
