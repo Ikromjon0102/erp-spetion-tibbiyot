@@ -2,24 +2,24 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Markaz filiali: edutizim'dan import (2026-12-10, prodga yozildi 20:08–20:18, kod deploy qilinmagan)
+## Markaz filiali: edutizim'dan import (2026-12-10, prodga yozildi 20:08–20:18, kod deploy qilindi 21:05)
 - `org/markaz_import.py`: `parse_edutizim` (edutizim API eksporti: guruh, ustoz, kunlar 1=Yak…7=Sha, vaqt, xona, kurs; faol + muzlatilgan o'quvchilar; guruhsizlar alohida), `match_groups` (guruh nomi boshqa — o'quvchilari bo'yicha moslanadi), `pair_similar` (familiya va ism alohida o'xshash, birinchi harf bir xil: Hashimova/Xoshimova bir odam, opa-singil emas).
 - Qoidalar: guruh nomi «edutizim nomi (ustoz ismi)»; o'quvchi ismi bizdagi yozilishda qoladi; asosiy guruhi o'zgarmaydi; telefonlar faqat qo'shiladi; dekabrda kelganlar — o'sha kundan; Biologiya, Kimyo, Tarix — yangi kurs (bitta bosqich, 295 000); eski balans o'tkazilmaydi.
 - Prodda sinov (bekor qilingan): 27 guruh moslandi, 36 yangi, 369 o'quvchi moslandi (35 tasi ism o'xshashligi bo'yicha), 352 yangi, 29 qaytariladi, 43 chiqqanlarga. Hisobot: `datalar/o'quv markaz/markaz-edutizim-2026-12-10/` (shaxsiy ma'lumot, repoda emas).
 - Prodga yozildi (founder ruxsati, modul /tmp orqali): natija sinov bilan bir xil. Markaz: 64 guruh (63 tasida ustoz), 189 dars, 687 faol o'quvchi, dekabr 776 hisob — 224 576 000 so'm. Bo'sh qolgan eski «Guruh T 17-19» (tarixi bor) — rahbar arxivlaydi. Zaxira: `/var/backups/erp/erp-before-markaz-edutizim-20261210-1508.sql.gz`.
 - Xato tuzatildi (20:34): yangi o'quvchining ikkinchi fani `roster.enroll` orqali bugungi sana (10.12) bilan yozilgan — dekabr hisobi bo'lingan. Endi edutizim'dagi kelgan sana (kamida 01.12). Prodda 53 ta qo'shimcha guruh sanasi to'g'rilandi, dekabr 224 576 000 → 228 497 000 so'm (+3 921 000). Zaxira `erp-before-markaz-enrfix-20261210-1534.sql.gz`. Markazda chegirma yo'q (edutizim'da ham). Test `org/test_edutizim_import.py`.
 
-## Ustoz sahifasi: maktabda dars soatlari raqamlangan (2026-12-10, deploy qilinmagan)
+## Ustoz sahifasi: maktabda dars soatlari raqamlangan (2026-12-10, deploy qilindi 21:05, prod `a2511a0`)
 - Maktab ustozi «Bugun» va «Hafta»da kunni dars soatlari bo'yicha ko'radi: 1, 2, 3 … raqamli qatorlar, darsi yo'q soat — «Bo'sh» (hozirgi bo'sh soat belgilanadi), katta tanaffus alohida qator. «Sinflar jadvali»da ham raqam va oradagi bo'sh soat («Dars yo'q»), oxirgi darsdan keyingilar ko'rsatilmaydi.
 - Soatlar har maktabning o'z jadvalidan olinadi (`journal.teacher_data.period_grids`: barcha sinflar darslari, har soat uchun eng ko'p uchraydigan vaqt) — maktablarda 8 va 9 soat, vaqtlari har xil. O'quv markaz va bog'chada o'zgarish yo'q. Test `journal/test_teacher_orgs.py`.
 
-## To'lov oyi, davomat jurnali, 58 mm chek, kutish ro'yxati (2026-12-10, deploy qilinmagan)
+## To'lov oyi, davomat jurnali, 58 mm chek, kutish ro'yxati (2026-12-10, deploy qilindi 21:05, prod `a2511a0`)
 - To'lov formasida «Qaysi oy uchun» (standart — joriy oy; joriy oydan iyungacha + qarzi qolgan oldingi oylar). `Payment.for_month` (migratsiya `billing/0009`); to'lov avval tanlangan oyni yopadi (`allocate`, `account` va `summaries` bir xil hisoblaydi). Oy chekda, o'quvchi kartasida, ota-ona ilovasida va to'lovlar ro'yxatida.
 - Panel → «Davomat jurnali» (`/panel/davomat-jurnali/`, ruxsat `monitoring.view`): sinf/guruh + oy, kun xulosasi, fan filtri, jami va %, Excel. Test `panel/test_attendance_journal.py`.
 - Chek: o'quv markazda standart «Termal 58 mm» (tanlov alohida eslab qolinadi), 58/80 mm tik chekda QR (34–40 mm), yonboshiga 80 mm chekda QR 17 → 25 mm. Test `billing/test_pay_month.py`.
 - O'quv markaz «Kutayotganlar» (`/panel/kutayotganlar/`): guruhsiz o'quvchilar, belgilab guruhga joylash (boshlanish sanasi). Guruhdan chiqarilgan (ustoz ro'yxati yoki kartadan guruhni olib tashlash) endi chiqqanlarga emas, shu ro'yxatga tushadi; chiqarilgan oy to'liq, keyingi oylar joylanguncha yozilmaydi (`billing.Waiting`, migratsiya `billing/0010`). Kartada «Markazdan chiqarish» / «Bog'chadan chiqarish» nomi; chiqqanni qaytarishda sinf/guruh tanlanadi. Test `academics/test_waiting.py`.
 
-## O'quvchi rasmi o'chirilganda yuzi terminallardan ham olinadi (2026-12-10, deploy qilinmagan)
+## O'quvchi rasmi o'chirilganda yuzi terminallardan ham olinadi (2026-12-10, deploy qilindi 21:05, prod `a2511a0`)
 - Xato: o'quvchi kartasidagi «Rasmni o'chirish» faqat panelda o'chirardi, yuz terminallarda qolardi (ustoz/xodimda 08.12 da tuzatilgan edi). Endi `FaceRemoval` navbatiga qo'yiladi. Test `panel/test_people_delete.py`.
 - Topilgan holat: Asosiyda bir o'quvchining noto'g'ri biriktirilgan Telegram rasmi 04.12 da paneldan o'chirilgan, lekin terminallarda qolgan — har kuni ~16:00 da kirish terminali oldidagi boshqa bola uning nomiga yozilgan (ertalab bitta ham skan yo'q). 09.12 kechasi bu Face ID 4 terminaldan olib tashlashga navbatga qo'yildi (zaxira `erp-before-face9288-removal-20261209-2032`); terminallar o'sha payt offline edi, navbat ulanganda bajaradi.
 

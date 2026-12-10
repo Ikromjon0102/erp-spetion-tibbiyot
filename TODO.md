@@ -1,7 +1,7 @@
 # Qilinadigan ishlar
 
 ## ▶ Shu yerdan davom (2026-12-09)
-Prod = `909a16f` (08.12 12:03), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
+Prod = `a2511a0` (10.12 21:05), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
 **Tekshirildi (09.12)**
 - [x] Tibbiyot: gateway'dan keyingi birinchi o'quv kuni skanlar davomatga tushdi — 09.12 da 112/121 keldi (founder tasdiqladi)
@@ -10,7 +10,7 @@ Prod = `909a16f` (08.12 12:03), `main` = origin/main. Deploy tartibi — `docs/r
 
 **10.12 tekshirish**
 - [ ] Asosiy: Face ID 9288 4 terminaldan olindimi (`FaceRemoval` bo'sh, `FaceSync` yo'q) va kechki soxta «kirish» yozuvlari to'xtadimi. O'quvchining o'zini rasmga olish kerak
-- [ ] Deploy (ruxsat bilan, hammasi birga): o'quvchi rasmini o'chirish, to'lov oyi, davomat jurnali, 58 mm chek, kutayotganlar, ustoz sahifasida dars soatlari — migratsiyalar `billing/0009`, `0010`. Deploydan keyin: markaz kassasida chek 58 mm chiqishini, Asosiy kassada 80 mm QR telefon bilan o'qilishini sinash
+- [x] (10.12 21:05, prod `a2511a0`, migratsiyalar billing 0009/0010) Deploy: o'quvchi rasmini o'chirish, to'lov oyi, davomat jurnali, 58 mm chek, kutayotganlar, ustoz sahifasida dars soatlari — migratsiyalar `billing/0009`, `0010`. Deploydan keyin: markaz kassasida chek 58 mm chiqishini, Asosiy kassada 80 mm QR telefon bilan o'qilishini sinash
 - [ ] Prodda guruhsiz markaz o'quvchilari bormi (kutish yozuvisiz eski guruhsizlar) — joylanganda `place` ularni NO_GROUP oylardan kutishda deb oladi; sonini deploydan keyin ko'rish
 - [ ] Aka-uka/opa-singil adashishi: founder'dan adashayotgan juftlar ro'yxati; tavsiya — terminal oldida yangi rasm, bitta terminalda 1:N chegarasini oshirib sinash, kerak bo'lsa faqat shularga yuz+karta/PIN. Asosiyda bir ota-onali 55 oila (121 bola)
 
