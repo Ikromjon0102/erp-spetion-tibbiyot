@@ -18,7 +18,8 @@ Prod = `909a16f` (08.12 12:03), `main` = origin/main. Deploy tartibi — `docs/r
 - [x] Ma'lumot olindi (founder bergan hisob bilan, faqat o'qish): 63 guruh (ustoz, kunlar 246=Du/Ch/Ju · 357=Se/Pa/Sh, vaqt, xona, kurs/daraja), 808 guruhdagi o'quvchi (7 muzlatilgan), 416 guruhdan chiqqan, 77 yangi (guruhsiz), 213 arxiv, 21 ustoz, 9 kurs. Fayl: `datalar/o'quv markaz/markaz-edutizim-2026-12-10/edutizim_markaz_2026-12-10.json` (shaxsiy ma'lumot, repoda emas) + 63 guruh Excel
 - [x] Eski balans o'tkazilmaydi (founder, 10.12) — eski qarzlar rahbarga Excel («Eski balanslar» varag'i)
 - [x] Import kodi + prodda sinov (10.12): 27 guruh moslandi, 36 yangi, 369 moslandi / 352 yangi o'quvchi, 29 qaytariladi, 43 chiqqanlarga. Hisobot `Markaz_edutizim_import_sinov_2026-12-10.xlsx`
-- [ ] Prodga yozish — founder ruxsati bilan: `pg_dump` → `mi.apply([mi.parse_edutizim(json)], commit=True)` (modul /tmp orqali, 10.12 dagi sinov kabi) → 7 muzlatilganni qo'lda muzlatish
+- [x] Prodga yozildi 10.12 20:18 (zaxira `erp-before-markaz-edutizim-20261210-1508.sql.gz`): 64 guruh, 687 faol o'quvchi, dekabr 224,6 mln
+- [ ] Rahbar: 7 muzlatilganni panelda muzlatish; «Ism tekshiruvi» (35) va «Chiqqanlarga o'tdi» (43) varaqlarini ko'rish; bo'sh «Guruh T 17-19»ni arxivlash
 - [ ] 77 guruhsiz yangi o'quvchi → «Kutayotganlar» (deploydan keyin, `billing.Waiting`)
 - [ ] Founderga: edutizim parolini almashtirish
 

@@ -2,10 +2,11 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Markaz filiali: edutizim'dan import (2026-12-10, prodga yozilmagan — sinov)
+## Markaz filiali: edutizim'dan import (2026-12-10, prodga yozildi 20:08–20:18, kod deploy qilinmagan)
 - `org/markaz_import.py`: `parse_edutizim` (edutizim API eksporti: guruh, ustoz, kunlar 1=Yak…7=Sha, vaqt, xona, kurs; faol + muzlatilgan o'quvchilar; guruhsizlar alohida), `match_groups` (guruh nomi boshqa — o'quvchilari bo'yicha moslanadi), `pair_similar` (familiya va ism alohida o'xshash, birinchi harf bir xil: Hashimova/Xoshimova bir odam, opa-singil emas).
 - Qoidalar: guruh nomi «edutizim nomi (ustoz ismi)»; o'quvchi ismi bizdagi yozilishda qoladi; asosiy guruhi o'zgarmaydi; telefonlar faqat qo'shiladi; dekabrda kelganlar — o'sha kundan; Biologiya, Kimyo, Tarix — yangi kurs (bitta bosqich, 295 000); eski balans o'tkazilmaydi.
-- Prodda sinov (bekor qilingan): 27 guruh moslandi, 36 yangi, 369 o'quvchi moslandi (35 tasi ism o'xshashligi bo'yicha), 352 yangi, 29 qaytariladi, 43 chiqqanlarga. Hisobot: `datalar/o'quv markaz/markaz-edutizim-2026-12-10/` (shaxsiy ma'lumot, repoda emas). Test `org/test_edutizim_import.py`.
+- Prodda sinov (bekor qilingan): 27 guruh moslandi, 36 yangi, 369 o'quvchi moslandi (35 tasi ism o'xshashligi bo'yicha), 352 yangi, 29 qaytariladi, 43 chiqqanlarga. Hisobot: `datalar/o'quv markaz/markaz-edutizim-2026-12-10/` (shaxsiy ma'lumot, repoda emas).
+- Prodga yozildi (founder ruxsati, modul /tmp orqali): natija sinov bilan bir xil. Markaz: 64 guruh (63 tasida ustoz), 189 dars, 687 faol o'quvchi, dekabr 776 hisob — 224 576 000 so'm. Bo'sh qolgan eski «Guruh T 17-19» (tarixi bor) — rahbar arxivlaydi. Zaxira: `/var/backups/erp/erp-before-markaz-edutizim-20261210-1508.sql.gz`. Test `org/test_edutizim_import.py`.
 
 ## Ustoz sahifasi: maktabda dars soatlari raqamlangan (2026-12-10, deploy qilinmagan)
 - Maktab ustozi «Bugun» va «Hafta»da kunni dars soatlari bo'yicha ko'radi: 1, 2, 3 … raqamli qatorlar, darsi yo'q soat — «Bo'sh» (hozirgi bo'sh soat belgilanadi), katta tanaffus alohida qator. «Sinflar jadvali»da ham raqam va oradagi bo'sh soat («Dars yo'q»), oxirgi darsdan keyingilar ko'rsatilmaydi.
