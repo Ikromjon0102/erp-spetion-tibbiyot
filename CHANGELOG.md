@@ -2,6 +2,11 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Markaz filiali: edutizim'dan import (2026-12-10, prodga yozilmagan — sinov)
+- `org/markaz_import.py`: `parse_edutizim` (edutizim API eksporti: guruh, ustoz, kunlar 1=Yak…7=Sha, vaqt, xona, kurs; faol + muzlatilgan o'quvchilar; guruhsizlar alohida), `match_groups` (guruh nomi boshqa — o'quvchilari bo'yicha moslanadi), `pair_similar` (familiya va ism alohida o'xshash, birinchi harf bir xil: Hashimova/Xoshimova bir odam, opa-singil emas).
+- Qoidalar: guruh nomi «edutizim nomi (ustoz ismi)»; o'quvchi ismi bizdagi yozilishda qoladi; asosiy guruhi o'zgarmaydi; telefonlar faqat qo'shiladi; dekabrda kelganlar — o'sha kundan; Biologiya, Kimyo, Tarix — yangi kurs (bitta bosqich, 295 000); eski balans o'tkazilmaydi.
+- Prodda sinov (bekor qilingan): 27 guruh moslandi, 36 yangi, 369 o'quvchi moslandi (35 tasi ism o'xshashligi bo'yicha), 352 yangi, 29 qaytariladi, 43 chiqqanlarga. Hisobot: `datalar/o'quv markaz/markaz-edutizim-2026-12-10/` (shaxsiy ma'lumot, repoda emas). Test `org/test_edutizim_import.py`.
+
 ## Ustoz sahifasi: maktabda dars soatlari raqamlangan (2026-12-10, deploy qilinmagan)
 - Maktab ustozi «Bugun» va «Hafta»da kunni dars soatlari bo'yicha ko'radi: 1, 2, 3 … raqamli qatorlar, darsi yo'q soat — «Bo'sh» (hozirgi bo'sh soat belgilanadi), katta tanaffus alohida qator. «Sinflar jadvali»da ham raqam va oradagi bo'sh soat («Dars yo'q»), oxirgi darsdan keyingilar ko'rsatilmaydi.
 - Soatlar har maktabning o'z jadvalidan olinadi (`journal.teacher_data.period_grids`: barcha sinflar darslari, har soat uchun eng ko'p uchraydigan vaqt) — maktablarda 8 va 9 soat, vaqtlari har xil. O'quv markaz va bog'chada o'zgarish yo'q. Test `journal/test_teacher_orgs.py`.

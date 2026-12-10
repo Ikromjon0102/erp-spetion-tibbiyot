@@ -47,9 +47,13 @@ LEVEL_RULES = [(r'ielts\s*max', 'Ingliz tili', 'IELTS Max'), (r'ielts', 'Ingliz 
                (r'pre[\s-]*int', 'Ingliz tili', 'Pre-Intermediate'), (r'intermed', 'Ingliz tili', 'Intermediate'),
                (r'element', 'Ingliz tili', 'Elementary'), (r'beginn', 'Ingliz tili', 'Beginner'), (r'\bsat\b', 'SAT', 'SAT'),
                (r'matem', 'Matematika', 'Matematika'), (r'ona tili', 'Ona tili', 'Ona tili'), (r'\brus', 'Rus tili', 'Rus tili'),
-               (r'junior', 'Junior', 'Junior')]
+               (r'junior', 'Junior', 'Junior'), (r'biolog', 'Biologiya', 'Biologiya'), (r'kimyo|kislorod|kislarod', 'Kimyo', 'Kimyo'),
+               (r'tarix', 'Tarix', 'Tarix')]
 SUBJECT_OF_COURSE = {'Ingliz tili': 'Ingliz tili', 'CEFR': 'Ingliz tili', 'Junior': 'Ingliz tili', 'SAT': 'SAT',
-                     'Matematika': 'Matematika', 'Ona tili': 'Ona tili', 'Rus tili': 'Rus tili'}
+                     'Matematika': 'Matematika', 'Ona tili': 'Ona tili', 'Rus tili': 'Rus tili', 'Biologiya': 'Biologiya',
+                     'Kimyo': 'Kimyo', 'Tarix': 'Tarix'}
+# edutizim'da yangi kurslar (Markaz filiali, 2026-12-10): bitta bosqich, narx edutizim'dagidek (dars narxi × 12)
+NEW_COURSES = {'Biologiya', 'Kimyo', 'Tarix'}
 
 
 # ------------------------------------------------------------------ yordamchilar
@@ -91,6 +95,21 @@ def norm(text):
 
 def similar(a, b):
     return difflib.SequenceMatcher(None, norm(a), norm(b)).ratio()
+
+
+def pair_similar(last1, first1, last2, first2):
+    """Familiya va ism alohida o'xshashmi (yozilish farqi: Hashimova/Xoshimova, Abubakr/Abubakir). Opa-singil (bir familiya,
+    boshqa ism) o'xshash emas. Qaytaradi: eng kichik o'xshashlik (ikki tartibda — familiya/ism joyi almashgan bo'lishi mumkin)."""
+    def one(a, b):
+        a, b = norm(a).replace(' ', ''), norm(b).replace(' ', '')
+        if not a or not b or a[0] != b[0]:                   # birinchi harf bir xil (Axmadjanova ≠ Maxmudjanova)
+            return 0.0
+        if a.startswith(b) or b.startswith(a):               # Muhammad / Muhammadyusuf, Abdullo / Abdullox
+            return 0.9
+        return difflib.SequenceMatcher(None, a, b).ratio()
+    straight = min(one(last1, last2), one(first1, first2))
+    swapped = min(one(last1, first2), one(first1, last2))
+    return max(straight, swapped)
 
 
 def gnorm(name):
@@ -258,6 +277,122 @@ def parse_junior(path, branch='Junior'):
             'groups': groups, 'students': merged, 'skipped': skipped}
 
 
+def parse_edutizim(path, branch='Markaz'):
+    """edutizim.uz eksporti (2026-12-10, Markaz filiali: brauzerdagi sessiya orqali API'dan olingan JSON).
+
+    Guruh: kurs, ustoz, kunlar (1=Yak … 7=Sha: «246» — Du/Ch/Ju, «357» — Se/Pa/Sh), vaqt, xona. Guruh nomi takrorlanadi
+    (to'rtta «Pre-intermediate 2-4 T») — nomga ustoz ismi qo'shiladi: «Pre-intermediate 2-4 T (Sarvar)».
+    O'quvchi: guruhdagi faol + muzlatilgan yozuvlar (chiqqanlar — yo'q); bir nechta guruhda bo'lsa — birinchisi asosiy.
+    Balans o'tkazilmaydi (founder, 2026-12-10). Guruhsiz «yangi» o'quvchilar — `waiting` (Kutayotganlar, alohida)."""
+    import json
+    raw = json.load(open(path, encoding='utf-8'))
+
+    def digits(*values):
+        out = []
+        for v in values:
+            for p in phones_in(v)[0]:
+                if p not in out:
+                    out.append(p)
+        return out
+
+    def first_word(t):
+        return (t.get('firstName') or '').strip().split(' ')[0].capitalize()
+
+    teachers, tlabel = [], {}
+    for t in raw['teachers']:
+        p = person(f"{t.get('lastName') or ''} {t.get('firstName') or ''}")
+        if not p:
+            continue
+        ph = digits(t.get('phoneNumber'))
+        teachers.append({'id': None, 'last': p[0], 'first': p[1], 'phone': ph[0] if ph else None, 'branch': branch,
+                         'label': f'{p[0]} {p[1]}', 'note': ''})
+        tlabel[t['_id']] = (f'{p[0]} {p[1]}', p[1].split(' ')[0])
+    groups, gname = [], {}
+    for g in raw['groups']:
+        base = re.sub(r'\s+', ' ', g['name']).strip().replace('Elemantary', 'Elementary')
+        tid = (g.get('teacher') or {}).get('_id') or g.get('teacherId')
+        label, tfirst = tlabel.get(tid, ('', ''))
+        name = (f'{base} ({tfirst})' if tfirst else base)[:50]
+        days = ''.join(str(d - 2) for d in sorted((g.get('courseDay') or {}).get('days') or []) if 2 <= d <= 7)
+        shift = g.get('courseShift') or {}
+        start, minutes = shift.get('startHour'), None
+        if start and shift.get('endHour'):
+            a, b = [list(map(int, x.split(':'))) for x in (start, shift['endHour'])]
+            minutes = (b[0] * 60 + b[1]) - (a[0] * 60 + a[1])
+        prices = [r.get('price') for r in raw['groupStudents'].get(g['_id'], []) if r.get('price')]
+        price = int(round(max(set(prices), key=prices.count) * 12, -3)) if prices else None
+        gname[g['_id']] = name
+        groups.append({'id': None, 'branch': branch, 'name': name, 'subject': (g.get('course') or {}).get('name') or '',
+                       'teacher': label, 'teacher2': '', 'days': days, 'start': start, 'minutes': minutes,
+                       'room': ((g.get('room') or {}).get('name') or '').strip(), 'price': price, 'row': g['name'], 'ext': g['_id']})
+    info = {s['_id']: s for s in raw['active'] + raw['newStudents'] + raw['archive']}
+    by_student = defaultdict(list)
+    for gid, rows in raw['groupStudents'].items():
+        for r in rows:
+            if r.get('q') in ('active', 'frozen'):
+                by_student[r['studentId']].append((r.get('joinedAt') or '', gid, r))
+    students, frozen = [], []
+    for sid, items in by_student.items():
+        items.sort(key=lambda x: (x[0], gname[x[1]]))
+        r0 = items[0][2]
+        p = person(f"{r0.get('firstName') or ''} {r0.get('lastName') or ''}")       # edutizim'da familiya ko'pincha «firstName»da
+        if not p:
+            continue
+        par = (info.get(sid) or {}).get('parent') or {}
+        phones = digits(r0.get('phoneNumber'), par.get('motherPhoneNumber'), par.get('fatherPhoneNumber'))
+        joined = min(x[0] for x in items)[:10] or None
+        students.append({'id': None, 'last': p[0], 'first': p[1], 'birth': None, 'group': gname[items[0][1]],
+                         'extra': [gname[x[1]] for x in items[1:] if gname[x[1]] != gname[items[0][1]]],
+                         'parent': _s(par.get('motherName') or par.get('fatherName')), 'phones': phones, 'bad_phones': [],
+                         'joined': joined, 'discount': 0, 'discount_reason': '', 'note': '', 'row': sid})
+        frozen += [f"{p[0]} {p[1]} — {gname[x[1]]}" for x in items if x[2].get('q') == 'frozen']
+    waiting = []
+    for s in raw['newStudents']:
+        p = person(f"{s.get('firstName') or ''} {s.get('lastName') or ''}")
+        if p:
+            par = s.get('parent') or {}
+            waiting.append({'last': p[0], 'first': p[1], 'phones': digits(s.get('phoneNumber'), par.get('motherPhoneNumber'),
+                                                                           par.get('fatherPhoneNumber')),
+                            'since': (s.get('newDate') or s.get('createdAt') or '')[:10]})
+    return {'kind': 'edutizim', 'branch': branch, 'source': str(path).replace('\\', '/').split('/')[-1], 'teachers': teachers,
+            'groups': groups, 'students': students, 'frozen': frozen, 'waiting': waiting}
+
+
+def match_groups(data, branch):
+    """edutizim: fayldagi guruhni tizimdagi (shu filial) guruhga o'quvchilari bo'yicha moslash — nomlar boshqacha
+    («Guruh M 13-15» ↔ «Matematika MM 1-3 M»). Eng ko'p umumiy o'quvchi; kamida 2 ta va kichigining yarmi. g['id'] ga yoziladi."""
+    from academics.models import Enrollment, Group
+    from accounts.models import Student
+    members = defaultdict(set)
+    for s in Student.objects.filter(group__branch=branch, user__is_active=True).select_related('user'):
+        members[s.group_id].add(norm(f'{s.user.last_name} {s.user.first_name}'))
+    for e in Enrollment.objects.filter(group__branch=branch, left_on__isnull=True, student__user__is_active=True).select_related('student__user'):
+        members[e.group_id].add(norm(f'{e.student.user.last_name} {e.student.user.first_name}'))
+    file_members = defaultdict(set)
+    for r in data['students']:
+        for gname in [r['group']] + r['extra']:
+            file_members[gname].add(norm(f"{r['last']} {r['first']}"))
+    pairs = []
+    for g in data['groups']:
+        fm = file_members[g['name']]
+        for gid, mm in members.items():
+            common = len(fm & mm)
+            if common >= 2 and common * 2 >= min(len(fm), len(mm)):
+                pairs.append((common, g['name'], gid))
+    pairs.sort(reverse=True)
+    taken_f, taken_g, out = set(), set(), {}
+    for common, fname, gid in pairs:
+        if fname in taken_f or gid in taken_g:
+            continue
+        taken_f.add(fname)
+        taken_g.add(gid)
+        out[fname] = gid
+    for g in data['groups']:
+        g['id'] = out.get(g['name'])
+    names = dict(Group.objects.filter(pk__in=out.values()).values_list('pk', 'name'))
+    return {f: names[gid] for f, gid in out.items()}
+
+
 # ------------------------------------------------------------------ bazaga yozish
 
 class _Rollback(Exception):
@@ -416,6 +551,16 @@ def apply(files, commit=False):
                         if u and (key_of(u.last_name, u.first_name) == key_of(t['last'], t['first'])
                                   or (t['phone'] and u.phone_digits == t['phone'])):
                             user = u
+                    if user is None and data['kind'] == 'edutizim':      # telefoni boshqa — ism bo'yicha (bitta bo'lsa)
+                        hits = [u for u in User.objects.filter(role=User.Role.TEACHER, is_active=True)
+                                if similar(f'{u.last_name} {u.first_name}', t['label']) >= 0.85]
+                        if t['phone']:
+                            hits = [u for u in User.objects.filter(phone_digits=t['phone'], role__in=[User.Role.TEACHER, User.Role.STAFF,
+                                                                                                    User.Role.ADMIN])] or hits
+                        if len(hits) == 1:
+                            user = hits[0]
+                            if user.phone_digits != t['phone']:
+                                report['teacher_by_name'].append(f"{tag} {t['label']} — tizimdagi raqami boshqa")
                     if user is None and t['phone']:
                         user = (User.objects.filter(phone_digits=t['phone'], role__in=[User.Role.TEACHER, User.Role.STAFF, User.Role.ADMIN])
                                 .order_by('pk').first())
@@ -441,6 +586,13 @@ def apply(files, commit=False):
                             report['teacher_ambiguous'].append(f'{tag} {want.capitalize()}: ' + ', '.join(u.get_full_name() for u in hit))
 
                 # ---------------- guruhlar
+                if data['kind'] == 'edutizim':
+                    for f, old in sorted(match_groups(data, branch).items()):
+                        report['group_matched'].append(f'{tag} {f} ← {old}')
+                    for x in data.get('frozen', []):
+                        report['frozen'].append(f'{tag} {x}')
+                    report['waiting_later'].append(f"{tag} {len(data.get('waiting', []))} ta guruhsiz yangi o'quvchi — "
+                                                   "«Kutayotganlar» deploydan keyin alohida")
                 existing = list(Group.objects.filter(branch__organization=org).select_related('branch', 'level'))
                 prim = {}
                 for t in Teaching.objects.filter(group__in=existing).order_by('-pk'):
@@ -453,7 +605,7 @@ def apply(files, commit=False):
                         group = next((x for x in existing if x.branch.name == alias[0] and x.name == alias[1]), None)
                     if group is None and g['id']:
                         x = next((x for x in existing if x.pk == g['id']), None)
-                        if x is not None and gnorm(x.name) == gnorm(g['name']) and x.pk not in used:
+                        if x is not None and (gnorm(x.name) == gnorm(g['name']) or data['kind'] == 'edutizim') and x.pk not in used:
                             group = x
                     if group is None:
                         group = next((x for x in existing if x.branch_id == branch.pk and gnorm(x.name) == gnorm(g['name'])
@@ -486,6 +638,13 @@ def apply(files, commit=False):
                     group.branch, group.name = branch, g['name']
                     course, lname = level_of(g['name'], g['subject'])
                     level = levels.get((course, lname))
+                    if level is None and course in NEW_COURSES and data['kind'] == 'edutizim' and g['price']:
+                        from academics.models import Course
+                        c, _ = Course.objects.get_or_create(organization=org, name=course, defaults={'order': 50})
+                        level, made = Level.objects.get_or_create(course=c, name=lname, defaults={'monthly_price': g['price'], 'order': 1})
+                        levels[(course, lname)] = level
+                        if made:
+                            report['levels_new'].append(f'{course}: {money(g["price"])}')
                     group.level = level
                     if level is not None and g['price'] in (None, int(level.monthly_price or 0)):
                         group.monthly_price = None
@@ -620,6 +779,15 @@ def apply(files, commit=False):
                         elif s.branch_id == branch.pk and not s.has_left and len([x for x in exact if x.branch_id == branch.pk]) == 1:
                             take(i, s, 'name')
                             report['name_only_match'].append(f"{tag} {name} — telefoni boshqa: faylda {', '.join(r['phones'])}")
+                        continue
+                    if data['kind'] == 'edutizim':              # yozilishi biroz boshqa (Hashimova/Xoshimova): shu filialda bitta o'xshash
+                        near = sorted(((pair_similar(x.user.last_name, x.user.first_name, r['last'], r['first']), x) for x in students.values()
+                                       if x.branch_id == branch.pk and x.pk not in claimed and ok_candidate(x.pk)),
+                                      key=lambda t: -t[0])
+                        if near and near[0][0] >= 0.8 and (len(near) == 1 or near[1][0] < near[0][0] - 0.05):
+                            x = near[0][1]
+                            take(i, x, 'fuzzy')
+                            report['fuzzy_match'].append(f"{tag} {name} ← {x.user.last_name} {x.user.first_name}")
 
                 # ---------------- o'quvchilarni yozish
                 for i, r in enumerate(rows):
@@ -670,6 +838,8 @@ def apply(files, commit=False):
                             report['admin_left_kept'].append(f"{label} — {act['log'][-1]}; faylda bor, chiqqanicha qoldi")
                             continue
                         before = groups_of(s)
+                        if data['kind'] == 'edutizim' and s.group_id in want:        # asosiy guruhi o'zgarmaydi (hisobi shu guruhda)
+                            want = [s.group_id] + [g_ for g_ in want if g_ != s.group_id]
                         if not want:
                             if not s.has_left:
                                 for e in s.enrollments.filter(left_on__isnull=True):
@@ -686,7 +856,7 @@ def apply(files, commit=False):
                         u = s.user
                         fields = act['fields'] if act else set()
                         if (u.last_name, u.first_name) != (r['last'], r['first']) and r['last'] and r['first'] \
-                                and not fields & {'Familiya', 'Ism'}:
+                                and not fields & {'Familiya', 'Ism'} and data['kind'] != 'edutizim':   # edutizim: bizdagi yozilish qoladi
                             report['renamed'].append(f"{tag} {u.last_name} {u.first_name} → {name}")
                             u.last_name, u.first_name = r['last'][:150], r['first'][:150]
                             u.save(update_fields=['last_name', 'first_name'])
@@ -731,6 +901,8 @@ def apply(files, commit=False):
                             counts['groups_changed'] += 1
                             report['moved'].append(f"{label}: {gnames(before)} → {gnames(after)}")
                         joined = datetime.date.fromisoformat(r['joined']) if (r['joined'] and data['kind'] == 'template') else None
+                        if data['kind'] == 'edutizim' and r['joined'] and r['joined'] > START.isoformat():
+                            joined = datetime.date.fromisoformat(r['joined'])        # dekabrda kelgan — shu kundan
                         if joined and s.joined_on != joined:
                             s.joined_on = joined
                             s.save(update_fields=['joined_on'])
