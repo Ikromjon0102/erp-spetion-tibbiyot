@@ -45,7 +45,7 @@ class LeaveNoticeTests(TestCase):
             self.scan(self.entry); self.notify.reset_mock()
             self.scan(self.exit, 1); self.scan(self.exit, 2)
             self.assertEqual(self.notify.call_count, 0)
-            self.assertEqual(presence(self.s)['text'].split(' · ')[0], 'Maktabda')   # ota-onaga 16:00 gacha chiqish ko'rsatilmaydi
+            self.assertEqual(presence(self.s, now=timezone.localtime().replace(hour=12, minute=0))['text'].split(' · ')[0], 'Maktabda')   # ota-onaga 16:00 gacha chiqish ko'rsatilmaydi
 
     def test_exit_after_leave_time_notifies_once(self):
         with mock.patch('tgbot.signals.leave_from', return_value=EARLY), mock.patch('access.services.leave_from', return_value=EARLY):
