@@ -1023,3 +1023,48 @@ def apply(files, commit=False):
         pass
     report['counts'] = dict(counts)
     return dict(report)
+
+
+def add_waiting(data, commit=False):
+    """edutizim'dagi guruhsiz «yangi» o'quvchilarni «Kutayotganlar»ga qo'shish (deploydan keyin, 2026-12-10).
+    Guruhsiz faol o'quvchi ochiladi (hisob yozilmaydi — guruhga joylanganda boshlanadi), ota-ona telefoni biriktiriladi.
+    Tashkilotda bor bo'lsa (ism + telefon yoki shu filialda juda o'xshash ism) — ochilmaydi, hisobotda."""
+    from django.db import transaction
+
+    from accounts.models import Student, User
+    from accounts.student_import import _unique_username
+    from billing.services import rebuild_charges
+    from journal import roster
+    from org.models import Organization
+    org = Organization.objects.get(kind='center')
+    branch = org.branches.get(name=data['branch'])
+    report = defaultdict(list)
+    try:
+        with transaction.atomic():
+            pool = list(Student.objects.filter(branch__organization=org, user__is_active=True, left_at__isnull=True).select_related('user', 'branch'))
+            for w in data.get('waiting', []):
+                name = f"{w['last']} {w['first']}"
+                same = roster.find_same(org, w['last'], w['first'], set(w['phones']))
+                if same is None:
+                    near = [s for s in pool if pair_similar(s.user.last_name, s.user.first_name, w['last'], w['first']) >= 0.9]
+                    same = near[0] if len(near) == 1 else None
+                if same is not None:
+                    report['exists'].append(f"{name} — tizimda bor: {same.user.last_name} {same.user.first_name} "
+                                            f"({same.group.name if same.group_id else 'guruhsiz'}, {same.branch.name if same.branch_id else '—'})")
+                    continue
+                user = User(username=_unique_username(f"{w['last']}-{w['first']}"), first_name=w['first'][:150], last_name=w['last'][:150],
+                            role=User.Role.STUDENT)
+                user.set_unusable_password()
+                user.save()
+                since = datetime.date.fromisoformat(w['since']) if w.get('since') else START
+                student = Student.objects.create(user=user, group=None, branch=branch, joined_on=max(since, START))
+                for p in w['phones']:
+                    roster.link_parent(student, fmt_phone(p))
+                rebuild_charges(student)
+                pool.append(student)
+                report['added'].append(f"{name} ({', '.join(fmt_phone(p) for p in w['phones']) or 'telefonsiz'})")
+            if not commit:
+                raise _Rollback
+    except _Rollback:
+        pass
+    return dict(report)

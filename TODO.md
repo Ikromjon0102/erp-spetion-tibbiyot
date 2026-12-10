@@ -21,7 +21,7 @@ Prod = `a2511a0` (10.12 21:05), `main` = origin/main. Deploy tartibi — `docs/r
 - [x] Ikkinchi fan sanasi xatosi tuzatildi (53 ta, +3,9 mln) 10.12 20:34
 - [x] Prodga yozildi 10.12 20:18 (zaxira `erp-before-markaz-edutizim-20261210-1508.sql.gz`): 64 guruh, 687 faol o'quvchi, dekabr 224,6 mln
 - [ ] Rahbar: 7 muzlatilganni panelda muzlatish; «Ism tekshiruvi» (35) va «Chiqqanlarga o'tdi» (43) varaqlarini ko'rish; bo'sh «Guruh T 17-19»ni arxivlash
-- [ ] 77 guruhsiz yangi o'quvchi → «Kutayotganlar» (deploydan keyin, `billing.Waiting`)
+- [x] (10.12 21:26) edutizim «yangi» 77 tadan 76 tasi guruhida bor; 1 guruhsiz «Kutayotganlar»ga qo'shildi (jami 2) — rahbar guruhga joylaydi
 - [ ] Founderga: edutizim parolini almashtirish
 
 **Edutizim'dan g'oyalar (10.12, ko'rib chiqish uchun)**

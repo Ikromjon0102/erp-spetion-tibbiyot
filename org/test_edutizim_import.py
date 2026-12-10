@@ -116,3 +116,18 @@ class EdutizimImportTests(TestCase):
         self.assertTrue(self.gone.has_left)
         self.assertFalse(Student.objects.filter(user__last_name='Kutayotgan').exists())           # guruhsizlar — alohida
         self.assertEqual(rep['counts']['match_fuzzy'], 1)
+
+    def test_add_waiting(self):
+        from academics.waiting import waiting_qs
+        data = mi.parse_edutizim(self.path)
+        rep = mi.add_waiting(data, commit=False)
+        self.assertEqual(len(rep['added']), 1)
+        self.assertFalse(Student.objects.filter(user__last_name='Kutayotgan').exists())          # sinov — yozilmadi
+        mi.add_waiting(data, commit=True)
+        s = Student.objects.get(user__last_name='Kutayotgan')
+        self.assertIsNone(s.group_id)
+        self.assertIn(s, waiting_qs())
+        self.assertFalse(s.charges.filter(cancelled=False).exists())                              # joylanguncha hisob yo'q
+        self.assertEqual(s.parents.first().phone_digits, '998933333333')
+        again = mi.add_waiting(data, commit=True)                                                  # ikkinchi marta — takror ochilmaydi
+        self.assertEqual((len(again.get('added', [])), len(again['exists'])), (0, 1))
