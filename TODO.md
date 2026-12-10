@@ -28,6 +28,10 @@ Prod = `cc098b4` (10.12 22:46), `main` = origin/main. Deploy tartibi — `docs/r
 - [x] (10.12 22:46 deploy) «Kursni bitirgan» holati (accounts 0011)
 - [ ] **Bosqich tugashi — Telegram ogohlantirish (founder, 10.12):** tugashiga 14 kun qolganda va tugash kuni ustozga (guruh ustozi) va filial rahbariga (`stages.change` ruxsati borlar) Telegram xabari; kuniga bir marta (cron, `send_leave_notices` kabi), takror yubormaslik uchun yozuv (guruh + bosqich boshlangan sana + tur). Panel eslatmasi hozir faqat panel ochilganda ko'rinadi
 
+**Kassa: naqd pulni bankka topshirish va qoldiq (founder 10.12 — javob kutilmoqda)**
+- [ ] Edutizim «Moliya → Kassalar»: to'lov turi kartalarida qoldiq va «Ko'chirish» (summa, qaysi turga, izoh). Taklif: «Bankka topshirish» yozuvi (sana, summa, turdan-turga, kim, izoh, kvitansiya rasmi; kirim ham chiqim ham emas; bekor qilish sabab bilan, audit) + Kassa sahifasida turlar bo'yicha qoldiq (boshlang'ich + kirim − chiqim ± ko'chirish)
+- [ ] Founder savollari: 1) kassa filial bo'yichami yoki odam (kassir) bo'yicha; 2) boshlang'ich qoldiq qaysi sanadan (sanab kiritiladi); 3) topshirishni ikkinchi kishi (hisobchi) tasdiqlaydimi; 4) faqat markazmi yoki maktab/bog'cha ham
+
 **Ustozlarga e'lon bildirishnomasi (founder 10.12 — hozir kerak emas)**
 - [ ] Brauzer bildirishnomasi (Web Push): service worker bor; kerak — VAPID kalit, obuna modeli, «Ruxsat berish» tugmasi, e'lon yaratilganda yuborish (~1 kun). Android/kompyuter Chrome'da ishlaydi; iPhone — faqat bosh ekranga o'rnatilgan bo'lsa (iOS 16.4+)
 - [ ] Muqobil (oson): Telegram bot ustozni qabul qilmaydi (faqat ota-ona va panel xodimi) — `tgbot/bot.py` kontakt tekshiruviga `role=teacher` qo'shish + ustoz sahifasida «Telegram'ga ulash» (LinkCode). Hozir Tibbiyotda 20 ustozdan 0 tasi ulangan, e'lon xabari hech kimga bormaydi
