@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Markaz: bosqich sanalari va «Kursni bitirgan» holati (2026-12-10, deploy qilindi 22:58, prod `cc098b4`)
+## Markaz: bosqich sanalari va «Kursni bitirgan» holati (2026-12-10, deploy qilindi 22:46, prod `cc098b4`)
 - Bosqich sanalari edutizim'dan (`org.markaz_import.set_stage_dates`, prodga 22:33 yozildi — kod deploysiz): 63 Markaz guruhiga `stage_started_on`/`stage_months`. Edutizim'da yili xato (7 oydan uzun) — tugash sanasi saqlanib, darajaning muddati olinadi; hisobotda «check». Sana kiritilgan guruhga tegilmaydi.
 - «Kursni bitirgan»: `Student.left_reason` (accounts 0011). Bosqichni yakunlashda «Kurs tugadi» + «o'tdi» belgilangan, boshqa guruhi yo'q o'quvchi «Chiqqanlar»ga «bitirgan» belgisi bilan o'tadi (tashlab ketgan — oddiy chiqqan). Panel → O'quvchilar → «Kursni bitirganlar» filtri (faqat markaz filiali bor xodimga), ro'yxatda «bitirgan DD.MM.YYYY», kartada «Kursni bitirgan». Qaytarilsa belgi tozalanadi. Testlar: `academics/test_stages.py`, `org/test_edutizim_import.py`.
 

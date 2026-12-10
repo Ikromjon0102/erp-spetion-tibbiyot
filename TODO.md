@@ -1,7 +1,7 @@
 # Qilinadigan ishlar
 
 ## ▶ Shu yerdan davom (2026-12-09)
-Prod = `cc098b4` (10.12 22:58), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
+Prod = `cc098b4` (10.12 22:46), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
 **Tekshirildi (09.12)**
 - [x] Tibbiyot: gateway'dan keyingi birinchi o'quv kuni skanlar davomatga tushdi — 09.12 da 112/121 keldi (founder tasdiqladi)
@@ -25,7 +25,7 @@ Prod = `cc098b4` (10.12 22:58), `main` = origin/main. Deploy tartibi — `docs/r
 - [ ] Founderga: edutizim parolini almashtirish
 - [x] (10.12 22:33) Bosqich sanalari edutizim'dan (`set_stage_dates`, zaxira `erp-before-markaz-stagedates-20261210-1733.sql.gz`): 63 guruh; 55 tasi 31.12 da tugaydi (17.12 dan «Tugayapti»), 2 — 31.01, 1 — muddati o'tgan (30.11). 5 ta «tekshiring»: 4 tasida edutizim'da yil 2025 deb yozilgan (01.10.2026 deb olindi), 1 tasi 15.10–30.04 (7 oy deb, 14.05 tugaydi) — rahbar panel «Bosqichlar»da to'g'rilaydi
 - [ ] Junior, IELTS zone, Qo'g'ay (94 guruh): bosqich sanalarini rahbarlar panel → «Bosqichlar»da kiritadi (sanasiz guruh eslatma bermaydi)
-- [x] (10.12 22:58 deploy) «Kursni bitirgan» holati (accounts 0011)
+- [x] (10.12 22:46 deploy) «Kursni bitirgan» holati (accounts 0011)
 - [ ] **Bosqich tugashi — Telegram ogohlantirish (founder, 10.12):** tugashiga 14 kun qolganda va tugash kuni ustozga (guruh ustozi) va filial rahbariga (`stages.change` ruxsati borlar) Telegram xabari; kuniga bir marta (cron, `send_leave_notices` kabi), takror yubormaslik uchun yozuv (guruh + bosqich boshlangan sana + tur). Panel eslatmasi hozir faqat panel ochilganda ko'rinadi
 
 **Edutizim'dan g'oyalar (10.12, ko'rib chiqish uchun)**
