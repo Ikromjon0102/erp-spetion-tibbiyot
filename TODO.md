@@ -1,13 +1,13 @@
 # Qilinadigan ishlar
 
 ## ▶ Shu yerdan davom (2026-12-09)
-Prod = `cc098b4` (10.12 22:46), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
+Prod = `c8c9630` (11.12 20:30), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
 **Tekshirildi (09.12)**
 - [x] Tibbiyot: gateway'dan keyingi birinchi o'quv kuni skanlar davomatga tushdi — 09.12 da 112/121 keldi (founder tasdiqladi)
 - [x] Bog'cha: oshxona 9-dekabrda 7-kun taomnomasini pishirdi — sikl hisobi to'g'ri (founder tasdiqladi)
 - [ ] 8-dekabr uchun qo'yilgan bir martalik menyu (`MealPlan.extra_date`) o'zi eskiradi — tegish shart emas
-- [ ] Bog'cha yangi 12 kunlik menyusi (11.12): deploy (meals 0005) → `datalar/bog'cha/yangi menu/yukla.py` (avval sinov, keyin W_COMMIT=1) → 12.12 shanba 12-kun, 14.12 dushanba 1-kun ko'rinishini tekshirish
+- [x] (11.12 20:31) Bog'cha yangi 12 kunlik menyusi yuklandi (meals 0005, hafta kunlariga bog'langan): 12.12 shanba — 12-kun, 14.12 dushanba — 1-kun. Founder shu haftani 1-hafta desa: panel → Taomnoma → Sozlamalar → «Bugun sikldagi nechanchi kun»
 
 **10.12 tekshirish**
 - [ ] Asosiy: Face ID 9288 4 terminaldan olindimi (`FaceRemoval` bo'sh, `FaceSync` yo'q) va kechki soxta «kirish» yozuvlari to'xtadimi. O'quvchining o'zini rasmga olish kerak

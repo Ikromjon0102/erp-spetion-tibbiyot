@@ -2,9 +2,9 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Bog'cha: yangi 12 kunlik menyu, hafta kunlariga bog'langan (2026-12-11, deploy kutilmoqda)
+## Bog'cha: yangi 12 kunlik menyu, hafta kunlariga bog'langan (2026-12-11, deploy qilindi 20:30, prod `c8c9630`)
 - `MealPlan.weekly` (meals 0005): sikl kuni hafta kunidan hisoblanadi — 1-hafta Du=1 … Sha=6, 2-hafta Du=7 … Sha=12, keyin takror. Bayram kuni o'sha kun menyusi tushib qoladi, keyingi kunlar surilmaydi. «Bugun sikldagi N-kun» bu rejimda qaysi hafta ekanini belgilaydi; hafta kunlari o'zgarsa hisob haftadan qoladi. Panel → Taomnoma → Sozlamalar: «Hafta kunlariga bog'langan» (yoqilsa «Har oy 1-kundan» o'chadi). Testlar `meals/tests.py`.
-- Bog'cha menyusi (founder): 12 kun, 4 ovqat (zakuska soat 11:00), 1-kun — 14.12 dushanba; afishalar (matn rasmda). Yuklash skripti `datalar/bog'cha/yangi menu/yukla.py` — deploydan keyin.
+- Bog'cha menyusi (founder): 12 kun, 4 ovqat (zakuska soat 11:00), 1-kun — 14.12 dushanba; afishalar (matn rasmda). Prodga yuklandi 20:31 (`datalar/bog'cha/yangi menu/yukla.py`, zaxira `erp-before-bogcha-menu12-20261211-1531.sql.gz`): 12 kun, 12 afisha; 12.12 shanba — 12-kun, 14.12 — 1-kun.
 
 ## Tibbiyot: parolsiz ota-onalarga boshlang'ich parol (2026-12-11, ma'lumot; kod o'zgarmadi)
 - Tibbiyotda 92 ota-ona hisobi parolsiz edi (eski tizimdan ko'chirilgan). Telegram botga ulanmagan 51 tasiga `initial_password` (telefonning oxirgi 4 raqami, birinchi kirishda almashtirish), har biri audit jurnalida. Telegram orqali kiradigan 41 tasiga tegilmadi: parol berilsa, `must_change_password` ularni mini-ilovada parol almashtirish sahifasiga majburan yuboradi. Zaxira `erp-before-med-parent-pw-20261210-2050.sql.gz`.
