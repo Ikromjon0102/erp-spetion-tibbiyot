@@ -10,7 +10,7 @@ Prod = `c8c9630` (11.12 20:30), `main` = origin/main. Deploy tartibi — `docs/r
 - [x] (11.12 20:31) Bog'cha yangi 12 kunlik menyusi yuklandi (meals 0005, hafta kunlariga bog'langan): 12.12 shanba — 12-kun, 14.12 dushanba — 1-kun. Founder shu haftani 1-hafta desa: panel → Taomnoma → Sozlamalar → «Bugun sikldagi nechanchi kun»
 
 **10.12 tekshirish**
-- [ ] Asosiy: Face ID 9288 4 terminaldan olindimi (`FaceRemoval` bo'sh, `FaceSync` yo'q) va kechki soxta «kirish» yozuvlari to'xtadimi. O'quvchining o'zini rasmga olish kerak
+- [x] (11.12 tekshirildi: FaceRemoval bo'sh, 9288 uchun FaceSync yo'q) Asosiy: Face ID 9288 4 terminaldan olindimi (`FaceRemoval` bo'sh, `FaceSync` yo'q) va kechki soxta «kirish» yozuvlari to'xtadimi. O'quvchining o'zini rasmga olish kerak
 - [x] (10.12 21:05, prod `a2511a0`, migratsiyalar billing 0009/0010) Deploy: o'quvchi rasmini o'chirish, to'lov oyi, davomat jurnali, 58 mm chek, kutayotganlar, ustoz sahifasida dars soatlari — migratsiyalar `billing/0009`, `0010`. Deploydan keyin: markaz kassasida chek 58 mm chiqishini, Asosiy kassada 80 mm QR telefon bilan o'qilishini sinash
 - [ ] Prodda guruhsiz markaz o'quvchilari bormi (kutish yozuvisiz eski guruhsizlar) — joylanganda `place` ularni NO_GROUP oylardan kutishda deb oladi; sonini deploydan keyin ko'rish
 - [ ] Aka-uka/opa-singil adashishi: founder'dan adashayotgan juftlar ro'yxati; tavsiya — terminal oldida yangi rasm, bitta terminalda 1:N chegarasini oshirib sinash, kerak bo'lsa faqat shularga yuz+karta/PIN. Asosiyda bir ota-onali 55 oila (121 bola)
