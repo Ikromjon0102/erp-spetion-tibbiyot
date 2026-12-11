@@ -16,7 +16,7 @@
 <div class="empty">«{{ org.name }}» tashkilotida taomnoma moduli yoqilmagan. Uni «Tashkilot va brend» sahifasida faqat maktab egasi yoqadi.</div>
 {% else %}
 <div class="card">
-  {% if today_day %}Bugun sikldagi <b>{{ today_day }}-kun</b> ({{ plan.cycle_length }} kunlik sikl{% if plan.monthly %}, har oy 1-kundan boshlanadi{% endif %}).{% else %}Bugun ovqat berilmaydi (dam olish yoki ta'til kuni).{% endif %}
+  {% if today_day %}Bugun sikldagi <b>{{ today_day }}-kun</b> ({{ plan.cycle_length }} kunlik sikl{% if plan.weekly %}, hafta kunlariga bog'langan{% elif plan.monthly %}, har oy 1-kundan boshlanadi{% endif %}).{% else %}Bugun ovqat berilmaydi (dam olish yoki ta'til kuni).{% endif %}
   {% if no_photo %}<span class="badge" style="margin-left:8px">{{ no_photo }} ta taomda rasm yo'q</span>{% endif %}
   <div class="hint" style="margin-top:6px">Taom rasmi bir marta yuklanadi va har siklda qayta ishlatiladi. Oshpaz har kuni rasm yuklashi shart emas.</div>
 </div>

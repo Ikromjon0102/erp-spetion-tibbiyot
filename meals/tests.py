@@ -118,6 +118,26 @@ class CycleTests(TestCase):
         self.plan.set_today(9, today=MONDAY + timedelta(days=21))
         self.assertEqual(self.plan.cycle_day(MONDAY + timedelta(days=21)), 9)
 
+    def test_weekly_cycle_is_tied_to_weekdays(self):
+        self.plan.cycle_length, self.plan.weekly = 12, True
+        self.plan.save()
+        week = [self.day(MONDAY + timedelta(days=i)) for i in range(14)]
+        self.assertEqual(week, [1, 2, 3, 4, 5, 6, None, 7, 8, 9, 10, 11, 12, None])
+        self.assertEqual(self.day(MONDAY + timedelta(days=14)), 1)            # 3-hafta dushanba — yana 1-kun
+        NoMealDay.objects.create(organization=self.org, start=MONDAY + timedelta(days=15), end=MONDAY + timedelta(days=15))
+        self.assertEqual([self.day(MONDAY + timedelta(days=i)) for i in (14, 15, 16)], [1, None, 3])     # bayram surmaydi
+        self.assertEqual(self.day(MONDAY - timedelta(days=7)), 7)              # oldingi hafta — 2-hafta
+
+    def test_weekly_set_today_picks_the_week(self):
+        self.plan.cycle_length, self.plan.weekly = 12, True
+        friday = MONDAY + timedelta(days=4)
+        self.plan.set_today(11, today=friday)          # bugun 11-kun (2-hafta juma) desa — shu hafta 2-hafta
+        self.plan.save()
+        self.assertEqual(self.day(friday), 11)
+        self.assertEqual(self.day(friday + timedelta(days=3)), 1)
+        self.plan.set_weekdays({0, 1, 2, 3, 4}, today=friday)
+        self.assertEqual(self.day(MONDAY), 6)          # 5 kunlik hafta: 2-hafta dushanbasi — 6-kun
+
 
 class HelperTests(TestCase):
     def test_split_dishes(self):
@@ -397,6 +417,15 @@ class MenuDayPhotoTests(MediaMixin, TestCase):
         plan = MealPlan.objects.get(organization=self.org)
         self.assertTrue(plan.monthly)
         self.assertEqual(plan.cycle_length, 10)
+
+    def test_weekly_switch_turns_monthly_off(self):
+        url = reverse('panel:meals_settings')
+        self.client.post(url, {'org': self.org.pk, 'action': 'plan', 'weekdays': ['0', '1', '2', '3', '4', '5'], 'cycle_length': '12',
+                               'monthly': 'on', 'weekly': 'on'})
+        plan = MealPlan.objects.get(organization=self.org)
+        self.assertTrue(plan.weekly)
+        self.assertFalse(plan.monthly)
+        self.assertContains(self.client.get(reverse('panel:meals'), {'org': self.org.pk}), "hafta kunlariga bog'langan")
 
     def test_extra_date_shows_menu_on_holiday_without_shifting_the_count(self):
         from org.models import Holiday

@@ -32,6 +32,9 @@ class MealPlan(models.Model):
     anchor_day = models.PositiveSmallIntegerField('Shu sanadagi sikl kuni', default=1, validators=[MinValueValidator(1)])
     monthly = models.BooleanField("Har oy 1-kundan boshlanadi", default=False,
                                   help_text="Oyning birinchi ovqatli kuni — 1-kun (bog'cha). O'chirilgan bo'lsa sikl uzluksiz ketadi")
+    weekly = models.BooleanField("Hafta kunlariga bog'langan", default=False,
+                                 help_text="1-haftaning dushanbasi — 1-kun, seshanbasi — 2-kun... (sanoq sikl boshlangan sanadagi haftadan). "
+                                           "Bayram kuni o'sha kun menyusi tushib qoladi, keyingi kunlar surilmaydi")
     extra_date = models.DateField('Alohida sana', null=True, blank=True,
                                   help_text="Shu sanada (bayram bo'lsa ham) quyidagi kun menyusi ko'rinadi; oddiy sanoq o'zgarmaydi")
     extra_day = models.PositiveSmallIntegerField('Alohida sanadagi sikl kuni', null=True, blank=True)
@@ -59,8 +62,28 @@ class MealPlan(models.Model):
         """Berilgan sana sikldagi nechanchi kun (1..cycle_length); ovqat berilmaydigan kun yoki hisob boshidan oldingi sana bo'lsa None."""
         return self.cycle_days(d, d).get(d)
 
+    def week_start(self):
+        return self.anchor_date - timedelta(days=self.anchor_date.weekday())
+
+    def _weekly_days(self, first, last):
+        """Hafta kunlariga bog'langan sikl: sana -> (haftalar soni × ovqatli kunlar soni + hafta ichidagi o'rni) % sikl + 1."""
+        order, start = sorted(self.days), self.week_start()
+        off, out, cur = self._off_days(first, last), {}, first
+        while cur <= last:
+            if cur.weekday() in order and not any(h.start <= cur <= h.end for h in off):
+                weeks = (cur - start).days // 7
+                out[cur] = (weeks * len(order) + order.index(cur.weekday())) % self.cycle_length + 1
+            cur += timedelta(days=1)
+        return out
+
     def cycle_days(self, first, last):
-        """Davrdagi ovqatli kunlar: {sana: sikl kuni}. `monthly` bo'lsa hisob har oyning 1-sanasidan qayta boshlanadi."""
+        """Davrdagi ovqatli kunlar: {sana: sikl kuni}. `monthly` bo'lsa hisob har oyning 1-sanasidan qayta boshlanadi,
+        `weekly` bo'lsa har kun hafta kuniga bog'langan (bayram sanoqni surmaydi)."""
+        if self.weekly:
+            out = self._weekly_days(first, last)
+            if self.extra_date and self.extra_day and first <= self.extra_date <= last:
+                out[self.extra_date] = self.extra_day
+            return out
         cur, count = (first.replace(day=1), 0) if self.monthly else (self.anchor_date, self.anchor_day - 1)
         days, off, out = self.days, self._off_days(cur, last), {}
         while cur <= last:
@@ -76,13 +99,22 @@ class MealPlan(models.Model):
         return out
 
     def set_today(self, day, today=None):
-        """«Bugun sikldagi N-kun» deb belgilash: hisob shu sanadan boshlanadi."""
-        self.anchor_date, self.anchor_day = today or timezone.localdate(), min(max(day, 1), self.cycle_length)
+        """«Bugun sikldagi N-kun» deb belgilash: hisob shu sanadan boshlanadi.
+        `weekly` bo'lsa faqat hafta tanlanadi: N qaysi haftaga tushsa, bugungi hafta o'sha hafta bo'ladi."""
+        today, day = today or timezone.localdate(), min(max(day, 1), self.cycle_length)
+        if self.weekly:
+            week = (day - 1) // max(len(self.days), 1)
+            self.anchor_date, self.anchor_day = today - timedelta(days=today.weekday() + 7 * week), 1
+            return
+        self.anchor_date, self.anchor_day = today, day
 
     def set_weekdays(self, new_days, today=None):
         """Ovqat beriladigan kunlar o'zgarganda (masalan dekabrdan shanba qo'shilsa) sikl hisobi buzilmasligi uchun
         avval bugungi sikl kunini eski sozlama bo'yicha aniqlab, hisobni bugundan qayta boshlaymiz."""
         today = today or timezone.localdate()
+        if self.weekly:     # hafta kuniga bog'langan: hisob haftadan, kunlar ro'yxatini almashtirish kifoya
+            self.weekdays = ','.join(str(d) for d in sorted(new_days))
+            return
         current = self.cycle_day(today)
         if current is None:     # bugun ovqat berilmaydi: keyingi ovqat beriladigan kun uchun hisoblaymiz
             probe = today

@@ -231,7 +231,8 @@ def meals_settings(request):
             except ValueError:
                 length = plan.cycle_length
             plan.cycle_length = min(max(length, 1), 31)
-            plan.monthly = bool(request.POST.get('monthly'))
+            plan.weekly = bool(request.POST.get('weekly'))
+            plan.monthly = bool(request.POST.get('monthly')) and not plan.weekly
             today_day = request.POST.get('today_day', '').strip()
             if today_day.isdigit() and not plan.monthly:
                 plan.set_today(int(today_day))

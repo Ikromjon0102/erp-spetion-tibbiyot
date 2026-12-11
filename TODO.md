@@ -7,6 +7,7 @@ Prod = `cc098b4` (10.12 22:46), `main` = origin/main. Deploy tartibi — `docs/r
 - [x] Tibbiyot: gateway'dan keyingi birinchi o'quv kuni skanlar davomatga tushdi — 09.12 da 112/121 keldi (founder tasdiqladi)
 - [x] Bog'cha: oshxona 9-dekabrda 7-kun taomnomasini pishirdi — sikl hisobi to'g'ri (founder tasdiqladi)
 - [ ] 8-dekabr uchun qo'yilgan bir martalik menyu (`MealPlan.extra_date`) o'zi eskiradi — tegish shart emas
+- [ ] Bog'cha yangi 12 kunlik menyusi (11.12): deploy (meals 0005) → `datalar/bog'cha/yangi menu/yukla.py` (avval sinov, keyin W_COMMIT=1) → 12.12 shanba 12-kun, 14.12 dushanba 1-kun ko'rinishini tekshirish
 
 **10.12 tekshirish**
 - [ ] Asosiy: Face ID 9288 4 terminaldan olindimi (`FaceRemoval` bo'sh, `FaceSync` yo'q) va kechki soxta «kirish» yozuvlari to'xtadimi. O'quvchining o'zini rasmga olish kerak

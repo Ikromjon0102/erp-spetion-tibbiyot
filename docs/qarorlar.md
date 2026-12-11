@@ -220,3 +220,6 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - **Terminali yo'q filial (founder):** markaz va bog'chada terminal o'rnatilguncha ota-onaga «kelmagan» holati ko'rsatilmaydi. Qaytarish qo'lda emas — filialga terminal (Qurilmalar) qo'shilganda o'zi yoqiladi.
 - **Markaz bosqich sanalari (founder, 10.12):** hammasiga 1-dekabr qo'yilmaydi — edutizim'dagi haqiqiy bosqich sanalari olinadi (ko'pi 01.10–30.12). Boshqa filiallarda rahbarlar kiritadi.
 - **Kursni bitirgan (founder, 10.12):** kursni to'liq tugatgan o'quvchi tashlab ketganlardan ajratiladi — «Chiqqanlar» ichida «bitirgan» belgisi va alohida ro'yxat. Bosqich tugashi haqida Telegram ogohlantirish — keyinroq (TODO).
+
+## 2026-12-11: bog'cha menyusi 12 kunlik (founder)
+- Har oy 1-kundan boshlanish o'rniga hafta kunlariga bog'langan: 1-hafta dushanba — 1-kun … shanba — 6-kun, 2-hafta — 7…12, aniq 2 haftada takrorlanadi. Bayram sanoqni surmaydi (o'sha kun menyusi tushib qoladi). 1-kun — 14.12.

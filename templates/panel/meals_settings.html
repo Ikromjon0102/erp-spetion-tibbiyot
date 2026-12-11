@@ -11,6 +11,8 @@
   <div class="field"><label for="cl">Sikl uzunligi (kun)</label><input type="number" name="cycle_length" id="cl" value="{{ plan.cycle_length }}" min="1" max="31" style="width:100px"></div>
   <div class="field"><label style="font-weight:500"><input type="checkbox" name="monthly"{% if plan.monthly %} checked{% endif %}> Har oy 1-kundan boshlansin</label>
     <div class="hint">Oyning birinchi ovqatli kuni — 1-kun. Belgilanmasa sikl oydan oyga uzluksiz davom etadi.</div></div>
+  <div class="field"><label style="font-weight:500"><input type="checkbox" name="weekly"{% if plan.weekly %} checked{% endif %}> Hafta kunlariga bog'langan</label>
+    <div class="hint">1-haftaning dushanbasi — 1-kun, seshanbasi — 2-kun... Masalan Du–Sha va 12 kunlik sikl: menyu aniq 2 haftada takrorlanadi. Bayram kuni o'sha kun menyusi tushib qoladi, keyingi kunlar surilmaydi. Bu yoqilsa «Har oy 1-kundan» ishlamaydi; quyidagi raqam qaysi hafta ekanini belgilaydi.</div></div>
   <div class="field"><label for="td">Bugun sikldagi nechanchi kun?</label><input type="number" name="today_day" id="td" value="{{ today_day|default_if_none:'' }}" min="1" max="{{ plan.cycle_length }}" style="width:100px">
     <div class="hint">{% if plan.monthly %}«Har oy 1-kundan» yoqilgan: bu raqam o'zi hisoblanadi. {% endif %}Menyu kunlari bilan haqiqiy sana mos kelmasa, shu yerda tuzating. Sikl faqat ovqat beriladigan kunlar bo'yicha ketadi; dam olish va ta'til kunlarida to'xtab turadi.</div></div>
   <button class="btn primary"><svg class="ic"><use href="#p-check"/></svg>Saqlash</button>
