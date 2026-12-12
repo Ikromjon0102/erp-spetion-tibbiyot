@@ -97,8 +97,9 @@ def teacher_home(request):
         'csrf': get_token(request),
     }
     from gallery.services import teacher_groups
+    from exams.services import open_days_for
     return render(request, 'teacher/schedule.html', {'school': school, 'gallery': teacher_groups(user).exists(),
-                                                     'roster': roster_on and bool(my_groups)})
+                                                     'roster': roster_on and bool(my_groups), 'exam_open': bool(open_days_for(user))})
 
 
 # ---------------------------------------------------------------- davomat va baho API (kirgan ustoz uchun)

@@ -6,6 +6,8 @@
 {% block head %}
 <style>
   .tabpane[hidden] { display:none; }
+  .xm-last .xm-row { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); } .xm-last .xm-row:last-child { border-bottom:0; }
+  .xm-last .xm-row.tot { font-weight:800; }
   .meal + .meal { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
   .meal-t { font:700 11px 'Space Mono',monospace; text-transform:uppercase; letter-spacing:.04em; color:var(--accent-deep); margin-bottom:8px; }
   .dishes { display:flex; flex-wrap:wrap; gap:8px; }
@@ -279,6 +281,13 @@
 <!-- ====================== BAHOLAR ====================== -->
 {% if not kindergarten %}<section class="tabpane" id="tab-grades" hidden>
   <h1 class="page">Baholar</h1>
+  {% if exam_latest %}
+  <h2 class="sec">{{ exam_latest.date|date:"d.m.Y" }} imtihoni</h2>
+  <div class="card xm-last">
+    {% for r in exam_latest.rows %}<div class="xm-row"><span>{{ r.subject }}</span>{% if r.absent %}<span class="muted">kelmadi</span>{% else %}<span><b>{{ r.correct }}/{{ r.questions }}</b> <small class="muted">{{ r.percent }}%</small></span>{% endif %}</div>{% endfor %}
+    {% if exam_latest.questions %}<div class="xm-row tot"><span>Jami</span><span><b>{{ exam_latest.correct }}/{{ exam_latest.questions }}</b> <small class="muted">{{ exam_latest.percent }}%</small></span></div>{% endif %}
+  </div>
+  {% endif %}
   {% if has_exam %}
   <div id="examBox" data-url="{% url 'student_exam' student.pk %}" hidden>
     <h2 class="sec">Imtihonlar dinamikasi <small id="examYear"></small></h2>

@@ -223,3 +223,8 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 
 ## 2026-12-11: bog'cha menyusi 12 kunlik (founder)
 - Har oy 1-kundan boshlanish o'rniga hafta kunlariga bog'langan: 1-hafta dushanba — 1-kun … shanba — 6-kun, 2-hafta — 7…12, aniq 2 haftada takrorlanadi. Bayram sanoqni surmaydi (o'sha kun menyusi tushib qoladi). 1-kun — 14.12.
+
+## 2026-12-12: maktab imtihonlari natijasi (founder)
+- 40 kompyuter ~250 o'quvchiga yetmaydi — imtihon qog'ozda, natija tizimga. Imtihon har 2 haftada shanba (12.12 dan), tizim kunni o'zi ochadi; zavuch surishi yoki «bo'lmadi» deyishi mumkin.
+- Kiritadi: shu sinfga shu fandan kiradigan ustoz (o'z sinf va fanlari, fanlar ro'yxati/yo'nalish sozlanmaydi). Savollar soni va har o'quvchi nechta topgani; dushanba 17:00 gacha.
+- Ota-onaga zavuch/rahbar tasdiqlagandan keyin ko'rinadi: ball (24/30), foiz, jami va dinamika. Boshqa bolalarning bali ko'rsatilmaydi, faqat sinf o'rtachasi. Jurnalga baho bo'lib yozilmaydi.

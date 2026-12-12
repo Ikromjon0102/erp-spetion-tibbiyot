@@ -65,6 +65,10 @@ CATALOG = [
         ('view', "Oyliklarni ko'rish"),
         ('manage', "Oylik qoidalari, hisoblash va to'lash"),
     ]),
+    ('exams', "Imtihon natijalari (maktab)", [
+        ('view', "Natijalarni ko'rish va Excel"),
+        ('approve', "Tasdiqlash (ota-onalarga ochish), kiritish muddati va imtihon kunlarini boshqarish"),
+    ]),
     ('meals', "Taomnoma", [
         ('view', "Taomnomani ko'rish"),
         ('manage', "Menyu, taomlar rasmi va ovqatsiz kunlarni boshqarish"),
@@ -85,7 +89,7 @@ ALL_PERMS = [f'{module}.{action}' for module, _, actions in CATALOG for action, 
 LABELS = {f'{m}.{a}': label for m, _, actions in CATALOG for a, label in actions}
 
 # Boshqa amal tanlansa, shu modulning "ko'rish" ruxsati ham kerak (ko'rmasdan tahrirlab bo'lmaydi)
-NEEDS_VIEW = {'parents', 'schedule', 'devices', 'teachers', 'students', 'groups', 'announcements', 'staff', 'payments', 'expenses', 'payroll', 'meals', 'gallery'}
+NEEDS_VIEW = {'parents', 'schedule', 'devices', 'teachers', 'students', 'groups', 'announcements', 'staff', 'payments', 'expenses', 'payroll', 'meals', 'gallery', 'exams'}
 
 
 def normalize(perms):
@@ -111,7 +115,7 @@ PRESETS = [
     ('Filial rahbari', False, _all_except('staff.manage', 'org.settings', 'payments.settings', 'payments.discounts', 'payments.void', 'audit.view',
                                           *[p for p in ALL_PERMS if p.startswith(('expenses.', 'payroll.'))])),
     ("Zam (o'quv ishlari)", False, ['students.view', 'students.change', 'teachers.view', 'teachers.change', 'schedule.view', 'schedule.change', 'parents.view', 'sensitive.grades', 'groups.view', 'groups.change',
-                                    'monitoring.view', 'announcements.view', 'announcements.add', 'announcements.change']),
+                                    'monitoring.view', 'announcements.view', 'announcements.add', 'announcements.change', 'exams.view', 'exams.approve']),
     ('Reception', False, ['students.view', 'teachers.view', 'parents.view', 'parents.add', 'parents.change', 'schedule.view', 'students.add', 'students.change', 'sensitive.phones', 'groups.view',
                           'monitoring.view', 'announcements.view', 'payments.view', 'payments.accept']),
     ('Hisobchi', False, ['students.view', 'sensitive.phones', 'payments.view', 'payments.reports', 'groups.view',

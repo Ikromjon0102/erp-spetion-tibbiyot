@@ -274,10 +274,13 @@ def child_context(student, viewer):
         siblings = siblings if len(siblings) > 1 else []
 
     pres = presence(student, now)
-    has_exam = (not kindergarten) and getattr(student, 'exam_link', None) is not None      # dinamika alohida (sekin) so'rov bilan yuklanadi
+    from exams.services import latest_for_student
+    exam_latest = None if kindergarten else latest_for_student(student)       # qog'ozdagi imtihon (tasdiqlangani)
+    # dinamika alohida (sekin) so'rov bilan yuklanadi: exam platformasi + qog'ozdagi imtihonlar
+    has_exam = (not kindergarten) and (getattr(student, 'exam_link', None) is not None or exam_latest is not None)
 
     return {
-        'student': student, 'today': today, 'presence': pres, 'has_exam': has_exam, 'kindergarten': kindergarten,
+        'student': student, 'today': today, 'presence': pres, 'has_exam': has_exam, 'exam_latest': exam_latest, 'kindergarten': kindergarten,
         'meal_detail': meal_detail, 'show_schedule': show_schedule, 'menu_days': menu_days, 'tomorrow': today + timedelta(days=1),
         'today_menu': menu_days[0] if menu_days and menu_days[0]['date'] == today else None,
         'avg': f'{overall:.1f}' if overall is not None else None,

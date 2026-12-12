@@ -2,6 +2,11 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Maktab imtihonlari: qog'ozdagi natijani ustoz kiritadi (2026-12-12, deploy kutilmoqda)
+- Yangi `exams` ilovasi (migratsiyalar `exams/0001`, `panel/0013`). Imtihon kuni — tashkilot bo'yicha, 12.12.2026 dan har 14 kunda shanba o'zi ochiladi (`ExamDay`, faqat maktab). Ustoz ilovasida «Imtihon» tugmasi (ochiq kun bo'lsa): o'zi dars beradigan har sinf va fan — savollar soni, har o'quvchi nechta topgani, «Kelmadi». Muddat — dushanba 17:00; muddatdan keyin va tasdiqlangach o'zgartirib bo'lmaydi. Imtihon bo'lmagan fanni ustoz o'chiradi.
+- Panel → «Imtihon natijalari» (ruxsat `exams.view`, `exams.approve` — Maktab egasi, Direktor, Zam): sinf × fan jadvali (kiritilgan/jami, kelmagan, o'rtacha %, kim kiritdi), sinfda kiritilmagan fanlar, varaq bo'yicha o'quvchilar, Excel (har sinf alohida varaq), tasdiqlash / bekor qilish, ustozlar muddatini o'zgartirish, «Bu kun imtihon bo'lmadi», boshqa kunni qo'shish.
+- Ota-ona: tasdiqlangandan keyin «Baholar»da oxirgi imtihon (fan: 24/30, foiz, jami) va «Imtihonlar dinamikasi» grafigi (exam platformasi natijalari bilan birga; sinf o'rtachasi). Jurnalga (Grade) yozilmaydi. Testlar `exams/tests.py`.
+
 ## Bog'cha: yangi 12 kunlik menyu, hafta kunlariga bog'langan (2026-12-11, deploy qilindi 20:30, prod `c8c9630`)
 - `MealPlan.weekly` (meals 0005): sikl kuni hafta kunidan hisoblanadi — 1-hafta Du=1 … Sha=6, 2-hafta Du=7 … Sha=12, keyin takror. Bayram kuni o'sha kun menyusi tushib qoladi, keyingi kunlar surilmaydi. «Bugun sikldagi N-kun» bu rejimda qaysi hafta ekanini belgilaydi; hafta kunlari o'zgarsa hisob haftadan qoladi. Panel → Taomnoma → Sozlamalar: «Hafta kunlariga bog'langan» (yoqilsa «Har oy 1-kundan» o'chadi). Testlar `meals/tests.py`.
 - Bog'cha menyusi (founder): 12 kun, 4 ovqat (zakuska soat 11:00), 1-kun — 14.12 dushanba; afishalar (matn rasmda). Prodga yuklandi 20:31 (`datalar/bog'cha/yangi menu/yukla.py`, zaxira `erp-before-bogcha-menu12-20261211-1531.sql.gz`): 12 kun, 12 afisha; 12.12 shanba — 12-kun, 14.12 — 1-kun.

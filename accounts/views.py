@@ -151,13 +151,16 @@ def student_exam(request, pk):
         raise PermissionDenied
     link = getattr(student, 'exam_link', None)
     org = student.branch.organization if student.branch_id else None
-    if link is None or (org is not None and org.kind == 'kindergarten'):
+    if org is not None and org.kind == 'kindergarten':
         return JsonResponse({'ok': True, 'data': None})
-    from examlink.client import fetch_dynamics
-    data = fetch_dynamics(link.exam_student_id)
-    if data is not None and not data.get('points'):
-        data = None
-    return JsonResponse({'ok': True, 'data': data})
+    data = None
+    if link is not None:
+        from examlink.client import fetch_dynamics
+        data = fetch_dynamics(link.exam_student_id)
+        if data is not None and not data.get('points'):
+            data = None
+    from exams.services import dynamics, student_points
+    return JsonResponse({'ok': True, 'data': dynamics(student_points(student), data)})     # qog'ozdagi imtihonlar qo'shiladi
 
 
 @login_required

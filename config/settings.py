@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'finance',
     'examlink',
     'meals',
+    'exams',
     'gallery',
     'tgbot',
     'ops',

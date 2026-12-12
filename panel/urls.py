@@ -2,7 +2,7 @@ from django.urls import path
 
 from ops import views as ops_views
 
-from . import views_holidays, views_stages, views_attendance_control, views_attendance_journal, views_waiting, views_faces, branch_assign, salary, views_staff_attendance, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox, views_courses, views_cashbox
+from . import views_holidays, views_stages, views_attendance_control, views_attendance_journal, views_waiting, views_faces, branch_assign, salary, views_staff_attendance, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox, views_courses, views_cashbox, views_exams
 
 app_name = 'panel'
 urlpatterns = [
@@ -130,6 +130,8 @@ urlpatterns = [
     path('xarajatlar/takroriy/<int:pk>/', views_expenses.recurring_edit, name='recurring_edit'),
     path('xarajatlar/takroriy/<int:pk>/ochirish/', views_expenses.recurring_delete, name='recurring_delete'),
 
+    path('imtihonlar/', views_exams.exams, name='exams'),
+    path('imtihonlar/varaq/<int:pk>/', views_exams.exam_sheet, name='exam_sheet'),
     path('taomnoma/', views_meals.meals, name='meals'),
     path('taomnoma/kun/<int:day>/', views_meals.meals_day, name='meals_day'),
     path('taomnoma/taomlar/', views_meals.dishes, name='dishes'),

@@ -1,0 +1,51 @@
+{% extends 'app/base.html' %}
+{% block title %}Imtihon: {{ group.name }}{% endblock %}
+{% block heading %}{{ group.name }} · {{ subject.name }}{% endblock %}
+{% block content %}
+<div class="card"><b>{{ day.date|date:"d.m.Y" }} imtihoni</b>
+  <div class="hint">{% if editable %}Har o'quvchi nechta to'g'ri topganini yozing. Imtihonga kelmagan bo'lsa — «Kelmadi». Muddat: {{ day.deadline|date:"d.m.Y H:i" }} gacha.{% elif day.approved %}Natijalar tasdiqlangan va ota-onalarga ko'rinmoqda. Xato bo'lsa zavuchga ayting.{% else %}Kiritish muddati tugagan. O'zgartirish uchun zavuchga ayting.{% endif %}</div></div>
+<form method="post" id="exForm">{% csrf_token %}
+<div class="card exq"><label for="q"><b>Savollar soni</b></label>
+  <input id="q" name="questions" inputmode="numeric" value="{{ questions }}" placeholder="masalan 30" required{% if not editable %} disabled{% endif %}></div>
+{% for x in rows %}
+<div class="card exst"><b>{{ forloop.counter }}. {{ x.name }}</b>
+  <span class="ctl"><input name="c_{{ x.s.pk }}" inputmode="numeric" placeholder="—" aria-label="To'g'ri javoblar" value="{{ x.c }}"{% if not editable or x.a %} disabled{% endif %}>
+  <label class="abs"><input type="checkbox" name="a_{{ x.s.pk }}"{% if x.a %} checked{% endif %}{% if not editable %} disabled{% endif %}><span>Kelmadi</span></label></span></div>
+{% empty %}<div class="empty">Sinfda o'quvchi yo'q</div>{% endfor %}
+{% if editable and rows %}
+<p class="hint" id="exHint" style="margin:0 4px 10px"></p>
+<button class="btn" name="action" value="save">Saqlash</button>
+{% if sheet %}<button class="btn ghost" name="action" value="delete" formnovalidate style="margin-top:8px">Bu fandan imtihon bo'lmadi — o'chirish</button>{% endif %}
+{% endif %}
+</form>
+<style>
+  .exq { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .exst { display:flex; align-items:center; justify-content:space-between; gap:10px; } .exst b { min-width:0; }
+  .exst .ctl { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  .exq input, .exst input[inputmode] { width:74px; font:600 16px 'Inter',sans-serif; text-align:center; padding:8px; border-radius:10px; border:1.5px solid var(--line-strong); background:var(--card); color:var(--ink); }
+  .abs { position:relative; } .abs input { position:absolute; opacity:0; }
+  .abs span { display:block; padding:8px 10px; border-radius:10px; border:1.5px solid var(--line-strong); font-weight:700; font-size:13px; color:var(--dim); }
+  .abs input:checked + span { background:var(--bad-tint); border-color:var(--bad); color:var(--bad); }
+  .abs input:focus-visible + span { outline:2px solid var(--accent); }
+  .btn.ghost { background:var(--tint); color:var(--accent-deep); }
+</style>
+<script>
+(function(){
+  var f = document.getElementById('exForm'), hint = document.getElementById('exHint'), q = document.getElementById('q');
+  function check(){
+    var max = parseInt(q.value, 10), left = 0, bad = 0;
+    f.querySelectorAll('.exst').forEach(function(r){
+      var c = r.querySelector('input[inputmode]'), a = r.querySelector('input[type=checkbox]');
+      c.disabled = a.checked || a.disabled;
+      var v = c.value.trim();
+      if (!a.checked && v === '') left++;
+      var wrong = !a.checked && v !== '' && (!/^\d+$/.test(v) || (max && parseInt(v, 10) > max));
+      if (wrong) bad++;
+      c.style.borderColor = wrong ? 'var(--bad)' : '';
+    });
+    if (hint) hint.textContent = bad ? bad + " ta qiymat noto'g'ri (savollar sonidan ko'p bo'lmasin)" : left ? left + " ta o'quvchi hali kiritilmagan" : "Hamma o'quvchi kiritildi";
+  }
+  if (f) { f.addEventListener('input', check); f.addEventListener('change', check); check(); }
+})();
+</script>
+{% endblock %}
