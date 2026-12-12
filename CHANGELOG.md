@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Ustoz ilovasi: pastki menyuda 5-tugma sig'madi (2026-12-12, deploy kutilmoqda)
+## Ustoz ilovasi: pastki menyuda 5-tugma sig'madi (2026-12-12, deploy qilindi 20:20, prod `b37a032`)
 - «Imtihon» qo'shilgach ustoz pastki menyusida 5 tugma bo'ldi; jadvaldagi holat `.pill` (min-width 76px) menyu belgilariga ham tegib, har tugma 88px bo'lib, 5-tugma telefon ekranidan chiqib qolgan edi (390px da). `templates/teacher/schedule.html`: `.tabbar .pill { min-width:0 }`. Imtihon formasida «Savollar soni» namunasi qisqartirildi.
 - Ustozlar uchun ovozli qo'llanma video (55 s, namuna ma'lumot bilan): `datalar/videolar/imtihon-natijalari-ustozlar.mp4` (repoda emas).
 
