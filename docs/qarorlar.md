@@ -229,3 +229,8 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - Kiritadi: shu sinfga shu fandan kiradigan ustoz (o'z sinf va fanlari, fanlar ro'yxati/yo'nalish sozlanmaydi). Savollar soni va har o'quvchi nechta topgani; dushanba 17:00 gacha.
 - Ota-onaga zavuch/rahbar tasdiqlagandan keyin ko'rinadi: ball (24/30), foiz, jami va dinamika. Boshqa bolalarning bali ko'rsatilmaydi, faqat sinf o'rtachasi. Jurnalga baho bo'lib yozilmaydi.
 - Ustozlarga qo'llanma — qisqa ovozli video (sun'iy ovoz, haqiqiy ekranlar, faqat namuna ismlar; haqiqiy o'quvchi ma'lumoti ko'rsatilmaydi). Video repoda saqlanmaydi (`datalar/videolar`).
+
+## 2026-12-12: ustozlarga brauzer bildirishnomasi (founder)
+- Ustozlar Telegram botidan foydalanmaydi — e'lon va eslatmalar brauzer bildirishnomasi (Web Push) bilan; Telegram bot ustozga ochilmaydi.
+- Bosqich tugashi eslatmasi: 14, 10, 5, 3 kun qolganda va tugash kuni, 09:00 da; guruh ustozi va filial rahbari. Maktab egasi olmaydi (hamma filial — juda ko'p xabar); rahbar Telegram'ga ulangan bo'lsa u yerga ham.
+- Har odamga kuniga bitta xabar (bir nechta guruh — ro'yxat bilan). iPhone'da faqat bosh ekranga o'rnatilgan ilovada ishlaydi — ustozlarga ko'rsatma beriladi.

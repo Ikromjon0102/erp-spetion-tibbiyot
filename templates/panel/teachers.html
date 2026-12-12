@@ -10,14 +10,19 @@
     <option value="">Rasm: hammasi</option>
     {% for code, label in rasm_options %}<option value="{{ code }}" {% if rasm == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
   </select>
-  {% if rasm %}<a class="btn" href="{% url 'panel:teachers' %}">Tozalash</a>{% endif %}
+  <select name="bildirishnoma" title="Telefoniga e'lon va eslatma keladimi">
+    <option value="">🔔 Bildirishnoma: hammasi ({{ push_total }} ta yoqqan)</option>
+    <option value="bor" {% if bildirishnoma == 'bor' %}selected{% endif %}>🔔 Yoqqanlar</option>
+    <option value="yoq" {% if bildirishnoma == 'yoq' %}selected{% endif %}>Yoqmaganlar</option>
+  </select>
+  {% if rasm or bildirishnoma %}<a class="btn" href="{% url 'panel:teachers' %}">Tozalash</a>{% endif %}
 </form>
 <div class="card" style="padding:6px 10px">
   <div class="tbl-wrap"><table class="tbl stack">
     <thead><tr><th>Ustoz</th><th>Telefon (login)</th><th>Fanlar</th><th>Sinflar</th><th>Holat</th><th>Oxirgi kirish</th></tr></thead>
     <tbody>
     {% for r in rows %}<tr>
-      <td>{% avatar r.u %}<a class="name" href="{% url 'panel:teacher' r.u.pk %}">{{ r.u.last_name }} {{ r.u.first_name }}</a>{% if r.u.has_children %} <span class="badge blue">ota-ona ham</span>{% endif %}</td>
+      <td>{% avatar r.u %}<a class="name" href="{% url 'panel:teacher' r.u.pk %}">{{ r.u.last_name }} {{ r.u.first_name }}</a>{% if r.push %} <span title="Bildirishnoma yoqilgan — e'lon va eslatmalar telefoniga keladi">🔔</span>{% endif %}{% if r.u.has_children %} <span class="badge blue">ota-ona ham</span>{% endif %}</td>
       <td class="mono">{{ r.u.phone|default:"—" }}</td>
       <td>{% for s in r.subjects %}<span class="badge gray">{{ s }}</span> {% empty %}<span class="muted">—</span>{% endfor %}</td>
       <td>{{ r.groups|join:", "|default:"—" }}</td>

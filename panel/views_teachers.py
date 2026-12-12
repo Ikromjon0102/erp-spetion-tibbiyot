@@ -98,16 +98,25 @@ def teachers(request):
     if rasm:                                        # yuz rasmi / terminal holati (access/face_status.py)
         from access.face_status import filter_users
         qs = filter_users(qs, rasm)
+    bildirishnoma = request.GET.get('bildirishnoma', '')
+    if bildirishnoma == 'bor':                      # brauzer bildirishnomasini yoqqanlar (push/)
+        qs = qs.filter(push_subscriptions__isnull=False).distinct()
+    elif bildirishnoma == 'yoq':
+        qs = qs.filter(push_subscriptions__isnull=True)
     page = Paginator(qs, PAGE_SIZE).get_page(request.GET.get('page'))
+    from push.models import Subscription
+    pushed = set(Subscription.objects.filter(user__in=list(page)).values_list('user_id', flat=True))
     rows = []
     for u in page:
         ts = list(u.teachings.all())
-        rows.append({'u': u, 'subjects': sorted({t.subject.name for t in ts}), 'groups': sorted({t.group.name for t in ts})})
+        rows.append({'u': u, 'subjects': sorted({t.subject.name for t in ts}), 'groups': sorted({t.group.name for t in ts}),
+                     'push': u.pk in pushed})
     params = request.GET.copy()
     params.pop('page', None)
     from access.face_status import RASM_OPTIONS
     return render(request, 'panel/teachers.html', {'nav': 'teachers', 'page': page, 'rows': rows, 'q': q, 'total': teachers_qs(request.user).count(),
-                                                   'rasm': rasm, 'rasm_options': RASM_OPTIONS,
+                                                   'rasm': rasm, 'rasm_options': RASM_OPTIONS, 'bildirishnoma': bildirishnoma,
+                                                   'push_total': teachers_qs(request.user).filter(push_subscriptions__isnull=False).distinct().count(),
                                                    'granted': perms_of(request.user), 'qs': params.urlencode()})
 
 

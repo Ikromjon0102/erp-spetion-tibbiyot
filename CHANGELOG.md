@@ -2,6 +2,14 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Brauzer bildirishnomalari: e'lonlar va bosqich tugashi eslatmasi (2026-12-12, deploy kutilmoqda)
+- Yangi `push` ilovasi (Web Push, `pywebpush`): `Subscription` (qurilma obunasi), `StageReminder` (yuborilgan eslatma). Kalitlar `.env` da (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`; `manage.py vapid_keys`), yo'q bo'lsa hammasi jim o'tadi.
+- Ustoz sahifasi va panel bosh sahifasida «🔔 Bildirishnomalarni yoqing» kartasi: bosilsa ruxsat so'raladi, obuna saqlanadi va sinov xabari keladi; yoqilgan qurilmada karta ko'rinmaydi, «×» — 3 kunga yashiradi. iPhone'da brauzerda ochilgan bo'lsa «Bosh ekranga qo'shish» ko'rsatmasi. Service worker xabarni ko'rsatadi, bosilsa sahifani ochadi.
+- E'lon chiqqanda — qabul qiluvchilarning (`recipients_of`) bildirishnoma yoqilgan qurilmalariga darhol.
+- Markaz: bosqich tugashiga 14, 10, 5, 3 kun qolganda va tugash kuni (`send_stage_reminders`, har kuni 09:00): guruh ustoziga va shu filialdagi `groups.change` ruxsatli rahbarga (maktab egasi va superuser olmaydi), har odamga kuniga bitta xabar; rahbarga Telegram'da ham. Takrorlanmaydi.
+- Panel → Ustozlar: 🔔 belgisi va «Bildirishnoma: yoqqanlar / yoqmaganlar» filtri.
+- `deploy_erp.sh`: `requirements.txt` o'zgarsa `pip install` qiladi.
+
 ## Ustoz ilovasi: pastki menyuda 5-tugma sig'madi (2026-12-12, deploy qilindi 20:20, prod `b37a032`)
 - «Imtihon» qo'shilgach ustoz pastki menyusida 5 tugma bo'ldi; jadvaldagi holat `.pill` (min-width 76px) menyu belgilariga ham tegib, har tugma 88px bo'lib, 5-tugma telefon ekranidan chiqib qolgan edi (390px da). `templates/teacher/schedule.html`: `.tabbar .pill { min-width:0 }`. Imtihon formasida «Savollar soni» namunasi qisqartirildi.
 - Ustozlar uchun ovozli qo'llanma video (65 s: 6 qadam + ota-ona ko'rinishi, Spetion logotipi, namuna ma'lumot bilan): `datalar/videolar/imtihon-natijalari-ustozlar.mp4` (repoda emas).

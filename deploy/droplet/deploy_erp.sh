@@ -10,8 +10,12 @@ PGPASSWORD="$DB_PASSWORD" pg_dump -h "${DB_HOST:-localhost}" -U "$DB_USER" "$DB_
 tar -C /var/www/erp -czf /var/backups/erp/app-code-before-$H.tgz --exclude=app/media --exclude=app/.cache --exclude=app/staticfiles app
 umask 022
 cd /var/www/erp/app
+REQ_OLD=$(sha256sum requirements.txt 2>/dev/null || true)
 tar -xzf /root/erp-$H.tgz -C . --no-same-owner
 tar -tzf /root/erp-$H.tgz | sed 's#/$##' | tr '\n' '\0' | xargs -0 chown -h erp:erp
+if [ "$REQ_OLD" != "$(sha256sum requirements.txt)" ]; then      # yangi paket qo'shilgan bo'lsa
+  sudo -u erp /var/www/erp/venv/bin/pip install -q -r requirements.txt 2>&1 | tail -3
+fi
 M="sudo -E -u erp /var/www/erp/venv/bin/python manage.py"
 $M check 2>&1 | tail -1; $M migrate --noinput 2>&1 | tail -3
 $M collectstatic --noinput 2>&1 | tail -1

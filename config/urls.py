@@ -42,4 +42,5 @@ urlpatterns = [
     path('ops/uptime/', ops_views.uptime_report, name='uptime_report'),     # tashqi kuzatuvchi (boshqa server)
     path('tg/', include('tgbot.urls')),
     path('elonlar/', include('notices.urls')),
+    path('bildirishnoma/', include('push.urls')),
 ]

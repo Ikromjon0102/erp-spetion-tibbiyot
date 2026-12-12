@@ -9,6 +9,7 @@
 
 {% block content %}
 {% if request.GET.kunlik %}<p class="muted" style="margin:0 0 10px"><a href="{% url 'panel:dashboard' %}">← Raqamlar sahifasiga qaytish</a></p>{% endif %}
+{% include 'push/_card.html' %}
 {% include 'panel/_paydays.html' %}
 {% if stage_alerts %}
 <a class="stage-alert" href="{% url 'panel:stages' %}?holat=kerak"><svg class="ic"><use href="#p-alert"/></svg>

@@ -30,9 +30,26 @@ def manifest(request):
 
 # Chrome o'rnatish uchun fetch ishlovchisi bo'lgan service worker talab qiladi. Biz hech narsani keshlamaymiz
 # (shaxsiy ma'lumotlar), shuning uchun so'rovlar oddiygina tarmoqqa o'tadi.
+# push/notificationclick — brauzer bildirishnomalari (push/services.py): kelgan xabarni ko'rsatadi, bosilsa sahifani ochadi.
 SW = """self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', () => {});
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = {body: e.data ? e.data.text() : ''}; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Spetion', {
+    body: d.body || '', tag: d.tag || undefined, data: {url: d.url || '/'},
+    icon: '/static/brand/icon-192.png', badge: '/static/brand/icon-192.png', lang: 'uz'}));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || '/', self.location.origin).href;
+  e.waitUntil(clients.matchAll({type: 'window', includeUncontrolled: true}).then(list => {
+    for (const c of list) { if (c.url === url && 'focus' in c) return c.focus(); }
+    for (const c of list) { if ('navigate' in c) return c.navigate(url).then(w => w && w.focus()); }
+    return clients.openWindow(url);
+  }));
+});
 """
 
 

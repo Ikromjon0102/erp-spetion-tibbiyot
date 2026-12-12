@@ -110,6 +110,7 @@ cat > /etc/cron.d/spetion <<'CRON'
 # check_agents o'chirildi (2026-12-03): agent ishlatilmaydi, rasmlar joyida yuklanadi
 */5 * * * * erp cd /var/www/erp/app && set -a && . /var/www/erp/.env && set +a && /var/www/erp/venv/bin/python manage.py collect_health >> /var/www/erp/cron.log 2>&1
 */3 * * * * erp cd /var/www/erp/app && set -a && . /var/www/erp/.env && set +a && /var/www/erp/venv/bin/python manage.py face_queue >> /var/www/erp/cron.log 2>&1
+0 4 * * * erp cd /var/www/erp/app && set -a && . /var/www/erp/.env && set +a && /var/www/erp/venv/bin/python manage.py send_stage_reminders >> /var/www/erp/cron.log 2>&1
 CRON
 
 echo

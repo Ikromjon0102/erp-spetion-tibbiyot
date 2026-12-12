@@ -23,6 +23,10 @@ Bu hujjat parol yoki token saqlamaydi. Maxfiy qiymatlar serverdagi `.env` faylid
 - Keyin: CHANGELOG'da «deploy qilindi HH:MM, prod `<hash>`», commit, push.
 - Prodda ma'lumot o'zgartirish: avval `pg_dump`; skriptni `/tmp/q.py` ga yozib
   `cd /var/www/erp/app; set -a; . /var/www/erp/.env; set +a; sudo -E -u erp /var/www/erp/venv/bin/python manage.py shell -v0 -c "exec(open('/tmp/q.py').read())"`.
+- Yangi paket (`requirements.txt` o'zgarsa) — `deploy_erp.sh` o'zi `pip install` qiladi.
+- Brauzer bildirishnomalari (`push/`): `.env` da `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` (bir marta `manage.py vapid_keys >> .env`,
+  ekranga chiqarmasdan; kalit almashsa hamma qayta yoqishi kerak). Bosqich eslatmasi — `/etc/cron.d/spetion` da har kuni
+  `0 4 * * *` (09:00 Toshkent) `send_stage_reminders`; qo'lda sinash: `manage.py send_stage_reminders --dry`.
 - Prodda test client bilan `excel=1` sinamang (audit jurnaliga yozadi). Sahifani tekshirish — RequestFactory + `render_to_string`.
 
 ## Server (med.spetion.uz) — arxiv

@@ -1,0 +1,79 @@
+{% if push_key and user.is_authenticated %}
+{# Brauzer bildirishnomasini yoqish kartasi (push/). Yoqilgan qurilmada ko'rinmaydi. iPhone'da faqat bosh ekranga o'rnatilgan ilovada ishlaydi. #}
+<div class="pushcard" id="pushCard" hidden>
+  <div class="pc-ic">🔔</div>
+  <div class="pc-txt"><b>Bildirishnomalarni yoqing</b><span id="pushMsg">E'lonlar va eslatmalar telefoningizga kelsin</span></div>
+  <button type="button" class="pc-btn" id="pushBtn">Yoqish</button>
+  <button type="button" class="pc-x" id="pushX" aria-label="Keyinroq">×</button>
+</div>
+<style>
+  .pushcard { display:flex; align-items:center; gap:12px; margin:0 0 14px; padding:14px; border-radius:18px;
+    background:var(--card, rgba(127,127,127,.08)); border:1px solid var(--accent, #4f6eff); }
+  .pushcard[hidden] { display:none; }
+  .pushcard .pc-ic { font-size:24px; }
+  .pushcard .pc-txt { flex:1; min-width:0; }
+  .pushcard .pc-txt b { display:block; font-size:15px; }
+  .pushcard .pc-txt span { display:block; font-size:13px; opacity:.75; margin-top:2px; }
+  .pushcard .pc-btn { flex:none; border:0; border-radius:12px; padding:10px 16px; font-weight:700; font-size:14px;
+    background:var(--accent, #4f6eff); color:var(--on-accent, #fff); cursor:pointer; }
+  .pushcard .pc-btn[hidden] { display:none; }
+  .pushcard .pc-x { flex:none; background:none; border:0; font-size:22px; line-height:1; opacity:.5; cursor:pointer; color:inherit; padding:4px; }
+</style>
+<script>
+(function () {
+  var KEY = '{{ push_key|escapejs }}', SKIP = 'push-skip-until';
+  var card = document.getElementById('pushCard'), btn = document.getElementById('pushBtn'), msg = document.getElementById('pushMsg');
+  var csrf = (document.cookie.match(/(?:^|; )csrftoken=([^;]+)/) || [])[1] || '{{ csrf_token }}';
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  function u8(b64) {
+    var s = (b64 + '='.repeat((4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = atob(s), out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function post(url, data) {
+    return fetch(url, {method: 'POST', credentials: 'same-origin', body: JSON.stringify(data),
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf}});
+  }
+  function show(text, withBtn) { msg.textContent = text; btn.hidden = !withBtn; card.hidden = false; }
+  document.getElementById('pushX').onclick = function () {
+    try { localStorage.setItem(SKIP, Date.now() + 3 * 864e5); } catch (_) {}     // 3 kundan keyin yana eslatadi
+    card.hidden = true;
+  };
+  var skip = 0; try { skip = +localStorage.getItem(SKIP) || 0; } catch (_) {}
+  if (!('serviceWorker' in navigator)) return;
+  if (ios && !standalone) {
+    if (Date.now() > skip) show("iPhone'da: pastdagi «Ulashish» → «Bosh ekranga qo'shish», keyin ilovani bosh ekrandan oching", false);
+    return;
+  }
+  if (!('PushManager' in window) || !('Notification' in window)) return;
+  navigator.serviceWorker.register('/sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+    return reg.pushManager.getSubscription().then(function (sub) {
+      if (sub && Notification.permission === 'granted') {
+        post('{% url "push:subscribe" %}', sub.toJSON());          // server unutgan bo'lsa ham qayta yoziladi
+        return;
+      }
+      if (Notification.permission === 'denied') {
+        if (Date.now() > skip) show("Bildirishnomalar brauzerda taqiqlangan — sayt sozlamalaridan «Ruxsat berish»ni yoqing", false);
+        return;
+      }
+      if (Date.now() > skip) show("E'lonlar va eslatmalar telefoningizga kelsin", true);
+      btn.onclick = function () {
+        btn.disabled = true;
+        Notification.requestPermission().then(function (perm) {
+          if (perm !== 'granted') { show("Ruxsat berilmadi. Keyinroq yana urinib ko'ring", true); btn.disabled = false; return; }
+          return reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: u8(KEY)}).then(function (s) {
+            var data = s.toJSON(); data.hello = true;
+            return post('{% url "push:subscribe" %}', data);
+          }).then(function (r) {
+            if (r && r.ok) { show('Yoqildi ✓ Sinov xabari keladi', false); setTimeout(function () { card.hidden = true; }, 4000); }
+            else { show("Saqlab bo'lmadi, qayta urinib ko'ring", true); btn.disabled = false; }
+          });
+        }).catch(function () { show("Yoqib bo'lmadi, qayta urinib ko'ring", true); btn.disabled = false; });
+      };
+    });
+  }).catch(function () {});
+})();
+</script>
+{% endif %}

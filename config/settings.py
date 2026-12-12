@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     'examlink',
     'meals',
     'exams',
+    'push',
     'gallery',
     'tgbot',
     'ops',
@@ -94,6 +95,7 @@ TEMPLATES = [
                 'accounts.context_processors.app_mode',
                 'org.context.org_theme',
                 'panel.context.panel_context',
+                'push.context.push_key',
             ],
         },
     },
@@ -219,6 +221,11 @@ OPS_HEALTH_LOG = os.environ.get('OPS_HEALTH_LOG', '/var/lib/spetion-health/log')
 # Rasmlar joyida, noutbukdan yuklanadi (docs/qarorlar.md). Kod va API o'z joyida qoladi.
 ACCESS_AGENT_UI = os.environ.get('ACCESS_AGENT_UI', '0') == '1'
 TELEGRAM_SYNC = 'test' in sys.argv
+# Brauzer bildirishnomalari (Web Push, push/services.py). Kalit juftligi: `manage.py vapid_keys` — .env ga yoziladi
+VAPID_PUBLIC_KEY = os.environ.get('VAPID_PUBLIC_KEY', '')
+VAPID_PRIVATE_KEY = os.environ.get('VAPID_PRIVATE_KEY', '')
+VAPID_SUBJECT = os.environ.get('VAPID_SUBJECT', 'https://my.spetion.uz')
+PUSH_SYNC = 'test' in sys.argv
 CANONICAL_HOST = os.environ.get('CANONICAL_HOST', 'my.spetion.uz')      # qidiruv tizimlarida faqat shu manzil indekslanadi
 GOOGLE_SITE_VERIFICATION = os.environ.get('GOOGLE_SITE_VERIFICATION', '')
 BING_SITE_VERIFICATION = os.environ.get('BING_SITE_VERIFICATION', '')
