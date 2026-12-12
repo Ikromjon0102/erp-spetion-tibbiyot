@@ -37,7 +37,7 @@ Prod = `54c8e46` (12.12 22:45), `main` = origin/main. Deploy tartibi — `docs/r
 - [ ] Founder savollari: 1) kassa filial bo'yichami yoki odam (kassir) bo'yicha; 2) boshlang'ich qoldiq qaysi sanadan (sanab kiritiladi); 3) topshirishni ikkinchi kishi (hisobchi) tasdiqlaydimi; 4) faqat markazmi yoki maktab/bog'cha ham
 
 **Ustozlarga e'lon bildirishnomasi (founder 12.12 — deploy qilindi 22:45)**
-- [x] Brauzer bildirishnomasi (Web Push, `push/` ilovasi): ustoz sahifasida va panel bosh sahifasida «🔔 Yoqish» kartasi, e'lon chiqqanda darhol, panel → Ustozlar'da kim yoqqani (🔔 va filtr). iPhone — faqat bosh ekranga o'rnatilgan ilovada (iOS 16.4+). Deploydan keyin: serverda VAPID kalit (`vapid_keys >> .env`), cron qatori; o'z telefonida sinash; ustozlarga «Yoqish»ni bosing degan xabar
+- [x] Brauzer bildirishnomasi (Web Push, `push/` ilovasi): ustoz sahifasida va panel bosh sahifasida «🔔 Yoqish» kartasi, e'lon chiqqanda darhol, panel → Ustozlar'da kim yoqqani (🔔 va filtr). iPhone — faqat bosh ekranga o'rnatilgan ilovada (iOS 16.4+). Deploy 12.12 22:45: VAPID kalit va cron qo'yildi; founder telefonida sinov xabari keldi (12.12). Qoldi: ustozlarga «Yoqish»ni bosing degan xabar (founder), bir haftadan keyin panelda nechta ustoz yoqqanini ko'rish
 - [ ] ~~Muqobil: Telegram bot ustozni qabul qilsin~~ — kerak emas (ustozlar botdan foydalanmaydi, founder 12.12)
 
 **Founder uchun AI agent (g'oya, founder 10.12 — hozir ish yo'q)**
