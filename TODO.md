@@ -65,6 +65,14 @@ Prod = `c8c9630` (11.12 20:30), `main` = origin/main. Deploy tartibi — `docs/r
 - [x] Sahifalar pastidagi ortiqcha matn tuzatildi, deploy 07.12 22:02 (prod `8e16595`)
 - [x] «Ortga» tugmasi deploy qilindi 07.12 21:13 (prod `733d749`)
 
+## ▶ Maktab imtihonlari — qog'ozda olinadi, natija tizimga (2026-12-12, muhokama; kod yozilmagan)
+40 kompyuter ~250 o'quvchiga yetmaydi — ustozlar qog'ozda olib tekshiradi, natijani tizimga kiritadi (Tibbiyot va Asosiy).
+- [x] Kelishildi: imtihon har 2 haftada shanba (12.12 dan; zavuch surishi/o'tkazib yuborishi mumkin); sinf × fan avtomatik ochiladi, kiritadi — shu sinfga shu fandan kiradigan ustoz (ikki ustoz bo'lsa ikkalasi). Ustoz: savollar soni (sinf bo'yicha) + har o'quvchi nechta topgani, kelmagan. Imtihon kuni 17:00 gacha kiritadi, keyin ota-onaga ko'rinadi (ball, foiz, jami). Jurnalga (Grade) yozilmaydi. Panel: sinf/fan/maktab jadvali, Excel. Hozirgi Grade (1–5, dars soatiga bog'liq) ishlatilmaydi — alohida model
+- [x] Fanlar: 5–7 — matematika, ona tili, ingliz, rus; 8–10 yo'nalish bo'yicha: huquq — huquq/ingliz/matematika/ona tili/tarix; iqtisod — matematika/ingliz/ona tili/tarix; pedagogika — ingliz (yoki rus)/ona tili/tarix/matematika; tibbiyot — kimyo/biologiya/ingliz/matematika/tarix
+- [x] Asosiy yo'nalishlari: 8-Blue, 8-Red, 10-Matem — iqtisod; 8-Ingliz, 10-Ingliz — pedagogika; 8-Med rus — tibbiyot; 8-9-Huquq, 10-Huquq — huquq. Tibbiyot maktabi 8–10 — tibbiyot (taxmin, tasdiqlash)
+- [ ] Ochiq savollar: rus sinflarida (5/6/7-Red, 8-Med rus) «ona tili» = O'zbek tilimi; Tibbiyot 5–7 da Rus tili darsi yo'q — 3 fanmi; 1–4-sinflarda imtihon yo'qmi; 17:00 dan keyin kechikkan ustoz kiritadimi (dushanbagacha?); ota-onaga butun sinf emas — o'z bali + sinf o'rtachasi (tavsiya)
+- [ ] 12.12 natijalari qog'ozda — tayyor bo'lgach birinchi marta bir necha kun muhlat
+
 ## ▶ Bog'cha: founder takliflari (2026-12-08; asl chat va rasmlar `datalar/Founderdan`)
 Bajarildi: «hammada dam qilaylik» — 8-dekabr bog'cha va markazga ham belgilangan.
 
