@@ -4,7 +4,7 @@ Yangi o'zgarishlar yuqoridan qo'shiladi.
 
 ## Ustoz ilovasi: pastki menyuda 5-tugma sig'madi (2026-12-12, deploy qilindi 20:20, prod `b37a032`)
 - «Imtihon» qo'shilgach ustoz pastki menyusida 5 tugma bo'ldi; jadvaldagi holat `.pill` (min-width 76px) menyu belgilariga ham tegib, har tugma 88px bo'lib, 5-tugma telefon ekranidan chiqib qolgan edi (390px da). `templates/teacher/schedule.html`: `.tabbar .pill { min-width:0 }`. Imtihon formasida «Savollar soni» namunasi qisqartirildi.
-- Ustozlar uchun ovozli qo'llanma video (55 s, namuna ma'lumot bilan): `datalar/videolar/imtihon-natijalari-ustozlar.mp4` (repoda emas).
+- Ustozlar uchun ovozli qo'llanma video (65 s: 6 qadam + ota-ona ko'rinishi, Spetion logotipi, namuna ma'lumot bilan): `datalar/videolar/imtihon-natijalari-ustozlar.mp4` (repoda emas).
 
 ## Maktab imtihonlari: qog'ozdagi natijani ustoz kiritadi (2026-12-12, deploy qilindi 20:00, prod `32219c9`)
 - Yangi `exams` ilovasi (migratsiyalar `exams/0001`, `panel/0013`). Imtihon kuni — tashkilot bo'yicha, 12.12.2026 dan har 14 kunda shanba o'zi ochiladi (`ExamDay`, faqat maktab). Ustoz ilovasida «Imtihon» tugmasi (ochiq kun bo'lsa): o'zi dars beradigan har sinf va fan — savollar soni, har o'quvchi nechta topgani, «Kelmadi». Muddat — dushanba 17:00; muddatdan keyin va tasdiqlangach o'zgartirib bo'lmaydi. Imtihon bo'lmagan fanni ustoz o'chiradi.

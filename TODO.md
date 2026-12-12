@@ -65,14 +65,15 @@ Prod = `b37a032` (12.12 20:20), `main` = origin/main. Deploy tartibi — `docs/r
 - [x] Sahifalar pastidagi ortiqcha matn tuzatildi, deploy 07.12 22:02 (prod `8e16595`)
 - [x] «Ortga» tugmasi deploy qilindi 07.12 21:13 (prod `733d749`)
 
-## ▶ Maktab imtihonlari — qog'ozda olinadi, natija tizimga (2026-12-12; kod yozildi, deploy kutilmoqda)
+## ▶ Maktab imtihonlari — qog'ozda olinadi, natija tizimga (2026-12-12; deploy qilindi 20:00, prod `32219c9`; menyu tuzatishi `b37a032` 20:20)
 40 kompyuter ~250 o'quvchiga yetmaydi — ustozlar qog'ozda olib tekshiradi, natijani tizimga kiritadi (Tibbiyot va Asosiy).
 - [x] Kelishildi: imtihon har 2 haftada shanba (12.12 dan; zavuch surishi/o'tkazib yuborishi mumkin); sinf × fan avtomatik ochiladi, kiritadi — shu sinfga shu fandan kiradigan ustoz (ikki ustoz bo'lsa ikkalasi). Ustoz: savollar soni (sinf bo'yicha) + har o'quvchi nechta topgani, kelmagan. Imtihon kuni 17:00 gacha kiritadi, keyin ota-onaga ko'rinadi (ball, foiz, jami). Jurnalga (Grade) yozilmaydi. Panel: sinf/fan/maktab jadvali, Excel. Hozirgi Grade (1–5, dars soatiga bog'liq) ishlatilmaydi — alohida model
 - [x] Fanlar: 5–7 — matematika, ona tili, ingliz, rus; 8–10 yo'nalish bo'yicha: huquq — huquq/ingliz/matematika/ona tili/tarix; iqtisod — matematika/ingliz/ona tili/tarix; pedagogika — ingliz (yoki rus)/ona tili/tarix/matematika; tibbiyot — kimyo/biologiya/ingliz/matematika/tarix
 - [x] Asosiy yo'nalishlari: 8-Blue, 8-Red, 10-Matem — iqtisod; 8-Ingliz, 10-Ingliz — pedagogika; 8-Med rus — tibbiyot; 8-9-Huquq, 10-Huquq — huquq. Tibbiyot maktabi 8–10 — tibbiyot (taxmin, tasdiqlash)
 - [x] (12.12) Soddalashtirildi (founder): fanlar ro'yxati va yo'nalish shart emas — har ustozga o'zi kiradigan sinf va fanlar ochiladi, muddat dushanba 17:00, keyin zavuch/rahbar ko'rib tasdiqlaydi va shundan keyin ota-onaga ko'rinadi. Kod yozildi (`exams`), deploy kutilmoqda
 - [ ] ~~Ochiq savollar~~ (soddalashtirish bilan kerak emas): rus sinflarida (5/6/7-Red, 8-Med rus) «ona tili» = O'zbek tilimi; Tibbiyot 5–7 da Rus tili darsi yo'q — 3 fanmi; 1–4-sinflarda imtihon yo'qmi; 17:00 dan keyin kechikkan ustoz kiritadimi (dushanbagacha?); ota-onaga butun sinf emas — o'z bali + sinf o'rtachasi (tavsiya)
-- [ ] 12.12 natijalari qog'ozda — tayyor bo'lgach birinchi marta bir necha kun muhlat
+- [x] Ustozlarga ovozli qo'llanma video (65 s: kiritish 6 qadam + ota-ona ko'rinishi, Spetion logotipi, namuna ma'lumot) — `datalar/videolar/imtihon-natijalari-ustozlar.mp4` (repoda emas); ustozlar guruhiga yuborish founder'da
+- [ ] 12.12 natijalari: 14.12 17:00 dan keyin panelda kim kiritmaganini ko'rish, zavuch tasdiqlashi; kerak bo'lsa muddatni surish (panel → Imtihon natijalari → muddat)
 
 ## ▶ Bog'cha: founder takliflari (2026-12-08; asl chat va rasmlar `datalar/Founderdan`)
 Bajarildi: «hammada dam qilaylik» — 8-dekabr bog'cha va markazga ham belgilangan.
