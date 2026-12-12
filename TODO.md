@@ -1,7 +1,7 @@
 # Qilinadigan ishlar
 
 ## ▶ Shu yerdan davom (2026-12-09)
-Prod = `b37a032` (12.12 20:20), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
+Prod = `54c8e46` (12.12 22:45), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
 **Tekshirildi (09.12)**
 - [x] Tibbiyot: gateway'dan keyingi birinchi o'quv kuni skanlar davomatga tushdi — 09.12 da 112/121 keldi (founder tasdiqladi)
@@ -27,7 +27,7 @@ Prod = `b37a032` (12.12 20:20), `main` = origin/main. Deploy tartibi — `docs/r
 - [x] (10.12 22:33) Bosqich sanalari edutizim'dan (`set_stage_dates`, zaxira `erp-before-markaz-stagedates-20261210-1733.sql.gz`): 63 guruh; 55 tasi 31.12 da tugaydi (17.12 dan «Tugayapti»), 2 — 31.01, 1 — muddati o'tgan (30.11). 5 ta «tekshiring»: 4 tasida edutizim'da yil 2025 deb yozilgan (01.10.2026 deb olindi), 1 tasi 15.10–30.04 (7 oy deb, 14.05 tugaydi) — rahbar panel «Bosqichlar»da to'g'rilaydi
 - [ ] Junior, IELTS zone, Qo'g'ay (94 guruh): bosqich sanalarini rahbarlar panel → «Bosqichlar»da kiritadi (sanasiz guruh eslatma bermaydi)
 - [x] (10.12 22:46 deploy) «Kursni bitirgan» holati (accounts 0011)
-- [x] (12.12, kod yozildi — deploy kutilmoqda) **Bosqich tugashi eslatmasi:** founder 12.12 da o'zgartirdi — ustozlar botdan foydalanmaydi, shuning uchun brauzer bildirishnomasi; tugashiga 14, 10, 5, 3 kun qolganda va tugash kuni, 09:00 da, guruh ustozi + filial rahbari (`groups.change`), rahbarga Telegram ham. `push/reminders.py`, cron `send_stage_reminders`
+- [x] (12.12 22:45 deploy) **Bosqich tugashi eslatmasi:** birinchi — 17.12 (71 guruh, 14 kun), keyin 21, 26, 28, 31.12. founder 12.12 da o'zgartirdi — ustozlar botdan foydalanmaydi, shuning uchun brauzer bildirishnomasi; tugashiga 14, 10, 5, 3 kun qolganda va tugash kuni, 09:00 da, guruh ustozi + filial rahbari (`groups.change`), rahbarga Telegram ham. `push/reminders.py`, cron `send_stage_reminders`
 
 **E'longa rasm qo'shish (founder 11.12)**
 - [ ] `notices.Announcement` ga rasm maydoni (siqish), ota-ona/ustoz/o'quvchi sahifalarida e'lon ichida ko'rinadi, Telegram'ga rasm bilan (`sendPhoto`). Kerak: tadbir afishalari, tabriklar, jadval rasmi (~yarim kun, deploy)
@@ -36,7 +36,7 @@ Prod = `b37a032` (12.12 20:20), `main` = origin/main. Deploy tartibi — `docs/r
 - [ ] Edutizim «Moliya → Kassalar»: to'lov turi kartalarida qoldiq va «Ko'chirish» (summa, qaysi turga, izoh). Taklif: «Bankka topshirish» yozuvi (sana, summa, turdan-turga, kim, izoh, kvitansiya rasmi; kirim ham chiqim ham emas; bekor qilish sabab bilan, audit) + Kassa sahifasida turlar bo'yicha qoldiq (boshlang'ich + kirim − chiqim ± ko'chirish)
 - [ ] Founder savollari: 1) kassa filial bo'yichami yoki odam (kassir) bo'yicha; 2) boshlang'ich qoldiq qaysi sanadan (sanab kiritiladi); 3) topshirishni ikkinchi kishi (hisobchi) tasdiqlaydimi; 4) faqat markazmi yoki maktab/bog'cha ham
 
-**Ustozlarga e'lon bildirishnomasi (founder 12.12 — qilindi, deploy kutilmoqda)**
+**Ustozlarga e'lon bildirishnomasi (founder 12.12 — deploy qilindi 22:45)**
 - [x] Brauzer bildirishnomasi (Web Push, `push/` ilovasi): ustoz sahifasida va panel bosh sahifasida «🔔 Yoqish» kartasi, e'lon chiqqanda darhol, panel → Ustozlar'da kim yoqqani (🔔 va filtr). iPhone — faqat bosh ekranga o'rnatilgan ilovada (iOS 16.4+). Deploydan keyin: serverda VAPID kalit (`vapid_keys >> .env`), cron qatori; o'z telefonida sinash; ustozlarga «Yoqish»ni bosing degan xabar
 - [ ] ~~Muqobil: Telegram bot ustozni qabul qilsin~~ — kerak emas (ustozlar botdan foydalanmaydi, founder 12.12)
 

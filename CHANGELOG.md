@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Brauzer bildirishnomalari: e'lonlar va bosqich tugashi eslatmasi (2026-12-12, deploy kutilmoqda)
+## Brauzer bildirishnomalari: e'lonlar va bosqich tugashi eslatmasi (2026-12-12, deploy qilindi 22:45, prod `54c8e46`; VAPID kalit `.env` da, cron 04:00 UTC)
 - Yangi `push` ilovasi (Web Push, `pywebpush`): `Subscription` (qurilma obunasi), `StageReminder` (yuborilgan eslatma). Kalitlar `.env` da (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`; `manage.py vapid_keys`), yo'q bo'lsa hammasi jim o'tadi.
 - Ustoz sahifasi va panel bosh sahifasida «🔔 Bildirishnomalarni yoqing» kartasi: bosilsa ruxsat so'raladi, obuna saqlanadi va sinov xabari keladi; yoqilgan qurilmada karta ko'rinmaydi, «×» — 3 kunga yashiradi. iPhone'da brauzerda ochilgan bo'lsa «Bosh ekranga qo'shish» ko'rsatmasi. Service worker xabarni ko'rsatadi, bosilsa sahifani ochadi.
 - E'lon chiqqanda — qabul qiluvchilarning (`recipients_of`) bildirishnoma yoqilgan qurilmalariga darhol.
