@@ -6,7 +6,7 @@
   <div class="hint">{% if editable %}Har o'quvchi nechta to'g'ri topganini yozing. Imtihonga kelmagan bo'lsa — «Kelmadi». Muddat: {{ day.deadline|date:"d.m.Y H:i" }} gacha.{% elif day.approved %}Natijalar tasdiqlangan va ota-onalarga ko'rinmoqda. Xato bo'lsa zavuchga ayting.{% else %}Kiritish muddati tugagan. O'zgartirish uchun zavuchga ayting.{% endif %}</div></div>
 <form method="post" id="exForm">{% csrf_token %}
 <div class="card exq"><label for="q"><b>Savollar soni</b></label>
-  <input id="q" name="questions" inputmode="numeric" value="{{ questions }}" placeholder="masalan 30" required{% if not editable %} disabled{% endif %}></div>
+  <input id="q" name="questions" inputmode="numeric" value="{{ questions }}" placeholder="—" required{% if not editable %} disabled{% endif %}></div>
 {% for x in rows %}
 <div class="card exst"><b>{{ forloop.counter }}. {{ x.name }}</b>
   <span class="ctl"><input name="c_{{ x.s.pk }}" inputmode="numeric" placeholder="—" aria-label="To'g'ri javoblar" value="{{ x.c }}"{% if not editable or x.a %} disabled{% endif %}>

@@ -163,7 +163,8 @@
   .stu.away .hint { margin:0; padding:0 12px 10px; }
 
   .tabbar .badge { position:absolute; top:10px; left:calc(50% + 8px); width:9px; height:9px; border-radius:50%; background:var(--bad); border:2px solid var(--card); }
-  .tabbar button { position:relative; }
+  .tabbar button { position:relative; min-width:0; }
+  .tabbar .pill { min-width:0; }      /* holat .pill (min-width:76px) pastki menyuga o'tmasin: 5 tugma telefonga sig'sin */
 
   .toast { white-space:nowrap; position:fixed; left:50%; transform:translateX(-50%); bottom:calc(var(--nav-h) + 18px + env(safe-area-inset-bottom,0)); z-index:90; background:var(--ink); color:var(--bg); padding:11px 16px; border-radius:14px; font-weight:700; font-size:14px; display:flex; gap:14px; align-items:center; max-width:92vw; box-shadow:0 8px 24px rgba(0,0,0,.3); }
   .toast button { background:none; border:0; color:#7FD49C; font-weight:800; font-size:14px; padding:0; }

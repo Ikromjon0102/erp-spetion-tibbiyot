@@ -2,7 +2,11 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Maktab imtihonlari: qog'ozdagi natijani ustoz kiritadi (2026-12-12, deploy kutilmoqda)
+## Ustoz ilovasi: pastki menyuda 5-tugma sig'madi (2026-12-12, deploy kutilmoqda)
+- «Imtihon» qo'shilgach ustoz pastki menyusida 5 tugma bo'ldi; jadvaldagi holat `.pill` (min-width 76px) menyu belgilariga ham tegib, har tugma 88px bo'lib, 5-tugma telefon ekranidan chiqib qolgan edi (390px da). `templates/teacher/schedule.html`: `.tabbar .pill { min-width:0 }`. Imtihon formasida «Savollar soni» namunasi qisqartirildi.
+- Ustozlar uchun ovozli qo'llanma video (55 s, namuna ma'lumot bilan): `datalar/videolar/imtihon-natijalari-ustozlar.mp4` (repoda emas).
+
+## Maktab imtihonlari: qog'ozdagi natijani ustoz kiritadi (2026-12-12, deploy qilindi 20:00, prod `32219c9`)
 - Yangi `exams` ilovasi (migratsiyalar `exams/0001`, `panel/0013`). Imtihon kuni — tashkilot bo'yicha, 12.12.2026 dan har 14 kunda shanba o'zi ochiladi (`ExamDay`, faqat maktab). Ustoz ilovasida «Imtihon» tugmasi (ochiq kun bo'lsa): o'zi dars beradigan har sinf va fan — savollar soni, har o'quvchi nechta topgani, «Kelmadi». Muddat — dushanba 17:00; muddatdan keyin va tasdiqlangach o'zgartirib bo'lmaydi. Imtihon bo'lmagan fanni ustoz o'chiradi.
 - Panel → «Imtihon natijalari» (ruxsat `exams.view`, `exams.approve` — Maktab egasi, Direktor, Zam): sinf × fan jadvali (kiritilgan/jami, kelmagan, o'rtacha %, kim kiritdi), sinfda kiritilmagan fanlar, varaq bo'yicha o'quvchilar, Excel (har sinf alohida varaq), tasdiqlash / bekor qilish, ustozlar muddatini o'zgartirish, «Bu kun imtihon bo'lmadi», boshqa kunni qo'shish.
 - Ota-ona: tasdiqlangandan keyin «Baholar»da oxirgi imtihon (fan: 24/30, foiz, jami) va «Imtihonlar dinamikasi» grafigi (exam platformasi natijalari bilan birga; sinf o'rtachasi). Jurnalga (Grade) yozilmaydi. Testlar `exams/tests.py`.
