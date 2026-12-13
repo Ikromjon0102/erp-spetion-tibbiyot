@@ -49,7 +49,14 @@ def scope_groups(qs, user):
 
 
 def scope_students(qs, user):
-    return _filter(qs, user, 'branch')
+    """O'z filiali o'quvchilari + o'z filialidagi guruhga qo'shimcha yozilgan boshqa filial o'quvchilari (markaz: bir o'quvchi
+    ikki filialda — har filial o'z guruhi to'lovini qabul qiladi, founder 2026-12-13)."""
+    ids = branch_ids(user)
+    if ids is None:
+        return qs
+    from academics.models import Enrollment
+    cross = Enrollment.objects.filter(student=models.OuterRef('pk'), left_on__isnull=True, group__branch_id__in=ids)
+    return qs.filter(models.Q(branch_id__in=ids) | models.Exists(cross))
 
 
 def scope_by_branch(qs, user):
@@ -63,6 +70,14 @@ def scope_devices(qs, user):
 
 def scope_announcements(qs, user):
     return _filter(qs, user, 'branch')
+
+
+def scope_payments(qs, user):
+    """To'lovlar — qaysi filial kassasiga tushgan bo'yicha (`Payment.branch`; bo'sh bo'lsa o'quvchining filiali)."""
+    ids = branch_ids(user)
+    if ids is None:
+        return qs
+    return qs.filter(models.Q(branch_id__in=ids) | models.Q(branch__isnull=True, student__branch_id__in=ids))
 
 
 def scope_via_student(qs, user, path='student'):

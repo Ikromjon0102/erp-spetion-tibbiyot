@@ -2,6 +2,11 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## O'quv markaz: guruhni o'chirish, filial kassasi, «guruh» atamalari (2026-12-13, deploy kutilmoqda)
+- **Guruhni o'chirish** (founder: rahbarlar guruhlarni noto'g'ri kiritgan, markazlar ishga tushguncha): guruh tahrirlash sahifasida «Guruhni o'chirish» → nima o'chishi ko'rsatiladi (o'quvchilar, kutishga o'tadiganlar, hisoblar summasi, to'lovlar, davomat) → «Ha, o'chirilsin» belgisi. Shu guruhning oylik hisoblari (qarzlari) o'chadi; o'quvchilar o'chmaydi — boshqa guruhi yo'qlari «Kutayotganlar»ga tushadi; to'lovlar avans bo'lib qoladi. Faqat markaz guruhi, `groups.change` ruxsati, audit jurnalida. `academics/group_delete.py`.
+- **Har filialning o'z kassasi:** `Payment.branch` (billing 0011; eski to'lovlar — o'quvchining filiali). To'lov faqat shu filial guruhlari hisobini yopadi (`allocate_by_branch`; asosiy hisob — o'quvchi filiali, qo'shimcha guruh — guruh filiali). Ikki filialda o'qiydigan o'quvchini ikkinchi filial xodimi ham ko'radi (`scope_students`) va o'z guruhi to'lovini o'z kassasiga oladi; to'lov sahifasida «Kassa: …». Kassa, To'lovlar, hisobotlar, rahbariyat raqamlari va chek — to'lov qaysi kassaga tushgan bo'yicha (`scope_payments`).
+- **Atamalar:** panelda markaz va bog'cha uchun «Sinflar» o'rniga «Guruhlar», «Maktabdan chiqqan» o'rniga «Markazdan chiqqan», «Bugun maktabda» → «Bugun markazda» va h.k. (`panel/terms.py`: shablonda `{{ term.Sinflar }}`, formalar va xabarlar — `localize`). Ish maydonida maktab bo'lsa — eski atamalar.
+
 ## Brauzer bildirishnomalari: e'lonlar va bosqich tugashi eslatmasi (2026-12-12, deploy qilindi 22:45, prod `54c8e46`; VAPID kalit `.env` da, cron 04:00 UTC)
 - Yangi `push` ilovasi (Web Push, `pywebpush`): `Subscription` (qurilma obunasi), `StageReminder` (yuborilgan eslatma). Kalitlar `.env` da (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`; `manage.py vapid_keys`), yo'q bo'lsa hammasi jim o'tadi.
 - Ustoz sahifasi va panel bosh sahifasida «🔔 Bildirishnomalarni yoqing» kartasi: bosilsa ruxsat so'raladi, obuna saqlanadi va sinov xabari keladi; yoqilgan qurilmada karta ko'rinmaydi, «×» — 3 kunga yashiradi. iPhone'da brauzerda ochilgan bo'lsa «Bosh ekranga qo'shish» ko'rsatmasi. Service worker xabarni ko'rsatadi, bosilsa sahifani ochadi.

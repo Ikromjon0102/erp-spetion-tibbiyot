@@ -18,7 +18,7 @@ from billing import exports, reports
 from billing.models import BillingSettings, Discount, Payment, StudentDiscount
 from billing.services import account, first_of_month, pay_months, recalc_charges, recalc_current_month, summaries
 
-from org.scope import current_org, orgs_for, pick_branch, scope_discounts, scope_groups, scope_via_student
+from org.scope import current_org, orgs_for, pick_branch, scope_discounts, scope_groups, scope_payments, scope_via_student
 
 from . import audit
 from .hubs import org_hub
@@ -125,7 +125,7 @@ def daily_income(user, month):
     """Oy kunlari bo'yicha kassa: har kun — to'lov turlari bo'yicha summa va jami (faqat to'lov bo'lgan kunlar, yangisi tepada).
     Xodim faqat o'z filiallari (tanlangan ish maydoni) to'lovlarini ko'radi."""
     end = (month.replace(day=28) + timedelta(days=4)).replace(day=1)
-    qs = scope_via_student(Payment.objects.filter(voided=False, paid_on__gte=month, paid_on__lt=end), user) \
+    qs = scope_payments(Payment.objects.filter(voided=False, paid_on__gte=month, paid_on__lt=end), user) \
         .exclude(student__user__username__startswith='sinov_').values('paid_on', 'method').annotate(s=Sum('amount'), n=Count('id'))
     days = {}
     for r in qs:
@@ -158,11 +158,11 @@ def finance(request):
     if q:
         qs = real_students(request.user).filter(Q(user__last_name__icontains=q) | Q(user__first_name__icontains=q) | Q(group__name__icontains=q))
         found = list(qs.order_by('user__last_name', 'user__first_name')[:15])
-    recent = scope_via_student(Payment.objects.exclude(student__user__username__startswith='sinov_'), request.user).select_related('student__user', 'student__group', 'received_by')[:15]
+    recent = scope_payments(Payment.objects.exclude(student__user__username__startswith='sinov_'), request.user).select_related('student__user', 'student__group', 'received_by')[:15]
     month_start = first_of_month(today)
     ctx = {'nav': 'finance', 'cfg': BillingSettings.get(current_org(request)), 'q': q, 'found': found, 'recent': recent, 'granted': perms_of(request.user),
-           'today_sum': _paid_sum(scope_via_student(Payment.objects.filter(paid_on=today), request.user)),
-           'month_sum': _paid_sum(scope_via_student(Payment.objects.filter(paid_on__gte=month_start), request.user))}
+           'today_sum': _paid_sum(scope_payments(Payment.objects.filter(paid_on=today), request.user)),
+           'month_sum': _paid_sum(scope_payments(Payment.objects.filter(paid_on__gte=month_start), request.user))}
     month = _month_param(request.GET.get('oy', ''), today)
     ctx['daily'] = daily_income(request.user, month)
     ctx['daily_month'] = month
@@ -201,13 +201,44 @@ def debtors(request):
         'show_phone': 'sensitive.phones' in granted, 'can_accept': 'payments.accept' in granted, 'can_reports': 'payments.reports' in granted})
 
 
+def pay_branch(student, bill, user, raw=None):
+    """Qaysi filial kassasiga to'lov olinadi (founder 2026-12-13: har filialning o'z kassasi). O'quvchining filiallari (o'zi +
+    qo'shimcha guruhlari) ichidan xodim ishlaydiganlari. Qaytaradi: (tanlangan filial, tanlash mumkin bo'lganlar ro'yxati)."""
+    from academics.models import Enrollment
+    from org.models import Branch
+    from org.scope import branch_ids
+    ids = {student.branch_id} | {r['branch_id'] for r in bill['rows']}
+    ids |= set(Enrollment.objects.filter(student=student, left_on__isnull=True).values_list('group__branch_id', flat=True))
+    ids.discard(None)
+    mine = branch_ids(user)
+    allowed = sorted(ids if mine is None else ids & set(mine))
+    options = list(Branch.objects.filter(pk__in=allowed).order_by('name'))
+    if not options:
+        return None, []
+    chosen = next((b for b in options if str(b.pk) == str(raw or '')), None) \
+        or next((b for b in options if b.pk == student.branch_id), options[0])
+    return chosen, options if len(ids) > 1 else []
+
+
+def branch_bill(bill, branch_id):
+    """`account` natijasining bitta filialga tegishli qismi: qarz, muddati o'tgani, avans, oylar."""
+    rows = [r for r in bill['rows'] if r['branch_id'] == branch_id]
+    out = dict(bill)
+    out.update(rows=rows, debt=sum((r['debt'] for r in rows), Decimal(0)),
+               overdue=sum((r['debt'] for r in rows if r['overdue']), Decimal(0)),
+               advance=bill['advance_by_branch'].get(branch_id, Decimal(0)))
+    return out
+
+
 DUP_SECONDS = 30      # shu vaqt ichida aynan bir xil to'lov qayta kelsa — takror deb hisoblanadi
 
 
 @panel_required('payments.accept')
 def pay(request, pk):
     student = get_object_or_404(real_students(request.user), pk=pk)
-    bill = account(student)
+    full = account(student)
+    kassa, kassas = pay_branch(student, full, request.user, request.POST.get('filial') or request.GET.get('filial'))
+    bill = branch_bill(full, kassa.pk if kassa else student.branch_id)
     months = dict(pay_months(bill['rows']))
     form = PaymentForm(request.POST or None, months=months, initial={
         'amount': int(bill['debt']) or None, 'method': 'cash', 'paid_on': timezone.localdate(),
@@ -222,10 +253,10 @@ def pay(request, pk):
                 messages.info(request, f"Bu to'lov allaqachon qabul qilingan. Chek: {dup.receipt_no}")
                 return redirect(reverse('receipt', kwargs={'pk': student.pk, 'pay': dup.pk}) + '?chop=1')   # birinchi javob ko'rilmagan
             p = Payment.objects.create(student=student, amount=d['amount'], method=d['method'], paid_on=d['paid_on'], note=d['note'],
-                                       for_month=d['for_month'], received_by=request.user)
+                                       for_month=d['for_month'], received_by=request.user, branch=kassa)
         audit.log(request, "To'lov qabul qildi", student, label=f'{student} — {p.receipt_no}',
                   details={'summa': f'{p.amount:,}'.replace(',', ' '), 'usul': p.get_method_display(), 'chek': p.receipt_no,
-                           'oy': f'{p.for_month:%m.%Y}'},
+                           'oy': f'{p.for_month:%m.%Y}', **({'kassa': kassa.name} if kassa else {})},
                   target_type='student')
         messages.success(request, f"To'lov qabul qilindi. Chek: {p.receipt_no}")
         # ?chop=1 — yangi to'lov: «avtomatik chop etish» yoqilgan kompyuterda chek o'zi chop etiladi (billing/receipt.html)
@@ -237,6 +268,7 @@ def pay(request, pk):
     if monthly and monthly != bill['debt']:
         quick.append(('1 oylik', monthly))
     return render(request, 'panel/pay.html', {'nav': 'finance', 'student': student, 'bill': bill, 'form': form,
+                                              'kassa': kassa, 'kassas': kassas,
                                               'quick': [(label, int(v)) for label, v in quick],
                                               'methods': METHOD_TILES, 'method': form['method'].value() or 'cash'})
 
@@ -255,7 +287,7 @@ def can_change_method(granted, payment, today=None):
 @require_POST
 @panel_required('payments.accept')
 def payment_method(request, pk):
-    p = get_object_or_404(scope_via_student(Payment.objects.all(), request.user), pk=pk)
+    p = get_object_or_404(scope_payments(Payment.objects.all(), request.user), pk=pk)
     method = request.POST.get('method', '')
     if method not in Payment.Method.values:
         messages.error(request, "To'lov turi tanlanmadi")
@@ -275,7 +307,7 @@ def payment_method(request, pk):
 @require_POST
 @panel_required('payments.void')
 def payment_void(request, pk):
-    p = get_object_or_404(scope_via_student(Payment.objects.all(), request.user), pk=pk)
+    p = get_object_or_404(scope_payments(Payment.objects.all(), request.user), pk=pk)
     reason = request.POST.get('reason', '').strip()[:200]
     if not reason:
         messages.error(request, "To'lovni bekor qilish uchun sababini yozing.")

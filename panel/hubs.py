@@ -57,9 +57,9 @@ def _q_lessons(user):
 
 def _q_income(user):
     from billing.models import Payment
-    from org.scope import scope_via_student
+    from org.scope import scope_payments
     d = timezone.localdate()
-    return scope_via_student(Payment.objects.filter(voided=False, paid_on__year=d.year, paid_on__month=d.month), user)
+    return scope_payments(Payment.objects.filter(voided=False, paid_on__year=d.year, paid_on__month=d.month), user)
 
 
 def _q_expenses(user):

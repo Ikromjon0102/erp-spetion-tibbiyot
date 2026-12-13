@@ -29,6 +29,13 @@ Prod = `54c8e46` (12.12 22:45), `main` = origin/main. Deploy tartibi — `docs/r
 - [x] (10.12 22:46 deploy) «Kursni bitirgan» holati (accounts 0011)
 - [x] (12.12 22:45 deploy) **Bosqich tugashi eslatmasi:** birinchi — 17.12 (71 guruh, 14 kun), keyin 21, 26, 28, 31.12. founder 12.12 da o'zgartirdi — ustozlar botdan foydalanmaydi, shuning uchun brauzer bildirishnomasi; tugashiga 14, 10, 5, 3 kun qolganda va tugash kuni, 09:00 da, guruh ustozi + filial rahbari (`groups.change`), rahbarga Telegram ham. `push/reminders.py`, cron `send_stage_reminders`
 
+**O'quv markaz: ishga tushirish yordami (founder 13.12)** — kod yozildi, deploy kutilmoqda
+- [x] Guruhni o'chirish (qarzlari bilan; o'quvchilar «Kutayotganlar»ga, to'lov avans bo'lib qoladi)
+- [x] Ikki filialda o'qisa — to'lov o'sha filial kassasiga (Payment.branch), har filial o'z guruhi qarzini ko'radi
+- [x] Panelda «guruh / markaz» atamalari
+- [ ] Qarzdorlar ro'yxatida ikki filialli o'quvchining qarzi hozircha umumiy ko'rinadi (to'lov sahifasida — filial bo'yicha); kerak bo'lsa filial bo'yicha ajratish
+- [ ] Founder yana nimadir eslasa — shu yerga
+
 **E'longa rasm qo'shish (founder 11.12)**
 - [ ] `notices.Announcement` ga rasm maydoni (siqish), ota-ona/ustoz/o'quvchi sahifalarida e'lon ichida ko'rinadi, Telegram'ga rasm bilan (`sendPhoto`). Kerak: tadbir afishalari, tabriklar, jadval rasmi (~yarim kun, deploy)
 

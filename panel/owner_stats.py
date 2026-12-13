@@ -89,8 +89,9 @@ def build_report(user, month, today):
     priced = defaultdict(set)
     for sid, bid in charges_m.annotate(_sb=bkey('student__branch_id')).values_list('student_id', '_sb'):
         priced[bid].add(sid)
-    income_m = per_branch(pay_all.filter(paid_on__year=month.year, paid_on__month=month.month), 'student__branch_id', s=Sum('amount'))
-    income_y = per_branch(pay_all.filter(paid_on__gte=ytd_from, paid_on__lte=today), 'student__branch_id', s=Sum('amount'))
+    pay_branch = Coalesce('branch_id', 'student__branch_id')       # tushum — to'lov qaysi filial kassasiga tushgan bo'lsa (2026-12-13)
+    income_m = per_branch(pay_all.filter(paid_on__year=month.year, paid_on__month=month.month), pay_branch, s=Sum('amount'))
+    income_y = per_branch(pay_all.filter(paid_on__gte=ytd_from, paid_on__lte=today), pay_branch, s=Sum('amount'))
     exp_m = per_branch(exp.filter(date__year=month.year, date__month=month.month), 'branch_id', s=Sum('amount'))
     exp_y = per_branch(exp.filter(date__gte=ytd_from, date__lte=today), 'branch_id', s=Sum('amount'))
     sal_m = per_branch(exp.filter(date__year=month.year, date__month=month.month, salary_payment__isnull=False), 'branch_id', s=Sum('amount'))
@@ -172,7 +173,8 @@ def build_report(user, month, today):
         return {r['m'].date() if hasattr(r['m'], 'date') else r['m']: r['s'] or ZERO
                 for r in qs.annotate(m=TruncMonth(field)).values('m').annotate(s=Sum('amount')).order_by('m')}
     sel_students = students.annotate(_b=bkey('branch_id')).filter(_b__in=ids).values('pk')
-    inc_series = by_month(Payment.objects.filter(voided=False, student__in=sel_students), 'paid_on')
+    inc_series = by_month(Payment.objects.filter(voided=False, student__in=sub_all).annotate(_b=bkey(Coalesce('branch_id', 'student__branch_id')))
+                          .filter(_b__in=ids), 'paid_on')
     exp_series = by_month(Expense.objects.filter(branch_id__in=ids), 'date')
     exp_plan = {}
     plan_rows = Charge.objects.filter(cancelled=False, student__in=sel_students, month__gte=ytd_from).values('month').annotate(s=Sum('amount'))

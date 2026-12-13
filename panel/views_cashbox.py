@@ -15,7 +15,7 @@ from django.utils import timezone
 from billing import exports
 from billing.models import Payment
 from finance.models import Expense
-from org.scope import branches_for, scope_by_branch, scope_via_student
+from org.scope import branches_for, scope_by_branch, scope_payments
 
 from . import audit
 from .access import panel_required, perms_of
@@ -68,10 +68,10 @@ def transactions(request, d1, d2, show_out):
     user = request.user
     branches = list(branches_for(user))
     branch = _branch_filter(request, branches)
-    pays = scope_via_student(Payment.objects.filter(paid_on__range=(d1, d2)), user) \
+    pays = scope_payments(Payment.objects.filter(paid_on__range=(d1, d2)), user) \
         .exclude(student__user__username__startswith='sinov_').select_related('student__user', 'student__group', 'received_by')
     if branch:
-        pays = pays.filter(student__branch=branch)
+        pays = pays.filter(branch=branch)
     rows = []
     for p in pays:
         rows.append({'kind': 'in', 'day': p.paid_on, 'at': _when(p.paid_on, p.created_at), 'sort': (p.paid_on, p.created_at),

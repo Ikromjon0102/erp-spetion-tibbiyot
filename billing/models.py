@@ -227,6 +227,10 @@ class Payment(models.Model):
         TRANSFER = 'transfer', "Pul o'tkazmasi (bank)"
 
     student = models.ForeignKey('accounts.Student', on_delete=models.CASCADE, related_name='fee_payments')
+    # Qaysi filial kassasiga tushgan (founder 2026-12-13): har filialning o'z kassasi. To'lov faqat shu filial guruhlari
+    # hisobini yopadi (`services.allocate_by_branch`). Bo'sh — o'quvchining filiali.
+    branch = models.ForeignKey('org.Branch', on_delete=models.PROTECT, null=True, blank=True, related_name='fee_payments',
+                               verbose_name='Filial (kassa)')
     amount = models.DecimalField('Summa', max_digits=12, decimal_places=0, validators=[MinValueValidator(1)])
     method = models.CharField('Usul', max_length=10, choices=Method.choices, default=Method.CASH)
     paid_on = models.DateField('To\'lov sanasi', default=timezone.localdate)
@@ -248,6 +252,8 @@ class Payment(models.Model):
         verbose_name_plural = "To'lovlar"
 
     def save(self, *args, **kwargs):
+        if self.branch_id is None:
+            self.branch_id = self.student.branch_id
         if not self.receipt_no and not self.pk:
             self.receipt_no = next_receipt_no(self.student)
         super().save(*args, **kwargs)

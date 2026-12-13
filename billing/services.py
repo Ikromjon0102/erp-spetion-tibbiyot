@@ -474,6 +474,34 @@ def allocate(charges, payments):
     return applied, pool
 
 
+def allocate_by_branch(charges, payments, own=None):
+    """`allocate` har filial kassasi uchun alohida (founder 2026-12-13): A filialda qabul qilingan to'lov faqat A filial
+    guruhlari hisobini yopadi. charges — (oy, summa, filial_id), payments — (summa, for_month, filial_id).
+    Hisobi yo'q filialdagi to'lov (o'quvchi boshqa filialga ko'chgan) — o'quvchining hozirgi filiali (`own`) hisobiga.
+    Qaytaradi: (har hisobga tushgan summa ro'yxati, {filial_id: ortgan avans})."""
+    charges = list(charges)
+    applied = [ZERO] * len(charges)
+    advance = {}
+    billed = {b for _, _, b in charges}
+    payments = [(a, m, pb if pb in billed or own is None else own) for a, m, pb in payments]
+    branches = billed | {b for _, _, b in payments}
+    for b in branches:
+        idx = [i for i, c in enumerate(charges) if c[2] == b]
+        shares, left = allocate([(charges[i][0], charges[i][1]) for i in idx], [(a, m) for a, m, pb in payments if pb == b])
+        for i, v in zip(idx, shares):
+            applied[i] = v
+        if left:
+            advance[b] = left
+    return applied, advance
+
+
+def charge_branch_id(charge, student_branch_id):
+    """Hisob qaysi filialniki: qo'shimcha guruh — guruh filiali, asosiy hisob — o'quvchining filiali."""
+    if charge.group_id and charge.group is not None and charge.group.branch_id:
+        return charge.group.branch_id
+    return student_branch_id
+
+
 def pay_months(rows, today=None):
     """To'lov formasidagi «Qaysi oy uchun» tanlovi: [(oy, qolgan qarz)] — o'quv yilining qarzi qolgan o'tgan oylari, bugungi oy
     va iyungacha keyingi oylar (founder 2026-12-10). Yozda (iyul–avgust) — keyingi o'quv yili oylari."""
@@ -493,22 +521,25 @@ def account(student, today=None):
     today = today or timezone.localdate()
     cfg = BillingSettings.get(org_of(student))
     ensure_charges([student.pk], today)
-    charges = list(student.charges.filter(cancelled=False).select_related('group').order_by('month', 'group_id'))
-    payments = list(student.fee_payments.select_related('received_by').order_by('-paid_on', '-id'))
+    charges = list(student.charges.filter(cancelled=False).select_related('group__branch').order_by('month', 'group_id'))
+    payments = list(student.fee_payments.select_related('received_by', 'branch').order_by('-paid_on', '-id'))
     paid_total = sum((p.amount for p in payments if not p.voided), ZERO)
-    shares, remaining = allocate([(c.month, c.amount) for c in charges],
-                                 [(p.amount, p.for_month) for p in sorted(payments, key=lambda p: (p.paid_on, p.pk)) if not p.voided])
+    own = student.branch_id
+    shares, advance = allocate_by_branch(
+        [(c.month, c.amount, charge_branch_id(c, own)) for c in charges],
+        [(p.amount, p.for_month, p.branch_id or own) for p in sorted(payments, key=lambda p: (p.paid_on, p.pk)) if not p.voided], own)
+    remaining = sum(advance.values(), ZERO)
     rows = []
     for c, applied in zip(charges, shares):
         debt = c.amount - applied
         due = due_date(c.month, cfg)
-        rows.append({'charge': c, 'paid': applied, 'debt': debt, 'due': due,
+        rows.append({'charge': c, 'branch_id': charge_branch_id(c, own), 'paid': applied, 'debt': debt, 'due': due,
                      'status': 'paid' if debt <= 0 else 'partial' if applied > 0 else 'unpaid',
                      'overdue': debt > 0 and today > due,
                      'pct': min(100, round(100 * applied / c.amount)) if c.amount else 100})
     return {
         'rows': rows, 'payments': payments, 'charged': sum((c.amount for c in charges), ZERO), 'paid': paid_total,
-        'debt': sum((r['debt'] for r in rows), ZERO), 'advance': remaining,
+        'debt': sum((r['debt'] for r in rows), ZERO), 'advance': remaining, 'advance_by_branch': advance,
         'overdue': sum((r['debt'] for r in rows if r['overdue']), ZERO),
         'discounts': list(student.discounts.select_related('discount', 'assigned_by')),
         'price': price_for(student, cfg, first_of_month(today)), 'pay_info': cfg.pay_info.strip(),
@@ -529,23 +560,27 @@ def summaries(student_ids, today=None):
     orgs = {o.pk: o for o in Organization.objects.filter(pk__in=set(org_of_student.values()))}
     cfg_by_org = {oid: BillingSettings.get(o) for oid, o in orgs.items()}
     due_cfg = {sid: cfg_by_org[oid] for sid, oid in org_of_student.items()}      # har o'quvchining o'z tashkiloti to'lov muddati
-    charges, pays = defaultdict(list), defaultdict(list)       # `account` bilan bir xil taqsimot (qarang `allocate`)
+    charges, pays = defaultdict(list), defaultdict(list)       # `account` bilan bir xil taqsimot (qarang `allocate_by_branch`)
+    own = {}
     for chunk in _chunks(ids):
-        for sid, month, amount in (Charge.objects.filter(student_id__in=chunk, cancelled=False)
-                                   .order_by('month', 'group_id').values_list('student_id', 'month', 'amount')):
-            charges[sid].append((month, amount))
-        for sid, amount, month in (Payment.objects.filter(student_id__in=chunk, voided=False)
-                                   .order_by('paid_on', 'pk').values_list('student_id', 'amount', 'for_month')):
-            pays[sid].append((amount, month))
+        own.update(Student.objects.filter(pk__in=chunk).values_list('pk', 'branch_id'))
+        for sid, month, amount, gid, gbranch in (Charge.objects.filter(student_id__in=chunk, cancelled=False)
+                                                 .order_by('month', 'group_id')
+                                                 .values_list('student_id', 'month', 'amount', 'group_id', 'group__branch_id')):
+            charges[sid].append((month, amount, gbranch if gid and gbranch else own.get(sid)))
+        for sid, amount, month, branch in (Payment.objects.filter(student_id__in=chunk, voided=False)
+                                           .order_by('paid_on', 'pk').values_list('student_id', 'amount', 'for_month', 'branch_id')):
+            pays[sid].append((amount, month, branch or own.get(sid)))
     result = {}
     for sid in ids:
-        shares, advance = allocate(charges[sid], pays[sid])
+        shares, adv = allocate_by_branch(charges[sid], pays[sid], own.get(sid))
+        advance = sum(adv.values(), ZERO)
         debt = overdue = ZERO
-        for (month, amount), applied in zip(charges[sid], shares):
+        for (month, amount, _), applied in zip(charges[sid], shares):
             debt += amount - applied
             if today > due_date(month, due_cfg[sid]):
                 overdue += amount - applied
-        result[sid] = {'charged': sum((a for _, a in charges[sid]), ZERO), 'paid': sum((a for a, _ in pays[sid]), ZERO),
+        result[sid] = {'charged': sum((a for _, a, _ in charges[sid]), ZERO), 'paid': sum((a for a, _, _ in pays[sid]), ZERO),
                        'debt': debt, 'advance': advance, 'overdue': overdue}
     return result
 

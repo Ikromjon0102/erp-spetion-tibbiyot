@@ -1,6 +1,7 @@
 """Ustoz sahifasi tashkilot bo'yicha (2026-11-23): faqat o'z tashkilotlari; maktabda — filialning barcha sinflari, markazda — faqat o'z guruhlari."""
 import json
-from datetime import time
+from datetime import date, time
+from unittest.mock import patch
 
 from django.core.management import call_command
 from django.test import TestCase
@@ -88,7 +89,8 @@ class TeacherOrgTests(TestCase):
         marks = self.client.get('/ustoz/api/status/?date=2026-11-23').json()['marks']
         self.assertNotIn(str(self.l_med.pk), marks)
 
-    def test_meals_for_org_with_menu(self):
+    @patch('django.utils.timezone.localdate', return_value=date(2026, 12, 14))      # dushanba: yakshanbada taomnoma ko'rinmaydi
+    def test_meals_for_org_with_menu(self, _today):
         from django.utils import timezone
         from meals import services
         from meals.models import MealType

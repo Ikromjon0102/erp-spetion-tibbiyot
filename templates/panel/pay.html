@@ -21,10 +21,13 @@
 {% block content %}
 <div class="card" style="max-width:560px">
   <h2>{{ student.user.last_name }} {{ student.user.first_name }} <small>{{ student.group|default:"" }}</small></h2>
+  {% if kassas %}<div class="msg" style="margin:-4px 0 12px">O'quvchi bir nechta filialda o'qiydi — har filial o'z guruhi to'lovini o'z kassasiga oladi.
+    {% if kassas|length > 1 %}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">{% for b in kassas %}<a class="btn small{% if b.pk == kassa.pk %} primary{% endif %}" href="?filial={{ b.pk }}">{{ b.name }}</a>{% endfor %}</div>{% endif %}
+    <div style="margin-top:6px">Kassa: <b>{{ kassa.name }}</b></div></div>{% endif %}
   <p>{% if bill.debt %}Qarz: <b style="color:var(--bad)">{{ bill.debt|money }} so'm</b>{% if bill.overdue %} (shundan muddati o'tgan: {{ bill.overdue|money }}){% endif %}
      {% elif bill.advance %}Avans: <b>{{ bill.advance|money }} so'm</b>{% else %}Qarz yo'q{% endif %}
      {% for d in bill.discounts %}<br><span class="badge">{{ d.discount.name }} −{{ d.discount.percent|floatformat:"-2" }}%</span>{% endfor %}</p>
-  <form method="post">{% csrf_token %}
+  <form method="post">{% csrf_token %}{% if kassa %}<input type="hidden" name="filial" value="{{ kassa.pk }}">{% endif %}
     {% include 'panel/_field.html' with f=form.for_month %}
     {% include 'panel/_field.html' with f=form.amount %}
     {% if quick %}<div class="quick" style="display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 16px">

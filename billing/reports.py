@@ -103,8 +103,8 @@ def tushum(date_from=None, date_to=None, today=None, user=None):
         date_from, date_to = date_to, date_from
     pay_qs = Payment.objects.filter(voided=False, paid_on__range=(date_from, date_to))
     if user is not None:
-        from org.scope import scope_via_student
-        pay_qs = scope_via_student(pay_qs, user)
+        from org.scope import scope_payments
+        pay_qs = scope_payments(pay_qs, user)
     pays = list(pay_qs.exclude(student__user__username__startswith='sinov_')
                 .select_related('student__user', 'student__group', 'received_by').order_by('paid_on', 'id'))
     period = f'{date_from:%d.%m.%Y}' if date_from == date_to else f'{date_from:%d.%m.%Y} — {date_to:%d.%m.%Y}'

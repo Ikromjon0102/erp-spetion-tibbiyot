@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 
 from billing.models import Payment
 from finance.models import Expense, ExpenseCategory, RecurringExpense
-from org.scope import branches_for, pick_branch, scope_by_branch, scope_via_student
+from org.scope import branches_for, pick_branch, scope_by_branch, scope_payments
 
 from . import audit
 from .hubs import org_hub
@@ -46,9 +46,9 @@ def _branch_filter(request, qs_branches):
 
 def _income(request, month, branch):
     qs = Payment.objects.filter(voided=False, paid_on__year=month.year, paid_on__month=month.month).exclude(student__user__username__startswith='sinov_')
-    qs = scope_via_student(qs, request.user)
+    qs = scope_payments(qs, request.user)
     if branch:
-        qs = qs.filter(student__branch=branch)
+        qs = qs.filter(branch=branch)
     return qs.aggregate(t=Sum('amount'))['t'] or Decimal(0)
 
 

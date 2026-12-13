@@ -2,6 +2,7 @@
 import shutil
 import tempfile
 from datetime import date, timedelta
+from unittest.mock import patch
 from io import BytesIO
 
 from django.core.cache import cache
@@ -418,7 +419,8 @@ class MenuDayPhotoTests(MediaMixin, TestCase):
         self.assertTrue(plan.monthly)
         self.assertEqual(plan.cycle_length, 10)
 
-    def test_weekly_switch_turns_monthly_off(self):
+    @patch('django.utils.timezone.localdate', return_value=date(2026, 12, 14))      # dushanba: yakshanbada taomnoma ko'rinmaydi
+    def test_weekly_switch_turns_monthly_off(self, _today):
         url = reverse('panel:meals_settings')
         self.client.post(url, {'org': self.org.pk, 'action': 'plan', 'weekdays': ['0', '1', '2', '3', '4', '5'], 'cycle_length': '12',
                                'monthly': 'on', 'weekly': 'on'})
