@@ -35,6 +35,7 @@ Prod = `b6ef46d` (13.12 14:07), `main` = origin/main. Deploy tartibi — `docs/r
 - [x] Panelda «guruh / markaz» atamalari
 - [x] Qarz ham filial bo'yicha (qarzdorlar, bosh sahifa, hisobot, rahbariyat raqamlari) — ikki marta sanalmaydi
 - [ ] Founder yana nimadir eslasa — shu yerga
+- [ ] Qisqa qo'llanmalar (founder 13.12: «juda ko'p tayyorlashimiz kerak, keyin qilamiz») — rahbarlar, kassir, ustoz uchun; video yoki rasmli, har biri 1 mavzu
 
 **E'longa rasm qo'shish (founder 11.12)**
 - [ ] `notices.Announcement` ga rasm maydoni (siqish), ota-ona/ustoz/o'quvchi sahifalarida e'lon ichida ko'rinadi, Telegram'ga rasm bilan (`sendPhoto`). Kerak: tadbir afishalari, tabriklar, jadval rasmi (~yarim kun, deploy)
