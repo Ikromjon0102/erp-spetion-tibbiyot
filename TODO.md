@@ -37,7 +37,15 @@ Prod = `b6ef46d` (13.12 14:07), `main` = origin/main. Deploy tartibi — `docs/r
 - [ ] Founder yana nimadir eslasa — shu yerga
 - [ ] Qisqa qo'llanmalar (founder 13.12: «juda ko'p tayyorlashimiz kerak, keyin qilamiz») — rahbarlar, kassir, ustoz uchun; video yoki rasmli, har biri 1 mavzu
 
-**E'longa rasm qo'shish (founder 11.12)**
+**Vazifa va e'lonlarga media, vazifani topshirish/qabul qilish (founder 13.12 — muhokama qilindi, hozir shart emas)**
+- Holat (13.12): disk 58 GB (50 bo'sh), media 63 MB; kechki zaxira butun media'ni to'liq arxivlaydi (14 kun) — katta fayllar zaxirani 14 baravar ko'paytiradi. Uy vazifasi — faqat matn, topshirish yo'q.
+- Hisob-kitob (rasm siqilgach ~300 KB): ustoz ilovalari ~1 GB/oy; o'quvchi topshirishi maktablar ~10–15 GB/oy, markaz bilan 30–40 GB/oy; video — nazoratsiz.
+- Taklif: (1) fayllar DigitalOcean Spaces'da ($5/oy, 250 GB, fra1; hisobni founder ochadi), yopiq — ruxsat tekshirilib qisqa muddatli havola; zaxiraga kirmaydi. (2) Rasm telefonda siqiladi (~300 KB). (3) Cheklov: 5 rasm, PDF/Word 10 MB (faqat ustoz), ovoz 3 daqiqa, video yuklanmaydi — YouTube/Telegram havola. (4) Topshirilgan rasmlar N kundan keyin o'chadi, holat/baho qoladi.
+- Topshirish: ustoz «Topshirish kerak» belgilaydi → ota-ona ilovasida «Topshirish» (rasm + izoh, kechikdi belgisi) → ustoz: topshirgan/topshirmagan, ✓ qabul / ↩ qaytarish (izoh) / baho → ota-onaga xabar; zavuchga sinf bo'yicha foiz.
+- Bosqichlar: 1) yuklash asosi (siqish, ruxsatli ochish) ~1 kun; 2) e'longa rasm + vazifaga rasm/PDF/ovoz ~1 kun (disk yetadi); 3) topshirish/qabul ~2–3 kun (Spaces kerak).
+- Founder qarori kerak: Spaces ma'qulmi; kim topshiradi (ota-ona / o'quvchi hisobi); har vazifadami yoki ustoz belgilagandami; rasmlar qancha saqlanadi (60 kun / chorak); video faqat havolami; maktabdan boshlaymizmi.
+
+**E'longa rasm qo'shish (founder 11.12)** — yuqoridagi media ishining 2-bosqichiga qo'shildi
 - [ ] `notices.Announcement` ga rasm maydoni (siqish), ota-ona/ustoz/o'quvchi sahifalarida e'lon ichida ko'rinadi, Telegram'ga rasm bilan (`sendPhoto`). Kerak: tadbir afishalari, tabriklar, jadval rasmi (~yarim kun, deploy)
 
 **Kassa: naqd pulni bankka topshirish va qoldiq (founder 10.12 — javob kutilmoqda)**
