@@ -15,6 +15,7 @@ from . import audit
 from .hubs import org_hub
 from .access import panel_required
 from .forms import GroupForm
+from .terms import localize, localize_form, terms_of
 
 
 def _natural(group):
@@ -40,6 +41,7 @@ def group_edit(request, pk=None):
     before_room = group.room if group else None
     before_start = group.stage_started_on if group else None
     form = GroupForm(request.POST or None, instance=group, branch=before_branch or pick_branch(request.user), user=request.user)
+    localize_form(form, request)
     if request.method == 'POST' and form.is_valid():
         saved = form.save(commit=False)
         saved.branch = form.cleaned_data.get('branch') or before_branch or pick_branch(request.user)
@@ -83,4 +85,27 @@ def group_edit(request, pk=None):
                          if 'filial' in details else 'Saqlandi.')
         return redirect('panel:groups')
     return render(request, 'panel/group_form.html', {'nav': 'groups', 'form': form, 'group': group,
-                                                     'title': group.name if group else "Yangi sinf"})
+                                                     'title': group.name if group else localize("Yangi sinf", terms_of(request))})
+
+
+@panel_required('groups.change')
+def group_delete(request, pk):
+    """O'quv markaz: noto'g'ri kiritilgan guruhni o'chirish (academics/group_delete.py). Avval nima o'chishini ko'rsatadi."""
+    from academics import group_delete as gd
+    group = get_object_or_404(scope_groups(Group.objects.select_related('branch__organization', 'level'), request.user), pk=pk)
+    if not gd.can_delete(group):
+        messages.error(request, "Faqat o'quv markaz guruhini o'chirish mumkin.")
+        return redirect('panel:group_edit', pk=pk)
+    if request.method == 'POST':
+        if request.POST.get('confirm') != 'ha':
+            messages.error(request, "O'chirish uchun «Ha, o'chirilsin» belgisini qo'ying.")
+            return redirect('panel:group_delete', pk=pk)
+        name, branch = group.name, group.branch.name
+        res = gd.delete_group(group)
+        audit.log(request, "Guruhni o'chirdi", None, label=name, target_type='group',
+                  details={'filial': branch, "o'quvchilar": res['students'], 'kutishga': res['to_waiting'],
+                           "o'chgan hisoblar": f"{res['charges']} ta, {res['charges_sum']:,} so'm".replace(',', ' ')})
+        messages.success(request, f"«{name}» guruhi o'chirildi. {res['students']} o'quvchidan {res['to_waiting']} tasi "
+                                  "«Kutayotganlar»ga o'tdi — ularni to'g'ri guruhga joylang.")
+        return redirect('panel:groups')
+    return render(request, 'panel/group_delete.html', {'nav': 'groups', 'group': group, 'p': gd.preview(group)})

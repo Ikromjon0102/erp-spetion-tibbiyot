@@ -21,7 +21,7 @@
     {% empty %}<div class="empty">Farzand biriktirilmagan</div>{% endfor %}
     {% if 'parents.change' in panel_can %}
     <h2 style="margin-top:16px">Farzand biriktirish</h2>
-    <form method="get" class="filters" data-live><input type="search" name="q" value="{{ q }}" placeholder="O'quvchi ismi, familiyasi yoki sinfi…"></form>
+    <form method="get" class="filters" data-live><input type="search" name="q" value="{{ q }}" placeholder="O'quvchi ismi, familiyasi yoki {{ term.sinfi }}…"></form>
     {% for s in found %}<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)">
       <div><b>{{ s.user.last_name }} {{ s.user.first_name }}</b> <span class="muted">{{ s.group|default:"" }}</span></div>
       <form method="post" action="{% url 'panel:parent_link' p.pk s.pk %}">{% csrf_token %}<button class="btn primary"><svg class="ic"><use href="#p-link"/></svg>Biriktirish</button></form></div>

@@ -1,0 +1,32 @@
+{% extends 'panel/base.html' %}
+{% block title %}Guruhni o'chirish — {{ group.name }}{% endblock %}
+{% block heading %}<a class="muted" href="{% url 'panel:groups' %}" style="font-weight:600">{{ term.Sinflar }}</a> <span class="muted">/</span> <a class="muted" href="{% url 'panel:group_edit' group.pk %}" style="font-weight:600">{{ group.name }}</a> <span class="muted">/</span> O'chirish{% endblock %}
+{% block content %}
+<div class="card" style="max-width:640px">
+  <h2 style="margin-top:0">«{{ group.name }}» guruhini o'chirish</h2>
+  <p class="muted" style="margin-top:-6px">{{ group.branch.name }}{% if group.level %} · {{ group.level }}{% endif %}</p>
+
+  <p><b>Nima bo'ladi:</b></p>
+  <ul style="line-height:1.7;margin-top:0">
+    <li>Guruh o'chadi. <b>{{ p.students|length }}</b> ta o'quvchi o'chmaydi{% if p.to_waiting %} — ulardan <b>{{ p.to_waiting|length }}</b> tasining boshqa guruhi yo'q, ular <b>«Kutayotganlar»</b>ga o'tadi, keyin to'g'ri guruhga joylaysiz{% endif %}.</li>
+    <li>Shu guruh bo'yicha yozilgan <b>{{ p.charges_count }}</b> ta oylik hisob (<b>{{ p.charges_sum|floatformat:"0g" }} so'm</b>) o'chadi — qarzlar yo'qoladi.</li>
+    {% if p.paid_sum %}<li>Bu o'quvchilar to'lagan pul (<b>{{ p.paid_sum|floatformat:"0g" }} so'm</b>) o'chmaydi — hisobida avans bo'lib qoladi va yangi guruh to'lovini yopadi.</li>{% endif %}
+    {% if p.lessons %}<li>Dars jadvali ({{ p.lessons }} ta dars){% if p.attendance %}, <b>{{ p.attendance }}</b> ta davomat belgisi{% endif %}{% if p.grades %}, <b>{{ p.grades }}</b> ta baho{% endif %} ham o'chadi.</li>{% endif %}
+  </ul>
+
+  {% if p.students %}
+  <details style="margin:10px 0 16px"><summary style="cursor:pointer;font-weight:600">O'quvchilar ro'yxati ({{ p.students|length }})</summary>
+    <ol style="margin:8px 0 0;line-height:1.6">{% for s in p.students %}<li>{{ s.user.last_name }} {{ s.user.first_name }}{% if s in p.to_waiting %} <span class="badge warn">kutishga</span>{% endif %}</li>{% endfor %}</ol>
+  </details>
+  {% endif %}
+
+  <div class="msg error" style="margin-bottom:14px">Bu amalni qaytarib bo'lmaydi.</div>
+  <form method="post">{% csrf_token %}
+    <label style="display:flex;gap:10px;align-items:center;font-weight:600;margin-bottom:14px;cursor:pointer">
+      <input type="checkbox" name="confirm" value="ha" required style="width:20px;height:20px"> Ha, «{{ group.name }}» guruhi o'chirilsin
+    </label>
+    <button class="btn danger"><svg class="ic"><use href="#p-trash"/></svg>Guruhni o'chirish</button>
+    <a class="btn" href="{% url 'panel:group_edit' group.pk %}"><svg class="ic"><use href="#p-x"/></svg>Bekor qilish</a>
+  </form>
+</div>
+{% endblock %}

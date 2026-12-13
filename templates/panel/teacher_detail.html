@@ -32,7 +32,7 @@
   </div>
   {% include 'panel/_branches_card.html' %}
   {% include 'panel/_salary_card.html' %}
-  <div class="card"><h2>O'qitadigan fan va sinflar</h2>
+  <div class="card"><h2>O'qitadigan fan va {{ term.sinflar }}</h2>
     {% for t in teachings %}<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)">
       <div><b>{{ t.subject }}</b> <span class="muted">— {{ t.group }}</span></div>
       {% if 'teachers.change' in panel_can %}<form method="post" action="{% url 'panel:teacher_unassign' u.pk t.pk %}">{% csrf_token %}<button class="btn"><svg class="ic"><use href="#p-unlink"/></svg>Olib tashlash</button></form>{% endif %}</div>

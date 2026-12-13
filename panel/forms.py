@@ -236,7 +236,7 @@ class GroupForm(forms.ModelForm):
         name = ' '.join(name.split())
         clash = Group.objects.filter(branch=self.branch, name__iexact=name).exclude(pk=self.instance.pk)
         if self.branch is not None and clash.exists():
-            raise forms.ValidationError(f"«{name}» nomli sinf shu filialda allaqachon bor")
+            raise forms.ValidationError(f"«{name}» nomi shu filialda allaqachon band")
         return name
 
     def clean_monthly_price(self):

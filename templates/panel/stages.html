@@ -1,6 +1,6 @@
 {% extends 'panel/base.html' %}
 {% block title %}Bosqichlar{% endblock %}
-{% block heading %}<a class="muted" href="{% url 'panel:groups' %}" style="font-weight:600">Sinflar</a> <span class="muted">/</span> Bosqichlar{% endblock %}
+{% block heading %}<a class="muted" href="{% url 'panel:groups' %}" style="font-weight:600">{{ term.Sinflar }}</a> <span class="muted">/</span> Bosqichlar{% endblock %}
 {% block content %}
 <div class="st-tabs">
   <a class="btn small{% if not view %} primary{% endif %}" href="{% url 'panel:stages' %}">Hammasi · {{ counts.hammasi }}</a>

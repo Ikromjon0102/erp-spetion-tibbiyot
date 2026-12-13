@@ -85,6 +85,7 @@ urlpatterns = [
     path('sinflar/', views_groups.groups, name='groups'),
     path('sinflar/yangi/', views_groups.group_edit, name='group_add'),
     path('sinflar/<int:pk>/', views_groups.group_edit, name='group_edit'),
+    path('sinflar/<int:pk>/ochirish/', views_groups.group_delete, name='group_delete'),
     path('sinflar/bosqichlar/', views_stages.stages, name='stages'),
     path('sinflar/<int:pk>/bosqich/', views_stages.stage, name='stage'),
 

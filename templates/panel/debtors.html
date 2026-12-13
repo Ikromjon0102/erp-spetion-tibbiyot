@@ -12,7 +12,7 @@
 <form method="get" class="filters" id="filters" data-live>
   <input type="search" name="q" value="{{ q }}" placeholder="Ism yoki familiya…" autofocus>
   <select name="sinf">
-    <option value="">Barcha sinflar</option>
+    <option value="">{{ term.barcha }}</option>
     {% for g in groups %}<option value="{{ g.pk }}" {% if sinf == g.pk|stringformat:"s" %}selected{% endif %}>{{ g.name }}</option>{% endfor %}
   </select>
   <select name="holat">
@@ -26,7 +26,7 @@
 <div class="card" style="padding:6px 10px">
   {% if count %}<div class="muted" style="padding:10px 12px 4px">Jami qarz: <b style="color:var(--bad)">{{ debt_total|money }} so'm</b>{% if overdue_total %} · shundan muddati o'tgan: <b style="color:var(--ink)">{{ overdue_total|money }} so'm</b>{% endif %}</div>{% endif %}
   <div class="tbl-wrap"><table class="tbl stack">
-    <thead><tr><th>O'quvchi</th><th>Sinf</th><th>Ota-ona</th><th>Qarz</th><th>Muddati o'tgan</th>{% if can_accept %}<th></th>{% endif %}</tr></thead>
+    <thead><tr><th>O'quvchi</th><th>{{ term.Sinf }}</th><th>Ota-ona</th><th>Qarz</th><th>Muddati o'tgan</th>{% if can_accept %}<th></th>{% endif %}</tr></thead>
     <tbody>
     {% for r in page %}
       <tr>

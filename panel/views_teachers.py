@@ -19,6 +19,7 @@ from .hubs import org_hub
 from .access import panel_required, perms_of
 from .forms import PhoneField
 from .views_devices import apply_photo, next_teacher_id, photo_ok
+from .terms import localize, localize_form, terms_of
 
 PAGE_SIZE = 30
 
@@ -194,6 +195,7 @@ def teacher_edit(request, pk):
 def teacher_assign(request, pk):
     user = get_object_or_404(teachers_qs(request.user), pk=pk)
     form = AssignForm(request.POST, user=request.user)
+    localize_form(form, request)
     if form.is_valid():
         t, created = Teaching.objects.get_or_create(teacher=user, subject=form.cleaned_data['subject'], group=form.cleaned_data['group'])
         if created:
@@ -202,7 +204,7 @@ def teacher_assign(request, pk):
         else:
             messages.info(request, 'Bu dars allaqachon biriktirilgan')
     else:
-        messages.error(request, 'Fan va sinfni tanlang')
+        messages.error(request, localize('Fan va sinfni tanlang', terms_of(request)))
     return redirect('panel:teacher', pk=user.pk)
 
 

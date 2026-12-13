@@ -30,7 +30,7 @@
   <div class="field" data-for="next"><label for="f_name">Guruhning yangi nomi</label><input type="text" id="f_name" name="name" maxlength="50" value="{{ form.name }}"></div>
   {% if group.monthly_price %}<div class="field" data-for="next"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="own_price_off"{% if form.own_price_off %} checked{% endif %}> <span>Guruhning o'z narxi ({{ group.monthly_price|money }} so'm) olib tashlansin, yangi bosqich narxi olinsin. Belgilanmasa, o'z narxi qoladi.</span></label></div>{% endif %}
   <div class="field" data-for="next same"><label for="f_start">Yangi muddat boshlanadigan sana</label><input type="date" id="f_start" name="started_on" value="{{ form.started_on }}" style="max-width:200px"></div>
-  <div class="field" id="newGroup" hidden><label for="f_new">Qayta o'qiydiganlar uchun yangi guruh nomi</label><input type="text" id="f_new" name="new_group" maxlength="50" value="{{ form.new_group }}"><div class="hint">Guruh «{{ group.level }}» bosqichida ochiladi. Ustozi va jadvalini keyin «Sinflar»da kiritasiz.</div></div>
+  <div class="field" id="newGroup" hidden><label for="f_new">Qayta o'qiydiganlar uchun yangi guruh nomi</label><input type="text" id="f_new" name="new_group" maxlength="50" value="{{ form.new_group }}"><div class="hint">Guruh «{{ group.level }}» bosqichida ochiladi. Ustozi va jadvalini keyin «{{ term.Sinflar }}»da kiritasiz.</div></div>
   <p class="hint" id="sumHint" style="margin:0 0 12px"></p>
   <div style="display:flex;flex-wrap:wrap;gap:8px">
     <button class="btn primary" name="action" value="approve"><svg class="ic"><use href="#p-check"/></svg>Tasdiqlash</button>

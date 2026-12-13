@@ -1,6 +1,6 @@
 {% extends 'panel/base.html' %}
 {% block title %}{{ title }}{% endblock %}
-{% block heading %}<a class="muted" href="{% url 'panel:groups' %}" style="font-weight:600">Sinflar</a> <span class="muted">/</span> {{ title }}{% endblock %}
+{% block heading %}<a class="muted" href="{% url 'panel:groups' %}" style="font-weight:600">{{ term.Sinflar }}</a> <span class="muted">/</span> {{ title }}{% endblock %}
 {% block content %}
 <form method="post" class="card" style="max-width:520px">{% csrf_token %}
   {% if form.branch %}{% include 'panel/_field.html' with f=form.branch %}{% endif %}
@@ -22,5 +22,6 @@
   <script>document.getElementById('{{ form.days.id_for_label }}').addEventListener('change', function(){ document.getElementById('customDays').hidden = this.value !== 'custom'; });</script>
   {% endif %}
   <button class="btn primary"><svg class="ic"><use href="#p-check"/></svg>Saqlash</button> <a class="btn" href="{% url 'panel:groups' %}"><svg class="ic"><use href="#p-x"/></svg>Bekor qilish</a>
+  {% if group and form.center %}<a class="btn danger" style="float:right" href="{% url 'panel:group_delete' group.pk %}"><svg class="ic"><use href="#p-trash"/></svg>Guruhni o'chirish</a>{% endif %}
 </form>
 {% endblock %}

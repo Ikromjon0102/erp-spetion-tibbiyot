@@ -17,6 +17,7 @@ from org.scope import scope_groups, scope_teachers, scope_via_group
 from . import audit
 from .hubs import org_hub
 from .access import panel_required, perms_of
+from .terms import localize_form
 
 DAYS = list(Lesson.Weekday.choices)
 TIME = forms.TimeInput(attrs={'type': 'time'}, format='%H:%M')
@@ -161,6 +162,7 @@ def lesson_edit(request, pk=None):
         if times:
             initial['start'], initial['end'] = times
     form = LessonForm(request.POST or None, initial=initial, lesson=lesson, user=request.user)
+    localize_form(form, request)
     if request.method == 'POST' and form.is_valid():
         d = form.cleaned_data
         teaching = _teaching_for(d)

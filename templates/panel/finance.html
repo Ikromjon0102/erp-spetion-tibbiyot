@@ -21,7 +21,7 @@
 </div>
 {% if 'payments.accept' in panel_can %}
 <div class="card"><h2>To'lov qabul qilish</h2>
-  <form method="get" class="filters" id="sform"><input type="search" name="q" id="sq" value="{{ q }}" placeholder="O'quvchi familiyasi, ismi yoki sinfi (yozing — o'zi qidiradi)" autocomplete="off" autofocus><button class="btn primary"><svg class="ic"><use href="#p-search"/></svg>Qidirish</button></form>
+  <form method="get" class="filters" id="sform"><input type="search" name="q" id="sq" value="{{ q }}" placeholder="O'quvchi familiyasi, ismi yoki {{ term.sinfi }} (yozing — o'zi qidiradi)" autocomplete="off" autofocus><button class="btn primary"><svg class="ic"><use href="#p-search"/></svg>Qidirish</button></form>
   <div id="results">{% if q %}{% if found %}<div class="tbl-wrap"><table class="tbl stack"><tbody>
     {% for s in found %}<tr><td><b>{{ s.user.last_name }} {{ s.user.first_name }}</b> <span class="muted">{{ s.group|default:"" }}</span></td><td style="text-align:right"><a class="btn primary" href="{% url 'panel:pay' s.pk %}"><svg class="ic"><use href="#p-coins"/></svg>To'lov qabul qilish</a></td></tr>{% endfor %}
   </tbody></table></div>{% else %}<div class="empty">Topilmadi</div>{% endif %}{% endif %}</div>

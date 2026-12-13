@@ -14,6 +14,7 @@ from . import audit
 from .hubs import org_hub
 from .access import panel_required, perms_of
 from .forms import AnnouncementForm
+from .terms import localize_form
 
 
 def _visible(user):
@@ -57,6 +58,7 @@ def news_recipients(request):
 @panel_required('announcements.add')
 def news_add(request):
     form = AnnouncementForm(request.POST or None, user=request.user)
+    localize_form(form, request)
     if request.method == 'POST' and form.is_valid():
         a = form.save(commit=False)
         a.author = request.user
@@ -74,6 +76,7 @@ def news_add(request):
 def news_edit(request, pk):
     a = get_object_or_404(_visible(request.user), pk=pk)
     form = AnnouncementForm(request.POST or None, instance=a, user=request.user)
+    localize_form(form, request)
     if request.method == 'POST' and form.is_valid():
         changed = form.changed_data
         form.save()

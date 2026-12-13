@@ -34,6 +34,7 @@ from org.scope import branches_for, pick_branch, scope_groups, scope_students
 
 from .views_core import real_students
 from .views_devices import apply_photo, photo_ok as _photo_ok
+from .terms import localize, localize_form, terms_of
 
 PAGE_SIZE = 25
 
@@ -89,7 +90,7 @@ def _presence_state(p, today, wait_label, org=None, off=()):
     """Bugungi holat: (nuqta klassi, matn). Yakshanba yoki bayramda (`off` — dam oladigan tashkilotlar) kelmagan o'quvchi
     "kelmagan" emas — dam olish kuni."""
     if p and p['in'] and not p['out']:
-        return 'in', 'Maktabda'
+        return 'in', {'center': 'Markazda', 'kindergarten': "Bog'chada"}.get(getattr(org, 'kind', ''), 'Maktabda')
     if p and p['out']:
         from access.models import leave_from
         if p['out'].time() >= leave_from(org):
@@ -379,6 +380,7 @@ def _attach_parent(request, student, name, phone):
 @panel_required('students.add')
 def student_add(request):
     form = StudentForm(request.POST or None, user=request.user)
+    localize_form(form, request)
     upload = request.FILES.get('photo')
     if request.method == 'POST' and form.is_valid() and _photo_ok(form, upload):
         d = form.cleaned_data
@@ -407,6 +409,7 @@ def student_add(request):
 def student_edit(request, pk):
     student = get_object_or_404(scope_students(Student.objects.select_related('user', 'group', 'branch__organization'), request.user), pk=pk)
     form = StudentForm(request.POST or None, instance=student, user=request.user)
+    localize_form(form, request)
     if request.method == 'POST' and form.is_valid():
         before = _student_state(student)
         d = form.cleaned_data
@@ -517,7 +520,7 @@ def student_leave(request, pk):
     student.leave()
     audit.log(request, "O'quvchini maktabdan chiqardi", student, label=label, target_type='student', details={'sinf': group})
     sync_in_background()
-    messages.success(request, f"{label} maktabdan chiqarildi: ro'yxatlar va terminallardan olinadi. Ma'lumotlari saqlandi (Holat → Chiqqanlar).")
+    messages.success(request, localize(f"{label} maktabdan chiqarildi: ro'yxatlar va terminallardan olinadi. Ma'lumotlari saqlandi (Holat → Chiqqanlar).", terms_of(request)))
     return redirect('panel:students')
 
 
@@ -533,7 +536,7 @@ def student_restore(request, pk):
         student.restore(group)
         audit.log(request, "O'quvchini qaytardi", student, label=label + (f' → {group.name}' if group else ''), target_type='student')
         sync_in_background()
-        messages.success(request, f"{label} qaytarildi" + ('' if student.group_id else " (sinfi topilmadi, sinfni tanlang)") + '.')
+        messages.success(request, f"{label} qaytarildi" + ('' if student.group_id else localize(" (sinfi topilmadi, sinfni tanlang)", terms_of(request))) + '.')
     return redirect('panel:student', pk=pk)
 
 
@@ -543,7 +546,7 @@ def student_delete(request, pk):
     """Butunlay o'chirish: faqat avval maktabdan chiqarilgan o'quvchi. Baho, davomat va to'lov tarixi ham o'chadi."""
     student = get_object_or_404(scope_students(Student.objects.select_related('user'), request.user), pk=pk)
     if not student.has_left:
-        messages.error(request, "Avval o'quvchini maktabdan chiqaring, so'ng butunlay o'chirish mumkin.")
+        messages.error(request, localize("Avval o'quvchini maktabdan chiqaring, so'ng butunlay o'chirish mumkin.", terms_of(request)))
         return redirect('panel:student', pk=pk)
     label, user = student.user.get_full_name(), student.user
     gone = {'baho': student.grades.count(), 'davomat': student.attendance.count(), "to'lov": student.fee_payments.count()}
