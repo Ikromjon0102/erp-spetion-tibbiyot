@@ -16,7 +16,7 @@ from academics.models import Group
 from accounts.models import Student
 from billing import exports, reports
 from billing.models import BillingSettings, Discount, Payment, StudentDiscount
-from billing.services import account, first_of_month, pay_months, recalc_charges, recalc_current_month, summaries
+from billing.services import account, first_of_month, pay_months, recalc_charges, recalc_current_month, summaries, summaries_for
 
 from org.scope import current_org, orgs_for, pick_branch, scope_discounts, scope_groups, scope_payments, scope_via_student
 
@@ -31,13 +31,13 @@ def real_students(user):
 
 def debtor_ids(user):
     ids = list(reports.real_students(user).values_list('pk', flat=True))
-    return [pk for pk, x in summaries(ids).items() if x['debt'] > 0]
+    return [pk for pk, x in summaries_for(user, ids).items() if x['debt'] > 0]
 
 
 def totals(user):
     """Bosh sahifa va to'lovlar bo'limi uchun umumiy raqamlar."""
     ids = list(reports.real_students(user).values_list('pk', flat=True))
-    sums = summaries(ids)
+    sums = summaries_for(user, ids)
     debt = [x for x in sums.values() if x['debt'] > 0]
     return {'debtors': len(debt), 'debt_total': sum((x['debt'] for x in debt), Decimal(0)),
             'overdue_total': sum((x['overdue'] for x in debt), Decimal(0))}
@@ -177,7 +177,7 @@ def debtors(request):
     """Qarzdorlar ro'yxati: avval muddati o'tgan qarzi kattalar. Har qatordan to'lov qabul qilishga o'tiladi."""
     granted = perms_of(request.user)
     q, sinf, holat = request.GET.get('q', '').strip(), request.GET.get('sinf', ''), request.GET.get('holat', '')
-    sums = summaries(list(reports.real_students(request.user).values_list('pk', flat=True)))
+    sums = summaries_for(request.user, list(reports.real_students(request.user).values_list('pk', flat=True)))
     owing = {pk: x for pk, x in sums.items() if x['debt'] > 0 and (holat != 'muddati' or x['overdue'] > 0)}
     cand = reports.real_students(request.user).filter(pk__in=owing)
     if q:

@@ -33,7 +33,7 @@ Prod = `54c8e46` (12.12 22:45), `main` = origin/main. Deploy tartibi — `docs/r
 - [x] Guruhni o'chirish (qarzlari bilan; o'quvchilar «Kutayotganlar»ga, to'lov avans bo'lib qoladi)
 - [x] Ikki filialda o'qisa — to'lov o'sha filial kassasiga (Payment.branch), har filial o'z guruhi qarzini ko'radi
 - [x] Panelda «guruh / markaz» atamalari
-- [ ] Qarzdorlar ro'yxatida ikki filialli o'quvchining qarzi hozircha umumiy ko'rinadi (to'lov sahifasida — filial bo'yicha); kerak bo'lsa filial bo'yicha ajratish
+- [x] Qarz ham filial bo'yicha (qarzdorlar, bosh sahifa, hisobot, rahbariyat raqamlari) — ikki marta sanalmaydi
 - [ ] Founder yana nimadir eslasa — shu yerga
 
 **E'longa rasm qo'shish (founder 11.12)**

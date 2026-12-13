@@ -125,8 +125,8 @@ def students(request):
     presence = _presence_map(ids, today) if 'monitoring.view' in granted else None
     debts = None
     if 'payments.view' in granted:
-        from billing.services import summaries
-        debts = {pk: x['debt'] for pk, x in summaries(ids).items()}
+        from billing.services import summaries_for
+        debts = {pk: x['debt'] for pk, x in summaries_for(request.user, ids).items()}
     rows, off = [], off_orgs(today)
     for s in page:
         parents = list(s.parents.all())

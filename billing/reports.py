@@ -16,7 +16,7 @@ from academics.models import Group
 from accounts.models import Student
 
 from .models import BillingSettings, Payment, StudentDiscount
-from .services import summaries, ZERO
+from .services import summaries, summaries_for, ZERO
 
 REPORTS = [
     ('oylik', "Oylik kutilayotgan tushum", "Tanlangan oy: har o'quvchining to'liq narxi, chegirma/grant, chala oy va kutilayotgan summa. "
@@ -81,7 +81,7 @@ def qarzdorlar(group_id=None, with_phone=False, today=None, user=None):
         from academics.enrollment import member_q
         qs = qs.filter(member_q([group.pk])).distinct()
     students = list(qs)
-    sums = summaries([s.pk for s in students], today)
+    sums = summaries_for(user, [s.pk for s in students], today)
     rep = _base('qarzdorlar', f"{today:%d.%m.%Y} holatiga" + (f' · {group.name}' if group else ' · barcha sinflar'))
     rep['headers'] = ["O'quvchi", 'Sinf', 'Ota-ona'] + (['Hisoblangan', "To'langan", 'Qarz', "Muddati o'tgan"])
     rep['kinds'] = ['text', 'text', 'text', 'money', 'money', 'money', 'money']

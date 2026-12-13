@@ -576,13 +576,37 @@ def summaries(student_ids, today=None):
         shares, adv = allocate_by_branch(charges[sid], pays[sid], own.get(sid))
         advance = sum(adv.values(), ZERO)
         debt = overdue = ZERO
-        for (month, amount, _), applied in zip(charges[sid], shares):
-            debt += amount - applied
-            if today > due_date(month, due_cfg[sid]):
-                overdue += amount - applied
+        by_branch = defaultdict(lambda: {'debt': ZERO, 'overdue': ZERO})
+        for (month, amount, branch), applied in zip(charges[sid], shares):
+            left = amount - applied
+            late = left if today > due_date(month, due_cfg[sid]) else ZERO
+            debt += left
+            overdue += late
+            by_branch[branch]['debt'] += left
+            by_branch[branch]['overdue'] += late
         result[sid] = {'charged': sum((a for _, a, _ in charges[sid]), ZERO), 'paid': sum((a for a, _, _ in pays[sid]), ZERO),
-                       'debt': debt, 'advance': advance, 'overdue': overdue}
+                       'debt': debt, 'advance': advance, 'overdue': overdue, 'by_branch': dict(by_branch)}
     return result
+
+
+def for_branches(summary, branch_ids):
+    """`summaries` natijasi xodim filiallari bo'yicha: ikki filialda o'qiydigan o'quvchining faqat shu filial(lar) guruhi qarzi
+    (founder 2026-12-13: har filial o'z qarzini ko'radi, qo'shilib ikki marta sanalmaydi). `branch_ids` None — hammasi."""
+    if branch_ids is None:
+        return summary
+    ids = set(branch_ids)
+    parts = [v for b, v in summary.get('by_branch', {}).items() if b in ids]
+    return {**summary, 'debt': sum((p['debt'] for p in parts), ZERO), 'overdue': sum((p['overdue'] for p in parts), ZERO)}
+
+
+def summaries_for(user, student_ids, today=None):
+    """`summaries`, qarz — xodim ishlaydigan filial(lar) guruhlari bo'yicha (`for_branches`). `user` None — hammasi."""
+    sums = summaries(student_ids, today)
+    if user is None:
+        return sums
+    from org.scope import branch_ids
+    mine = branch_ids(user)
+    return sums if mine is None else {k: for_branches(v, mine) for k, v in sums.items()}
 
 
 def add_test_payment(student, month, amount, paid):

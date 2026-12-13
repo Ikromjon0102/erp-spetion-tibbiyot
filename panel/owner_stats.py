@@ -96,25 +96,27 @@ def build_report(user, month, today):
     exp_y = per_branch(exp.filter(date__gte=ytd_from, date__lte=today), 'branch_id', s=Sum('amount'))
     sal_m = per_branch(exp.filter(date__year=month.year, date__month=month.month, salary_payment__isnull=False), 'branch_id', s=Sum('amount'))
 
-    # qarz: jami hisoblangan − jami to'langan (o'quvchi bo'yicha, manfiysi — avans — hisobga olinmaydi)
-    charged = dict(Charge.objects.filter(cancelled=False, month__lte=first_of_month(today), student__in=sub)
-                   .values_list('student_id').annotate(s=Sum('amount')))
-    paid = dict(pay.values_list('student_id').annotate(s=Sum('amount')))
-    branch_of = dict(students.annotate(_b=bkey('branch_id')).values_list('pk', '_b'))
+    # qarz: jami hisoblangan − jami to'langan — har o'quvchi × filial alohida (manfiysi — avans — hisobga olinmaydi).
+    # Ikki filialda o'qiydigan o'quvchi: hisob guruh filialiga, to'lov qaysi kassaga tushgan bo'lsa o'sha filialga (2026-12-13)
+    pay_key = bkey(Coalesce('branch_id', 'student__branch_id'))
+    charged = {(r[0], r[1]): r[2] for r in Charge.objects.filter(cancelled=False, month__lte=first_of_month(today), student__in=sub)
+               .annotate(_b=charge_branch).values_list('student_id', '_b').annotate(s=Sum('amount'))}
+    paid = {(r[0], r[1]): r[2] for r in pay.annotate(_b=pay_key).values_list('student_id', '_b').annotate(s=Sum('amount'))}
     debt = defaultdict(Decimal)
-    for sid, total in charged.items():
-        left = (total or ZERO) - (paid.get(sid) or ZERO)
+    for (sid, b), total in charged.items():
+        left = (total or ZERO) - (paid.get((sid, b)) or ZERO)
         if left > 0:
-            debt[branch_of.get(sid)] += left
+            debt[b] += left
 
-    # shu oy to'lanmagani — har o'quvchi alohida: birovning avansi (ortiqcha to'lovi) boshqaning qarzini yopmaydi
-    ch_by = dict(charges_m.values_list('student_id').annotate(s=Sum('amount')))
-    pd_by = dict(pay.filter(paid_on__year=month.year, paid_on__month=month.month).values_list('student_id').annotate(s=Sum('amount')))
+    # shu oy to'lanmagani — har o'quvchi × filial alohida: birovning avansi (ortiqcha to'lovi) boshqaning qarzini yopmaydi
+    ch_by = {(r[0], r[1]): r[2] for r in charges_m.annotate(_b=charge_branch).values_list('student_id', '_b').annotate(s=Sum('amount'))}
+    pd_by = {(r[0], r[1]): r[2] for r in pay.filter(paid_on__year=month.year, paid_on__month=month.month).annotate(_b=pay_key)
+             .values_list('student_id', '_b').annotate(s=Sum('amount'))}
     left_by = defaultdict(Decimal)
-    for sid, total in ch_by.items():
-        rest = (total or ZERO) - (pd_by.get(sid) or ZERO)
+    for (sid, b), total in ch_by.items():
+        rest = (total or ZERO) - (pd_by.get((sid, b)) or ZERO)
         if rest > 0:
-            left_by[branch_of.get(sid)] += rest
+            left_by[b] += rest
 
     # to'lanmagan oyliklar (shu oy hisoblangan, hali to'lanmagan qismi)
     unpaid = defaultdict(Decimal)

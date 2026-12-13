@@ -80,3 +80,17 @@ class BranchKassaTests(TestCase):
         self.assertEqual(page.context['kassa'], self.a)
         self.assertEqual(page.context['bill']['debt'], 300_000)
         self.assertContains(page, 'bir nechta filialda')
+
+    def test_debt_not_doubled_across_branches(self):
+        """Ali: A filialda 300 000, B filialda 200 000 — har filial o'z qismini ko'radi, founder jami bir marta."""
+        from accounts.models import User
+        from panel.owner_stats import build_report
+        for user, want in ((self.kassa_a, 300_000), (self.kassa_b, 200_000)):
+            self.client.force_login(user)
+            r = self.client.get(reverse('panel:debtors'))
+            self.assertEqual(r.context['debt_total'], want)
+        owner = User.objects.create_superuser(username='egasi', password='x')
+        self.client.force_login(owner)
+        self.assertEqual(self.client.get(reverse('panel:debtors')).context['debt_total'], 500_000)
+        rows = {r['branch'].pk: r['debt'] for o in build_report(owner, TODAY, TODAY)['orgs'] for r in o['rows']}
+        self.assertEqual((rows[self.a.pk], rows[self.b.pk]), (300_000, 200_000))
