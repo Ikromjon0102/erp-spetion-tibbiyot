@@ -1,7 +1,7 @@
 # Qilinadigan ishlar
 
 ## ▶ Shu yerdan davom (2026-12-09)
-Prod = `54c8e46` (12.12 22:45), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
+Prod = `b6ef46d` (13.12 14:07), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
 **Tekshirildi (09.12)**
 - [x] Tibbiyot: gateway'dan keyingi birinchi o'quv kuni skanlar davomatga tushdi — 09.12 da 112/121 keldi (founder tasdiqladi)
@@ -29,7 +29,7 @@ Prod = `54c8e46` (12.12 22:45), `main` = origin/main. Deploy tartibi — `docs/r
 - [x] (10.12 22:46 deploy) «Kursni bitirgan» holati (accounts 0011)
 - [x] (12.12 22:45 deploy) **Bosqich tugashi eslatmasi:** birinchi — 17.12 (71 guruh, 14 kun), keyin 21, 26, 28, 31.12. founder 12.12 da o'zgartirdi — ustozlar botdan foydalanmaydi, shuning uchun brauzer bildirishnomasi; tugashiga 14, 10, 5, 3 kun qolganda va tugash kuni, 09:00 da, guruh ustozi + filial rahbari (`groups.change`), rahbarga Telegram ham. `push/reminders.py`, cron `send_stage_reminders`
 
-**O'quv markaz: ishga tushirish yordami (founder 13.12)** — kod yozildi, deploy kutilmoqda
+**O'quv markaz: ishga tushirish yordami (founder 13.12)** — deploy qilindi 13.12 14:07
 - [x] Guruhni o'chirish (qarzlari bilan; o'quvchilar «Kutayotganlar»ga, to'lov avans bo'lib qoladi)
 - [x] Ikki filialda o'qisa — to'lov o'sha filial kassasiga (Payment.branch), har filial o'z guruhi qarzini ko'radi
 - [x] Panelda «guruh / markaz» atamalari
