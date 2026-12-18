@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Markaz bosh sahifasi: davomat dars kunlari bo'yicha (2026-12-18, deploy kutilmoqda)
+## Markaz bosh sahifasi: davomat dars kunlari bo'yicha (2026-12-18, deploy qilindi, prod `10fbce7`)
 - Faqat o'quv markaz ko'rilayotganda (filial rahbari yoki founder markazga kirganda) «Bugun markazda / Hali kelmaganlar» (Face ID) o'rniga: **«Bugun darsi bor»** — bugun darsi bor guruhlar va ularning o'quvchilari (asosiy + qo'shimcha, takrorsiz); **«Davomat olingan»** — necha guruhda ustoz davomat olgan, keldi / kelmadi / sababli.
 - **«Davomat dars kunlari bo'yicha»** jadvali: shu hafta Du–Sh, har kun — guruh, o'quvchi, davomat olgan guruhlar, keldi, kelmadi (kelajak kunlar — reja). `panel/center_attendance.py`. Prod ma'lumotida sinaldi: Du-Ch-Ju ~72–77 guruh / ~800 o'quvchi, Se-Pa-Sh ~81–82 guruh.
 
