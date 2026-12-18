@@ -16,7 +16,7 @@ from sms.services import daily_limit, normalize_phone, parts, placeholders, queu
 from . import audit
 from .access import panel_required
 
-PRICE_PER_PART = 170        # eng qimmat operator (Mobiuz) narxi — taxminiy xarajat uchun
+PRICE_PER_PART = 320        # 18.12 sinovi: 2 qismli SMS uchun 640 so'm yechildi — taxminiy xarajat shu bo'yicha
 
 
 class TemplateForm(forms.ModelForm):

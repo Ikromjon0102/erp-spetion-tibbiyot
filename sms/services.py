@@ -16,7 +16,8 @@ from .models import SmsMessage
 log = logging.getLogger(__name__)
 
 MAX_TRIES = 3
-FAILED = {'UNDELIV', 'REJECTD', 'EXPIRED', 'DELETED', 'UNKNOWN', 'FAILED', 'NACK'}
+DELIVERED = {'DELIVRD', 'DELIVERED'}            # Eskiz «DELIVERED» qaytaradi (18.12 sinovi)
+FAILED = {'UNDELIV', 'UNDELIVERED', 'REJECTD', 'REJECTED', 'EXPIRED', 'DELETED', 'UNKNOWN', 'FAILED', 'NACK'}
 
 
 def normalize_phone(raw):
@@ -125,9 +126,9 @@ def check_delivery(limit=200):
             st = eskiz.status(msg.provider_id)
         except eskiz.EskizError:
             break
-        if not st or st == msg.provider_status:
+        if not st or (st == msg.provider_status and msg.status != SmsMessage.Status.SENT):
             continue
-        new = SmsMessage.Status.DELIVERED if st == 'DELIVRD' else SmsMessage.Status.FAILED if st in FAILED else SmsMessage.Status.SENT
+        new = SmsMessage.Status.DELIVERED if st in DELIVERED else SmsMessage.Status.FAILED if st in FAILED else SmsMessage.Status.SENT
         SmsMessage.objects.filter(pk=msg.pk).update(provider_status=st, status=new)
         n += 1
     return n

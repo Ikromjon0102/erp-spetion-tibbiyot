@@ -48,7 +48,7 @@ class SmsTests(TestCase):
         self.calls.append((method, url, kw.get('data')))
         if url.endswith('/message/sms/send'):
             return Resp(200, {'id': 'abc-1', 'status': 'waiting'})
-        return Resp(200, {'data': {'status': 'DELIVRD'}})
+        return Resp(200, {'data': {'status': 'DELIVERED'}})
 
     def test_phone_and_parts(self):
         self.assertEqual(normalize_phone('+998 (90) 123-45-67'), '998901234567')
@@ -105,3 +105,13 @@ class SmsTests(TestCase):
         from panel.tests import make_staff
         self.client.force_login(make_staff('rahbar', 'Filial rahbari'))
         self.assertEqual(self.client.get('/panel/sms/').status_code, 403)
+
+    def test_delivered_status(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from sms.services import check_delivery
+        SmsMessage.objects.create(phone='998901234567', text='x', template=self.tpl, status='sent', provider_id='p1',
+                                  sent_at=timezone.now() - timedelta(minutes=5))
+        with mock.patch('sms.eskiz._login', return_value='t'), mock.patch('sms.eskiz.requests.request', side_effect=self.fake):
+            check_delivery()
+        self.assertEqual(SmsMessage.objects.get().status, 'delivered')

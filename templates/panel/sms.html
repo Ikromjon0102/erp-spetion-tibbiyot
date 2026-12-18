@@ -5,7 +5,7 @@
 {% block content %}
 {% if not configured %}<div class="msg error">Eskiz ulanmagan: serverdagi <span class="mono">.env</span> fayliga <span class="mono">ESKIZ_EMAIL</span> va <span class="mono">ESKIZ_PASSWORD</span> (Eskiz kabineti → SMS → SMS shlyuz) yozilishi kerak. SMS lar navbatda kutib turadi.</div>{% endif %}
 <div class="stats">
-  <div class="stat"><div class="k">Eskiz balansi</div><div class="v">{% if balance is not None %}{{ balance|floatformat:"0g" }}<small class="muted"> so'm</small>{% else %}—{% endif %}</div><div class="s">1 SMS ≈ 95–170 so'm (operatorga qarab)</div></div>
+  <div class="stat"><div class="k">Eskiz balansi</div><div class="v">{% if balance is not None %}{{ balance|floatformat:"0g" }}<small class="muted"> so'm</small>{% else %}—{% endif %}</div><div class="s">1 qism ≈ 320 so'm (18.12 sinovi); uzun matn 2 qism</div></div>
   <div class="stat"><div class="k">Bugun yuborilgan</div><div class="v">{{ today }}<small class="muted"> / {{ limit }}</small></div><div class="s">kunlik chegara{% if queued %} · navbatda {{ queued }}{% endif %}</div></div>
 </div>
 
