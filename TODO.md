@@ -37,9 +37,10 @@ Prod = `591c155` (18.12), `main` = origin/main. Deploy tartibi — `docs/runbook
 - [ ] Founder yana nimadir eslasa — shu yerga
 - [ ] Qisqa video qo'llanmalar (founder 13.12, 19.12 boshlandi; pipeline `datalar/videolar/pipeline/`):
   - [x] 1. Markaz filial rahbari: bosh sahifa davomati va guruhlar sahifasi (oy puli, ustozlar bo'yicha) — 19.12
-  - [ ] 2. Kassir: to'lov qabul qilish, filial kassasi, chek (ikki guruh)
+  - [x] 2. Kassir: to'lov qabul qilish va chek — 19.12 (`kassir-tolov-qabul-qilish-va-chek.mp4`)
   - [ ] 3. Qarzdorlarga SMS yuborish (ko'rib chiqish → tasdiqlash)
-  - [ ] 4. Sinf rahbari: «Mening sinfim» (maktab ustozi) va markaz ustozi — guruh ro'yxati, telefonlar
+  - [x] 4. Sinf rahbari «Mening sinfim» va markaz ustozi guruh ro'yxati — 19.12 (2 video)
+  - [ ] Deploy kutilmoqda: `8039c7b`, `6fe3fa9`, `b847c45` (sinfim tuzatishlari, qarzdorlar qidiruvi)
   - [ ] 5. Guruhni o'chirish, «Kutayotganlar», o'quvchini chiqarish (boshqa guruhi bo'lsa)
   - [ ] 6. Chegirma biriktirish va chegirmalar sahifasi
 
