@@ -38,11 +38,12 @@ Prod = `591c155` (18.12), `main` = origin/main. Deploy tartibi — `docs/runbook
 - [ ] Qisqa video qo'llanmalar (founder 13.12, 19.12 boshlandi; pipeline `datalar/videolar/pipeline/`):
   - [x] 1. Markaz filial rahbari: bosh sahifa davomati va guruhlar sahifasi (oy puli, ustozlar bo'yicha) — 19.12
   - [x] 2. Kassir: to'lov qabul qilish va chek — 19.12 (`kassir-tolov-qabul-qilish-va-chek.mp4`)
-  - [ ] 3. Qarzdorlarga SMS yuborish (ko'rib chiqish → tasdiqlash)
+  - [x] 3. Qarzdorlarga SMS yuborish (ko'rib chiqish → tasdiqlash) — 19.12 (`rahbarlar-qarzdorlarga-sms.mp4`, 52 s)
   - [x] 4. Sinf rahbari «Mening sinfim» va markaz ustozi guruh ro'yxati — 19.12 (2 video)
   - [ ] Deploy kutilmoqda: `8039c7b`, `6fe3fa9`, `b847c45` (sinfim tuzatishlari, qarzdorlar qidiruvi)
-  - [ ] 5. Guruhni o'chirish, «Kutayotganlar», o'quvchini chiqarish (boshqa guruhi bo'lsa)
-  - [ ] 6. Chegirma biriktirish va chegirmalar sahifasi
+  - [x] 5. Guruhni o'chirish va «Kutayotganlar»dan joylash — 19.12 (`markaz-guruhni-ochirish-va-kutayotganlar.mp4`, 44 s)
+  - [ ] 5b. O'quvchini guruhdan chiqarish / boshqa guruhga o'tkazish (kredit 05.01 dan keyin)
+  - [ ] 6. Chegirma biriktirish va chegirmalar sahifasi (ElevenLabs krediti ~05.01 yangilangach)
 
 **Vazifa va e'lonlarga media, vazifani topshirish/qabul qilish (founder 13.12 — muhokama qilindi, hozir shart emas)**
 - Holat (13.12): disk 58 GB (50 bo'sh), media 63 MB; kechki zaxira butun media'ni to'liq arxivlaydi (14 kun) — katta fayllar zaxirani 14 baravar ko'paytiradi. Uy vazifasi — faqat matn, topshirish yo'q.
