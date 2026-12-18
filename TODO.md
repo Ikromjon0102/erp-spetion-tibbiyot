@@ -74,7 +74,9 @@ Prod = `a9b9e71` (18.12 11:51), `main` = origin/main. Deploy tartibi — `docs/r
 - Markaz: eski balans o'tkazilsinmi; «Xarajatlar» ruxsati kimlarga; «ish haqi» kategoriyasi; terminal parolini almashtirish; repo Private; Asosiyning 14 xodimi rasmi
 
 **Navbatdagi ishlar (boshlanmagan)**
-- [ ] Taklif qilingan: 7091-port qoidasini server o'zi yangilasin — ikkala maktabning tashqi IP'si dinamik (Asosiy 08.12 da yana o'zgargan edi, qo'lda tuzatildi). Hozirgi qoidalar: `ufw status | grep 7091`
+- [ ] Gateway rasm xizmati (`dg_pss`, 7091) qotsa — har 5 daqiqada tekshirib, o'zi qayta ishga tushirish + founderga Telegram (18.12 taklif, founder javobi kutilmoqda; 17–18.12 da qotgan edi)
+- [ ] Founder AI yordamchisi: reja berildi (6 tool, Telegram + 08:00 xulosa, ~3,5–4 kun, Opus 5.5 ~$25–40/oy) — founder tasdig'i, model va xarajat chegarasi kutilmoqda
+- [x] (18.12 bajarildi: `hikgw_fw.py` + provayder diapazonlari) 7091-port qoidasini server o'zi yangilasin — ikkala maktabning tashqi IP'si dinamik (Asosiy 08.12 da yana o'zgargan edi, qo'lda tuzatildi). Hozirgi qoidalar: `ufw status | grep 7091`
 - [ ] Chiqib ketgan o'quvchilarni terminaldan olib tashlash (ustoz/xodim uchun 08.12 da qilindi — `FaceRemoval`; o'quvchilar uchun founder roziligi kerak)
 - [ ] Skansiz davomat/baho yo'q (3 bosqich, pastda), Markaz ro'yxati (pastda)
 
@@ -138,7 +140,7 @@ Server tomoni tayyor (my.spetion.uz `/opt/hikgw`, `deploy/hikgw/README.md`). Nou
 - [x] **08.12 10:53: Tibbiyotning 4 terminali (25–28, DS-K1T343EFWX) gateway'ga ulandi**, yetmagan 5 kishi yuborildi (har terminalda 143), hech kim o'chirilmadi; 7091 ikkala maktabning hozirgi manziliga ochildi (ruxsat bilan). 3 ustoz terminalda eski 27xxx taxallusi bilan turibdi — panelda «yetmagan» ko'rinadi
 - [x] **Deploy qilindi 07.12 20:25** (prod `81fd4b3`; zaxira `erp-before-deploy-81fd4b3-20261207-1524`, kod `app-code-before-81fd4b3.tgz`); 4 terminal bog'landi, cron qo'shildi
 - [x] Maktab tashqi IP'si o'zgargan ekan → 7091 qoidasi yangi IP'ga ko'chirildi (ruxsat bilan), eskisi yopildi; navbat sinovi 4 terminalda o'tdi (20:33)
-- [ ] **Taklif (07.12, hali boshlanmagan):** maktabning tashqi internet manzili dinamik — o'zgarsa rasm o'tmaydi (`urlDownloadFail`). Server 7091 qoidasini o'zi yangilasin: terminallar ulangan yangi manzilga ochib, eskisiga yopsin (ikkala maktab uchun). Manzil faqat tasdiqlangan terminaldan (gateway'da ro'yxatdan o'tgan yoki maxfiy tokenli davomat so'rovi) olinsin — istalgan ulanishga port ochilmasin. Terminallarning ichki IP'si statik bo'lishi bunga ta'sir qilmaydi
+- [x] **(18.12 bajarildi)** maktabning tashqi internet manzili dinamik — o'zgarsa rasm o'tmaydi (`urlDownloadFail`). Server 7091 qoidasini o'zi yangilasin: terminallar ulangan yangi manzilga ochib, eskisiga yopsin (ikkala maktab uchun). Manzil faqat tasdiqlangan terminaldan (gateway'da ro'yxatdan o'tgan yoki maxfiy tokenli davomat so'rovi) olinsin — istalgan ulanishga port ochilmasin. Terminallarning ichki IP'si statik bo'lishi bunga ta'sir qilmaydi
 - [ ] Keyin: chiqib ketganlarni gateway orqali terminaldan o'chirish (hozir panel «terminaldan olinadi» deydi, aslida o'chmaydi; rozilik va sinov kerak)
 - [ ] **Ortiqcha odamlarni terminaldan o'chirish — ruxsat kerak:** sync 4–5 rasm yuboradi, lekin ro'yxatda yo'qlarni terminaldan O'CHIRADI (kirish 3, chiqish 4; bittasi o'qiyotgan, faqat panelda rasmi yo'q)
 - [ ] 5. Ishlasa: 14 (kirish 2, 3 rasm), 15 (chiqish 1, 4 rasm), 16 (chiqish 2, 4 rasm) — 1–4 qadam takrori
