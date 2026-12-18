@@ -1,7 +1,7 @@
 # Qilinadigan ishlar
 
 ## ▶ Shu yerdan davom (2026-12-09)
-Prod = `2bfc381` (18.12 22:05), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
+Prod = `ace6342` (18.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
 **Tekshirildi (09.12)**
 - [x] Tibbiyot: gateway'dan keyingi birinchi o'quv kuni skanlar davomatga tushdi — 09.12 da 112/121 keldi (founder tasdiqladi)
@@ -79,7 +79,7 @@ Prod = `2bfc381` (18.12 22:05), `main` = origin/main. Deploy tartibi — `docs/r
 - [ ] 6. Sinf rahbari: `Group.class_teacher` (Asosiyda «Kelajak darsi» ustozidan avtomatik 23/25, Tibbiyotda founder tanlaydi) + ustoz sahifasida «Mening sinfim» (davomat, baholar, imtihon, telefonlar). Founder: sinf rahbari o'z sinfi telefonlarini, markaz ustozi o'z guruhi o'quvchilari telefonlarini ko'rsin
 - [x] (18.12) Yusufjonning Matematika guruhlaridagi 4 ta IELTS zone o'quvchisi — Markazga, guruhi asosiy
 - [ ] 3 (qolgani): chiqarilgan, lekin qo'shimcha guruhi ochiq 16 o'quvchi — Junior 13, Markaz 2, Qo'g'ay 1 (o'z filialida) — rahbarlar aniqlaydi: ketganmi yoki o'qiyaptimi
-- [ ] 7 (qolgani): ESKIZ_EMAIL/ESKIZ_PASSWORD .env ga (founder), cron `send_sms`; moderatsiyaga ism+summa bilan matn (founder) → panelga {ism}/{summa} bilan; «SPETION SCHOOL» tasdiqlangach faollashtirish; keyin: to'lov qabul qilinganda SMS (matn tasdiqlansa), «darsga kelmadi» (markaz)
+- [ ] 7 (qolgani): ~~kalit, cron~~ (bajarildi, sinov SMS yetkazildi); moderatsiyaga ism+summa bilan matn (founder) → panelga {ism}/{summa} bilan; «SPETION SCHOOL» tasdiqlangach faollashtirish; keyin: to'lov qabul qilinganda SMS (matn tasdiqlansa), «darsga kelmadi» (markaz)
 
 **Navbatdagi ishlar (boshlanmagan)**
 - [ ] Gateway rasm xizmati (`dg_pss`, 7091) qotsa — har 5 daqiqada tekshirib, o'zi qayta ishga tushirish + founderga Telegram (18.12 taklif, founder javobi kutilmoqda; 17–18.12 da qotgan edi)
