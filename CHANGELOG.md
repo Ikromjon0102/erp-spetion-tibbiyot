@@ -2,6 +2,11 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Telefon ko'rinishi: guruhlar va hafta jadvali (2026-12-19, deploy kutilmoqda)
+- Guruhlar jadvali telefonda: har raqam yonida ustun nomi (O'quvchi, To'lagan, Kutilgan, Yig'ildi) — avval yalang'och raqamlar edi.
+- Markaz bosh sahifasidagi hafta jadvali telefonga sig'adi: kun qisqa nom (Du, Se...), «Guruh» ustuni yashirin (davomat «3/3» da bor).
+- Video qo'llanma: «Davomat va guruhlar sahifasi» — markaz filial rahbarlari uchun (75 s, `datalar/videolar/markaz-rahbarlari-davomat-va-guruhlar.mp4`; pipeline `datalar/videolar/pipeline/`, namunaviy baza, soxta ismlar).
+
 ## Gateway nazorati (2026-12-18, serverda o'rnatildi)
 - `deploy/hikgw/hikgw_watch.sh` (`/usr/local/sbin`, cron har 5 daqiqa, `/etc/cron.d/hikgw-watch`): 7091 (dg_pss) javob bermasa (20 s oraliq bilan 2 marta) — `hikgw` qayta ishga tushadi va Telegram'ga xabar (`/root/.spetion-alert`); 30 daqiqada ko'pi bilan bir marta. Bitta tekshiruv ~0,04 s. Jurnal: `/var/log/hikgw-watch.log` (faqat hodisa bo'lsa).
 

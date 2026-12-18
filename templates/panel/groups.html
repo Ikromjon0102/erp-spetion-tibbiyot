@@ -19,7 +19,7 @@
     <tbody>{% for t in teachers_money %}<tr>
       <td data-label="Ustoz"><a href="?q={{ t.teacher.first_name|urlencode }}+{{ t.teacher.last_name|urlencode }}&oy={{ month_value }}"><b>{{ t.teacher.first_name }} {{ t.teacher.last_name }}</b></a></td>
       <td data-label="Guruh" class="n">{{ t.groups }}</td><td data-label="O'quvchi" class="n">{{ t.students }}</td>
-      <td data-label="To'lagan" class="n">{{ t.paid }} <small class="muted">/ {{ t.students }}</small></td>
+      <td data-label="To'lagan" class="n"><span>{{ t.paid }} <small class="muted">/ {{ t.students }}</small></span></td>
       <td data-label="Kutilgan" class="n">{{ t.expected|floatformat:"0g" }}</td><td data-label="Yig'ildi" class="n"><b>{{ t.collected|floatformat:"0g" }}</b></td>
     </tr>{% endfor %}</tbody>
   </table></div>
@@ -34,7 +34,7 @@
       <td data-label="Ustoz">{% if not g.is_center and g.class_teacher %}<b>{{ g.class_teacher.last_name }} {{ g.class_teacher.first_name }}</b> <small class="muted">sinf rahbari</small><br>{% elif not g.is_center %}<span class="badge warn">sinf rahbari yo'q</span><br>{% endif %}{% if g.teachers %}{% if g.is_center %}{{ g.teachers|join:", " }}{% else %}<small class="muted" title="{{ g.teachers|join:', ' }}">{{ g.teachers|length }} ta fan ustozi</small>{% endif %}{% else %}<span class="badge warn">ustoz yo'q</span>{% endif %}</td>
       {% if center %}<td data-label="Kunlar">{{ g.schedule_label|default:"—" }}</td>{% endif %}
       <td data-label="O'quvchi" class="n">{% if 'students.view' in panel_can %}<a href="{% url 'panel:students' %}?sinf={{ g.pk }}"><b>{{ g.n }}</b></a>{% else %}<b>{{ g.n }}</b>{% endif %}</td>
-      {% if money %}<td data-label="To'lagan" class="n">{{ g.money.paid }} <small class="muted">/ {{ g.money.members }}</small></td>
+      {% if money %}<td data-label="To'lagan" class="n"><span>{{ g.money.paid }} <small class="muted">/ {{ g.money.members }}</small></span></td>
       <td data-label="Kutilgan" class="n">{{ g.money.expected|floatformat:"0g" }}</td><td data-label="Yig'ildi" class="n"><b>{{ g.money.collected|floatformat:"0g" }}</b></td>{% endif %}
       {% if multi_branch %}<td data-label="Filial" class="muted">{{ g.branch.name|default:"—" }}</td>{% endif %}
       {% if center %}<td data-label="Bosqich">{% if g.is_center %}{% if g.stage_end %}<span class="badge {% if g.stage_state == 'over' %}bad{% elif g.stage_state == 'soon' %}warn{% else %}gray{% endif %}">{{ g.stage_end|date:"d.m.Y" }} gacha</span>{% else %}<span class="muted" style="font-size:12px">sana yo'q</span>{% endif %}{% endif %}</td>{% endif %}
@@ -43,5 +43,11 @@
     </tr>{% empty %}<tr><td colspan="10"><div class="empty">{% if filtered %}Topilmadi{% else %}{{ term.yoq }}{% endif %}</div></td></tr>{% endfor %}</tbody>
   </table></div>
 </div>
-<style>.grp-tbl td.n, .grp-tbl th.n { text-align:right; font-variant-numeric:tabular-nums; }</style>
+<style>.grp-tbl td.n, .grp-tbl th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  @media (max-width: 960px){
+    .tbl.stack.grp-tbl td.n { display:flex; justify-content:space-between; gap:12px; text-align:right; }
+    .tbl.stack.grp-tbl td.n::before { content:attr(data-label); color:var(--dim); font-weight:500; font-size:13.5px; text-align:left; }
+    .tbl.stack.grp-tbl td[data-label="Ustoz"], .tbl.stack.grp-tbl td[data-label="Kunlar"], .tbl.stack.grp-tbl td[data-label="Filial"] { font-size:14px; }
+  }
+</style>
 {% endblock %}

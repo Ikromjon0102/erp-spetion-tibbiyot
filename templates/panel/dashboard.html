@@ -56,17 +56,20 @@
 <div class="card" style="margin-bottom:18px">
   <h2 style="display:flex;align-items:baseline;gap:8px"><span style="flex:1">Davomat dars kunlari bo'yicha <small>shu hafta · darsi bor guruhlar va o'quvchilar</small></span><a class="btn small" href="{% url 'panel:attendance_control' %}">Davomat nazorati →</a></h2>
   <div class="tbl-wrap"><table class="tbl cw-tbl">
-    <thead><tr><th>Kun</th><th class="n">Guruh</th><th class="n">O'quvchi</th><th class="n">Davomat olgan</th><th class="n">Keldi</th><th class="n">Kelmadi</th></tr></thead>
+    <thead><tr><th>Kun</th><th class="n cw-g">Guruh</th><th class="n">O'quvchi</th><th class="n">Davomat<span class="cw-lg"> olgan</span></th><th class="n">Keldi</th><th class="n">Kelmadi</th></tr></thead>
     <tbody>{% for d in center_week %}<tr{% if d.today %} class="on"{% endif %}{% if d.future %} style="opacity:.55"{% endif %}>
-      <td><b>{{ d.label }}</b> <span class="muted">{{ d.day|date:"d.m" }}</span>{% if d.today %} <span class="badge blue">bugun</span>{% endif %}</td>
-      <td class="n">{{ d.groups|default:"—" }}</td><td class="n">{{ d.students|default:"—" }}</td>
+      <td><b class="cw-lg">{{ d.label }}</b><b class="cw-sm">{{ d.abbr }}</b> <span class="muted">{{ d.day|date:"d.m" }}</span>{% if d.today %} <span class="badge blue">bugun</span>{% endif %}</td>
+      <td class="n cw-g">{{ d.groups|default:"—" }}</td><td class="n">{{ d.students|default:"—" }}</td>
       {% if d.future %}<td class="n muted" colspan="3">reja</td>
       {% elif not d.groups %}<td class="n muted" colspan="3">dars yo'q</td>
       {% else %}<td class="n">{% if d.unmarked_groups %}<span class="badge warn">{{ d.marked_groups }} / {{ d.groups }}</span>{% else %}<span class="badge">{{ d.marked_groups }} / {{ d.groups }}</span>{% endif %}</td>
       <td class="n">{{ d.came }}</td><td class="n">{{ d.absent }}{% if d.excused %} <small class="muted">(+{{ d.excused }} sababli)</small>{% endif %}</td>{% endif %}
     </tr>{% endfor %}</tbody>
   </table></div>
-  <style>.cw-tbl td.n, .cw-tbl th.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; } .cw-tbl tr.on td { background: var(--tint, rgba(59,130,246,.06)); }</style>
+  <style>.cw-tbl td.n, .cw-tbl th.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; } .cw-tbl tr.on td { background: var(--tint, rgba(59,130,246,.06)); } .cw-sm { display:none; }
+  @media (max-width: 700px){ .cw-tbl th, .cw-tbl td { padding-left:6px; padding-right:6px; font-size:13.5px; } .cw-tbl th { font-size:10.5px; letter-spacing:0; }
+    .cw-tbl td .muted { display:block; font-size:12px; } .cw-lg, .cw-g { display:none !important; } .cw-sm { display:inline; } .cw-tbl .badge { padding:2px 7px; } }
+</style>
 </div>
 {% endif %}
 
