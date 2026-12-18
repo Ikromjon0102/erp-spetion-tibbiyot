@@ -1,8 +1,8 @@
 {% extends 'app/base.html' %}
 {% block title %}{{ group.name }}{% endblock %}
-{% block heading %}{% if homeroom %}Mening sinfim · {% endif %}{{ group.name }}{% endblock %}
+{% block heading %}{{ group.name }}{% endblock %}
 {% block content %}
-<p class="hint" style="margin:0 4px 12px">{{ group.branch.organization.label }} · {{ group.branch.name }}{% if homeroom %} · siz sinf rahbarisiz{% endif %} · {{ month|date:"F" }} oyi</p>
+<p class="hint" style="margin:0 4px 12px">{% if homeroom %}<b>Mening sinfim</b> · {% endif %}{{ group.branch.organization.label }} · {{ group.branch.name }}{% if homeroom %} · siz sinf rahbarisiz{% endif %} · {{ month|date:"F" }} oyi</p>
 {% if others %}<div class="chips" style="margin-bottom:12px">{% for g in others %}<a class="chip" href="{% url 'journal:class_page' g.pk %}">{{ g.name }}</a>{% endfor %}</div>{% endif %}
 <div class="cl-stats">
   <div class="card cs"><small>O'quvchi</small><b>{{ summary.students }}</b></div>
@@ -10,7 +10,7 @@
   <div class="card cs"><small>Davomat ({{ month|date:"F" }})</small><b>{% if summary.rate is not None %}{{ summary.rate }}%{% else %}—{% endif %}</b></div>
   {% if school %}<div class="card cs"><small>O'rtacha baho</small><b>{{ summary.avg|default:"—" }}</b></div>{% endif %}
 </div>
-{% if summary.flags %}<div class="card warnbox">Diqqat: <b>{{ summary.flags }}</b> ta o'quvchi bu oy {{ 3 }} va undan ko'p marta kelmagan{% if school %} yoki o'rtacha bahosi 3,5 dan past{% endif %} — ro'yxatda sariq.</div>{% endif %}
+{% if summary.flags %}<div class="card warnbox">Diqqat: <b>{{ summary.flags }}</b> ta o'quvchi bu oy 3 kun va undan ko'p kelmagan, davomati 85% dan past{% if school %} yoki o'rtacha bahosi 3,5 dan past{% endif %} — ro'yxatda sariq.</div>{% endif %}
 {% if subjects %}<h2 class="sec">Fanlar bo'yicha o'rtacha baho</h2>
 <div class="card" style="padding:6px 14px">{% for x in subjects %}<div class="subj"><span>{{ x.name }}</span><b class="{% if x.avg < 3.5 %}low{% endif %}">{{ x.avg }}</b><small>{{ x.n }} baho</small></div>{% endfor %}</div>{% endif %}
 <h2 class="sec">O'quvchilar</h2>
@@ -18,17 +18,18 @@
 <div class="card st{% if r.flag %} flag{% endif %}">
   <span class="i">{{ forloop.counter }}</span>
   <span class="tx"><b>{{ r.name }}{% if r.today == 'in' %} <i class="dot in" title="Bugun keldi"></i>{% elif r.today == 'out' %} <i class="dot out" title="Bugun kelmagan"></i>{% endif %}</b>
-    <small>{% if r.rate is not None %}davomat {{ r.rate }}%{% if r.absent %} · {{ r.absent }} marta kelmadi{% endif %}{% if r.late %} · {{ r.late }} kechikdi{% endif %}{% else %}bu oy davomat yo'q{% endif %}{% if school %} · {% if r.avg is not None %}o'rtacha {{ r.avg }} ({{ r.n_grades }}){% else %}baho yo'q{% endif %}{% endif %}</small>
+    <small>{% if r.rate is not None %}davomat {{ r.rate }}%{% if r.absent_days %} · {{ r.absent_days }} kun kelmagan{% endif %}{% if r.absent and school %} · {{ r.absent }} darsda yo'q{% elif r.absent %} · {{ r.absent }} marta kelmadi{% endif %}{% if r.late %} · {{ r.late }} kechikdi{% endif %}{% else %}bu oy davomat yo'q{% endif %}{% if school %} · {% if r.avg is not None %}o'rtacha {{ r.avg }} ({{ r.n_grades }}){% else %}baho yo'q{% endif %}{% endif %}</small>
     <small class="ph">{% for p in r.phones %}<a href="tel:{{ p }}">{{ p }}</a>{% if not forloop.last %}, {% endif %}{% empty %}<em>telefon yo'q</em>{% endfor %}</small></span>
 </div>
 {% empty %}<div class="empty">O'quvchilar yo'q</div>{% endfor %}
 <style>
   .cl-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; margin-bottom:12px; }
   .cs { padding:10px 14px; display:flex; flex-direction:column; gap:2px; } .cs small { color:var(--dim); font-size:12px; } .cs b { font-size:22px; } .cs b span { font-size:14px; color:var(--dim); } .cs em { font-style:normal; font-size:12px; color:var(--dim); }
-  .warnbox { padding:10px 14px; margin-bottom:12px; background:#FEF3C7; color:#92400E; }
+  .warnbox { padding:10px 14px; margin-bottom:12px; background:rgba(245,158,11,.14); border:1px solid rgba(245,158,11,.5); }
+  .warnbox b { color:#D97706; }
   .subj { display:flex; gap:10px; align-items:baseline; padding:6px 0; border-bottom:1px solid var(--line, #eee); } .subj:last-child { border:0; }
   .subj span { flex:1; } .subj b.low { color:#C2410C; } .subj small { color:var(--dim); font-size:12px; width:60px; text-align:right; }
-  .st { display:flex; gap:12px; align-items:flex-start; padding:11px 14px; margin-bottom:8px; } .st.flag { background:#FFFBEB; border-color:#FCD34D; }
+  .st { display:flex; gap:12px; align-items:flex-start; padding:11px 14px; margin-bottom:8px; } .st.flag { background:rgba(245,158,11,.12); border-color:rgba(245,158,11,.55); }
   .st .i { width:26px; text-align:right; color:var(--dim); font-weight:700; font-size:13px; flex-shrink:0; padding-top:2px; }
   .st .tx { display:flex; flex-direction:column; gap:3px; min-width:0; } .st small { color:var(--dim); font-size:13px; } .st .ph a { color:var(--accent-deep, #2563EB); }
   .st em { color:#C2410C; font-style:normal; font-weight:700; }

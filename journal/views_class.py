@@ -17,7 +17,8 @@ from accounts.permissions import role_required
 from journal.models import Attendance, Grade
 
 LOW_GRADE = 3.5
-MANY_ABSENT = 3
+MANY_ABSENT = 3          # butun kun kelmagan kunlar (maktabda bir kunda bir necha dars — darslar emas, kunlar sanaladi)
+LOW_RATE = 85            # oylik davomat foizi shundan past bo'lsa — belgi
 
 
 def my_class_groups(user):
@@ -49,9 +50,11 @@ def class_page(request, gid):
                     .order_by('user__last_name', 'user__first_name'))
     ids = [s.pk for s in students]
     att = defaultdict(Counter)
-    for sid, st in Attendance.objects.filter(student_id__in=ids, lesson__teaching__group=group, date__gte=month, date__lte=today) \
-            .values_list('student_id', 'status'):
+    days = defaultdict(lambda: defaultdict(set))         # {o'quvchi: {sana: {holatlar}}}
+    for sid, st, d in Attendance.objects.filter(student_id__in=ids, lesson__teaching__group=group, date__gte=month, date__lte=today) \
+            .values_list('student_id', 'status', 'date'):
         att[sid][st] += 1
+        days[sid][d].add(st)
     today_marks = dict(Attendance.objects.filter(student_id__in=ids, lesson__teaching__group=group, date=today)
                        .values_list('student_id', 'status'))
     grades, subj = defaultdict(list), defaultdict(list)
@@ -73,6 +76,7 @@ def class_page(request, gid):
         c = att[s.pk]
         total = sum(c.values())
         absent = c[Attendance.Status.ABSENT]
+        absent_days = sum(1 for sts in days[s.pk].values() if sts == {Attendance.Status.ABSENT})
         g = grades.get(s.pk, [])
         avg = round(sum(g) / len(g), 1) if g else None
         if terminal:
@@ -80,10 +84,11 @@ def class_page(request, gid):
         else:
             st = today_marks.get(s.pk)
             state = '' if st is None else 'in' if st in (Attendance.Status.PRESENT, Attendance.Status.LATE) else 'out'
+        rate = round(100 * (total - absent) / total) if total else None
         rows.append({'s': s, 'name': f'{s.user.last_name} {s.user.first_name}'.strip(), 'phones': _phones(s),
-                     'rate': round(100 * (total - absent) / total) if total else None, 'absent': absent, 'late': c[Attendance.Status.LATE],
+                     'rate': rate, 'absent': absent, 'absent_days': absent_days, 'late': c[Attendance.Status.LATE],
                      'avg': avg, 'n_grades': len(g), 'today': state,
-                     'flag': absent >= MANY_ABSENT or (avg is not None and avg < LOW_GRADE)})
+                     'flag': absent_days >= MANY_ABSENT or (rate is not None and rate < LOW_RATE) or (avg is not None and avg < LOW_GRADE)})
     all_marks = sum((att[i] for i in ids), Counter())
     total = sum(all_marks.values())
     summary = {

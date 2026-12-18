@@ -2,6 +2,11 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## «Mening sinfim» tuzatishlari (2026-12-19, deploy kutilmoqda)
+- Belgi (sariq) mezoni: maktabda bir kunda bir necha dars — endi butun kun kelmagan kunlar (3+), oylik davomat 85% dan past yoki o'rtacha baho 3,5 dan past; «N kun kelmagan · N darsda yo'q» (avval har dars «marta kelmadi» sanalib, sinfning yarmi sariq bo'lardi).
+- Tungi rejimda sariq kartalar o'qiladi (shaffof sariq fon); sarlavha qirqilmaydi (sinf nomi, «Mening sinfim» — pastki qatorda).
+- Video: `ustozlar-mening-sinfim.mp4` (48 s).
+
 ## Telefon ko'rinishi: guruhlar va hafta jadvali (2026-12-19, deploy kutilmoqda)
 - Guruhlar jadvali telefonda: har raqam yonida ustun nomi (O'quvchi, To'lagan, Kutilgan, Yig'ildi) — avval yalang'och raqamlar edi.
 - Markaz bosh sahifasidagi hafta jadvali telefonga sig'adi: kun qisqa nom (Du, Se...), «Guruh» ustuni yashirin (davomat «3/3» da bor).
