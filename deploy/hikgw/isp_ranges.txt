@@ -1,0 +1,35 @@
+# 7091 (gateway rasm serveri) ochiq bo'ladigan provayder tarmoqlari — maktablarning tashqi IP'si shu ichida tez-tez almashadi (2026-12-18).
+# Manba: RIPEstat announced-prefixes AS8193 (Uzbektelecom), birlashtirilgan; qo'shimcha: maktablarda ko'ringan boshqa provayderlar.
+# Qo'llash: bash deploy/hikgw/hikgw_isp.sh (serverda, root). O'zgartirish — founder ruxsati bilan.
+# AS8193 Uzbektelecom
+5.133.120.0/22
+45.150.24.0/22
+83.222.6.0/23
+84.54.64.0/19
+84.54.96.0/20
+84.54.112.0/24
+84.54.115.0/24
+84.54.116.0/22
+86.62.0.0/22
+87.192.224.0/20
+87.192.240.0/21
+87.192.248.0/22
+89.104.102.0/24
+89.223.3.0/24
+89.249.60.0/22
+90.156.160.0/21
+90.156.192.0/21
+93.188.80.0/21
+94.230.232.0/24
+109.94.174.0/23
+144.124.192.0/20
+185.4.160.0/22
+185.203.236.0/22
+194.93.24.0/22
+195.158.0.0/19
+198.163.192.0/20
+213.230.64.0/18
+# AS209334 (85.217.140.x — 18.12 da terminal shu IP'dan ulangan)
+85.217.140.0/24
+# AS41202 Unitel (95.214.211.196 — 18.12 maktab tarmog'i)
+95.214.208.0/22
