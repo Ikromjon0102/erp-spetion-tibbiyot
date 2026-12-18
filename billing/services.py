@@ -199,6 +199,35 @@ def _label(assignment):
     return f'{assignment.discount.name} −{pct_text(assignment.discount.percent)}%' if assignment else ''
 
 
+def discount_sums(month, user=None):
+    """{chegirma_id: shu oy berilgan chegirma summasi (so'm)} — shu oyning bekor qilinmagan hisoblari bo'yicha; hisobda chegirma
+    nomi va foizi yozilgan (`_label`), shu bo'yicha tashkilot chegirmasiga bog'lanadi. Oy o'rtasida qo'shilgan bo'lsa — kunlarga
+    mutanosib (taxminiy: to'liq oylik narx × foiz × to'langan ulush)."""
+    from billing.models import Discount
+    from billing.reports import real_students
+    students = real_students(user) if user is not None else Student.objects.all()
+    by_label = {}
+    for d in Discount.objects.all():
+        by_label[(d.organization_id, _label_of(d))] = d.pk
+    out = defaultdict(lambda: ZERO)
+    for label, base, pct, amount, org_id in (Charge.objects.filter(month=month, cancelled=False, discount_percent__gt=0, student__in=students)
+                                             .values_list('discount_label', 'base_price', 'discount_percent', 'amount',
+                                                          'student__branch__organization_id')):
+        pk = by_label.get((org_id, label)) or by_label.get((None, label))
+        if pk is None:
+            continue
+        if pct >= 100:
+            out[pk] += base
+        else:
+            full = amount / (1 - pct / 100)            # chegirmasiz (shu kunlar uchun) summa
+            out[pk] += min(full - amount, base * pct / 100)
+    return {k: int(v) for k, v in out.items()}
+
+
+def _label_of(discount):
+    return f'{discount.name} −{pct_text(discount.percent)}%'
+
+
 def _chunks(items, size=CHUNK):
     items = list(items)
     for i in range(0, len(items), size):

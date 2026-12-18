@@ -73,6 +73,13 @@ Prod = `a9b9e71` (18.12 11:51), `main` = origin/main. Deploy tartibi — `docs/r
 - Bog'cha: bolalar rasmi (kim yuklaydi, yuz rasmimi yoki galereyadan), mashg'ulotlar jadvali; 10-kundagi «Sho'rva», «Turetskiy somsa» nomlari to'g'rimi
 - Markaz: eski balans o'tkazilsinmi; «Xarajatlar» ruxsati kimlarga; «ish haqi» kategoriyasi; terminal parolini almashtirish; repo Private; Asosiyning 14 xodimi rasmi
 
+**Founder ro'yxati (18.12)** — 2, 3, 5, 7 yozildi (deploy kutilmoqda); 1, 4, 6 navbatda
+- [ ] 1. Markaz: bosh sahifada bugungi dars kunlari bo'yicha davomat (Du-Ch-Ju / Se-Pa-Sh: darsi bor o'quvchilar, ustoz olgan davomat, olinmagan guruhlar) — Face ID kartalari o'rniga (founder: asosiy panelda)
+- [ ] 4. Guruhlar sahifasi: kartalar o'rniga jadval (nom, ustoz, kunlar/vaqt, o'quvchi, filial, bosqich), qidiruv va filtr
+- [ ] 6. Sinf rahbari: `Group.class_teacher` (Asosiyda «Kelajak darsi» ustozidan avtomatik 23/25, Tibbiyotda founder tanlaydi) + ustoz sahifasida «Mening sinfim» (davomat, baholar, imtihon, telefonlar). Founder: sinf rahbari o'z sinfi telefonlarini, markaz ustozi o'z guruhi o'quvchilari telefonlarini ko'rsin
+- [ ] 3 (qolgani): chiqarilgan, lekin qo'shimcha guruhi ochiq 20 o'quvchi (18.12): IELTS zone'dan Yusufjon'ning Matematika guruhlarida 4 ta (SAT kabi import xatosi bo'lishi mumkin), qolgani Junior (17), Markaz (2), Qo'g'ay (1) — o'z filialida; founder bilan ko'rib chiqish
+- [ ] 7 (qolgani): ESKIZ_EMAIL/ESKIZ_PASSWORD .env ga (founder), cron `send_sms`; moderatsiyaga ism+summa bilan matn (founder) → panelga {ism}/{summa} bilan; «SPETION SCHOOL» tasdiqlangach faollashtirish; keyin: to'lov qabul qilinganda SMS (matn tasdiqlansa), «darsga kelmadi» (markaz)
+
 **Navbatdagi ishlar (boshlanmagan)**
 - [ ] Gateway rasm xizmati (`dg_pss`, 7091) qotsa — har 5 daqiqada tekshirib, o'zi qayta ishga tushirish + founderga Telegram (18.12 taklif, founder javobi kutilmoqda; 17–18.12 da qotgan edi)
 - [ ] Founder AI yordamchisi: reja berildi (6 tool, Telegram + 08:00 xulosa, ~3,5–4 kun, Opus 5.5 ~$25–40/oy) — founder tasdig'i, model va xarajat chegarasi kutilmoqda

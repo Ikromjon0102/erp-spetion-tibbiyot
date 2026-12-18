@@ -122,12 +122,13 @@
     {% if p.for_month %}<dt>To'lov oyi</dt><dd>{{ p.for_month|date:"F Y" }}</dd>{% endif %}
     {% if branch %}<dt class="th-only">Filial</dt><dd class="th-only">{{ branch.name }}</dd>{% endif %}
     <dt>O'quvchi</dt><dd>{{ student.user.last_name }} {{ student.user.first_name }}</dd>
-    <dt>{% if org and org.kind != 'school' %}Guruh{% else %}Sinf{% endif %}</dt><dd>{{ student.group|default:"—" }}</dd>
+    {% if groups|length > 1 %}{% for g in groups %}<dt>{{ forloop.counter }}-guruh</dt><dd>{{ g.name }}<span class="th-only">{% if g.teachers %} · {{ g.teachers|join:", " }}{% endif %}{% if g.days %} · {{ g.days }}{% endif %}</span></dd>{% endfor %}
+    {% else %}<dt>{% if org and org.kind != 'school' %}Guruh{% else %}Sinf{% endif %}</dt><dd>{% if groups %}{{ groups.0.name }}{% else %}{{ student.group|default:"—" }}{% endif %}</dd>{% endif %}
     <dt>To'lov usuli</dt><dd>{{ p.get_method_display }}</dd>
     <dt>Qabul qilgan</dt><dd>{% if p.received_by %}{{ p.received_by.get_full_name|default:p.received_by.username }}{% else %}—{% endif %}</dd>
     {% if p.note %}<dt>Izoh</dt><dd>{{ p.note }}</dd>{% endif %}
-    {% if teachers %}<dt class="th-only">O'qituvchi</dt><dd class="th-only">{{ teachers|join:", " }}</dd>{% endif %}
-    {% if days %}<dt class="th-only">Kurs kunlari</dt><dd class="th-only">{{ days }}</dd>{% endif %}
+    {% if groups|length <= 1 %}{% if teachers %}<dt class="th-only">O'qituvchi</dt><dd class="th-only">{{ teachers|join:", " }}</dd>{% endif %}
+    {% if days %}<dt class="th-only">Kurs kunlari</dt><dd class="th-only">{{ days }}</dd>{% endif %}{% endif %}
   </dl>
   {% if qr and not p.voided %}<div class="rc-qr th-only">{{ qr }}<div>To'lovni tekshirish</div></div>{% endif %}
   {% if p.voided %}<div class="stamp">BEKOR QILINGAN</div>
@@ -153,8 +154,9 @@
     <tr class="sum"><td class="k">Miqdori:</td><td class="v">{{ p.amount|money }} so'm</td></tr>
   </table></div>
   <div class="l-right">
-    {% if student.group %}<div class="grp"><span class="k">{% if org and org.kind != 'school' %}Guruh{% else %}Sinf{% endif %}:</span> {{ student.group }}{% if days %}<br><span class="k">Kurs kunlari:</span> {{ days }}{% endif %}</div>{% endif %}
-    {% if teachers %}<div><span class="k">O'qituvchilar:</span> <span class="v">{{ teachers|join:", " }}</span></div>{% endif %}
+    {% if groups|length > 1 %}{% for g in groups %}<div class="grp"><span class="k">{{ forloop.counter }}-guruh:</span> {{ g.name }}{% if g.days %}<br><span class="k">Kunlari:</span> {{ g.days }}{% endif %}{% if g.teachers %}<br><span class="k">O'qituvchi:</span> {{ g.teachers|join:", " }}{% endif %}</div>{% endfor %}
+    {% else %}{% if groups or student.group %}<div class="grp"><span class="k">{% if org and org.kind != 'school' %}Guruh{% else %}Sinf{% endif %}:</span> {% if groups %}{{ groups.0.name }}{% else %}{{ student.group }}{% endif %}{% if days %}<br><span class="k">Kurs kunlari:</span> {{ days }}{% endif %}</div>{% endif %}
+    {% if teachers %}<div><span class="k">O'qituvchilar:</span> <span class="v">{{ teachers|join:", " }}</span></div>{% endif %}{% endif %}
     {% if p.voided %}<div class="l-stamp">BEKOR QILINGAN</div>{% elif qr %}<div class="l-qr">{{ qr }}<div>To'lovni tekshirish</div></div>{% endif %}
     <div class="slogan">{% if org.receipt_slogan %}{{ org.receipt_slogan }}{% else %}&nbsp;{% endif %}<div style="font-style:normal;font-size:10px;margin-top:1mm">Chop etildi: {% now "d.m.Y H:i" %}</div></div>
   </div>

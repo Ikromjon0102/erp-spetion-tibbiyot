@@ -50,3 +50,24 @@ def seats_by_branch(students_qs, default_branch_id=None):
     for gb in Enrollment.objects.filter(student__in=students_qs.values('pk'), left_on__isnull=True).values_list('group__branch_id', flat=True):
         out[gb] += 1
     return out
+
+
+def promote(student, enrollment, today=None):
+    """Asosiy guruhdan chiqqan, lekin boshqa guruhda o'qishda davom etadigan o'quvchi (2026-12-18): qo'shimcha guruh asosiy bo'ladi,
+    filiali — shu guruh filiali. Shu oyning ikkala hisobi (eski asosiy va shu guruh) qoladi — shu oy ikkalasida o'qigan;
+    keyingi oylar — faqat yangi asosiy guruh. Qo'shimcha yozuv yopiladi (tarix uchun)."""
+    from django.db import transaction
+    from django.utils import timezone
+
+    from billing.services import first_of_month, rebuild_charges
+    today = today or timezone.localdate()
+    with transaction.atomic():
+        student.charges.filter(group=enrollment.group, month__gt=first_of_month(today), cancelled=False) \
+            .update(cancelled=True, cancel_reason="Asosiy guruh bo'ldi")
+        enrollment.left_on = today
+        enrollment.save(update_fields=['left_on'])
+        student.group = enrollment.group
+        student.branch = enrollment.group.branch
+        student.save(update_fields=['group', 'branch'])
+        rebuild_charges(student)
+    return enrollment.group

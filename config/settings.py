@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     'push',
     'gallery',
     'tgbot',
+    'sms',
     'ops',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -208,6 +209,13 @@ if 'test' in sys.argv:  # testlar haqiqiy `.cache` dagi bloklarga tegmasin
 # Ota-ona telefon raqami bilan kiradi; kirgach 30 kun tizimda qoladi (har safar parol so'ralmaydi)
 AUTHENTICATION_BACKENDS = ['accounts.backends.PhoneBackend']
 SESSION_COOKIE_AGE = 30 * 24 * 3600
+
+# SMS: Eskiz.uz (kabinet → SMS → SMS shlyuz: email va yashirin kalit .env da)
+ESKIZ_EMAIL = os.environ.get('ESKIZ_EMAIL', '')
+ESKIZ_PASSWORD = os.environ.get('ESKIZ_PASSWORD', '')
+ESKIZ_FROM = os.environ.get('ESKIZ_FROM', '4546')
+ESKIZ_CALLBACK_URL = os.environ.get('ESKIZ_CALLBACK_URL', '')
+SMS_DAILY_LIMIT = int(os.environ.get('SMS_DAILY_LIMIT', '3000'))
 
 # Telegram bot (token .env da)
 BOT_TOKEN = os.environ.get('BOT_TOKEN', '')

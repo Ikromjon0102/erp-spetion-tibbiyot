@@ -3,15 +3,18 @@
 {% block heading %}<a class="muted" href="{% url 'panel:finance' %}" style="font-weight:600">To'lovlar</a> <span class="muted">/</span> Chegirmalar{% endblock %}
 {% block actions %}{% if 'payments.discounts' in panel_can %}<a data-modal class="btn primary" href="{% url 'panel:discount_add' %}"><svg class="ic"><use href="#p-plus"/></svg>Yangi chegirma</a>{% endif %}{% endblock %}
 {% block content %}
-<div class="card" style="padding:6px 10px">
-  <p class="muted" style="padding:6px 8px 0">Standart holatda hech kimda chegirma yo'q. Kerakli o'quvchining kartasida chegirma tanlanadi. Bir nechta bo'lsa, eng kattasi qo'llanadi (qo'shilmaydi).</p>
-  <div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Nomi</th><th>Foiz</th><th>Izoh</th><th>O'quvchilar (shu oy)</th><th></th></tr></thead><tbody>
-  {% for r in rows %}<tr>
+<div class="stats"><div class="stat"><div class="k">Shu oy berilgan chegirma</div><div class="v">{{ total|floatformat:"0g" }}<small class="muted"> so'm</small></div><div class="s">{{ month|date:"F Y" }} · hamma tashkilot</div></div></div>
+<p class="muted" style="margin:0 4px 10px">Standart holatda hech kimda chegirma yo'q. Kerakli o'quvchining kartasida chegirma tanlanadi. Bir nechta bo'lsa, eng kattasi qo'llanadi (qo'shilmaydi). Har bir tashkilotda faqat o'z chegirmalari tanlanadi.</p>
+{% for g in orgs %}<div class="card" style="padding:6px 10px">
+  <h2 style="padding:8px 8px 0;margin:0">{% if g.org %}{{ g.org.label }}{% else %}Hamma tashkilot uchun{% endif %} <small class="muted" style="font-weight:500">· shu oy {{ g.sum|floatformat:"0g" }} so'm</small></h2>
+  <div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Nomi</th><th>Foiz</th><th>Izoh</th><th>O'quvchilar (shu oy)</th><th class="n">Summa (shu oy)</th><th></th></tr></thead><tbody>
+  {% for r in g.rows %}<tr>
     <td><b>{{ r.d.name }}</b>{% if not r.d.is_active %} <span class="badge gray">faolsiz</span>{% endif %}</td><td><span class="badge">−{{ r.d.percent|floatformat:"-2" }}%</span></td>
     <td class="muted">{{ r.d.description }}</td><td><a href="{% url 'panel:reports' %}?r=oylik&chegirma={{ r.d.pk }}" title="Shu oy: kimlar va qancha">{{ r.count }}</a>{% if r.all != r.count %} <small class="muted">(jami biriktirilgan {{ r.all }})</small>{% endif %}</td>
+    <td class="n">{{ r.amount|floatformat:"0g" }}</td>
     <td style="text-align:right">{% if 'payments.discounts' in panel_can %}<a class="btn" href="{% url 'panel:discount_edit' r.d.pk %}"><svg class="ic"><use href="#p-edit"/></svg>Tahrirlash</a>
       <form method="post" action="{% url 'panel:discount_delete' r.d.pk %}" style="display:inline" data-confirm="«{{ r.d.name }}» chegirmasi o'chirilsinmi?" data-confirm-ok="O'chirish" data-confirm-danger>{% csrf_token %}<button class="btn"><svg class="ic"><use href="#p-trash"/></svg>O'chirish</button></form>{% endif %}</td>
-  </tr>{% empty %}<tr><td colspan="5"><div class="empty">Chegirmalar hali kiritilmagan</div></td></tr>{% endfor %}
+  </tr>{% endfor %}
   </tbody></table></div>
-</div>
+</div>{% empty %}<div class="card"><p class="muted">Hali chegirma yo'q</p></div>{% endfor %}
 {% endblock %}

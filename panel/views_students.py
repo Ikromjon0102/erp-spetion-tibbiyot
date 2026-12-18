@@ -219,10 +219,13 @@ def student_detail(request, pk):
         ctx['pay_methods'] = Payment.Method.choices
         ctx['payments'] = ctx['bill']['rows']
         ctx['debt'] = ctx['bill']['debt']
-        ctx['all_discounts'] = Discount.objects.filter(is_active=True)
+        # faqat o'quvchi tashkilotining chegirmalari va umumiylari (boshqa tashkilotniki tanlansa «Chegirmani tanlang» xatosi chiqardi, 18.12)
+        from billing.services import org_of
+        ctx['all_discounts'] = Discount.objects.filter(Q(organization__isnull=True) | Q(organization=org_of(student)), is_active=True)
     # qo'shimcha guruhlar (o'quv markaz: bir o'quvchi bir nechta kursda)
     from academics.models import Enrollment
     ctx['enrollments'] = list(Enrollment.objects.filter(student=student).select_related('group').order_by('left_on', 'group__name'))
+    ctx['open_other'] = next((e.group for e in ctx['enrollments'] if e.left_on is None and e.group_id != student.group_id), None)
     from billing.models import Freeze
     from org.models import Organization
     ctx['freezes'] = list(student.freezes.all())
@@ -517,6 +520,18 @@ def student_leave(request, pk):
     if student.has_left:
         return redirect('panel:student', pk=pk)
     label, group = student.user.get_full_name(), student.group.name if student.group_id else ''
+    from academics.models import Enrollment
+    other = (Enrollment.objects.filter(student=student, left_on__isnull=True).exclude(group_id=student.group_id)
+             .select_related('group__branch').order_by('joined_on', 'pk').first())
+    if other is not None:
+        # boshqa guruhda (ko'pincha boshqa filialda) o'qishda davom etadi — butunlay chiqarilmaydi (18.12: SAT 1-3 holati)
+        from academics.enrollment import promote
+        new = promote(student, other)
+        audit.log(request, "O'quvchini guruhdan chiqardi (boshqa guruhida qoldi)", student, label=f'{label}: {group or "—"} → {new.name}',
+                  target_type='student', details={'eski': group or '—', 'yangi asosiy': f'{new.branch.name}: {new.name}'})
+        messages.success(request, f"{label} {group or 'asosiy guruh'}dan chiqarildi, lekin «{new.name}» ({new.branch.name}) guruhida o'qishda "
+                                  f"davom etadi — endi u asosiy guruhi. Butunlay chiqarish uchun yana bir marta «chiqarish»ni bosing.")
+        return redirect('panel:students')
     student.leave()
     audit.log(request, "O'quvchini maktabdan chiqardi", student, label=label, target_type='student', details={'sinf': group})
     sync_in_background()

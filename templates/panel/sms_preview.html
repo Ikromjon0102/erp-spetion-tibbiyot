@@ -1,0 +1,27 @@
+{% extends 'panel/base.html' %}
+{% block title %}SMS — ko'rib chiqish{% endblock %}
+{% block heading %}<a class="muted" href="{% url 'panel:sms' %}" style="font-weight:600">SMS</a> <span class="muted">/</span> Qarzdorlarga eslatma{% endblock %}
+{% block content %}
+<div class="card" style="max-width:760px">
+  <h2 style="margin-top:0">«{{ template.name }}»</h2>
+  <p class="muted" style="margin-top:-6px">{% if branch %}{{ branch.organization.label }} · {{ branch.name }}{% else %}Hamma filial{% endif %} · qarzi kamida {{ min_debt|floatformat:"0g" }} so'm</p>
+  <ul style="line-height:1.8;margin-top:0">
+    <li>Qarzdor o'quvchilar: <b>{{ data.students }}</b></li>
+    <li>Yuboriladigan SMS: <b>{{ data.rows|length }}</b> ta ({{ data.parts }} qism) — taxminan <b>{{ cost|floatformat:"0g" }} so'm</b> gacha</li>
+    {% if data.repeat %}<li>{{ data.repeat }} ta telefonga bu matn so'nggi 20 soatda yuborilgan — qayta yuborilmaydi</li>{% endif %}
+    {% if data.no_phone %}<li>Telefoni yo'q: <b>{{ data.no_phone|length }}</b> ({% for s in data.no_phone|slice:":8" %}{{ s.user.last_name }} {{ s.user.first_name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if data.no_phone|length > 8 %}…{% endif %})</li>{% endif %}
+  </ul>
+  {% if not configured %}<div class="msg error">Eskiz hali ulanmagan — SMS navbatda kutadi, ulangach yuboriladi.</div>{% endif %}
+  {% if over_limit %}<div class="msg error">Kunlik chegara oshib ketadi — filial yoki qarz summasi bilan kamaytiring.</div>{% endif %}
+  {% if sample %}<details open style="margin:10px 0 16px"><summary style="cursor:pointer;font-weight:600">Namuna ({{ sample|length }}{% if data.rows|length > sample|length %} / {{ data.rows|length }}{% endif %})</summary>
+    <div class="tbl-wrap"><table class="tbl"><tbody>{% for phone, text, s, b in sample %}<tr><td class="mono" style="white-space:nowrap">+{{ phone }}</td><td style="font-size:13px">{% if data.per_child or forloop.first %}{{ text }}{% else %}<span class="muted">(xuddi shu matn)</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  </details>{% endif %}
+  {% if data.rows and not over_limit %}
+  <form method="post" action="{% url 'panel:sms_debtors' %}" data-confirm="{{ data.rows|length }} ta SMS yuborilsinmi? Pul Eskiz balansidan yechiladi, qaytarib bo'lmaydi." data-confirm-ok="Yuborish">{% csrf_token %}
+    <input type="hidden" name="matn" value="{{ template.pk }}"><input type="hidden" name="filial" value="{{ branch_id|default:'' }}">
+    <input type="hidden" name="kamida" value="{{ min_debt }}"><input type="hidden" name="confirm" value="ha">
+    <button class="btn primary"><svg class="ic"><use href="#p-send"/></svg>{{ data.rows|length }} ta SMS yuborish</button>
+    <a class="btn" href="{% url 'panel:sms' %}"><svg class="ic"><use href="#p-x"/></svg>Bekor qilish</a>
+  </form>{% else %}<a class="btn" href="{% url 'panel:sms' %}">Orqaga</a>{% endif %}
+</div>
+{% endblock %}

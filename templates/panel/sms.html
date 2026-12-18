@@ -1,0 +1,56 @@
+{% extends 'panel/base.html' %}
+{% block title %}SMS{% endblock %}
+{% block heading %}SMS (Eskiz){% endblock %}
+{% block actions %}<a class="btn" href="{% url 'panel:sms_template_add' %}"><svg class="ic"><use href="#p-plus"/></svg>Matn qo'shish</a>{% endblock %}
+{% block content %}
+{% if not configured %}<div class="msg error">Eskiz ulanmagan: serverdagi <span class="mono">.env</span> fayliga <span class="mono">ESKIZ_EMAIL</span> va <span class="mono">ESKIZ_PASSWORD</span> (Eskiz kabineti → SMS → SMS shlyuz) yozilishi kerak. SMS lar navbatda kutib turadi.</div>{% endif %}
+<div class="stats">
+  <div class="stat"><div class="k">Eskiz balansi</div><div class="v">{% if balance is not None %}{{ balance|floatformat:"0g" }}<small class="muted"> so'm</small>{% else %}—{% endif %}</div><div class="s">1 SMS ≈ 95–170 so'm (operatorga qarab)</div></div>
+  <div class="stat"><div class="k">Bugun yuborilgan</div><div class="v">{{ today }}<small class="muted"> / {{ limit }}</small></div><div class="s">kunlik chegara{% if queued %} · navbatda {{ queued }}{% endif %}</div></div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">Qarzdorlarga eslatma</h2>
+  {% if debt_templates %}
+  <form method="post" action="{% url 'panel:sms_debtors' %}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">{% csrf_token %}
+    <label>Matn<br><select name="matn" required>{% for t in debt_templates %}<option value="{{ t.pk }}">{{ t.name }}{% if t.organization %} ({{ t.organization.label }}){% endif %}</option>{% endfor %}</select></label>
+    <label>Filial<br><select name="filial"><option value="">Hammasi</option>{% for b in branches %}<option value="{{ b.pk }}">{{ b.organization.label }} · {{ b.name }}</option>{% endfor %}</select></label>
+    <label>Qarz kamida (so'm)<br><input type="number" name="kamida" value="1" min="1" step="1000" style="width:140px"></label>
+    <button class="btn primary"><svg class="ic"><use href="#p-eye"/></svg>Ko'rib chiqish</button>
+  </form>
+  <p class="muted" style="margin:10px 0 0;font-size:13px">Avval kimga va qanday matn ketishi ko'rsatiladi — siz tasdiqlaganingizdan keyingina yuboriladi. Bir telefonga bir matn 20 soat ichida qayta ketmaydi.</p>
+  {% else %}<p class="muted">Tasdiqlangan qarz eslatmasi matni yo'q — «Matn qo'shish» (Eskiz'da tasdiqlangan matnni ko'chiring).</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">Sinov SMS</h2>
+  {% if active_templates %}
+  <form method="post" action="{% url 'panel:sms_test' %}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">{% csrf_token %}
+    <label>Matn<br><select name="matn" required>{% for t in active_templates %}<option value="{{ t.pk }}">{{ t.name }}</option>{% endfor %}</select></label>
+    <label>Telefon<br><input name="telefon" placeholder="90 123 45 67" required style="width:150px"></label>
+    <label>{ism} (bo'lsa)<br><input name="ism" style="width:160px"></label>
+    <label>{summa} (bo'lsa)<br><input name="summa" style="width:110px"></label>
+    <button class="btn"><svg class="ic"><use href="#p-send"/></svg>Yuborish</button>
+  </form>{% else %}<p class="muted">Avval matn qo'shing.</p>{% endif %}
+</div>
+
+<div class="card" style="padding:6px 10px"><h2 style="padding:8px 8px 0;margin:0">Matnlar</h2>
+  <p class="muted" style="margin:4px 8px 8px;font-size:13px">Matn Eskiz'da tasdiqlangan nusxa bilan aynan bir xil bo'lishi kerak. Moderator o'zgaruvchi qilgan joylarga <span class="mono">{ism}</span>, <span class="mono">{summa}</span>, <span class="mono">{oy}</span>, <span class="mono">{tashkilot}</span> yozing.</p>
+  <div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Nomi</th><th>Turi</th><th>Matn</th><th>Holat</th></tr></thead><tbody>
+  {% for t in templates %}<tr><td><a href="{% url 'panel:sms_template' t.pk %}"><b>{{ t.name }}</b></a><div class="muted" style="font-size:12px">{{ t.organization.label|default:"hamma tashkilot" }}</div></td>
+    <td>{{ t.get_kind_display }}</td><td style="font-size:13px;max-width:520px">{{ t.text }}</td>
+    <td>{% if t.is_active %}<span class="badge">tasdiqlangan</span>{% else %}<span class="badge warn">ishlatilmaydi</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="4" class="muted">Hali matn yo'q</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+
+<div class="card" style="padding:6px 10px"><h2 style="padding:8px 8px 0;margin:0">Jurnal (oxirgi 60)</h2>
+  <div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Vaqt</th><th>Kimga</th><th>Matn</th><th>Holat</th></tr></thead><tbody>
+  {% for m in log %}<tr><td class="muted" style="white-space:nowrap">{{ m.created_at|date:"d.m H:i" }}</td>
+    <td><span class="mono">+{{ m.phone }}</span>{% if m.student %}<div class="muted" style="font-size:12px">{{ m.student.user.last_name }} {{ m.student.user.first_name }}</div>{% endif %}</td>
+    <td style="font-size:13px;max-width:460px">{{ m.text|truncatechars:120 }}<div class="muted" style="font-size:12px">{{ m.parts }} qism{% if m.created_by %} · {{ m.created_by.get_full_name|default:m.created_by.username }}{% endif %}</div></td>
+    <td><span class="badge {% if m.status == 'delivered' %}{% elif m.status == 'failed' %}bad{% elif m.status == 'queued' %}gray{% else %}blue{% endif %}">{{ m.get_status_display }}</span>{% if m.error %}<div class="hint">{{ m.error }}</div>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="4" class="muted">Hali SMS yuborilmagan</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endblock %}

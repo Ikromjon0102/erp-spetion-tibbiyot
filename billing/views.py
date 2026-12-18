@@ -31,19 +31,23 @@ def receipt_extra(student, payment=None):
     branch = (payment.branch if payment is not None and payment.branch_id else None) or student.branch
     org = branch.organization if branch else None
     parent = student.parents.exclude(phone='').order_by('pk').first()
-    extra = {'org': org, 'branch': branch, 'parent_phone': parent.phone if parent else '', 'teachers': [], 'days': ''}
-    group_id = student.group_id
-    if branch is not None and branch.pk != student.branch_id:
-        group_id = (Enrollment.objects.filter(student=student, left_on__isnull=True, group__branch=branch)
-                    .values_list('group_id', flat=True).first())
-    if org and org.kind == org.Kind.CENTER and group_id:
-        names = []
-        for t in Teaching.objects.filter(group_id=group_id, teacher__isnull=False).select_related('teacher').order_by('pk'):
-            n = f'{t.teacher.first_name} {t.teacher.last_name}'.strip() or t.teacher.username
-            if n not in names:
-                names.append(n)
-        extra['teachers'] = names
-        extra['days'] = course_days(Lesson.objects.filter(teaching__group_id=group_id, active=True).values_list('weekday', flat=True))
+    extra = {'org': org, 'branch': branch, 'parent_phone': parent.phone if parent else '', 'teachers': [], 'days': '', 'groups': []}
+    # shu filialdagi hamma guruhlari: asosiysi (shu filialda bo'lsa) va qo'shimchalari — chekda har biri ustozi va kunlari bilan (18.12)
+    ids = [student.group_id] if student.group_id and (branch is None or branch.pk == student.branch_id) else []
+    ids += [g for g in Enrollment.objects.filter(student=student, left_on__isnull=True, **({'group__branch': branch} if branch else {}))
+            .order_by('joined_on', 'pk').values_list('group_id', flat=True) if g not in ids]
+    if org and org.kind == org.Kind.CENTER and ids:
+        from academics.models import Group
+        names_of = {g.pk: g.name for g in Group.objects.filter(pk__in=ids)}
+        for group_id in ids:
+            names = []
+            for t in Teaching.objects.filter(group_id=group_id, teacher__isnull=False).select_related('teacher').order_by('pk'):
+                n = f'{t.teacher.first_name} {t.teacher.last_name}'.strip() or t.teacher.username
+                if n not in names:
+                    names.append(n)
+            days = course_days(Lesson.objects.filter(teaching__group_id=group_id, active=True).values_list('weekday', flat=True))
+            extra['groups'].append({'name': names_of.get(group_id, ''), 'teachers': names, 'days': days})
+        extra['teachers'], extra['days'] = extra['groups'][0]['teachers'], extra['groups'][0]['days']
     return extra
 
 

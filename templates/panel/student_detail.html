@@ -4,7 +4,7 @@
 {% block heading %}<a class="muted" href="{% url 'panel:students' %}" style="font-weight:600">O'quvchilar</a> <span class="muted">/</span> {{ s.user.last_name }} {{ s.user.first_name }}{% endblock %}
 {% block actions %}
   {% if can_change %}<a class="btn" href="{% url 'panel:student_edit' s.pk %}"><svg class="ic"><use href="#p-edit"/></svg>Tahrirlash</a>
-  {% if not s.has_left %}<form method="post" action="{% url 'panel:student_leave' s.pk %}" style="display:inline" data-confirm="{{ s.user.last_name }} {{ s.user.first_name }} — {{ leave_label|lower }}? U ro'yxatlar, {{ term.sinf }} va terminallardan olinadi; baho, davomat va to'lov tarixi saqlanadi." data-confirm-ok="{{ leave_label }}">{% csrf_token %}<button class="btn"><svg class="ic"><use href="#p-trash"/></svg>{{ leave_label }}</button></form>{% endif %}{% endif %}
+  {% if not s.has_left %}<form method="post" action="{% url 'panel:student_leave' s.pk %}" style="display:inline" data-confirm="{{ s.user.last_name }} {{ s.user.first_name }} — {{ leave_label|lower }}? {% if open_other %}U «{{ open_other.name }}» guruhida ham o'qiydi — faqat asosiy guruhdan chiqadi, «{{ open_other.name }}» asosiy guruhi bo'ladi.{% else %}U ro'yxatlar, {{ term.sinf }} va terminallardan olinadi; baho, davomat va to'lov tarixi saqlanadi.{% endif %}" data-confirm-ok="{{ leave_label }}">{% csrf_token %}<button class="btn"><svg class="ic"><use href="#p-trash"/></svg>{{ leave_label }}</button></form>{% endif %}{% endif %}
 {% endblock %}
 
 {% block content %}

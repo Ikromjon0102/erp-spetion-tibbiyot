@@ -324,11 +324,19 @@ def payment_void(request, pk):
 def discounts(request):
     # Soni: shu oyda amal qiladigan, hozir o'qiyotgan o'quvchilar (chiqib ketgan / muddati tugagan sanalmaydi)
     month = first_of_month(timezone.localdate())
-    rows = []
+    from billing.services import discount_sums
+    sums = discount_sums(month, request.user)
+    groups, total = {}, 0
     for d in scope_discounts(Discount.objects.all(), request.user).select_related('organization').prefetch_related('assignments__student__user'):
-        rows.append({'d': d, 'count': sum(1 for a in d.assignments.all() if a.covers(month) and a.student.user.is_active),
-                     'all': len(d.assignments.all())})
-    return render(request, 'panel/discounts.html', {'nav': 'finance', 'rows': rows, 'granted': perms_of(request.user)})
+        amount = sums.get(d.pk, 0)
+        total += amount
+        g = groups.setdefault(d.organization_id, {'org': d.organization, 'rows': [], 'sum': 0})
+        g['rows'].append({'d': d, 'count': sum(1 for a in d.assignments.all() if a.covers(month) and a.student.user.is_active),
+                          'all': len(d.assignments.all()), 'amount': amount})
+        g['sum'] += amount
+    orgs = sorted(groups.values(), key=lambda g: (g['org'] is None, g['org'].name if g['org'] else ''))
+    return render(request, 'panel/discounts.html', {'nav': 'finance', 'orgs': orgs, 'total': total, 'month': month,
+                                                    'granted': perms_of(request.user)})
 
 
 @panel_required('payments.discounts')

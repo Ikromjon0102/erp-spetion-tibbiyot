@@ -1,0 +1,12 @@
+{% extends 'panel/base.html' %}
+{% block title %}SMS matni{% endblock %}
+{% block heading %}<a class="muted" href="{% url 'panel:sms' %}" style="font-weight:600">SMS</a> <span class="muted">/</span> {% if obj %}{{ obj.name }}{% else %}Yangi matn{% endif %}{% endblock %}
+{% block content %}
+<form method="post" class="card" style="max-width:720px">{% csrf_token %}
+  <p class="muted" style="margin-top:0">Eskiz kabineti → SMS → «Mening matnlarim» dagi <b>tasdiqlangan</b> matnni aynan ko'chiring. Moderator o'zgaruvchi qilgan joylarga (masalan, o'quvchi ismi, summa) <span class="mono">{ism}</span>, <span class="mono">{summa}</span>, <span class="mono">{oy}</span>, <span class="mono">{tashkilot}</span> yozing. Bitta harf farq qilsa ham Eskiz yubormaydi.</p>
+  {{ form.as_p }}
+  <button class="btn primary"><svg class="ic"><use href="#p-check"/></svg>Saqlash</button>
+  <a class="btn" href="{% url 'panel:sms' %}">Bekor qilish</a>
+  {% if obj %}<button class="btn danger" name="delete" value="1" formnovalidate style="float:right"><svg class="ic"><use href="#p-trash"/></svg>O'chirish</button>{% endif %}
+</form>
+{% endblock %}

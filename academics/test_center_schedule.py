@@ -69,6 +69,13 @@ class CenterScheduleTests(TestCase):
         from billing.views import receipt_extra
         s = Student.objects.create(user=User.objects.create_user(username='st', role='student'), group=self.g, branch=self.br)
         self.assertEqual(receipt_extra(s)['days'], 'Toq kunlar')
+        # ikkinchi kurs (shu filialda) — chekda ikkala guruh ustozi va kunlari bilan (18.12)
+        from academics.models import Enrollment
+        g2 = Group.objects.create(name='Matematika', branch=self.br, weekdays='135', start_time=time(10))
+        Enrollment.objects.create(student=s, group=g2)
+        groups = receipt_extra(s)['groups']
+        self.assertEqual([g['name'] for g in groups], [self.g.name, 'Matematika'])
+        self.assertEqual(groups[0]['teachers'], receipt_extra(s)['teachers'])
         self.client.login(username='sardor', password='x')
         lessons = self.client.get('/ustoz/').context['school']['lessons']
         self.assertEqual(sorted(l['day'] for l in lessons if l['classKey'] == str(self.g.pk)), ['Ch', 'Du', 'Ju'])

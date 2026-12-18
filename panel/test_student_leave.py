@@ -97,3 +97,37 @@ class ParentInitialPasswordTests(TestCase):
         self.assertIn("boshlang'ich parol: 7367", ' '.join(str(m) for m in r.context['messages']))
         self.client.logout()
         self.assertEqual(self.client.post('/login/', {'username': '999797367', 'password': '7367'}).status_code, 302)
+
+
+@FAST
+class LeaveKeepsOtherGroupTests(TestCase):
+    """18.12: boshqa filialdagi guruhda ham o'qiydigan o'quvchini «chiqarish» butunlay chiqarib yubormaydi."""
+    def setUp(self):
+        from org.models import Branch, Organization
+        org = Organization.objects.create(name='Markaz', kind='center')
+        self.zone = Branch.objects.create(organization=org, name='Zone')
+        self.markaz = Branch.objects.create(organization=org, name='Markaz')
+        self.wrong = Group.objects.create(name='SAT Zone', branch=self.zone, monthly_price=499000)
+        self.sat = Group.objects.create(name='SAT 1-3', branch=self.markaz, monthly_price=295000)
+        u = User.objects.create(username='kid2', first_name='Ali', last_name='Test', role='student')
+        self.s = Student.objects.create(user=u, group=self.wrong, branch=self.zone)
+        from academics.models import Enrollment
+        self.e = Enrollment.objects.create(student=self.s, group=self.sat)
+        self.client.force_login(User.objects.create_superuser('boss', password='x'))
+        p = mock.patch('panel.views_students.sync_in_background')
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_other_group_becomes_main(self):
+        r = self.client.get(f'/panel/oquvchilar/{self.s.pk}/')
+        self.assertContains(r, 'faqat asosiy guruhdan chiqadi')
+        self.client.post(f'/panel/oquvchilar/{self.s.pk}/chiqarish/')
+        self.s.refresh_from_db()
+        self.e.refresh_from_db()
+        self.assertTrue(self.s.user.is_active)
+        self.assertEqual((self.s.group, self.s.branch), (self.sat, self.markaz))
+        self.assertIsNotNone(self.e.left_on)
+        # ikkinchi marta — endi butunlay chiqadi
+        self.client.post(f'/panel/oquvchilar/{self.s.pk}/chiqarish/')
+        self.s.refresh_from_db()
+        self.assertTrue(self.s.has_left)
