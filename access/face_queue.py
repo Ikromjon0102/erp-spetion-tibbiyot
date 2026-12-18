@@ -34,7 +34,9 @@ REFUSED_TRIES = 3           # terminal rasmni o'zi rad etsa (yuz aniq emas va h.
 OFFLINE_PAUSE = 120         # terminal offline: shu terminal navbati shuncha soniya kutadi
 AUTH_PAUSE = 1800           # gateway paroli noto'g'ri: qayta-qayta urinish gateway admin'ni bloklaydi
 REMOVE_DAYS = 30            # terminaldan olib tashlashga shuncha kun uriniladi
-TEMPORARY = ("ulanib bo'lmadi", 'urldownloadfail', 'timeout', 'busy', 'network')
+# checkTheImageServerConfiguration — terminal 7091 dan rasm ololmadi (maktab IP'si almashib, firewall hali yangilanmagan;
+# deploy/hikgw/hikgw_fw.py bir daqiqada ochadi) — rasmning aybi emas, qayta uriniladi (2026-12-18)
+TEMPORARY = ("ulanib bo'lmadi", 'urldownloadfail', 'timeout', 'busy', 'network', 'checktheimageserverconfiguration')
 
 
 def client_for(device):

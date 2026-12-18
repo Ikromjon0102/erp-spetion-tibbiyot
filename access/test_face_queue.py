@@ -120,6 +120,18 @@ class QueueTests(QueueBase):
         self.run_queue()
         self.assertFalse(FaceTask.objects.exists())
 
+    def test_image_server_error_is_temporary(self):
+        FakeTerminal.errors = ['Terminal rad etdi: checkTheImageServerConfiguration'] * 4
+        face_queue.enqueue(self.d1, [self.a.pk])
+        for _ in range(4):
+            self.due()
+            self.run_queue()
+        self.assertEqual(FaceTask.objects.get().attempts, 4)            # 3 urinishda tashlab yuborilmaydi
+        self.due()
+        self.run_queue()
+        self.assertFalse(FaceTask.objects.exists())
+        self.assertTrue(FaceSync.objects.get(user=self.a).ok)
+
     def test_gives_up_after_a_day(self):
         FakeTerminal.errors = ['Yuz rasmini yozish: urlDownloadFail (HTTP 400)']
         face_queue.enqueue(self.d1, [self.a.pk])
