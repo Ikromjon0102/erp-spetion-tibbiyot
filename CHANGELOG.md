@@ -2,7 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Maktabda «Ustozlar bo'yicha» olib tashlandi (2026-12-18, deploy kutilmoqda)
+## Gateway nazorati (2026-12-18, serverda o'rnatildi)
+- `deploy/hikgw/hikgw_watch.sh` (`/usr/local/sbin`, cron har 5 daqiqa, `/etc/cron.d/hikgw-watch`): 7091 (dg_pss) javob bermasa (20 s oraliq bilan 2 marta) — `hikgw` qayta ishga tushadi va Telegram'ga xabar (`/root/.spetion-alert`); 30 daqiqada ko'pi bilan bir marta. Bitta tekshiruv ~0,04 s. Jurnal: `/var/log/hikgw-watch.log` (faqat hodisa bo'lsa).
+
+## Maktabda «Ustozlar bo'yicha» olib tashlandi (2026-12-18, deploy qilindi, prod `591c155`)
 - Guruhlar sahifasidagi ustozlar bo'yicha pul taqsimoti endi faqat o'quv markazda (foizli oylik). Maktablar qat'iy oylikda — u yerda faqat sinf bo'yicha to'lovlar (to'lagan, kutilgan, yig'ildi) qoladi (founder).
 
 ## Sinf rahbari va «Mening sinfim» (2026-12-18, deploy qilindi, prod `4f435c2`)

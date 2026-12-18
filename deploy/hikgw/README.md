@@ -45,3 +45,5 @@ Orqaga qaytarish: `.env` dan `HIKGW_PASS` ni olib tashlab, `systemctl restart er
 
 `systemctl disable --now hikgw && rm /etc/systemd/system/hikgw.service /etc/sfrzcfg && rm -rf /opt/hikgw /opt/hikgw-src /var/lock/subsys/DeviceGatewayService && ufw delete allow 7661/tcp && ufw delete allow 7661/udp && systemctl daemon-reload`
 (`/var/backups/system.conf.before-hikgw-20261206` — tegilmagan, faqat ehtiyot nusxa.)
+
+- **Nazorat (18.12):** `hikgw_watch.sh` — cron har 5 daqiqada 7091 ni tekshiradi; javob bo'lmasa `hikgw` qayta ishga tushadi va Telegram'ga xabar (`/root/.spetion-alert`).

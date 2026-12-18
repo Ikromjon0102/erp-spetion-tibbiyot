@@ -1,7 +1,7 @@
 # Qilinadigan ishlar
 
 ## ▶ Shu yerdan davom (2026-12-09)
-Prod = `4f435c2` (18.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
+Prod = `591c155` (18.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
 **Tekshirildi (09.12)**
 - [x] Tibbiyot: gateway'dan keyingi birinchi o'quv kuni skanlar davomatga tushdi — 09.12 da 112/121 keldi (founder tasdiqladi)
@@ -82,7 +82,7 @@ Prod = `4f435c2` (18.12), `main` = origin/main. Deploy tartibi — `docs/runbook
 - [ ] 7 (qolgani): ~~kalit, cron~~ (bajarildi, sinov SMS yetkazildi); moderatsiyaga ism+summa bilan matn (founder) → panelga {ism}/{summa} bilan; «SPETION SCHOOL» tasdiqlangach faollashtirish; keyin: to'lov qabul qilinganda SMS (matn tasdiqlansa), «darsga kelmadi» (markaz)
 
 **Navbatdagi ishlar (boshlanmagan)**
-- [ ] Gateway rasm xizmati (`dg_pss`, 7091) qotsa — har 5 daqiqada tekshirib, o'zi qayta ishga tushirish + founderga Telegram (18.12 taklif, founder javobi kutilmoqda; 17–18.12 da qotgan edi)
+- [x] (18.12 o'rnatildi, `hikgw_watch.sh`) Gateway rasm xizmati (`dg_pss`, 7091) qotsa — o'zi qayta ishga tushadi + Telegram
 - [ ] Founder AI yordamchisi: reja berildi (6 tool, Telegram + 08:00 xulosa, ~3,5–4 kun, Opus 5.5 ~$25–40/oy) — founder tasdig'i, model va xarajat chegarasi kutilmoqda
 - [x] (18.12 bajarildi: `hikgw_fw.py` + provayder diapazonlari) 7091-port qoidasini server o'zi yangilasin — ikkala maktabning tashqi IP'si dinamik (Asosiy 08.12 da yana o'zgargan edi, qo'lda tuzatildi). Hozirgi qoidalar: `ufw status | grep 7091`
 - [ ] Chiqib ketgan o'quvchilarni terminaldan olib tashlash (ustoz/xodim uchun 08.12 da qilindi — `FaceRemoval`; o'quvchilar uchun founder roziligi kerak)
