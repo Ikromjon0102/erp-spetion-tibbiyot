@@ -74,7 +74,7 @@ Prod = `c3cfd02` (18.12 22:30), `main` = origin/main. Deploy tartibi — `docs/r
 - Markaz: eski balans o'tkazilsinmi; «Xarajatlar» ruxsati kimlarga; «ish haqi» kategoriyasi; terminal parolini almashtirish; repo Private; Asosiyning 14 xodimi rasmi
 
 **Founder ro'yxati (18.12)** — 2, 3, 5, 7 yozildi (deploy kutilmoqda); 1, 4, 6 navbatda
-- [ ] 1. Markaz: bosh sahifada bugungi dars kunlari bo'yicha davomat (Du-Ch-Ju / Se-Pa-Sh: darsi bor o'quvchilar, ustoz olgan davomat, olinmagan guruhlar) — Face ID kartalari o'rniga (founder: asosiy panelda)
+- [x] (18.12, deploy kutilmoqda) 1. Markaz: bosh sahifada bugungi dars kunlari bo'yicha davomat (Du-Ch-Ju / Se-Pa-Sh: darsi bor o'quvchilar, ustoz olgan davomat, olinmagan guruhlar) — Face ID kartalari o'rniga (founder: asosiy panelda)
 - [ ] 4. Guruhlar sahifasi: kartalar o'rniga jadval (nom, ustoz, kunlar/vaqt, o'quvchi, filial, bosqich), qidiruv va filtr
 - [ ] 6. Sinf rahbari: `Group.class_teacher` (Asosiyda «Kelajak darsi» ustozidan avtomatik 23/25, Tibbiyotda founder tanlaydi) + ustoz sahifasida «Mening sinfim» (davomat, baholar, imtihon, telefonlar). Founder: sinf rahbari o'z sinfi telefonlarini, markaz ustozi o'z guruhi o'quvchilari telefonlarini ko'rsin
 - [x] (18.12) Yusufjonning Matematika guruhlaridagi 4 ta IELTS zone o'quvchisi — Markazga, guruhi asosiy

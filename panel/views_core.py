@@ -90,6 +90,12 @@ def dashboard(request):
         ctx['devices'] = [{'device': d, 'ok': bool(d.is_active and d.last_seen and now - d.last_seen < DEVICE_ALIVE)}
                           for d in scope_devices(Device.objects.all(), request.user)]
         ctx['devices_down'] = sum(1 for d in ctx['devices'] if d['device'].is_active and not d['ok'])
+        # faqat o'quv markaz ko'rilayotgan bo'lsa — Face ID o'rniga dars kunlari bo'yicha davomat (18.12)
+        kinds = set(orgs_for(request.user).values_list('kind', flat=True))
+        if kinds == {'center'}:
+            from .center_attendance import week
+            ctx['center_week'] = week(request.user, today)
+            ctx['center_today'] = next((d for d in ctx['center_week'] if d['today']), None)
     if 'payments.view' in granted:
         from .views_finance import totals
         ctx.update(totals(request.user))
