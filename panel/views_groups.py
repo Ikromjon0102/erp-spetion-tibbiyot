@@ -72,7 +72,8 @@ def groups(request):
         money = group_money([r.pk for r in rows], month)
         for r in rows:
             r.money = money.get(r.pk)
-        teachers_rows = teacher_money([r.pk for r in rows], money)
+        # ustozlar bo'yicha taqsimot — faqat o'quv markaz (foizli oylik); maktabda ustozlar qat'iy oylikda (founder, 18.12)
+        teachers_rows = teacher_money([r.pk for r in rows if r.is_center], money)
         if q:
             low = q.lower()
             teachers_rows = [t for t in teachers_rows if low in f'{t["teacher"].first_name} {t["teacher"].last_name}'.lower()] or teachers_rows

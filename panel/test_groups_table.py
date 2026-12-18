@@ -75,3 +75,21 @@ class GroupsMoneyTests(TestCase):
         self.assertEqual((t['students'], t['paid'], t['collected']), (3, 2, 600000))
         from finance.payroll import percent_base
         self.assertEqual(percent_base(self.t, self.markaz, self.m), (600000, 2))
+
+
+class SchoolNoTeacherMoneyTests(TestCase):
+    """Maktabda «Ustozlar bo'yicha» yo'q (qat'iy oylik), sinf bo'yicha to'lovlar qoladi."""
+    def test_school(self):
+        org = Organization.objects.create(name='Maktab', kind='school')
+        br = Branch.objects.create(organization=org, name='Asosiy')
+        g = Group.objects.create(name='5-A', branch=br)
+        Teaching.objects.create(group=g, subject=Subject.objects.create(name='Matematika'),
+                                teacher=User.objects.create_user('t', role='teacher', first_name='Ali'))
+        from .tests import make_staff
+        boss = make_staff('dir', 'Direktor')
+        boss.branches.set([br])
+        self.client.force_login(boss)
+        r = self.client.get('/panel/sinflar/')
+        self.assertEqual(r.context['teachers_money'], [])
+        self.assertNotContains(r, "Ustozlar bo'yicha")
+        self.assertContains(r, "Yig'ildi")
