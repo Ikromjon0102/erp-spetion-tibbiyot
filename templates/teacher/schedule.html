@@ -440,6 +440,10 @@ function listHTML(ls, date, asClass, orgId){
 
 // ---------- BUGUN ----------
 const KID_LABEL = {in: 'Maktabda', out: 'Ketdi', wait: 'Kelmagan', none: '', off: ''};
+function homeroomHTML(){                              // maktab: sinf rahbari — «Mening sinfim»
+  if (!(S.homeroom || []).length) return '';
+  return S.homeroom.map(h => `<a class="hero calm homeroom" href="${esc(h.url)}" style="display:block;text-decoration:none;color:inherit;margin-bottom:12px"><div class="lbl" style="color:var(--accent-deep)">Mening sinfim</div><div class="big">${esc(h.name)}</div><div class="sub" style="color:var(--dim)">Davomat, baholar va ota-onalar telefonlari ›</div></a>`).join('');
+}
 function kidsHTML(){
   if (!S.kids.length) return '';
   return '<div class="kidchips">' + S.kids.map(k => {
@@ -476,7 +480,7 @@ function renderToday(){
   const dt = now.getDate() + ' ' + ['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'][now.getMonth()];
   const ini = S.me.name.split(' ').map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
   const av = `<div class="me-av">${S.me.photo ? `<img src="${esc(S.me.photo)}" alt="">` : esc(ini)}</div>`;
-  el.innerHTML = `<div class="hello">${av}<div class="txt"><b>Assalomu alaykum, ${esc(S.me.name)}</b><span>${dt}</span></div></div>${kidsHTML()}${notes}${hero}
+  el.innerHTML = `<div class="hello">${av}<div class="txt"><b>Assalomu alaykum, ${esc(S.me.name)}</b><span>${dt}</span></div></div>${kidsHTML()}${homeroomHTML()}${notes}${hero}
     ${ls.length ? `<h2 class="sec">Bugungi darslar <small>${ls.length} ta</small></h2><div class="list" id="todayRows">${listHTML(ls, date, false)}</div>` : ''}`;
 }
 $('pane-today').onclick = e => {

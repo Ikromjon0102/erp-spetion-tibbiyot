@@ -2,7 +2,7 @@ from django.urls import path
 
 from exams import views_teacher as exam_views
 
-from . import views, views_roster, views_stage
+from . import views, views_class, views_roster, views_stage
 
 app_name = 'journal'
 urlpatterns = [
@@ -14,6 +14,7 @@ urlpatterns = [
     path('oquvchilar/<int:gid>/<int:sid>/chiqarish/', views_roster.remove, name='roster_remove'),
     path('oquvchilar/<int:gid>/<int:sid>/otkazish/', views_roster.move, name='roster_move'),
     path('bosqich/<int:gid>/', views_stage.stage, name='stage'),
+    path('sinf/<int:gid>/', views_class.class_page, name='class_page'),
     path('imtihon/', exam_views.home, name='exam_home'),
     path('imtihon/<int:day_id>/<int:gid>/<int:sid>/', exam_views.sheet, name='exam_sheet'),
     path('api/status/', views.api_status, name='api_status'),

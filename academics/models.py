@@ -13,6 +13,8 @@ class Group(models.Model):
     level = models.ForeignKey('academics.Level', on_delete=models.PROTECT, null=True, blank=True, related_name='groups',
                               verbose_name='Bosqich')
     # Faqat o'quv markaz: dars jadvali naqshi — shundan `Lesson` lar avtomatik yaratiladi (academics/center_schedule.py)
+    class_teacher = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='homeroom_groups',
+                                      verbose_name='Sinf rahbari', help_text="Maktab: sinfga biriktirilgan ustoz — «Mening sinfim» sahifasini va o'quvchilar telefonlarini ko'radi")
     weekdays = models.CharField('Dars kunlari', max_length=7, blank=True, help_text="Hafta kunlari raqamlari: 0=Du … 5=Sha, masalan «024»")
     start_time = models.TimeField('Dars boshlanishi', null=True, blank=True)
     lesson_minutes = models.PositiveSmallIntegerField('Dars davomiyligi (daqiqa)', null=True, blank=True)

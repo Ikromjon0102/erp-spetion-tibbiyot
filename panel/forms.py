@@ -109,7 +109,7 @@ class StaffCreateForm(forms.Form):
 class GroupForm(forms.ModelForm):
     class Meta:
         model = Group
-        fields = ['name', 'year', 'level', 'stage_started_on', 'stage_months', 'monthly_price', 'start_time', 'lesson_minutes', 'room']
+        fields = ['name', 'year', 'class_teacher', 'level', 'stage_started_on', 'stage_months', 'monthly_price', 'start_time', 'lesson_minutes', 'room']
         labels = {'name': 'Sinf nomi', 'year': "O'quv yili (boshlanishi)", 'monthly_price': "Oylik narx (so'm), ixtiyoriy"}
         widgets = {'start_time': forms.TimeInput(attrs={'type': 'time'}, format='%H:%M'), 'stage_started_on': DATE}
         help_texts = {'monthly_price': "Bo'sh qoldirilsa, tashkilotning umumiy oylik narxi olinadi. O'quv markazda kursga qarab alohida narx qo'yish mumkin"}
@@ -124,7 +124,18 @@ class GroupForm(forms.ModelForm):
         if not self.center:
             for name in ('level', 'stage_started_on', 'stage_months', 'start_time', 'lesson_minutes', 'room'):
                 del self.fields[name]
+            # sinf rahbari (maktab, 18.12): shu tashkilot ustozlari
+            from django.db.models import Q
+            from accounts.models import User
+            current = self.instance.class_teacher_id if self.instance.pk else None
+            f = self.fields['class_teacher']
+            f.queryset = (User.objects.filter(role=User.Role.TEACHER, is_active=True, is_demo=False)
+                          .filter(Q(branches__organization=org) | Q(teachings__group__branch__organization=org) | Q(pk=current))
+                          .distinct().order_by('last_name', 'first_name')) if org is not None else User.objects.none()
+            f.empty_label = '— tanlanmagan —'
+            f.label_from_instance = lambda u: f'{u.last_name} {u.first_name}'.strip() or u.username
         else:
+            del self.fields['class_teacher']
             self._center_fields(org)
             from academics.models import Level
             qs = Level.objects.filter(course__organization=org).select_related('course')

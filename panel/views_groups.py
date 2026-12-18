@@ -30,7 +30,7 @@ def groups(request):
     """Jadval ko'rinishi (founder, 18.12: kartalar chiroyli, lekin tushunarsiz edi): nom, ustoz, kunlar/vaqt, o'quvchi, filial,
     markazda bosqich tugashi; qidiruv (guruh yoki ustoz), filial va dars kunlari bo'yicha filtr."""
     from org.scope import branches_for
-    base = scope_groups(Group.objects.exclude(name__startswith='Sinov-').select_related('level__course', 'branch__organization'), request.user)
+    base = scope_groups(Group.objects.exclude(name__startswith='Sinov-').select_related('level__course', 'branch__organization', 'class_teacher'), request.user)
     # faqat faol o'quvchilar (chiqarilganlar sanalmaydi — o'quvchilar ro'yxati bilan bir xil son)
     qs = base.annotate(n=Count('students', filter=Q(students__user__is_active=True), distinct=True)
                        + Count('enrollments', filter=Q(enrollments__left_on__isnull=True, enrollments__student__user__is_active=True), distinct=True))

@@ -77,10 +77,13 @@ def teacher_home(request):
             'key': f'{g.pk}', 'name': g.name, 'org': g.branch.organization_id, 'branch': g.branch.name,
             'subjects': sorted({t.subject.name for t in g.teachings.all() if t.teacher_id == user.id}),
             'n': members(g).filter(user__is_active=True).count(),
-            'url': reverse('journal:roster_group', args=[g.pk]) if roster_on and center else '',
+            'url': reverse('journal:roster_group', args=[g.pk]) if roster_on and center else reverse('journal:class_page', args=[g.pk]),
             'stage': stage_card(g) if center else None,
         })
+    homeroom = [{'name': g.name, 'url': reverse('journal:class_page', args=[g.pk]), 'branch': g.branch.name if g.branch_id else ''}
+                for g in Group.objects.filter(class_teacher=user).select_related('branch').order_by('name')]
     school = {
+        'homeroom': homeroom,
         'me': {'id': user.id, 'name': user.get_full_name() or user.username, 'photo': photo_url(user)},
         'kids': kids,
         'orgs': orgs,

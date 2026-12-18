@@ -63,7 +63,8 @@ class RosterTests(TestCase):
         self.teacher.branches.add(kb)
         groups = {x['name']: x for x in self.client.get('/ustoz/').context['school']['groups']}
         self.assertEqual(set(groups), {'Beginner 1-3 M', 'IELTS 3-5 T', '1-guruh (2 yoshli)'})
-        self.assertEqual((groups['1-guruh (2 yoshli)']['org'], groups['1-guruh (2 yoshli)']['url']), (kg.pk, ''))
+        # 18.12: tarbiyachi guruh sahifasini (bolalar va ota-ona telefonlari) ochadi
+        self.assertEqual((groups['1-guruh (2 yoshli)']['org'], groups['1-guruh (2 yoshli)']['url']), (kg.pk, f'/ustoz/sinf/{g.pk}/'))
         self.test_teacher_page_script_is_valid_javascript()
 
     def test_teacher_page_script_is_valid_javascript(self):

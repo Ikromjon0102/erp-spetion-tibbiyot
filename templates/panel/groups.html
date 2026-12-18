@@ -31,7 +31,7 @@
     <thead><tr><th>{{ term.Sinf }}</th><th>Ustoz</th>{% if center %}<th>Kunlar va vaqt</th>{% endif %}<th class="n">O'quvchi</th>{% if money %}<th class="n">To'lagan</th><th class="n">Kutilgan</th><th class="n">Yig'ildi</th>{% endif %}{% if multi_branch %}<th>Filial</th>{% endif %}{% if center %}<th>Bosqich</th>{% endif %}<th></th></tr></thead>
     <tbody>{% for g in groups %}<tr>
       <td data-label="{{ term.Sinf }}"><b>{{ g.name }}</b>{% if g.level %}<div class="muted" style="font-size:12px">{{ g.level }}</div>{% endif %}</td>
-      <td data-label="Ustoz">{% if g.teachers %}{% if g.is_center %}{{ g.teachers|join:", " }}{% else %}<span title="{{ g.teachers|join:', ' }}">{{ g.teachers|length }} ta ustoz</span>{% endif %}{% else %}<span class="badge warn">ustoz yo'q</span>{% endif %}</td>
+      <td data-label="Ustoz">{% if not g.is_center and g.class_teacher %}<b>{{ g.class_teacher.last_name }} {{ g.class_teacher.first_name }}</b> <small class="muted">sinf rahbari</small><br>{% elif not g.is_center %}<span class="badge warn">sinf rahbari yo'q</span><br>{% endif %}{% if g.teachers %}{% if g.is_center %}{{ g.teachers|join:", " }}{% else %}<small class="muted" title="{{ g.teachers|join:', ' }}">{{ g.teachers|length }} ta fan ustozi</small>{% endif %}{% else %}<span class="badge warn">ustoz yo'q</span>{% endif %}</td>
       {% if center %}<td data-label="Kunlar">{{ g.schedule_label|default:"—" }}</td>{% endif %}
       <td data-label="O'quvchi" class="n">{% if 'students.view' in panel_can %}<a href="{% url 'panel:students' %}?sinf={{ g.pk }}"><b>{{ g.n }}</b></a>{% else %}<b>{{ g.n }}</b>{% endif %}</td>
       {% if money %}<td data-label="To'lagan" class="n">{{ g.money.paid }} <small class="muted">/ {{ g.money.members }}</small></td>
