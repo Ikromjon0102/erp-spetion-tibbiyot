@@ -3,18 +3,27 @@
 {% block heading %}{{ term.Sinflar }}{% endblock %}
 {% block actions %}{% if center %}<a class="btn" href="{% url 'panel:stages' %}"><svg class="ic"><use href="#p-check"/></svg>Bosqichlar</a>{% endif %}{% if 'groups.change' in panel_can %}<a data-modal class="btn primary" href="{% url 'panel:group_add' %}"><svg class="ic"><use href="#p-plus"/></svg>{{ term.qoshish }}</a>{% endif %}{% endblock %}
 {% block content %}
-<div class="grid g4">
-  {% for g in groups %}
-  <div class="stat">
-    <div class="k">{{ g.year }}–{{ g.year|add:1 }} o'quv yili</div>
-    <div class="v" style="font-size:24px">{{ g.name }}</div>
-    <div class="s">{% if g.level %}{{ g.level }} · {% endif %}{{ g.n }} ta o'quvchi</div>
-    {% if g.schedule_label %}<div class="s">{{ g.schedule_label }}</div>{% endif %}
-    <div style="margin-top:12px;display:flex;gap:8px">
-      {% if 'students.view' in panel_can %}<a class="btn small" href="{% url 'panel:students' %}?sinf={{ g.pk }}">O'quvchilar</a>{% endif %}
-      {% if 'groups.change' in panel_can %}<a class="btn small" href="{% url 'panel:group_edit' g.pk %}"><svg class="ic"><use href="#p-edit"/></svg>Tahrirlash</a>{% endif %}
-    </div>
-  </div>
-  {% empty %}<div class="empty" style="grid-column:1/-1">{{ term.yoq }}</div>{% endfor %}
+<form method="get" class="filters" data-live>
+  <input type="search" name="q" value="{{ q }}" placeholder="{{ term.Sinf }} nomi yoki ustoz…" style="flex:1;min-width:180px">
+  {% if branches|length > 1 %}<select name="filial"><option value="">Hamma filial</option>{% for b in branches %}<option value="{{ b.pk }}" {% if b.pk == branch_id %}selected{% endif %}>{{ b.organization.label }} · {{ b.name }}</option>{% endfor %}</select>{% endif %}
+  {% if center %}<select name="kun"><option value="">Hamma kunlar</option><option value="toq" {% if kun == 'toq' %}selected{% endif %}>Du-Ch-Ju (toq)</option><option value="juft" {% if kun == 'juft' %}selected{% endif %}>Se-Pa-Sh (juft)</option></select>{% endif %}
+  {% if filtered %}<a class="btn" href="{% url 'panel:groups' %}">Tozalash</a>{% endif %}
+</form>
+<div class="card" style="padding:6px 10px">
+  <div class="muted" style="padding:6px 8px 2px;font-size:13px">{{ groups|length }} ta {{ term.sinf }} · {{ total_students }} o'quvchi</div>
+  <div class="tbl-wrap"><table class="tbl stack grp-tbl">
+    <thead><tr><th>{{ term.Sinf }}</th><th>Ustoz</th>{% if center %}<th>Kunlar va vaqt</th>{% endif %}<th class="n">O'quvchi</th>{% if multi_branch %}<th>Filial</th>{% endif %}{% if center %}<th>Bosqich</th>{% endif %}<th></th></tr></thead>
+    <tbody>{% for g in groups %}<tr>
+      <td data-label="{{ term.Sinf }}"><b>{{ g.name }}</b>{% if g.level %}<div class="muted" style="font-size:12px">{{ g.level }}</div>{% endif %}</td>
+      <td data-label="Ustoz">{% if g.teachers %}{% if g.is_center %}{{ g.teachers|join:", " }}{% else %}<span title="{{ g.teachers|join:', ' }}">{{ g.teachers|length }} ta ustoz</span>{% endif %}{% else %}<span class="badge warn">ustoz yo'q</span>{% endif %}</td>
+      {% if center %}<td data-label="Kunlar">{{ g.schedule_label|default:"—" }}</td>{% endif %}
+      <td data-label="O'quvchi" class="n">{% if 'students.view' in panel_can %}<a href="{% url 'panel:students' %}?sinf={{ g.pk }}"><b>{{ g.n }}</b></a>{% else %}<b>{{ g.n }}</b>{% endif %}</td>
+      {% if multi_branch %}<td data-label="Filial" class="muted">{{ g.branch.name|default:"—" }}</td>{% endif %}
+      {% if center %}<td data-label="Bosqich">{% if g.is_center %}{% if g.stage_end %}<span class="badge {% if g.stage_state == 'over' %}bad{% elif g.stage_state == 'soon' %}warn{% else %}gray{% endif %}">{{ g.stage_end|date:"d.m.Y" }} gacha</span>{% else %}<span class="muted" style="font-size:12px">sana yo'q</span>{% endif %}{% endif %}</td>{% endif %}
+      <td style="text-align:right;white-space:nowrap">{% if 'students.view' in panel_can %}<a class="btn small" href="{% url 'panel:students' %}?sinf={{ g.pk }}">O'quvchilar</a>{% endif %}
+        {% if 'groups.change' in panel_can %}<a class="btn small" href="{% url 'panel:group_edit' g.pk %}" title="Tahrirlash"><svg class="ic"><use href="#p-edit"/></svg></a>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="7"><div class="empty">{% if filtered %}Topilmadi{% else %}{{ term.yoq }}{% endif %}</div></td></tr>{% endfor %}</tbody>
+  </table></div>
 </div>
+<style>.grp-tbl td.n, .grp-tbl th.n { text-align:right; font-variant-numeric:tabular-nums; }</style>
 {% endblock %}

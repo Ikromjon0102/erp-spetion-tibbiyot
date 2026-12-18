@@ -2,6 +2,11 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Guruhlar sahifasi — jadval (2026-12-18, deploy kutilmoqda)
+- Kartalar o'rniga jadval: nom (va daraja), ustoz (markazda ismi, maktabda «N ta ustoz»; ustozsiz — belgi), kunlar va vaqt (markaz), o'quvchilar soni (bosilsa ro'yxat), filial (bir nechta bo'lsa), bosqich tugash sanasi (tugayotgan — sariq, o'tgan — qizil). Ustida jami guruh va o'quvchi.
+- Qidiruv (guruh nomi yoki ustoz ismi), filial va dars kunlari (Du-Ch-Ju / Se-Pa-Sh) filtri.
+- O'quvchilar soni endi faqat faollar (chiqarilganlar sanalmaydi) — o'quvchilar ro'yxati va ustoz sahifasi bilan bir xil.
+
 ## Markaz bosh sahifasi: davomat dars kunlari bo'yicha (2026-12-18, deploy qilindi, prod `10fbce7`)
 - Faqat o'quv markaz ko'rilayotganda (filial rahbari yoki founder markazga kirganda) «Bugun markazda / Hali kelmaganlar» (Face ID) o'rniga: **«Bugun darsi bor»** — bugun darsi bor guruhlar va ularning o'quvchilari (asosiy + qo'shimcha, takrorsiz); **«Davomat olingan»** — necha guruhda ustoz davomat olgan, keldi / kelmadi / sababli.
 - **«Davomat dars kunlari bo'yicha»** jadvali: shu hafta Du–Sh, har kun — guruh, o'quvchi, davomat olgan guruhlar, keldi, kelmadi (kelajak kunlar — reja). `panel/center_attendance.py`. Prod ma'lumotida sinaldi: Du-Ch-Ju ~72–77 guruh / ~800 o'quvchi, Se-Pa-Sh ~81–82 guruh.

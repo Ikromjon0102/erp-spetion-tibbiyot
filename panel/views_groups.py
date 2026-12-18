@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from academics import stages
-from academics.models import Group
+from academics.models import Group, Teaching
 from accounts.models import Student
 from org.scope import pick_branch, scope_groups
 
@@ -26,9 +26,44 @@ def _natural(group):
 @panel_required('groups.view')
 @org_hub('groups')
 def groups(request):
-    qs = scope_groups(Group.objects.exclude(name__startswith='Sinov-').select_related('level__course'), request.user).annotate(n=Count('students', distinct=True) + Count('enrollments', filter=Q(enrollments__left_on__isnull=True), distinct=True))
-    center = stages.center_groups(scope_groups(Group.objects.all(), request.user)).exists()
-    return render(request, 'panel/groups.html', {'nav': 'groups', 'groups': sorted(qs, key=_natural), 'center': center})
+    """Jadval ko'rinishi (founder, 18.12: kartalar chiroyli, lekin tushunarsiz edi): nom, ustoz, kunlar/vaqt, o'quvchi, filial,
+    markazda bosqich tugashi; qidiruv (guruh yoki ustoz), filial va dars kunlari bo'yicha filtr."""
+    from org.scope import branches_for
+    base = scope_groups(Group.objects.exclude(name__startswith='Sinov-').select_related('level__course', 'branch__organization'), request.user)
+    # faqat faol o'quvchilar (chiqarilganlar sanalmaydi — o'quvchilar ro'yxati bilan bir xil son)
+    qs = base.annotate(n=Count('students', filter=Q(students__user__is_active=True), distinct=True)
+                       + Count('enrollments', filter=Q(enrollments__left_on__isnull=True, enrollments__student__user__is_active=True), distinct=True))
+    g = request.GET
+    q, kun = g.get('q', '').strip(), g.get('kun', '')
+    branches = list(branches_for(request.user).select_related('organization'))
+    branch_id = int(g['filial']) if g.get('filial', '').isdigit() and any(b.pk == int(g['filial']) for b in branches) else None
+    if branch_id:
+        qs = qs.filter(branch_id=branch_id)
+    if kun in ('toq', 'juft'):
+        qs = qs.filter(weekdays__startswith='0' if kun == 'toq' else '1')
+    rows = list(qs)
+    teachers = {}
+    for gid, first, last in (Teaching.objects.filter(group__in=[r.pk for r in rows], teacher__isnull=False)
+                             .order_by('pk').values_list('group_id', 'teacher__first_name', 'teacher__last_name')):
+        name = f'{first} {last}'.strip()
+        if name and name not in teachers.setdefault(gid, []):
+            teachers[gid].append(name)
+    if q:
+        low = q.lower()
+        rows = [r for r in rows if low in r.name.lower() or any(low in t.lower() for t in teachers.get(r.pk, []))]
+    today = timezone.localdate()
+    center = any(r.branch_id and r.branch.organization.kind == 'center' for r in rows) or \
+        stages.center_groups(scope_groups(Group.objects.all(), request.user)).exists()
+    for r in rows:
+        r.teachers = teachers.get(r.pk, [])
+        r.is_center = bool(r.branch_id and r.branch.organization.kind == 'center')
+        if r.is_center:
+            r.stage_end, r.stage_state = stages.ends_on(r), stages.state_of(r, today=today)
+    rows.sort(key=lambda r: ((r.branch.organization.name, r.branch.name) if r.branch_id else ('', ''), _natural(r)))
+    return render(request, 'panel/groups.html', {
+        'nav': 'groups', 'groups': rows, 'center': center, 'q': q, 'kun': kun, 'branch_id': branch_id,
+        'branches': branches, 'multi_branch': len({r.branch_id for r in rows}) > 1 or len(branches) > 1,
+        'total_students': sum(r.n for r in rows), 'filtered': bool(q or kun or branch_id)})
 
 
 @panel_required('groups.change')
