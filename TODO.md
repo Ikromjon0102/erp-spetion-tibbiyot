@@ -35,7 +35,13 @@ Prod = `591c155` (18.12), `main` = origin/main. Deploy tartibi — `docs/runbook
 - [x] Panelda «guruh / markaz» atamalari
 - [x] Qarz ham filial bo'yicha (qarzdorlar, bosh sahifa, hisobot, rahbariyat raqamlari) — ikki marta sanalmaydi
 - [ ] Founder yana nimadir eslasa — shu yerga
-- [ ] Qisqa qo'llanmalar (founder 13.12: «juda ko'p tayyorlashimiz kerak, keyin qilamiz») — rahbarlar, kassir, ustoz uchun; video yoki rasmli, har biri 1 mavzu
+- [ ] Qisqa video qo'llanmalar (founder 13.12, 19.12 boshlandi; pipeline `datalar/videolar/pipeline/`):
+  - [x] 1. Markaz filial rahbari: bosh sahifa davomati va guruhlar sahifasi (oy puli, ustozlar bo'yicha) — 19.12
+  - [ ] 2. Kassir: to'lov qabul qilish, filial kassasi, chek (ikki guruh)
+  - [ ] 3. Qarzdorlarga SMS yuborish (ko'rib chiqish → tasdiqlash)
+  - [ ] 4. Sinf rahbari: «Mening sinfim» (maktab ustozi) va markaz ustozi — guruh ro'yxati, telefonlar
+  - [ ] 5. Guruhni o'chirish, «Kutayotganlar», o'quvchini chiqarish (boshqa guruhi bo'lsa)
+  - [ ] 6. Chegirma biriktirish va chegirmalar sahifasi
 
 **Vazifa va e'lonlarga media, vazifani topshirish/qabul qilish (founder 13.12 — muhokama qilindi, hozir shart emas)**
 - Holat (13.12): disk 58 GB (50 bo'sh), media 63 MB; kechki zaxira butun media'ni to'liq arxivlaydi (14 kun) — katta fayllar zaxirani 14 baravar ko'paytiradi. Uy vazifasi — faqat matn, topshirish yo'q.
