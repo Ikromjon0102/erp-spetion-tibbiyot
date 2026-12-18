@@ -15,6 +15,7 @@
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     {% if manage and behind %}<form method="post" action="{% url 'panel:face_send' %}">{% csrf_token %}<input type="hidden" name="all" value="1"><input type="hidden" name="back" value="devices"><button class="btn primary"><svg class="ic"><use href="#p-send"/></svg>Hammasini yuborish ({{ behind }})</button></form>{% endif %}
     <a class="btn" href="{% url 'panel:face_status' %}?{% if behind %}yubor{% else %}muammo{% endif %}=1"><svg class="ic"><use href="#p-check"/></svg>{% if manage %}Tanlab yuborish{% else %}Ro'yxatni ko'rish{% endif %}</a>
+    {% if manage and is_owner %}<a class="btn" href="{% url 'panel:vip_list' %}"><svg class="ic"><use href="#p-user"/></svg>VIP — barcha terminallar</a>{% endif %}
   </div>
 </div>{% endif %}
 {% if agent_ui %}{% if new_code %}<div class="card" style="border:1px solid var(--good,#22c55e)"><h2>Ulash kodi: <span class="mono" style="font-size:28px;letter-spacing:2px">{{ new_code.code }}</span></h2>

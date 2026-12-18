@@ -15,7 +15,7 @@ from accounts.face_ids import next_staff_id, next_teacher_id as _next_teacher_id
 from accounts.models import Student, User
 from accounts.photos import PhotoError, prepare as prepare_photo, remove_photo, save_photo
 from billing.reports import real_students
-from org.scope import branches_for, pick_branch, scope_devices, scope_staff, scope_students, scope_teachers
+from org.scope import branch_ids, branches_for, pick_branch, scope_devices, scope_staff, scope_students, scope_teachers
 
 from . import audit
 from .hubs import org_hub
@@ -206,6 +206,7 @@ def devices(request):
     from django.conf import settings
     return render(request, 'panel/devices.html', {'nav': 'devices', 'rows': rows, 'stats': stats, 'errors': errors, 'manage': 'devices.manage' in granted,
                                                   'terminals': terminals, 'behind': len(behind), 'queue': face_queue.summary(terminals),
+                                                  'is_owner': branch_ids(request.user) is None,
                                                   'agent_ui': getattr(settings, 'ACCESS_AGENT_UI', False),
                                                   'agents': agents, 'pair_branches': pair_branches, 'agent_release': _release(),
                                                   'new_code': request.session.pop('agent_code', None),

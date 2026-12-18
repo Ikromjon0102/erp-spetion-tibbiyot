@@ -2,7 +2,7 @@ from django.urls import path
 
 from ops import views as ops_views
 
-from . import views_holidays, views_stages, views_attendance_control, views_attendance_journal, views_waiting, views_faces, branch_assign, salary, views_staff_attendance, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox, views_courses, views_cashbox, views_exams
+from . import views_holidays, views_stages, views_attendance_control, views_attendance_journal, views_waiting, views_faces, branch_assign, salary, views_staff_attendance, views_core, views_scope, views_devices, views_finance, views_parents, views_schedule, views_teachers, views_groups, views_news, views_staff, views_students, views_org, views_expenses, views_payroll, views_meals, views_examlink, views_gallery, views_inbox, views_courses, views_cashbox, views_exams, views_vip
 
 app_name = 'panel'
 urlpatterns = [
@@ -59,6 +59,9 @@ urlpatterns = [
     path('qurilmalar/rasmlar/', views_faces.face_status, name='face_status'),
     path('qurilmalar/rasmlar/yuborish/', views_faces.face_send, name='face_send'),
     path('qurilmalar/navbat/', views_faces.face_queue_state, name='face_queue_state'),
+    path('qurilmalar/vip/', views_vip.vip_list, name='vip_list'),
+    path('qurilmalar/vip/<int:pk>/rasm/', views_vip.vip_photo, name='vip_photo'),
+    path('qurilmalar/vip/<int:pk>/holat/', views_vip.vip_toggle, name='vip_toggle'),
     path('qurilmalar/navbat/bekor/', views_faces.face_queue_cancel, name='face_queue_cancel'),
     path('qurilmalar/chiqish-vaqti/', views_devices.access_settings, name='access_settings'),
     path('qurilmalar/yangi/', views_devices.device_edit, name='device_add'),

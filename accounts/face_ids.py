@@ -6,6 +6,7 @@ O'quvchilar 9001 dan, ustozlar 7001 dan, xodimlar (direktor va b.) 8001 dan bosh
 STUDENT_BASE = 9001
 TEACHER_BASE = 7001
 STAFF_BASE = 8001
+VIP_BASE = 6001      # founder va oilasi — hamma tashkilot terminallarida (2026-12-18)
 BAND = 1000      # 9001..9999, 7001..7999
 
 
@@ -34,6 +35,10 @@ def next_teacher_id(taken=None):
 
 def next_staff_id(taken=None):
     return _unscanned(_next(STAFF_BASE, _used())) if taken is None else _next(STAFF_BASE, taken)
+
+
+def next_vip_id():
+    return _unscanned(_next(VIP_BASE, _used()))
 
 
 def _unscanned(number):

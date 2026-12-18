@@ -21,16 +21,18 @@ _lock = threading.Lock()
 def eligible_users(device=None, branch_id=None, pks=None):
     """Qurilmada bo'lishi kerak odamlar: rasmi va Face ID si bor, faol o'quvchi/ustoz/xodimlar (sinov hisoblari emas).
     `device` (yoki `branch_id`) berilsa, faqat shu filial odamlari: o'quvchilar shu filialdan, ustoz/xodimlar shu filialda
-    ishlaydiganlar (bir necha filialda ishlaydigan ustoz har birining terminaliga tushadi). `pks` — faqat shu odamlar orasidan."""
+    ishlaydiganlar (bir necha filialda ishlaydigan ustoz har birining terminaliga tushadi). VIP (founder va oilasi) — har bir
+    terminalga. `pks` — faqat shu odamlar orasidan."""
     if device is not None and device.branch_id:
         branch_id = device.branch_id
-    users = (User.objects.filter(is_active=True, role__in=[User.Role.STUDENT, User.Role.TEACHER, User.Role.STAFF], is_demo=False)
+    users = (User.objects.filter(is_active=True, role__in=[User.Role.STUDENT, User.Role.TEACHER, User.Role.STAFF, User.Role.VIP], is_demo=False)
              .exclude(photo='').exclude(photo__isnull=True).exclude(username__startswith='sinov_')
              .select_related('student'))
     if pks is not None:
         users = users.filter(pk__in=pks)
     if branch_id:
-        users = users.filter(Q(student__branch_id=branch_id) | Q(role__in=[User.Role.TEACHER, User.Role.STAFF], branches=branch_id)).distinct()
+        users = users.filter(Q(student__branch_id=branch_id) | Q(role__in=[User.Role.TEACHER, User.Role.STAFF], branches=branch_id)
+                             | Q(role=User.Role.VIP)).distinct()
     return [u for u in users if u.device_id]
 
 

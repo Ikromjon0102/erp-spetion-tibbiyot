@@ -1,0 +1,28 @@
+{% extends 'panel/base.html' %}
+{% block title %}VIP — barcha terminallar{% endblock %}
+{% block heading %}<a class="muted" href="{% url 'panel:devices' %}" style="font-weight:600">Qurilmalar</a> <span class="muted">/</span> VIP{% endblock %}
+{% block content %}
+{% if terminals %}{% include 'panel/_face_queue.html' %}{% endif %}
+<div class="card">
+  <h2 style="margin-top:0">VIP — barcha terminallar</h2>
+  <p class="muted" style="margin-top:-4px">Founder va oila a'zolari. Yuzi <b>hamma tashkilotlarning hamma terminaliga</b> ({{ terminals }} ta) yuboriladi.
+    Tizimga kira olmaydi, o'quvchi/xodim ro'yxatlari, davomat va maoshda ko'rinmaydi.</p>
+  {% if rows %}<div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Ism</th><th>Face ID</th><th>Terminallar</th><th>Rasm</th><th></th></tr></thead><tbody>
+  {% for r in rows %}<tr{% if not r.u.is_active %} class="muted"{% endif %}>
+    <td><b>{{ r.u.get_full_name }}</b>{% if not r.u.is_active %} <span class="badge gray">o'chirilgan</span>{% endif %}</td>
+    <td class="mono">{{ r.u.access_id }}</td>
+    <td>{% if not r.u.is_active %}—{% elif not r.u.photo %}<span class="badge bad">Rasmi yo'q</span>
+      {% else %}<span class="badge {% if r.done == terminals %}{% else %}warn{% endif %}">{{ r.done }} / {{ terminals }}</span>
+      {% if r.state.detail %}<div class="hint">{{ r.state.detail }}</div>{% endif %}{% endif %}</td>
+    <td>{% if r.u.is_active %}<form method="post" action="{% url 'panel:vip_photo' r.u.pk %}" enctype="multipart/form-data">{% csrf_token %}<input type="file" name="photo" accept="image/*" required> <button class="btn small"><svg class="ic"><use href="#p-upload"/></svg>{% if r.u.photo %}Almashtirish{% else %}Yuklash{% endif %}</button></form>{% endif %}</td>
+    <td style="text-align:right"><form method="post" action="{% url 'panel:vip_toggle' r.u.pk %}"{% if r.u.is_active %} data-confirm="{{ r.u.get_full_name }} o'chirilsinmi? Yuzi hamma terminaldan olib tashlanadi. Keyin qayta yoqsa bo'ladi." data-confirm-ok="O'chirish" data-confirm-danger{% endif %}>{% csrf_token %}
+      <button class="btn small{% if r.u.is_active %} danger{% endif %}">{% if r.u.is_active %}O'chirish{% else %}Qayta yoqish{% endif %}</button></form></td>
+  </tr>{% endfor %}
+  </tbody></table></div>{% else %}<p class="muted">Hali hech kim qo'shilmagan.</p>{% endif %}
+</div>
+<form method="post" enctype="multipart/form-data" class="card" style="max-width:560px">{% csrf_token %}
+  <h2 style="margin-top:0">Qo'shish</h2>
+  {{ form.as_p }}
+  <button class="btn primary"><svg class="ic"><use href="#p-plus"/></svg>Qo'shish</button>
+</form>
+{% endblock %}

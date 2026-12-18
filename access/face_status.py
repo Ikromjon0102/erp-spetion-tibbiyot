@@ -72,7 +72,7 @@ def statuses(users):
     syncs = {(fs.user_id, fs.device_id): fs for fs in FaceSync.objects.filter(user__in=[u.pk for u in users])}
     out = {}
     for u in users:
-        all_devs = [d for b in _branch_ids(u) for d in devices.get(b, [])]
+        all_devs = [d for b in (devices if u.role == 'vip' else _branch_ids(u)) for d in devices.get(b, [])]
         devs = [d for d in all_devs if d['tracked']]
         if not all_devs:
             code, detail = 'no_device', ''

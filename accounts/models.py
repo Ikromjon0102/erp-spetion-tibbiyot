@@ -11,6 +11,7 @@ class User(AbstractUser):
         PARENT = 'parent', 'Ota-ona'
         STUDENT = 'student', 'O\'quvchi'
         STAFF = 'staff', 'Xodim'
+        VIP = 'vip', 'VIP (barcha terminallar)'      # founder va oilasi: tizimga kirmaydi, yuzi hamma terminalda (2026-12-18)
 
     role = models.CharField('Rol', max_length=10, choices=Role.choices, default=Role.STUDENT)
     phone = models.CharField('Telefon', max_length=20, blank=True)

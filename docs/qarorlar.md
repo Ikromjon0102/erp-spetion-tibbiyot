@@ -235,6 +235,10 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - Bosqich tugashi eslatmasi: 14, 10, 5, 3 kun qolganda va tugash kuni, 09:00 da; guruh ustozi va filial rahbari. Maktab egasi olmaydi (hamma filial — juda ko'p xabar); rahbar Telegram'ga ulangan bo'lsa u yerga ham.
 - Har odamga kuniga bitta xabar (bir nechta guruh — ro'yxat bilan). iPhone'da faqat bosh ekranga o'rnatilgan ilovada ishlaydi — ustozlarga ko'rsatma beriladi.
 
+## 2026-12-18: terminal rasmlari — 7091 avtomatik, VIP (founder)
+- Maktablarning tashqi IP'si dinamik, shuning uchun 7091 qo'lda ochilmaydi: `hikgw_fw.py` faqat haqiqiy terminallar (ISUP kaliti bilan ulangan yoki maxfiy token bilan davomat yuborgan) IP'siga ochadi. Founder ruxsati bilan (18.12).
+- VIP alohida model emas, `User.Role.VIP`: butun yuz navbati (FaceSync/FaceTask/FaceRemoval) foydalanuvchiga bog'langan — qayta yozish kerak bo'lmaydi; boshqa ro'yxatlar rolni aniq tanlagani uchun VIP hech qayerga tushmaydi. Oila a'zolari tizimda yo'q edi — shu sahifadan qo'shiladi.
+
 ## 2026-12-13: o'quv markazni ishga tushirish (founder)
 - Filial rahbarlari guruhlarni noto'g'ri kiritgan — markaz guruhini o'chirish mumkin: shu guruh qarzlari ham o'chadi, o'quvchilar o'chmaydi («Kutayotganlar»ga), to'langan pul avans bo'lib qoladi. Maktab sinfi va bog'cha guruhi o'chirilmaydi.
 - Har filialning alohida kassasi bor: ikki filialda o'qiydigan o'quvchi to'lovi faqat o'sha filialda, o'sha filial guruhi uchun qabul qilinadi. A filialdagi to'lov B filial qarzini yopmaydi.
