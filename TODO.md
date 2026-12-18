@@ -1,7 +1,7 @@
 # Qilinadigan ishlar
 
 ## ▶ Shu yerdan davom (2026-12-09)
-Prod = `b6ef46d` (13.12 14:07), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
+Prod = `a9b9e71` (18.12 11:51), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
 **Tekshirildi (09.12)**
 - [x] Tibbiyot: gateway'dan keyingi birinchi o'quv kuni skanlar davomatga tushdi — 09.12 da 112/121 keldi (founder tasdiqladi)

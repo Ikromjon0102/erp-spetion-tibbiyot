@@ -2,11 +2,12 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Terminallarga rasm: firewall avtomatik, VIP (2026-12-18)
+## Terminallarga rasm: firewall avtomatik, VIP (2026-12-18, deploy qilindi 11:51, prod `a9b9e71`)
 - **Muammo (17.12):** 83 kishining rasmi (Asosiy 77, Tibbiyot 6) terminallar tomonidan «checkTheImageServerConfiguration» bilan rad etildi. Sabablari: (1) maktablarning tashqi IP'si kuniga 3–4 marta almashadi, 7091 (gateway rasm serveri) esa ufw'da eski IP'larga ochiq edi; (2) gateway'ning rasm serveri `dg_pss` qotib qolgan (5 kun ishlagan, 7091 ulanishlarni qabul qilmaydi, navbatda 12 mingdan ortiq).
 - **Firewall avtomatik (serverda o'rnatildi 18.12):** `deploy/hikgw/hikgw_fw.py` (`/usr/local/sbin`, cron har daqiqa, `/etc/cron.d/hikgw-fw`) — 7091 faqat gateway'ga ISUP bilan ulangan yoki so'nggi 15 daqiqada davomat yuborgan terminallar IP'siga ochiladi, 6 soat ko'rinmagan IP yopiladi; faqat «hikgw-auto» izohli qoidalar. Eski qo'lda qo'yilgan ikki qoida o'chirildi.
 - **Navbat:** bu xato endi vaqtinchalik — 24 soat qayta uriniladi (avval 3 urinishda tashlab yuborilardi).
 - **VIP — barcha terminallar** (founder: founder va oilasi hamma tashkilot terminallarida): panel → Qurilmalar → «VIP — barcha terminallar» (faqat rahbariyat). Ism + rasm → Face ID 6xxx, rasm gateway'dagi **hamma** terminalga navbat bilan; «O'chirish» — hamma terminaldan olib tashlanadi, qayta yoqsa bo'ladi. `User.Role.VIP` (accounts 0012): tizimga kira olmaydi, o'quvchi/xodim ro'yxatlari, davomat va maoshda yo'q.
+- 18.12: founder bergan 2 VIP (6001, 6002) bazaga qo'shildi (zaxira `erp-before-vip-20261218-0556`), Tibbiyot 4 terminaliga yuborildi; Asosiyga navbatda (maktab tarmog'ida 7091 ulanishlari yarim yo'lda uziladi — router qayta yoqilishi kerak).
 
 ## O'quv markaz: guruhni o'chirish, filial kassasi, «guruh» atamalari (2026-12-13, deploy qilindi 14:07, prod `b6ef46d`; 1199 to'lovga filial yozildi)
 - **Guruhni o'chirish** (founder: rahbarlar guruhlarni noto'g'ri kiritgan, markazlar ishga tushguncha): guruh tahrirlash sahifasida «Guruhni o'chirish» → nima o'chishi ko'rsatiladi (o'quvchilar, kutishga o'tadiganlar, hisoblar summasi, to'lovlar, davomat) → «Ha, o'chirilsin» belgisi. Shu guruhning oylik hisoblari (qarzlari) o'chadi; o'quvchilar o'chmaydi — boshqa guruhi yo'qlari «Kutayotganlar»ga tushadi; to'lovlar avans bo'lib qoladi. Faqat markaz guruhi, `groups.change` ruxsati, audit jurnalida. `academics/group_delete.py`.
