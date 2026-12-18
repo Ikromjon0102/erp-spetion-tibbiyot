@@ -349,6 +349,7 @@
     {% if 'expenses.view' in panel_can %}<a class="item {% if nav == 'expenses' %}on{% endif %}" href="{% url 'panel:expenses' %}"><svg class="ic"><use href="#p-coins"/></svg>Xarajatlar</a>{% endif %}
     {% if 'payroll.view' in panel_can %}<a class="item {% if nav == 'payroll' %}on{% endif %}" href="{% url 'panel:payroll' %}"><svg class="ic"><use href="#p-wallet"/></svg>Oyliklar</a>{% endif %}
     {% if courses_nav %}<a class="item {% if nav == 'courses' %}on{% endif %}" href="{% url 'panel:courses' %}"><svg class="ic"><use href="#p-book"/></svg>Kurslar va narxlar</a>{% endif %}
+    {% if 'sms.send' in panel_can %}<div class="sec">Aloqa</div><a class="item {% if nav == 'sms' %}on{% endif %}" href="{% url 'panel:sms' %}"><svg class="ic"><use href="#p-send"/></svg>SMS yuborish</a>{% endif %}
     {% else %}
     {% if panel_owner and scope and not scope.is_all %}<a class="item back-lead" href="{% url 'panel:set_scope' %}?s=all&next=/panel/"><svg class="ic flip"><use href="#p-chev"/></svg>Rahbariyat</a>{% endif %}
     <a class="item {% if nav == 'dashboard' %}on{% endif %}" href="{% url 'panel:dashboard' %}{% if panel_owner %}?kunlik=1{% endif %}"><svg class="ic"><use href="#p-dash"/></svg>Bosh sahifa</a>
@@ -364,7 +365,7 @@
     {% if 'monitoring.view' in panel_can %}<a class="item {% if nav == 'attendance_journal' %}on{% endif %}" href="{% url 'panel:attendance_journal' %}"><svg class="ic"><use href="#p-cal"/></svg>Davomat jurnali</a>{% endif %}
     {% if exams_nav %}<a class="item {% if nav == 'exams' %}on{% endif %}" href="{% url 'panel:exams' %}"><svg class="ic"><use href="#p-book"/></svg>Imtihon natijalari</a>{% endif %}
     {% if 'payments.view' in panel_can %}<a class="item {% if nav == 'finance' %}on{% endif %}" href="{% url 'panel:finance' %}"><svg class="ic"><use href="#p-wallet"/></svg>To'lovlar</a>{% endif %}
-    {% if 'sms.send' in panel_can %}<a class="item {% if nav == 'sms' %}on{% endif %}" href="{% url 'panel:sms' %}"><svg class="ic"><use href="#p-send"/></svg>SMS</a>{% endif %}
+    {% if 'sms.send' in panel_can %}<a class="item {% if nav == 'sms' %}on{% endif %}" href="{% url 'panel:sms' %}"><svg class="ic"><use href="#p-send"/></svg>SMS yuborish</a>{% endif %}
     {% if 'announcements.view' in panel_can %}<a class="item {% if nav == 'news' %}on{% endif %}" href="{% url 'panel:news' %}"><svg class="ic"><use href="#p-news"/></svg>E'lonlar</a>{% endif %}
     {% if meals_nav %}<a class="item {% if nav == 'meals' %}on{% endif %}" href="{% url 'panel:meals' %}"><svg class="ic"><use href="#p-book"/></svg>Taomnoma</a>{% endif %}
     {% if gallery_nav %}<a class="item {% if nav == 'gallery' %}on{% endif %}" href="{% url 'panel:gallery' %}"><svg class="ic"><use href="#p-image"/></svg>Galereya</a>{% endif %}
@@ -455,6 +456,7 @@
     {% if 'expenses.view' in panel_can %}<a href="{% url 'panel:expenses' %}"><svg class="ic"><use href="#p-coins"/></svg>Xarajatlar</a>{% endif %}
     {% endif %}
     {% if 'payroll.view' in panel_can %}<a href="{% url 'panel:payroll' %}"><svg class="ic"><use href="#p-wallet"/></svg>Oyliklar</a>{% endif %}
+    {% if 'sms.send' in panel_can %}<a href="{% url 'panel:sms' %}"><svg class="ic"><use href="#p-send"/></svg>SMS yuborish</a>{% endif %}
     {% if not founder_lean %}
     {% if 'parents.view' in panel_can %}<a href="{% url 'panel:parents' %}"><svg class="ic"><use href="#p-user"/></svg>Ota-onalar</a>{% endif %}
     {% if 'teachers.view' in panel_can %}<a href="{% url 'panel:teachers' %}"><svg class="ic"><use href="#p-book"/></svg>Ustozlar</a>{% endif %}
@@ -463,7 +465,6 @@
     {% if 'devices.view' in panel_can %}<a href="{% url 'panel:devices' %}"><svg class="ic"><use href="#p-cam"/></svg>Qurilmalar</a>{% endif %}
     {% if 'groups.view' in panel_can %}<a href="{% url 'panel:groups' %}"><svg class="ic"><use href="#p-groups"/></svg>{{ term.Sinflar }}</a>{% endif %}
     {% if 'monitoring.view' in panel_can %}<a href="{% url 'panel:attendance_journal' %}"><svg class="ic"><use href="#p-cal"/></svg>Davomat jurnali</a>{% endif %}
-    {% if 'sms.send' in panel_can %}<a href="{% url 'panel:sms' %}"><svg class="ic"><use href="#p-send"/></svg>SMS</a>{% endif %}
     {% if waiting_nav %}<a href="{% url 'panel:waiting' %}"><svg class="ic"><use href="#p-students"/></svg>Kutayotganlar</a>{% endif %}
     {% endif %}
     {% if panel_owner %}<a href="{% url 'panel:org_settings' %}"><svg class="ic"><use href="#p-gear"/></svg>Tashkilot va brend</a>{% endif %}

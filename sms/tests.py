@@ -115,3 +115,7 @@ class SmsTests(TestCase):
         with mock.patch('sms.eskiz._login', return_value='t'), mock.patch('sms.eskiz.requests.request', side_effect=self.fake):
             check_delivery()
         self.assertEqual(SmsMessage.objects.get().status, 'delivered')
+
+    def test_link_visible_for_founder_and_on_debtors_page(self):
+        self.assertContains(self.client.get('/panel/'), 'SMS yuborish')               # rahbariyat (qisqa menyu)
+        self.assertContains(self.client.get('/panel/tolovlar/qarzdorlar/'), 'Qarzdorlarga SMS')

@@ -3,6 +3,7 @@
 {% block title %}Qarzdorlar{% endblock %}
 {% block heading %}<a class="muted" href="{% url 'panel:finance' %}" style="font-weight:600">To'lovlar</a> <span class="muted">/</span> Qarzdorlar <span class="muted" style="font-weight:500;font-size:15px">· {{ count }}</span>{% endblock %}
 {% block actions %}
+  {% if 'sms.send' in panel_can %}<a class="btn primary" href="{% url 'panel:sms' %}#qarzdorlar"><svg class="ic"><use href="#p-send"/></svg>Qarzdorlarga SMS</a>{% endif %}
   {% if can_reports %}<a class="btn" href="{% url 'panel:reports' %}?r=qarzdorlar"><svg class="ic"><use href="#p-sheet"/></svg>Hisobot (Excel / PDF)</a>{% endif %}
 {% endblock %}
 

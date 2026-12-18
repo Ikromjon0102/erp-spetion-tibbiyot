@@ -9,7 +9,7 @@
   <div class="stat"><div class="k">Bugun yuborilgan</div><div class="v">{{ today }}<small class="muted"> / {{ limit }}</small></div><div class="s">kunlik chegara{% if queued %} · navbatda {{ queued }}{% endif %}</div></div>
 </div>
 
-<div class="card">
+<div class="card" id="qarzdorlar">
   <h2 style="margin-top:0">Qarzdorlarga eslatma</h2>
   {% if debt_templates %}
   <form method="post" action="{% url 'panel:sms_debtors' %}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">{% csrf_token %}
