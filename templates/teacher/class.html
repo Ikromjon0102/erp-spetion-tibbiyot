@@ -2,11 +2,11 @@
 {% block title %}{{ group.name }}{% endblock %}
 {% block heading %}{{ group.name }}{% endblock %}
 {% block content %}
-<p class="hint" style="margin:0 4px 12px">{% if homeroom %}<b>Mening sinfim</b> · {% endif %}{{ group.branch.organization.label }} · {{ group.branch.name }}{% if homeroom %} · siz sinf rahbarisiz{% endif %} · {{ month|date:"F" }} oyi</p>
+<p class="hint" style="margin:0 4px 12px">{% if homeroom %}<b>Mening sinfim</b>{% else %}<b>{{ group.name }}</b>{% endif %} · {{ group.branch.organization.label }} · {{ group.branch.name }}{% if homeroom %} · siz sinf rahbarisiz{% endif %} · {{ month|date:"F" }} oyi</p>
 {% if others %}<div class="chips" style="margin-bottom:12px">{% for g in others %}<a class="chip" href="{% url 'journal:class_page' g.pk %}">{{ g.name }}</a>{% endfor %}</div>{% endif %}
 <div class="cl-stats">
   <div class="card cs"><small>O'quvchi</small><b>{{ summary.students }}</b></div>
-  <div class="card cs"><small>Bugun</small><b>{% if terminal or summary.marked_today %}{{ summary.came_today }}<span> / {{ summary.students }}</span>{% else %}—{% endif %}</b><em>{% if terminal %}Face ID bo'yicha keldi{% elif summary.marked_today %}darsda bor{% else %}davomat olinmagan{% endif %}</em></div>
+  <div class="card cs"><small>Bugun</small><b>{% if terminal or summary.marked_today %}{{ summary.came_today }}<span> / {{ summary.students }}</span>{% else %}—{% endif %}</b><em>{% if terminal %}Face ID bo'yicha keldi{% elif summary.marked_today %}darsda bor{% elif not lesson_today %}bugun dars yo'q{% else %}davomat olinmagan{% endif %}</em></div>
   <div class="card cs"><small>Davomat ({{ month|date:"F" }})</small><b>{% if summary.rate is not None %}{{ summary.rate }}%{% else %}—{% endif %}</b></div>
   {% if school %}<div class="card cs"><small>O'rtacha baho</small><b>{{ summary.avg|default:"—" }}</b></div>{% endif %}
 </div>

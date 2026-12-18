@@ -12,7 +12,7 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from academics.enrollment import members
-from academics.models import Group
+from academics.models import Group, Lesson
 from accounts.permissions import role_required
 from journal.models import Attendance, Grade
 
@@ -89,6 +89,7 @@ def class_page(request, gid):
                      'rate': rate, 'absent': absent, 'absent_days': absent_days, 'late': c[Attendance.Status.LATE],
                      'avg': avg, 'n_grades': len(g), 'today': state,
                      'flag': absent_days >= MANY_ABSENT or (rate is not None and rate < LOW_RATE) or (avg is not None and avg < LOW_GRADE)})
+    lesson_today = today.weekday() < 6 and Lesson.objects.filter(Lesson.on_date_q(today), teaching__group=group, weekday=today.weekday()).exists()
     all_marks = sum((att[i] for i in ids), Counter())
     total = sum(all_marks.values())
     summary = {
@@ -100,6 +101,6 @@ def class_page(request, gid):
     }
     subjects = sorted(({'name': k, 'avg': round(sum(v) / len(v), 1), 'n': len(v)} for k, v in subj.items()), key=lambda x: x['avg'])
     return render(request, 'teacher/class.html', {
-        'group': group, 'rows': rows, 'summary': summary, 'subjects': subjects, 'school': school, 'terminal': terminal,
+        'group': group, 'rows': rows, 'summary': summary, 'lesson_today': lesson_today, 'subjects': subjects, 'school': school, 'terminal': terminal,
         'month': month, 'today': today, 'homeroom': group.class_teacher_id == request.user.pk,
         'others': list(my_class_groups(request.user).exclude(pk=group.pk).order_by('name'))})
