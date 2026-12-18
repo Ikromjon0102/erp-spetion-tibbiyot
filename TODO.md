@@ -1,7 +1,7 @@
 # Qilinadigan ishlar
 
 ## ▶ Shu yerdan davom (2026-12-09)
-Prod = `a9b9e71` (18.12 11:51), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
+Prod = `2bfc381` (18.12 22:05), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
 **Tekshirildi (09.12)**
 - [x] Tibbiyot: gateway'dan keyingi birinchi o'quv kuni skanlar davomatga tushdi — 09.12 da 112/121 keldi (founder tasdiqladi)
@@ -77,7 +77,8 @@ Prod = `a9b9e71` (18.12 11:51), `main` = origin/main. Deploy tartibi — `docs/r
 - [ ] 1. Markaz: bosh sahifada bugungi dars kunlari bo'yicha davomat (Du-Ch-Ju / Se-Pa-Sh: darsi bor o'quvchilar, ustoz olgan davomat, olinmagan guruhlar) — Face ID kartalari o'rniga (founder: asosiy panelda)
 - [ ] 4. Guruhlar sahifasi: kartalar o'rniga jadval (nom, ustoz, kunlar/vaqt, o'quvchi, filial, bosqich), qidiruv va filtr
 - [ ] 6. Sinf rahbari: `Group.class_teacher` (Asosiyda «Kelajak darsi» ustozidan avtomatik 23/25, Tibbiyotda founder tanlaydi) + ustoz sahifasida «Mening sinfim» (davomat, baholar, imtihon, telefonlar). Founder: sinf rahbari o'z sinfi telefonlarini, markaz ustozi o'z guruhi o'quvchilari telefonlarini ko'rsin
-- [ ] 3 (qolgani): chiqarilgan, lekin qo'shimcha guruhi ochiq 20 o'quvchi (18.12): IELTS zone'dan Yusufjon'ning Matematika guruhlarida 4 ta (SAT kabi import xatosi bo'lishi mumkin), qolgani Junior (17), Markaz (2), Qo'g'ay (1) — o'z filialida; founder bilan ko'rib chiqish
+- [x] (18.12) Yusufjonning Matematika guruhlaridagi 4 ta IELTS zone o'quvchisi — Markazga, guruhi asosiy
+- [ ] 3 (qolgani): chiqarilgan, lekin qo'shimcha guruhi ochiq 16 o'quvchi — Junior 13, Markaz 2, Qo'g'ay 1 (o'z filialida) — rahbarlar aniqlaydi: ketganmi yoki o'qiyaptimi
 - [ ] 7 (qolgani): ESKIZ_EMAIL/ESKIZ_PASSWORD .env ga (founder), cron `send_sms`; moderatsiyaga ism+summa bilan matn (founder) → panelga {ism}/{summa} bilan; «SPETION SCHOOL» tasdiqlangach faollashtirish; keyin: to'lov qabul qilinganda SMS (matn tasdiqlansa), «darsga kelmadi» (markaz)
 
 **Navbatdagi ishlar (boshlanmagan)**
