@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Guruhlar sahifasi — jadval va oy puli (2026-12-18)
+## Guruhlar sahifasi — jadval va oy puli (2026-12-18, deploy qilindi, prod `b2d23fe`)
 - Kartalar o'rniga jadval: nom (va daraja), ustoz (markazda ismi, maktabda «N ta ustoz»; ustozsiz — belgi), kunlar va vaqt (markaz), o'quvchilar soni (bosilsa ro'yxat), filial (bir nechta bo'lsa), bosqich tugash sanasi (tugayotgan — sariq, o'tgan — qizil). Ustida jami guruh va o'quvchi.
 - Qidiruv (guruh nomi yoki ustoz ismi), filial va dars kunlari (Du-Ch-Ju / Se-Pa-Sh) filtri.
 - O'quvchilar soni endi faqat faollar (chiqarilganlar sanalmaydi) — o'quvchilar ro'yxati va ustoz sahifasi bilan bir xil.
