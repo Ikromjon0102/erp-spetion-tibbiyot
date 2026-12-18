@@ -210,6 +210,8 @@ class ViewTests(TestCase):
         self.assertEqual(r.context['debt_total'], summaries([self.s.pk])[self.s.pk]['debt'])
         self.assertContains(r, f'/panel/tolovlar/oquvchi/{self.s.pk}/')
         self.assertEqual(self.client.get('/panel/tolovlar/qarzdorlar/?q=yoq').context['count'], 0)
+        full = f'{self.s.user.last_name} {self.s.user.first_name}'                          # familiya va ism birga (19.12)
+        self.assertEqual(self.client.get('/panel/tolovlar/qarzdorlar/', {'q': full}).context['count'], 1)
         self.assertEqual(self.client.get(f'/panel/tolovlar/qarzdorlar/?sinf={self.g.pk}').context['count'], 1)
         self.login('hisob')                                                                # hisobchi ko'radi, lekin qabul qila olmaydi
         self.assertNotContains(self.client.get('/panel/tolovlar/qarzdorlar/'), f'/panel/tolovlar/oquvchi/{self.s.pk}/')

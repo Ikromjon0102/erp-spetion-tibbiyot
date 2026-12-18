@@ -181,7 +181,9 @@ def debtors(request):
     owing = {pk: x for pk, x in sums.items() if x['debt'] > 0 and (holat != 'muddati' or x['overdue'] > 0)}
     cand = reports.real_students(request.user).filter(pk__in=owing)
     if q:
-        cand = cand.filter(Q(user__last_name__icontains=q) | Q(user__first_name__icontains=q))
+        # «Rahimov Sardor» kabi familiya va ism birga yozilsa ham topilsin — har so'z ism yoki familiyada (19.12)
+        for token in q.split():
+            cand = cand.filter(Q(user__last_name__icontains=token) | Q(user__first_name__icontains=token))
     if sinf.isdigit():
         cand = cand.filter(group_id=int(sinf))
     ids = sorted(set(cand.values_list('pk', flat=True)), key=lambda pk: (-owing[pk]['overdue'], -owing[pk]['debt'], pk))
