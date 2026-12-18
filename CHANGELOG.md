@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Sinf rahbari va «Mening sinfim» (2026-12-18, deploy kutilmoqda)
+## Sinf rahbari va «Mening sinfim» (2026-12-18, deploy qilindi, prod `4f435c2`)
 - `Group.class_teacher` (academics 0015): panel → sinfni tahrirlash → «Sinf rahbari» (maktab). Asosiy maktabda «Kelajak darsi» ustozidan oldindan to'ldiriladi (0016: 25 sinfdan 23 tasi; 8-Ingliz, 8-Med rus va Tibbiyotning 6 sinfi — founder tanlaydi). Guruhlar jadvalida sinf rahbari ko'rinadi (yo'q bo'lsa — belgi).
 - Ustoz ilovasi `/ustoz/sinf/<id>/`: sinf rahbari — bugun kim keldi (Face ID), shu oy davomati, fanlar bo'yicha o'rtacha baho, ko'p kelmagan (3+) yoki bahosi 3,5 dan past o'quvchilar (sariq), ota-ona telefonlari (bosib qo'ng'iroq). Bosh sahifada «Mening sinfim» kartasi.
 - Markaz va bog'cha: dars beradigan ustoz/tarbiyachi o'z guruhi sahifasini (davomat, telefonlar) ochadi — «Guruhlarim» kartasi endi doim bosiladi. Maktabda fan ustozi boshqa sinf sahifasini ko'rmaydi.
