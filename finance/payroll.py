@@ -22,7 +22,9 @@ ZERO = Decimal(0)
 
 
 def percent_base(employee, branch, month):
-    """(ustozga tegishli to'lovlar yig'indisi, o'quvchi to'lovlari soni) — shu filial va oy bo'yicha."""
+    """(ustozga tegishli to'lovlar yig'indisi, to'lagan o'quvchilar soni) — shu filial va oy bo'yicha. Hisob guruhlar sahifasidagi
+    «Yig'ildi» bilan bir xil (`billing.group_money`): to'lov qaysi kassaga tushgan bo'lsa, o'sha filialdagi guruhlarga (18.12)."""
+    from billing.group_money import group_money
     month = month.replace(day=1)
     group_ids = set(Teaching.objects.filter(teacher=employee, group__branch=branch).values_list('group_id', flat=True))
     if not group_ids:
@@ -30,18 +32,10 @@ def percent_base(employee, branch, month):
     teachers_per_group = {row['group_id']: row['n'] for row in
                           Teaching.objects.filter(group_id__in=group_ids, teacher__isnull=False).values('group_id')
                           .annotate(n=Count('teacher', distinct=True))}
-    from academics.enrollment import member_q
-    payments = list(Payment.objects.filter(member_q(group_ids, 'student__'), voided=False, paid_on__year=month.year,
-                                           paid_on__month=month.month, student__branch=branch).distinct().select_related('student'))
-    shares = _group_shares({p.student_id for p in payments}, month)
-    total, count = ZERO, 0
-    for p in payments:
-        # bir o'quvchi bir nechta guruhda (o'quv markaz): to'lov guruhlar o'rtasida o'sha oy hisoblari ulushida bo'linadi
-        for gid, share in shares.get(p.student_id, {p.student.group_id: Decimal(1)}).items():
-            if gid in group_ids:
-                total += Decimal(p.amount) * share / max(teachers_per_group.get(gid, 1), 1)
-        count += 1
-    return total, count
+    money = group_money(group_ids, month)
+    total = sum((m['collected'] / max(teachers_per_group.get(g, 1), 1) for g, m in money.items()), ZERO)
+    payers = set().union(*(m['paid_ids'] for m in money.values())) if money else set()
+    return total, len(payers)
 
 
 def _group_shares(student_ids, month):
@@ -74,7 +68,7 @@ def calculate(employee, branch, month):
         return rule, Decimal(rule.amount), "Qat'iy oylik"
     base, count = percent_base(employee, branch, month)
     amount = (base * rule.percent / Decimal(100)).quantize(Decimal(1), ROUND_HALF_UP)
-    note = f"To'lovlar {base:,.0f} so'm ({count} ta) × {rule.percent:g}%".replace(',', ' ')
+    note = f"To'lovlar {base:,.0f} so'm ({count} o'quvchi) × {rule.percent:g}%".replace(',', ' ')
     return rule, amount, note
 
 

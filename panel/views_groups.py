@@ -1,4 +1,5 @@
 import re
+from datetime import timedelta
 
 from django.contrib import messages
 from django.db import transaction
@@ -60,7 +61,26 @@ def groups(request):
         if r.is_center:
             r.stage_end, r.stage_state = stages.ends_on(r), stages.state_of(r, today=today)
     rows.sort(key=lambda r: ((r.branch.organization.name, r.branch.name) if r.branch_id else ('', ''), _natural(r)))
-    return render(request, 'panel/groups.html', {
+    money_ctx = {}
+    from .access import perms_of
+    if 'payments.view' in perms_of(request.user):
+        # oy puli: kutilgan, nechtasi to'lagan, yig'ildi — guruh va ustoz bo'yicha (founder, 18.12: oylik berishdan oldin)
+        from billing.group_money import group_money, teacher_money
+        from billing.services import first_of_month
+        from .attendance_journal import parse_month
+        month = parse_month(g.get('oy'), today)
+        money = group_money([r.pk for r in rows], month)
+        for r in rows:
+            r.money = money.get(r.pk)
+        teachers_rows = teacher_money([r.pk for r in rows], money)
+        if q:
+            low = q.lower()
+            teachers_rows = [t for t in teachers_rows if low in f'{t["teacher"].first_name} {t["teacher"].last_name}'.lower()] or teachers_rows
+        money_ctx = {'money': True, 'month': month, 'month_value': month.strftime('%Y-%m'), 'teachers_money': teachers_rows,
+                     'sum_expected': sum(m['expected'] for m in money.values()), 'sum_collected': sum(m['collected'] for m in money.values()),
+                     'sum_paid': sum(m['paid'] for m in money.values()), 'prev_month': (first_of_month(month) - timedelta(days=1)).strftime('%Y-%m'),
+                     'next_month': (month.replace(day=28) + timedelta(days=7)).strftime('%Y-%m') if month < first_of_month(today) else ''}
+    return render(request, 'panel/groups.html', {**money_ctx,
         'nav': 'groups', 'groups': rows, 'center': center, 'q': q, 'kun': kun, 'branch_id': branch_id,
         'branches': branches, 'multi_branch': len({r.branch_id for r in rows}) > 1 or len(branches) > 1,
         'total_students': sum(r.n for r in rows), 'filtered': bool(q or kun or branch_id)})

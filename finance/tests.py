@@ -219,7 +219,7 @@ class PayrollTests(TestCase):
         payroll.ensure_payslips(self.center, MONTH)
         slip = Payslip.objects.get(employee=self.t_pct)
         self.assertEqual(slip.base_amount, 400_000)        # (400k + 600k) × 40%
-        self.assertIn('2 ta', slip.calc_note)
+        self.assertIn("2 o'quvchi", slip.calc_note)
 
     def test_other_branch_payments_not_counted(self):
         SalaryRule.objects.create(employee=self.t_pct, branch=self.center, kind='percent', percent=Decimal('40'), effective_from=MONTH)

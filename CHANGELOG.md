@@ -2,10 +2,12 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Guruhlar sahifasi — jadval (2026-12-18, deploy kutilmoqda)
+## Guruhlar sahifasi — jadval va oy puli (2026-12-18)
 - Kartalar o'rniga jadval: nom (va daraja), ustoz (markazda ismi, maktabda «N ta ustoz»; ustozsiz — belgi), kunlar va vaqt (markaz), o'quvchilar soni (bosilsa ro'yxat), filial (bir nechta bo'lsa), bosqich tugash sanasi (tugayotgan — sariq, o'tgan — qizil). Ustida jami guruh va o'quvchi.
 - Qidiruv (guruh nomi yoki ustoz ismi), filial va dars kunlari (Du-Ch-Ju / Se-Pa-Sh) filtri.
 - O'quvchilar soni endi faqat faollar (chiqarilganlar sanalmaydi) — o'quvchilar ro'yxati va ustoz sahifasi bilan bir xil.
+- **Oy puli** (to'lovlarni ko'rish ruxsati bilan; oy tanlanadi): har guruhda «To'lagan N / M», «Kutilgan» (shu oy hisoblari), «Yig'ildi» (shu oy to'lovlari); **«Ustozlar bo'yicha»** bo'limi — guruh, o'quvchi, to'lagan, kutilgan, yig'ildi (oylik berishdan oldin). `billing/group_money.py`: to'lov qaysi kassaga tushgan bo'lsa, o'quvchining o'sha filialdagi guruhlariga, shu oy hisoblari ulushida.
+- **Oylik (foiz) tuzatildi:** endi xuddi shu «Yig'ildi» dan hisoblanadi — avval boshqa filialda asosiy, Markazda qo'shimcha o'qiydigan o'quvchining Markaz kassasiga to'lovi ustozga tushmasdi; izohda «N o'quvchi».
 
 ## Markaz bosh sahifasi: davomat dars kunlari bo'yicha (2026-12-18, deploy qilindi, prod `10fbce7`)
 - Faqat o'quv markaz ko'rilayotganda (filial rahbari yoki founder markazga kirganda) «Bugun markazda / Hali kelmaganlar» (Face ID) o'rniga: **«Bugun darsi bor»** — bugun darsi bor guruhlar va ularning o'quvchilari (asosiy + qo'shimcha, takrorsiz); **«Davomat olingan»** — necha guruhda ustoz davomat olgan, keldi / kelmadi / sababli.

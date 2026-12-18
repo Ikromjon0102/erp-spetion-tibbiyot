@@ -38,3 +38,40 @@ class GroupsTableTests(TestCase):
         self.assertContains(r, 'Kunlar va vaqt')
         self.assertEqual(set(self.rows(q='yusuf')[0]), {'SAT 1-3'})
         self.assertEqual(set(self.rows(kun='juft')[0]), {'IELTS 3-5'})
+
+
+class GroupsMoneyTests(TestCase):
+    """Guruh va ustoz bo'yicha oy puli; boshqa filial kassasidagi to'lov o'sha filial guruhiga (oylik bilan bir xil)."""
+    def setUp(self):
+        from datetime import date
+        from billing.models import Charge, Payment
+        org = Organization.objects.create(name='Markaz', kind='center')
+        self.markaz = Branch.objects.create(organization=org, name='Markaz')
+        self.zone = Branch.objects.create(organization=org, name='Zone')
+        self.sat = Group.objects.create(name='SAT', branch=self.markaz)
+        self.ielts = Group.objects.create(name='IELTS', branch=self.zone)
+        self.t = User.objects.create_user('yusuf', role='teacher', first_name='Yusufjon', last_name='A')
+        Teaching.objects.create(group=self.sat, subject=Subject.objects.create(name='SAT'), teacher=self.t)
+        self.m = date.today().replace(day=1)
+        a = Student.objects.create(user=User.objects.create_user('a', role='student'), group=self.sat, branch=self.markaz)
+        b = Student.objects.create(user=User.objects.create_user('b', role='student'), group=self.sat, branch=self.markaz)
+        # c — Zone'da asosiy, Markazda SAT ga qo'shimcha; SAT uchun Markaz kassasiga to'ladi
+        c = Student.objects.create(user=User.objects.create_user('c', role='student'), group=self.ielts, branch=self.zone)
+        Enrollment.objects.create(student=c, group=self.sat)
+        for s, amount, grp in ((a, 300000, None), (b, 300000, None), (c, 500000, None), (c, 300000, self.sat)):
+            Charge.objects.create(student=s, month=self.m, base_price=amount, amount=amount, group=grp)
+        Payment.objects.create(student=a, amount=300000)
+        Payment.objects.create(student=c, amount=300000, branch=self.markaz)
+        Payment.objects.create(student=c, amount=500000, branch=self.zone)    # Zone guruhi uchun — SAT ga tushmaydi
+        self.client.force_login(User.objects.create_superuser('boss', password='x'))
+
+    def test_group_and_teacher_money_and_payroll(self):
+        from billing.group_money import group_money, teacher_money
+        money = group_money([self.sat.pk, self.ielts.pk], self.m)
+        sat = money[self.sat.pk]
+        self.assertEqual((sat['members'], sat['paid'], sat['expected'], sat['collected']), (3, 2, 900000, 600000))
+        self.assertEqual(money[self.ielts.pk]['collected'], 500000)
+        t = teacher_money([self.sat.pk], money)[0]
+        self.assertEqual((t['students'], t['paid'], t['collected']), (3, 2, 600000))
+        from finance.payroll import percent_base
+        self.assertEqual(percent_base(self.t, self.markaz, self.m), (600000, 2))
