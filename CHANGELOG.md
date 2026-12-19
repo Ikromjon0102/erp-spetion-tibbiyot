@@ -7,6 +7,7 @@ Yangi o'zgarishlar yuqoridan qo'shiladi.
 - Tungi rejimda sariq kartalar o'qiladi (shaffof sariq fon); sarlavha qirqilmaydi (sinf nomi, «Mening sinfim» — pastki qatorda).
 - Video: `ustozlar-mening-sinfim.mp4` (48 s).
 - Yana videolar (19.12, `datalar/videolar/`, repoda emas): markaz ustozi guruh ro'yxati (32 s), kassir to'lov va chek (44 s), qarzdorlarga SMS (52 s), guruhni o'chirish va «Kutayotganlar» (44 s).
+- Ovoz uchun VoiceLab.uz (o'zbek TTS) sinaldi: SMS videosi «Shohruxmirzo» ovozi bilan qayta yozildi (42 s); yangi video «O'quvchini o'tkazish va chiqarish» (39 s, «Davronbek»).
 
 ## Telefon ko'rinishi: guruhlar va hafta jadvali (2026-12-19, deploy qilindi `4677f54`)
 - Guruhlar jadvali telefonda: har raqam yonida ustun nomi (O'quvchi, To'lagan, Kutilgan, Yig'ildi) — avval yalang'och raqamlar edi.
