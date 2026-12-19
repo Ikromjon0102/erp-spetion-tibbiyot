@@ -244,3 +244,6 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - Har filialning alohida kassasi bor: ikki filialda o'qiydigan o'quvchi to'lovi faqat o'sha filialda, o'sha filial guruhi uchun qabul qilinadi. A filialdagi to'lov B filial qarzini yopmaydi.
 - Markaz va bog'cha panelida maktab atamalari («sinf», «maktabdan chiqarish») ishlatilmaydi.
 
+## 2026-12-19: takroriy oylik hisob (founder)
+- Takroriy yoki xato yozilgan oylik hisobni founder va filial rahbari o'zi bekor qiladi (kassir emas). O'chirilmaydi — bekor qilinadi, kerak bo'lsa tiklanadi; sabab majburiy.
+- Bir guruh bir oyda ikki marta hisoblangan bo'lsa — kassir odatda to'liq oyni olgan, shuning uchun to'liq hisob qoladi, ikkinchisi bekor.

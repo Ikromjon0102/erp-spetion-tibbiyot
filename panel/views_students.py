@@ -219,6 +219,9 @@ def student_detail(request, pk):
         ctx['pay_methods'] = Payment.Method.choices
         ctx['payments'] = ctx['bill']['rows']
         ctx['debt'] = ctx['bill']['debt']
+        from billing.services import MANUAL_PREFIXES
+        ctx['cancelled_charges'] = [c for c in student.charges.filter(cancelled=True).select_related('group').order_by('month', 'group_id')
+                                    if c.cancel_reason.startswith(MANUAL_PREFIXES)]
         # faqat o'quvchi tashkilotining chegirmalari va umumiylari (boshqa tashkilotniki tanlansa «Chegirmani tanlang» xatosi chiqardi, 18.12)
         from billing.services import org_of
         ctx['all_discounts'] = Discount.objects.filter(Q(organization__isnull=True) | Q(organization=org_of(student)), is_active=True)

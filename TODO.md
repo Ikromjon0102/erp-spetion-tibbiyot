@@ -34,6 +34,9 @@ Prod = `591c155` (18.12), `main` = origin/main. Deploy tartibi — `docs/runbook
 - [x] Ikki filialda o'qisa — to'lov o'sha filial kassasiga (Payment.branch), har filial o'z guruhi qarzini ko'radi
 - [x] Panelda «guruh / markaz» atamalari
 - [x] Qarz ham filial bo'yicha (qarzdorlar, bosh sahifa, hisobot, rahbariyat raqamlari) — ikki marta sanalmaydi
+- [x] Takroriy oylik hisobni rahbar o'zi bekor qiladi/tiklaydi (`payments.charges`) — 19.12, deploy kutilmoqda; takroriy hisoblar prodda tuzatildi
+- [ ] Takror hisob paydo bo'lmasligi: «Tahrirlash»da asosiy guruh qilib qo'shimcha guruh tanlansa — qo'shimcha yozuv yopilsin va shu oy hisobi takrorlanmasin; import/roster `_end` ham (founder javobi kutilmoqda)
+- [ ] Tuzatilganlardan bittasida to'liq hisob emas, qisqasi qoldi (avans chiqdi) — rahbar paneldan «Tiklash» bilan to'g'rilaydi (ro'yxat `datalar/`da emas, chatda)
 - [ ] Founder yana nimadir eslasa — shu yerga
 - [ ] Qisqa video qo'llanmalar (founder 13.12, 19.12 boshlandi; pipeline `datalar/videolar/pipeline/`):
   - [x] 1. Markaz filial rahbari: bosh sahifa davomati va guruhlar sahifasi (oy puli, ustozlar bo'yicha) — 19.12

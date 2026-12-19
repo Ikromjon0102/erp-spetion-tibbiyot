@@ -35,6 +35,14 @@ PLACEMENT_REASON = "Joylashtirish: bu guruhda o'qimadi"
 NO_GROUP_REASON = "Asosiy guruhi yo'q"
 WAIT_REASON = "Kutish ro'yxatida (guruhsiz)"
 # shu sabab bilan bekor qilingan oylar sana / guruh o'zgarsa o'zi tiklanadi
+MANUAL_PREFIX = "Qo'lda bekor qilindi: "
+MANUAL_PREFIXES = (MANUAL_PREFIX, 'Takroriy hisob')     # rahbar tiklay oladigan (avtomatik emas) bekor qilishlar
+
+
+def is_manual_cancel(charge):
+    return charge.cancelled and charge.cancel_reason.startswith(MANUAL_PREFIXES)
+
+
 AUTO_REASONS = (JOIN_REASON, LEFT_REASON, PLACEMENT_REASON, NO_GROUP_REASON, WAIT_REASON)
 
 

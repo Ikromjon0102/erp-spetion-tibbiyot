@@ -123,11 +123,17 @@
 {% if payments is not None %}<section class="tabpane" id="tab-pay" hidden><div class="card">
   <h2>To'lovlar{% if 'payments.accept' in panel_can %} <a class="btn primary" style="float:right" href="{% url 'panel:pay' s.pk %}"><svg class="ic"><use href="#p-coins"/></svg>To'lov qabul qilish</a>{% endif %}</h2>
   <p>{% if bill.debt %}Qarz: <b style="color:var(--bad)">{{ bill.debt|money }} so'm</b>{% if bill.overdue %} · muddati o'tgan: <b>{{ bill.overdue|money }}</b>{% endif %}{% elif bill.advance %}Avans: <b>{{ bill.advance|money }} so'm</b>{% else %}Qarz yo'q{% endif %}</p>
-  {% if bill.rows %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Oy</th><th>Hisoblangan</th><th>To'langan</th><th>Qarz</th><th>Chegirma</th></tr></thead><tbody>
+  {% if bill.rows %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Oy</th><th>Hisoblangan</th><th>To'langan</th><th>Qarz</th><th>Chegirma</th>{% if 'payments.charges' in panel_can %}<th></th>{% endif %}</tr></thead><tbody>
     {% for r in bill.rows %}<tr><td>{{ r.charge.month|date:"F Y" }}{% if r.charge.group %} · {{ r.charge.group.name }}{% endif %}</td><td>{{ r.charge.amount|money }}</td><td>{{ r.paid|money }}</td>
       <td>{% if r.debt %}<span class="badge bad">{{ r.debt|money }}</span>{% if r.overdue %} <small class="muted">muddati o'tgan</small>{% endif %}{% else %}<span class="badge">to'langan</span>{% endif %}</td>
-      <td class="muted">{% if r.charge.days_label %}{{ r.charge.days_label }}{% if r.charge.discount_label %} · {{ r.charge.discount_label }}{% endif %}{% else %}{{ r.charge.discount_label|default:"—" }}{% endif %}</td></tr>{% endfor %}
+      <td class="muted">{% if r.charge.days_label %}{{ r.charge.days_label }}{% if r.charge.discount_label %} · {{ r.charge.discount_label }}{% endif %}{% else %}{{ r.charge.discount_label|default:"—" }}{% endif %}</td>
+      {% if 'payments.charges' in panel_can %}<td style="text-align:right"><form method="post" action="{% url 'panel:charge_cancel' r.charge.pk %}" data-confirm="{{ r.charge.month|date:'F Y' }}{% if r.charge.group %} · {{ r.charge.group.name }}{% endif %} — {{ r.charge.amount|money }} so'm hisob bekor qilinsinmi? Yozuv o'chmaydi, pastda «Bekor qilingan hisoblar»da turadi va kerak bo'lsa tiklanadi. Shu hisobga tushgan to'lov avansga o'tadi." data-confirm-ok="Hisobni bekor qilish" data-confirm-danger data-confirm-reason="Sabab (masalan: takroriy hisob)">{% csrf_token %}<button class="btn small danger"><svg class="ic"><use href="#p-x"/></svg>Bekor qilish</button></form></td>{% endif %}</tr>{% endfor %}
   </tbody></table></div>{% else %}<div class="empty">Hisob hali yozilmagan (oylik narx belgilanganmi?)</div>{% endif %}
+  {% if cancelled_charges %}<h3 style="margin-top:16px;font-size:15px">Bekor qilingan hisoblar <small class="muted">qo'lda bekor qilingan — hisobga olinmaydi</small></h3>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Oy</th><th>Summa</th><th>Sabab</th>{% if 'payments.charges' in panel_can %}<th></th>{% endif %}</tr></thead><tbody>
+    {% for c in cancelled_charges %}<tr><td>{{ c.month|date:"F Y" }}{% if c.group %} · {{ c.group.name }}{% endif %}</td><td><s class="muted">{{ c.amount|money }}</s></td><td class="muted">{{ c.cancel_reason }}</td>
+      {% if 'payments.charges' in panel_can %}<td style="text-align:right"><form method="post" action="{% url 'panel:charge_restore' c.pk %}" data-confirm="{{ c.month|date:'F Y' }} — {{ c.amount|money }} so'm hisob qayta tiklansinmi?" data-confirm-ok="Tiklash">{% csrf_token %}<button class="btn small">Tiklash</button></form></td>{% endif %}</tr>{% endfor %}
+  </tbody></table></div>{% endif %}
 </div>
 <div class="card"><h2>To'lovlar tarixi</h2>
   {% if bill.payments %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Sana</th><th>Qaysi oy uchun</th><th>Summa</th><th>Usul</th><th>Chek</th><th></th></tr></thead><tbody>

@@ -38,6 +38,7 @@ CATALOG = [
         ('settings', "Oylik narx va to'lov muddatini belgilash"),
         ('reports', "Hisobotlarni yuklab olish (Excel / PDF)"),
         ('void', "To'lovni bekor qilish"),
+        ('charges', "Oylik hisobni bekor qilish va tiklash (takroriy yoki xato yozilgan hisob)"),
     ]),
     ('groups', "Sinflar", [
         ('view', "Ko'rish"),

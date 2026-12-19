@@ -2,6 +2,12 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Takroriy oylik hisobni bekor qilish (2026-12-19, deploy kutilmoqda)
+- O'quvchi kartasi → «To'lov»: har oylik hisob yonida «Bekor qilish» (sabab majburiy). Hisob o'chmaydi — «Bekor qilingan hisoblar» ro'yxatida turadi, «Tiklash» bilan qaytadi; qayta hisoblashda o'zi tiklanmaydi. Faoliyat jurnaliga yoziladi.
+- Yangi ruxsat `payments.charges` — Maktab egasi, Direktor, Filial rahbari (mavjud xodimlarga ham, migratsiya `panel 0014`). Filial rahbari faqat o'z filiali o'quvchilarini ko'radi. Kassirda yo'q.
+- Sabab: import va «Tahrirlash»dan keyin bir nechta o'quvchida bir guruh bir oyda ikki marta hisoblangan edi (asosiy + o'sha guruh qo'shimcha sifatida). Prodda tuzatildi (zaxira olingan): asosiy hisob bekor, to'liq qo'shimcha hisob qoldi.
+- Testlar: `billing/test_charge_cancel.py` (5), jami 968 o'tdi.
+
 ## «Mening sinfim» tuzatishlari (2026-12-19, deploy qilindi `35808ae`)
 - Belgi (sariq) mezoni: maktabda bir kunda bir necha dars — endi butun kun kelmagan kunlar (3+), oylik davomat 85% dan past yoki o'rtacha baho 3,5 dan past; «N kun kelmagan · N darsda yo'q» (avval har dars «marta kelmadi» sanalib, sinfning yarmi sariq bo'lardi).
 - Tungi rejimda sariq kartalar o'qiladi (shaffof sariq fon); sarlavha qirqilmaydi (sinf nomi, «Mening sinfim» — pastki qatorda).

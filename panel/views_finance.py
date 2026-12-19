@@ -322,6 +322,54 @@ def payment_void(request, pk):
     return redirect('panel:student', pk=p.student_id)
 
 
+def _scoped_charge(request, pk):
+    from billing.models import Charge
+    from org.scope import scope_students
+    c = get_object_or_404(Charge.objects.select_related('student__user', 'group'), pk=pk)
+    get_object_or_404(scope_students(Student.objects.all(), request.user), pk=c.student_id)     # boshqa filial o'quvchisi — 404
+    return c
+
+
+def _charge_label(c):
+    return f"{c.month:%m.%Y}" + (f' · {c.group.name}' if c.group_id else '') + f" — {c.amount:,} so'm".replace(',', ' ')
+
+
+@require_POST
+@panel_required('payments.charges')
+def charge_cancel(request, pk):
+    """Oylik hisobni qo'lda bekor qilish (takroriy yoki xato yozilgan, 19.12). Yozuv o'chmaydi — «bekor qilingan» bo'lib qoladi,
+    qayta hisoblashda tiklanmaydi; kerak bo'lsa «Tiklash»."""
+    from billing.services import MANUAL_PREFIX
+    c = _scoped_charge(request, pk)
+    reason = request.POST.get('reason', '').strip()[:150]
+    if not reason:
+        messages.error(request, "Hisobni bekor qilish uchun sababini yozing.")
+    elif not c.cancelled:
+        c.cancelled, c.cancel_reason = True, MANUAL_PREFIX + reason
+        c.save(update_fields=['cancelled', 'cancel_reason'])
+        audit.log(request, "Oylik hisobni bekor qildi", c.student, label=f'{c.student.user.get_full_name()} — {_charge_label(c)}',
+                  details={'sabab': reason}, target_type='student')
+        messages.success(request, f"Hisob bekor qilindi: {_charge_label(c)}")
+    return redirect(reverse('panel:student', args=[c.student_id]) + '#pay')
+
+
+@require_POST
+@panel_required('payments.charges')
+def charge_restore(request, pk):
+    """Qo'lda bekor qilingan hisobni qaytarish (avtomatik bekor qilinganlar — chiqqan, kutishdagi oy — tiklanmaydi)."""
+    from billing.services import is_manual_cancel, rebuild_charges
+    c = _scoped_charge(request, pk)
+    if is_manual_cancel(c):
+        c.cancelled, c.cancel_reason = False, ''
+        c.save(update_fields=['cancelled', 'cancel_reason'])
+        rebuild_charges(c.student, create=False)        # kunlari eskirgan bo'lsa moslanadi
+        c.refresh_from_db()
+        audit.log(request, "Oylik hisobni tikladi", c.student, label=f'{c.student.user.get_full_name()} — {_charge_label(c)}',
+                  target_type='student')
+        messages.success(request, f"Hisob tiklandi: {_charge_label(c)}")
+    return redirect(reverse('panel:student', args=[c.student_id]) + '#pay')
+
+
 @panel_required('payments.view')
 def discounts(request):
     # Soni: shu oyda amal qiladigan, hozir o'qiyotgan o'quvchilar (chiqib ketgan / muddati tugagan sanalmaydi)
