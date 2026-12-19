@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Takroriy oylik hisobni bekor qilish (2026-12-19, deploy kutilmoqda)
+## Takroriy oylik hisobni bekor qilish (2026-12-19, prodda, 5c5834b)
 - O'quvchi kartasi → «To'lov»: har oylik hisob yonida «Bekor qilish» (sabab majburiy). Hisob o'chmaydi — «Bekor qilingan hisoblar» ro'yxatida turadi, «Tiklash» bilan qaytadi; qayta hisoblashda o'zi tiklanmaydi. Faoliyat jurnaliga yoziladi.
 - Yangi ruxsat `payments.charges` — Maktab egasi, Direktor, Filial rahbari (mavjud xodimlarga ham, migratsiya `panel 0014`). Filial rahbari faqat o'z filiali o'quvchilarini ko'radi. Kassirda yo'q.
 - Sabab: import va «Tahrirlash»dan keyin bir nechta o'quvchida bir guruh bir oyda ikki marta hisoblangan edi (asosiy + o'sha guruh qo'shimcha sifatida). Prodda tuzatildi (zaxira olingan): asosiy hisob bekor, to'liq qo'shimcha hisob qoldi.
