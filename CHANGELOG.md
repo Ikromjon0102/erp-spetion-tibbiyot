@@ -9,6 +9,7 @@ Yangi o'zgarishlar yuqoridan qo'shiladi.
 - Dekabr raqamlari: markaz o'quvchilari 01.12 da import qilingan, shuning uchun «birinchi to'lov» hozircha deyarli hamma to'laganlar; yanvardan haqiqiy yangilar.
 - Testlar: `panel/test_student_lists.py` (2).
 - Video (repoda emas, `datalar/videolar/`): «Yangi imkoniyatlar» — rahbarlar uchun, kompyuter ko'rinishi 1920×1080, 63 s.
+- Video: «Chegirmalar» — chegirma turini yaratish, o'quvchiga biriktirish, hisobot, olib tashlash; kompyuter 1920×1080, 60 s.
 
 ## Takroriy hisob qaytadan paydo bo'lmasin + markaz rahbariyatiga ruxsat (2026-12-19, prodda, c04f59f)
 - «Tahrirlash»da asosiy guruh qilib o'quvchining qo'shimcha guruhi tanlansa: qo'shimcha yozuv yopiladi, shu oy asosiy hisob yangi guruh narxida, shu guruhning qo'shimcha hisobi bekor («Takroriy hisob: …» — rahbar «Bekor qilingan hisoblar»da ko'radi va tiklay oladi). O'tgan oylarga tegilmaydi; asosiy hisob bo'lmasa qo'shimchasi qoladi. `academics.enrollment.absorb_main`.
