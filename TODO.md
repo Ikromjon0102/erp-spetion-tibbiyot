@@ -48,6 +48,7 @@ Prod = `591c155` (18.12), `main` = origin/main. Deploy tartibi — `docs/runbook
   - [x] 5b. O'quvchini boshqa guruhga o'tkazish, qo'shimcha guruh, chiqarish — 19.12 (`markaz-oquvchini-otkazish-va-chiqarish.mp4`, 39 s, VoiceLab «Davronbek»)
   - [x] Ovoz: VoiceLab.uz (o'zbek TTS) sinaldi — founder Davronbek va Shohruxmirzo ovozlarini ma'qul ko'rdi; SMS videosi Shohruxmirzo bilan qayta yozildi (`rahbarlar-qarzdorlarga-sms-shohruxmirzo.mp4`, 42 s). Bepul kredit tugadi — keyingi videolar uchun Starter tarifi (yiliga $30) founder'da
   - [x] Telefonda «Qo'shimcha guruhlar» jadvalida guruh nomi ustuni juda tor — 19.12 tuzatildi (prodda 0ed85aa)
+  - [x] Rahbarlar: 19.12 yangiliklari, kompyuter ko'rinishi 1920×1080 (kartalar, yangi ustunlar, takroriy hisobni bekor qilish/tiklash) — `rahbarlar-yangi-imkoniyatlar-kompyuter.mp4` (63 s, ElevenLabs Akmal; `shots_desk.py`, `build_desk.py`)
   - [ ] 6. Chegirma biriktirish va chegirmalar sahifasi (VoiceLab Starter olingach yoki ElevenLabs krediti ~05.01 yangilangach)
 
 **Vazifa va e'lonlarga media, vazifani topshirish/qabul qilish (founder 13.12 — muhokama qilindi, hozir shart emas)**
