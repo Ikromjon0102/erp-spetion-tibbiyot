@@ -249,3 +249,8 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - Bir guruh bir oyda ikki marta hisoblangan bo'lsa — kassir odatda to'liq oyni olgan, shuning uchun to'liq hisob qoladi, ikkinchisi bekor.
 - Oldini olish: qo'shimcha guruh asosiy qilinsa, shu oy bitta hisob — yangi guruh narxida (asosiy hisob), qo'shimchasi bekor. «O'tkazish»/«Asosiy qilish» (shu oy ikkala guruhda o'qigan) avvalgidek ikkala hisob qoladi.
 - Bekor qilish/tiklash ruxsati markaz direktori va o'quv markaz rahbarida ham bor.
+
+## 2026-12-19: markaz bosh sahifasi kartalari (founder ro'yxatidan)
+- «Birinchi darsga kelmagan» — oxirgi 30 kunda qo'shilgan, davomati olingan, lekin bir marta ham «keldi/kechikdi» yo'q (davomat olinmagan yangilar sanalmaydi — ustoz hali belgilamagan).
+- «Birinchi to'lov» — bekor qilinmagan birinchi to'lovi shu oyda. «Shu oy ketganlar» — arxiv, tahrirlash ruxsati bilan (ro'yxatdagidek).
+- Ro'yxatdagi «Ketma-ket» — kun bo'yicha (maktabda kunda bir necha dars): kunda bir marta ham kelmagan bo'lsa — kelmagan kun; sababli kun sanalmaydi va zanjirni uzmaydi; 60 kundan orqaga qaramaydi.

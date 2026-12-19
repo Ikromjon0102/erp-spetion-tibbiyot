@@ -47,7 +47,7 @@ Prod = `591c155` (18.12), `main` = origin/main. Deploy tartibi — `docs/runbook
   - [x] 5. Guruhni o'chirish va «Kutayotganlar»dan joylash — 19.12 (`markaz-guruhni-ochirish-va-kutayotganlar.mp4`, 44 s)
   - [x] 5b. O'quvchini boshqa guruhga o'tkazish, qo'shimcha guruh, chiqarish — 19.12 (`markaz-oquvchini-otkazish-va-chiqarish.mp4`, 39 s, VoiceLab «Davronbek»)
   - [x] Ovoz: VoiceLab.uz (o'zbek TTS) sinaldi — founder Davronbek va Shohruxmirzo ovozlarini ma'qul ko'rdi; SMS videosi Shohruxmirzo bilan qayta yozildi (`rahbarlar-qarzdorlarga-sms-shohruxmirzo.mp4`, 42 s). Bepul kredit tugadi — keyingi videolar uchun Starter tarifi (yiliga $30) founder'da
-  - [ ] Telefonda «Qo'shimcha guruhlar» jadvalida guruh nomi ustuni juda tor (nom harfma-harf bo'linadi, «Chiqarish» tugmasi chetda) — kichik CSS tuzatish
+  - [x] Telefonda «Qo'shimcha guruhlar» jadvalida guruh nomi ustuni juda tor — 19.12 tuzatildi (deploy kutilmoqda)
   - [ ] 6. Chegirma biriktirish va chegirmalar sahifasi (VoiceLab Starter olingach yoki ElevenLabs krediti ~05.01 yangilangach)
 
 **Vazifa va e'lonlarga media, vazifani topshirish/qabul qilish (founder 13.12 — muhokama qilindi, hozir shart emas)**
@@ -75,11 +75,11 @@ Prod = `591c155` (18.12), `main` = origin/main. Deploy tartibi — `docs/runbook
 - Shart: avval rahbarlar qo'llanmasi; shaxsiy ma'lumot faqat ruxsat doirasida; agent ma'lumot o'zgartirmaydi
 
 **Edutizim'dan g'oyalar (10.12, ko'rib chiqish uchun)**
-- [ ] Bosh sahifa kartalari: «Birinchi darsga kelmaganlar», «Birinchi to'lovni qilganlar», «Aktivdan ketganlar», «Muzlatilgan», «Qarzdorlar» — bosilsa ro'yxat
+- [x] Bosh sahifa kartalari: «Birinchi darsga kelmaganlar», «Birinchi to'lovni qilganlar», «Aktivdan ketganlar», «Muzlatilgan», «Qarzdorlar» — bosilsa ro'yxat (19.12, markazda; deploy kutilmoqda)
 - [ ] «Lidlar» (yangi qiziqqanlar, buyurtmalar): qo'ng'iroq holati, sinov darsi, guruhga o'tkazish — markazda «Kutayotganlar»dan oldingi bosqich
 - [ ] Guruhga Telegram chat (havola) va bot orqali e'lon/davomat xabari
 - [ ] Dars jadvali xonalar bo'yicha (kun × soat × xona to'ri) — xona bandligini ko'rish
-- [ ] O'quvchining «ketma-ket kelmagan kunlari» (absence streak) va «oxirgi to'lov sanasi» ustunlari ro'yxatda
+- [x] O'quvchining «ketma-ket kelmagan kunlari» (absence streak) va «oxirgi to'lov sanasi» ustunlari ro'yxatda (19.12, deploy kutilmoqda)
 - [ ] Boshqalar (keyinroq): blok test, coin (rag'batlantirish ballari), inventarizatsiya, sotuv va marketing hisobotlari
 
 **Founder javobini kutayotganlar**

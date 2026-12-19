@@ -52,6 +52,15 @@
   {% endif %}
 </div>
 
+{% if center_cards %}
+<style>.grid.cc4 { grid-template-columns:repeat(4,minmax(0,1fr)); } @media (max-width:960px){ .grid.cc4 { grid-template-columns:repeat(2,minmax(0,1fr)); } }</style>
+<div class="grid dash-stats cc4" style="margin-bottom:18px">
+  {% for c in center_cards %}
+  <a class="stat {% if c.warn and c.v %}warn{% endif %}" href="{% url 'panel:students' %}?holat={{ c.holat }}"><div class="k">{{ c.k }}</div><div class="v">{{ c.v }}</div><div class="s">{{ c.s }} →</div></a>
+  {% endfor %}
+</div>
+{% endif %}
+
 {% if center_week %}
 <div class="card" style="margin-bottom:18px">
   <h2 style="display:flex;align-items:baseline;gap:8px"><span style="flex:1">Davomat dars kunlari bo'yicha <small>shu hafta · darsi bor guruhlar va o'quvchilar</small></span><a class="btn small" href="{% url 'panel:attendance_control' %}">Davomat nazorati →</a></h2>

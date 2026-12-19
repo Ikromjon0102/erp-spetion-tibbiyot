@@ -39,11 +39,11 @@
 </dl></div>
 {% if enrollments or enroll_choices %}
 <div class="card" style="margin-top:14px"><h2>Qo'shimcha guruhlar <small class="muted">bir o'quvchi bir nechta kursda — har birining hisobi alohida</small></h2>
-  {% if enrollments %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Guruh</th><th>Qo'shilgan</th><th>Holat</th><th></th></tr></thead><tbody>
-  {% for e in enrollments %}<tr><td><b>{{ e.group.name }}</b>{% if e.group.monthly_price %} <small class="muted">· {{ e.group.monthly_price|money }} so'm</small>{% endif %}</td>
-    <td>{{ e.joined_on|date:"d.m.Y"|default:"—" }}</td>
+  {% if enrollments %}<div class="tbl-wrap"><table class="tbl stack enr"><thead><tr><th>Guruh</th><th>Qo'shilgan</th><th>Holat</th><th></th></tr></thead><tbody>
+  {% for e in enrollments %}<tr><td class="c-name"><b>{{ e.group.name }}</b>{% if e.group.monthly_price %} <small class="muted">· {{ e.group.monthly_price|money }} so'm</small>{% endif %}</td>
+    <td class="c-date">{{ e.joined_on|date:"d.m.Y"|default:"—" }}</td>
     <td>{% if e.left_on %}<span class="badge gray">chiqqan {{ e.left_on|date:"d.m.Y" }}</span>{% else %}<span class="badge">o'qiydi</span>{% endif %}</td>
-    <td style="text-align:right">{% if can_change and not e.left_on %}<form method="post" action="{% url 'panel:enrollment_leave' s.pk e.pk %}" data-confirm="{{ e.group.name }} guruhidan chiqarilsinmi? Keyingi oylar hisobi yozilmaydi, tarix saqlanadi." data-confirm-ok="Chiqarish">{% csrf_token %}<button class="btn small">Chiqarish</button></form>{% endif %}</td></tr>{% endfor %}
+    <td class="c-act" style="text-align:right">{% if can_change and not e.left_on %}<form method="post" action="{% url 'panel:enrollment_leave' s.pk e.pk %}" data-confirm="{{ e.group.name }} guruhidan chiqarilsinmi? Keyingi oylar hisobi yozilmaydi, tarix saqlanadi." data-confirm-ok="Chiqarish">{% csrf_token %}<button class="btn small">Chiqarish</button></form>{% endif %}</td></tr>{% endfor %}
   </tbody></table></div>{% endif %}
   {% if can_change and enroll_choices %}<form method="post" action="{% url 'panel:enrollment_add' s.pk %}" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:10px">{% csrf_token %}
     <label>Guruh<br><select name="group" required>{% for g in enroll_choices %}<option value="{{ g.pk }}">{{ g.name }}{% if g.monthly_price %} · {{ g.monthly_price|money }}{% endif %}</option>{% endfor %}</select></label>

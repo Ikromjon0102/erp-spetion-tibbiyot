@@ -2,6 +2,13 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Markaz bosh sahifasi kartalari, ro'yxatda yangi ustunlar, telefon tuzatishi (2026-12-19, deploy kutilmoqda)
+- Markaz bosh sahifasida 4 karta (bosilsa — «O'quvchilar» ro'yxati shu filtr bilan): «Birinchi darsga kelmagan» (oxirgi 30 kunda kelgan, davomati olingan, bir marta ham «keldi» yo'q), «Birinchi to'lovni qilgan» (birinchi to'lovi shu oyda), «Shu oy ketganlar» (arxiv), «Muzlatilgan» (bugun). Shu filtrlar ro'yxatning «holat» tanlovida ham bor. `panel/student_lists.py`.
+- O'quvchilar ro'yxatida 2 ustun: «Ketma-ket» — oxirgi davomat kunlaridan orqaga ketma-ket kelmagan kunlar (sababli sanalmaydi; 1–2 sariq, 3+ qizil), «Oxirgi to'lov» sanasi (to'lov ruxsati bilan). Telefonda kartada.
+- Telefonda o'quvchi kartasidagi «Qo'shimcha guruhlar» jadvali: guruh nomi to'liq qatorda, ostida sana, holat va «Chiqarish».
+- Dekabr raqamlari: markaz o'quvchilari 01.12 da import qilingan, shuning uchun «birinchi to'lov» hozircha deyarli hamma to'laganlar; yanvardan haqiqiy yangilar.
+- Testlar: `panel/test_student_lists.py` (2).
+
 ## Takroriy hisob qaytadan paydo bo'lmasin + markaz rahbariyatiga ruxsat (2026-12-19, prodda, c04f59f)
 - «Tahrirlash»da asosiy guruh qilib o'quvchining qo'shimcha guruhi tanlansa: qo'shimcha yozuv yopiladi, shu oy asosiy hisob yangi guruh narxida, shu guruhning qo'shimcha hisobi bekor («Takroriy hisob: …» — rahbar «Bekor qilingan hisoblar»da ko'radi va tiklay oladi). O'tgan oylarga tegilmaydi; asosiy hisob bo'lmasa qo'shimchasi qoladi. `academics.enrollment.absorb_main`.
 - O'quv markaz importi ham shunday (qo'shimcha guruh asosiy bo'lganda); ustoz ro'yxatidan asosiy guruhiga qayta yozish qo'shimcha yozuv ochmaydi (`roster.enroll`).

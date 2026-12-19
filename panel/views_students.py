@@ -35,6 +35,7 @@ from org.scope import branches_for, pick_branch, scope_groups, scope_students
 from .views_core import real_students
 from .views_devices import apply_photo, photo_ok as _photo_ok
 from .terms import localize, localize_form, terms_of
+from . import student_lists
 
 PAGE_SIZE = 25
 
@@ -45,11 +46,14 @@ def _back(student):
 
 def _filtered(request, granted):
     holat = request.GET.get('holat', '')
-    if holat in ('chiqqan', 'bitirgan') and 'students.change' in granted:      # maktabdan chiqqanlar (arxiv); bitirganlar — ularning bir qismi
+    today = timezone.localdate()
+    if holat in ('chiqqan', 'bitirgan', 'ketgan') and 'students.change' in granted:      # chiqqanlar (arxiv); bitirganlar, shu oy ketganlar — bir qismi
         qs = (scope_students(Student.objects.exclude(user__username__startswith='sinov_').filter(user__is_active=False, left_at__isnull=False),
                              request.user).select_related('user', 'group'))
         if holat == 'bitirgan':
             qs = qs.filter(left_reason=Student.GRADUATED)
+        elif holat == 'ketgan':
+            qs = student_lists.left_this_month(qs, today)
     else:
         qs = real_students(request.user).select_related('user', 'group')
     qs = qs.prefetch_related('parents').order_by('user__last_name', 'user__first_name')
@@ -67,8 +71,9 @@ def _filtered(request, granted):
     if group.isdigit():
         from academics.enrollment import member_q
         qs = qs.filter(member_q([int(group)])).distinct()
-    today = timezone.localdate()
-    if holat == 'kelmagan' and 'monitoring.view' in granted:
+    if holat in student_lists.FILTERS and student_lists.FILTERS[holat][1] in granted:      # bosh sahifa kartalari (markaz)
+        qs = student_lists.FILTERS[holat][0](qs, today)
+    elif holat == 'kelmagan' and 'monitoring.view' in granted:
         qs = qs.exclude(pk__in=scans_on(today).values('student_id')).exclude(branch__organization__in=off_orgs(today))      # bayramda «kelmagan» emas
     elif holat == 'qarz' and 'payments.view' in granted:
         from .views_finance import debtor_ids
@@ -123,10 +128,12 @@ def students(request):
     ids = [s.pk for s in page]
     today = timezone.localdate()
     presence = _presence_map(ids, today) if 'monitoring.view' in granted else None
-    debts = None
+    debts = last_paid = None
     if 'payments.view' in granted:
         from billing.services import summaries_for
         debts = {pk: x['debt'] for pk, x in summaries_for(request.user, ids).items()}
+        last_paid = student_lists.last_payments(ids)
+    streaks = student_lists.absence_streaks(ids, today)
     rows, off = [], off_orgs(today)
     for s in page:
         parents = list(s.parents.all())
@@ -135,7 +142,8 @@ def students(request):
         if presence is not None:
             state = _presence_state(p, today, 'Kelmagan', s.branch.organization if s.branch_id else None, off)
         rows.append({'s': s, 'parent': parents[0] if parents else None, 'extra_parents': max(len(parents) - 1, 0),
-                     'state': state, 'debt': (debts or {}).get(s.pk, 0) if debts is not None else None})
+                     'state': state, 'debt': (debts or {}).get(s.pk, 0) if debts is not None else None,
+                     'streak': streaks.get(s.pk, 0), 'last_paid': (last_paid or {}).get(s.pk)})
     params = request.GET.copy()
     params.pop('page', None)
     return render(request, 'panel/students.html', {
@@ -144,6 +152,7 @@ def students(request):
         'rasm': request.GET.get('rasm', ''), 'rasm_options': _rasm_options(),
         'show_phone': 'sensitive.phones' in granted, 'can_change': 'students.change' in granted, 'show_state': presence is not None, 'show_debt': debts is not None,
         'has_center': branches_for(request.user).filter(organization__kind='center').exists(),     # «Kursni bitirganlar» — faqat markazda
+        'new_days': student_lists.NEW_DAYS,
     })
 
 

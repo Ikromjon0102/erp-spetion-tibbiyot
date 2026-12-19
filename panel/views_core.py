@@ -99,6 +99,9 @@ def dashboard(request):
     if 'payments.view' in granted:
         from .views_finance import totals
         ctx.update(totals(request.user))
+    if 'students.view' in granted and set(orgs_for(request.user).values_list('kind', flat=True)) == {'center'}:
+        from .student_lists import center_cards
+        ctx['center_cards'] = center_cards(request.user, granted, today)      # bosilsa — o'quvchilar ro'yxati shu filtr bilan
     ctx['units'] = _units_summary(request, granted, today)
     if 'payroll.view' in granted:
         from finance.salary import reminders

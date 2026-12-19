@@ -197,6 +197,7 @@
   }
   /* ---- forma sahifalari: keng ekranda markazda ---- */
   @media (min-width:961px){ .content > form.card[style*="max-width"], .content > .card[style*="max-width"] { margin-left:auto; margin-right:auto; } }
+  .tbl td.c-paid .m-lbl { display:none; } .tbl td.c-streak, .tbl td.c-paid { white-space:nowrap; }
   /* ---- telefonda o'quvchi kartasi: sinf, holat va qarz bir qatorda belgi bo'lib ---- */
   @media (max-width:960px){
     .tbl.stack.people tr { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:12px 8px; }
@@ -204,9 +205,19 @@
     .tbl.stack.people td.c-name { flex:1 1 100%; padding:0; }
     .tbl.stack.people td.c-group { order:1; padding:3px 10px; border-radius:99px; background:var(--tint); border:1px solid var(--tint-line); font-weight:700; font-size:12.5px; color:var(--accent-deep); }
     .tbl.stack.people td.c-state { order:2; font-size:13px; font-weight:600; }
-    .tbl.stack.people td.c-debt { order:3; margin-left:auto; }
+    .tbl.stack.people td.c-streak { order:2; } .tbl.stack.people td.c-streak > .muted { display:none; }
+    .tbl.stack.people td.c-paid { order:3; font-size:12.5px; color:var(--dim); }
+    .tbl.stack.people td.c-paid .m-lbl { display:inline; }
+    .tbl.stack.people td.c-debt { order:4; margin-left:auto; }
     .tbl.stack.people td.c-debt .muted { display:none; }
-    .tbl.stack.people td.c-parent { order:4; flex:1 1 100%; color:var(--dim); font-size:13px; }
+    .tbl.stack.people td.c-parent { order:5; flex:1 1 100%; color:var(--dim); font-size:13px; }
+    /* qo'shimcha guruhlar: nom to'liq qatorda, ostida sana · holat · «Chiqarish» o'ngda */
+    .tbl.stack.enr tr { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:10px 6px; }
+    .tbl.stack.enr td { padding:0; }
+    .tbl.stack.enr td.c-name { flex:1 1 100%; }
+    .tbl.stack.enr td.c-date { font-size:13px; color:var(--dim); }
+    .tbl.stack.enr td.c-date::before { content:"qo'shilgan "; }
+    .tbl.stack.enr td.c-act { margin-left:auto; }
   }
   /* ---- majburiy maydon belgisi ---- */
   .field label .req { color:var(--bad); margin-left:3px; }
