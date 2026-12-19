@@ -26,6 +26,9 @@ class LeaveNoticeTests(TestCase):
         self.s.parents.add(self.parent)
         p = mock.patch('tgbot.signals.notify'); self.notify = p.start(); self.addCleanup(p.stop)
         a = mock.patch('access.models.ARRIVAL_UNTIL', time(0, 0)); a.start(); self.addCleanup(a.stop)   # testlar soatga bog'liq bo'lmasin
+        # skanlar bugun 12:00 da: 23:59 da ishga tushganda chiqish skani LATE chegarasidan o'tib ketardi (yoki ertangi kunga o'tardi)
+        noon = timezone.localtime().replace(hour=12, minute=0, second=0, microsecond=0)
+        n = mock.patch('django.utils.timezone.now', return_value=noon); n.start(); self.addCleanup(n.stop)
 
     def scan(self, device, seconds=0):
         return AccessEvent.objects.create(device=device, employee_no='1', student=self.s, direction=device.direction,
