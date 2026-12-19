@@ -37,6 +37,7 @@ WAIT_REASON = "Kutish ro'yxatida (guruhsiz)"
 # shu sabab bilan bekor qilingan oylar sana / guruh o'zgarsa o'zi tiklanadi
 MANUAL_PREFIX = "Qo'lda bekor qilindi: "
 MANUAL_PREFIXES = (MANUAL_PREFIX, 'Takroriy hisob')     # rahbar tiklay oladigan (avtomatik emas) bekor qilishlar
+DUP_MAIN_REASON = "Takroriy hisob: guruh asosiy qilindi, shu oy asosiy hisobda"   # academics.enrollment.absorb_main
 
 
 def is_manual_cancel(charge):

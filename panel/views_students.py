@@ -436,6 +436,9 @@ def student_edit(request, pk):
                 elif group_changed and not student.has_left and student.group_id:
                     reprice_main(student)         # shu oy — yangi guruh (bosqich) narxi; oldingi bosqich uchun alohida hisob yo'q
                 rebuild_charges(student)          # kelgan oy qayta bo'linadi, oldingi oylar bekor / qaytadi
+                if group_changed and not student.has_left and student.group_id:
+                    from academics.enrollment import absorb_main
+                    absorb_main(student)          # qo'shimcha guruhi asosiy qilindi — shu guruh uchun ikkinchi hisob qolmaydi
         after = _student_state(student)
         diff = audit.changes(before, after, _STUDENT_LABELS)
         if diff:

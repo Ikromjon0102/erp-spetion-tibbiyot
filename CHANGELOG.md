@@ -2,6 +2,12 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Takroriy hisob qaytadan paydo bo'lmasin + markaz rahbariyatiga ruxsat (2026-12-19, deploy kutilmoqda)
+- «Tahrirlash»da asosiy guruh qilib o'quvchining qo'shimcha guruhi tanlansa: qo'shimcha yozuv yopiladi, shu oy asosiy hisob yangi guruh narxida, shu guruhning qo'shimcha hisobi bekor («Takroriy hisob: …» — rahbar «Bekor qilingan hisoblar»da ko'radi va tiklay oladi). O'tgan oylarga tegilmaydi; asosiy hisob bo'lmasa qo'shimchasi qoladi. `academics.enrollment.absorb_main`.
+- O'quv markaz importi ham shunday (qo'shimcha guruh asosiy bo'lganda); ustoz ro'yxatidan asosiy guruhiga qayta yozish qo'shimcha yozuv ochmaydi (`roster.enroll`).
+- `payments.charges` ruxsati «Markaz direktori» va «O'quv markaz rahbari» lavozimlariga ham (mavjud xodimlarga, `panel 0015`).
+- Testlar: `billing/test_absorb_main.py` (4), jami 972 o'tdi.
+
 ## Takroriy oylik hisobni bekor qilish (2026-12-19, prodda, 5c5834b)
 - O'quvchi kartasi → «To'lov»: har oylik hisob yonida «Bekor qilish» (sabab majburiy). Hisob o'chmaydi — «Bekor qilingan hisoblar» ro'yxatida turadi, «Tiklash» bilan qaytadi; qayta hisoblashda o'zi tiklanmaydi. Faoliyat jurnaliga yoziladi.
 - Yangi ruxsat `payments.charges` — Maktab egasi, Direktor, Filial rahbari (mavjud xodimlarga ham, migratsiya `panel 0014`). Filial rahbari faqat o'z filiali o'quvchilarini ko'radi. Kassirda yo'q.

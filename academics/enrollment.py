@@ -52,6 +52,24 @@ def seats_by_branch(students_qs, default_branch_id=None):
     return out
 
 
+def absorb_main(student, today=None):
+    """Asosiy guruh qilib o'quvchining qo'shimcha guruhi tanlanganda («Tahrirlash», import) — takroriy hisob qolmasin (2026-12-19):
+    shu guruhning ochiq qo'shimcha yozuvi yopiladi, joriy va keyingi oylardagi shu guruh qo'shimcha hisobi bekor qilinadi
+    (asosiy hisob shu oy faol bo'lsagina — o'quvchi hisobsiz qolmaydi). Asosiy hisob yangi guruh narxida bo'lishi kerak
+    (`reprice_main`). Sabab «Takroriy hisob…» — rahbar «Bekor qilingan hisoblar»da ko'radi va kerak bo'lsa tiklaydi."""
+    from django.utils import timezone
+
+    from billing.services import DUP_MAIN_REASON, first_of_month
+    if not student.group_id:
+        return 0
+    today = today or timezone.localdate()
+    student.enrollments.filter(group_id=student.group_id, left_on__isnull=True).update(left_on=today)
+    mains = set(student.charges.filter(group__isnull=True, cancelled=False, month__gte=first_of_month(today))
+                .values_list('month', flat=True))
+    return student.charges.filter(group_id=student.group_id, cancelled=False, month__in=mains) \
+        .update(cancelled=True, cancel_reason=DUP_MAIN_REASON)
+
+
 def promote(student, enrollment, today=None):
     """Asosiy guruhdan chiqqan, lekin boshqa guruhda o'qishda davom etadigan o'quvchi (2026-12-18): qo'shimcha guruh asosiy bo'ladi,
     filiali — shu guruh filiali. Shu oyning ikkala hisobi (eski asosiy va shu guruh) qoladi — shu oy ikkalasida o'qigan;

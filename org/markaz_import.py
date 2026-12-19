@@ -895,9 +895,15 @@ def apply(files, commit=False):
                         else:
                             want = want + [g_ for g_ in keep if g_ not in want]
                         maing = Group.objects.get(pk=want[0])
+                        promoted = s.group_id != maing.pk and s.enrollments.filter(group=maing, left_on__isnull=True).exists()
                         if s.group_id != maing.pk or s.branch_id != maing.branch_id:
                             s.group, s.branch = maing, maing.branch
                             s.save(update_fields=['group', 'branch'])
+                        if promoted:          # qo'shimcha guruhi asosiy bo'ldi: shu oy asosiy hisob shu guruh narxida, ikkinchi hisob bekor
+                            from academics.enrollment import absorb_main
+                            from billing.services import reprice_main
+                            reprice_main(s, today)
+                            absorb_main(s, today)
                         open_e = {e.group_id: e for e in s.enrollments.filter(left_on__isnull=True)}
                         for g_, e in open_e.items():
                             if g_ not in want[1:]:

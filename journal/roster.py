@@ -163,6 +163,8 @@ def add_student(group, last, first, phones, birth_date=None, parent_name=''):
 
 def enroll(student, group):
     """Qo'shimcha guruhga yozish (asosiy guruhi bo'lmasa — asosiy qilib)."""
+    if student.group_id == group.pk:          # asosiy guruhi — qo'shimcha yozuv ochilmaydi (takroriy hisob bo'lardi)
+        return
     if not student.group_id:
         student.group = group
         student.save(update_fields=['group'])
