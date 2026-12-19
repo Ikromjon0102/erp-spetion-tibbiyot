@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Takroriy hisob qaytadan paydo bo'lmasin + markaz rahbariyatiga ruxsat (2026-12-19, deploy kutilmoqda)
+## Takroriy hisob qaytadan paydo bo'lmasin + markaz rahbariyatiga ruxsat (2026-12-19, prodda, c04f59f)
 - «Tahrirlash»da asosiy guruh qilib o'quvchining qo'shimcha guruhi tanlansa: qo'shimcha yozuv yopiladi, shu oy asosiy hisob yangi guruh narxida, shu guruhning qo'shimcha hisobi bekor («Takroriy hisob: …» — rahbar «Bekor qilingan hisoblar»da ko'radi va tiklay oladi). O'tgan oylarga tegilmaydi; asosiy hisob bo'lmasa qo'shimchasi qoladi. `academics.enrollment.absorb_main`.
 - O'quv markaz importi ham shunday (qo'shimcha guruh asosiy bo'lganda); ustoz ro'yxatidan asosiy guruhiga qayta yozish qo'shimcha yozuv ochmaydi (`roster.enroll`).
 - `payments.charges` ruxsati «Markaz direktori» va «O'quv markaz rahbari» lavozimlariga ham (mavjud xodimlarga, `panel 0015`).

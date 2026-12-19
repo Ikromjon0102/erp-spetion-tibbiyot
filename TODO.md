@@ -35,7 +35,7 @@ Prod = `591c155` (18.12), `main` = origin/main. Deploy tartibi — `docs/runbook
 - [x] Panelda «guruh / markaz» atamalari
 - [x] Qarz ham filial bo'yicha (qarzdorlar, bosh sahifa, hisobot, rahbariyat raqamlari) — ikki marta sanalmaydi
 - [x] Takroriy oylik hisobni rahbar o'zi bekor qiladi/tiklaydi (`payments.charges`) — 19.12, prodda (5c5834b); takroriy hisoblar prodda tuzatildi
-- [x] Takror hisob paydo bo'lmasligi: «Tahrirlash» va import — qo'shimcha guruh asosiy bo'lsa ikkinchi hisob bekor (`absorb_main`); markaz direktori va o'quv markaz rahbariga ham `payments.charges` — 19.12, deploy kutilmoqda
+- [x] Takror hisob paydo bo'lmasligi: «Tahrirlash» va import — qo'shimcha guruh asosiy bo'lsa ikkinchi hisob bekor (`absorb_main`); markaz direktori va o'quv markaz rahbariga ham `payments.charges` — 19.12, prodda (c04f59f)
 - [ ] Tuzatilganlardan bittasida to'liq hisob emas, qisqasi qoldi (avans chiqdi) — rahbar paneldan «Tiklash» bilan to'g'rilaydi (ro'yxat `datalar/`da emas, chatda)
 - [ ] Founder yana nimadir eslasa — shu yerga
 - [ ] Qisqa video qo'llanmalar (founder 13.12, 19.12 boshlandi; pipeline `datalar/videolar/pipeline/`):
