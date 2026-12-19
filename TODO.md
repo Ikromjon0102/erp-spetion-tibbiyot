@@ -40,7 +40,7 @@ Prod = `591c155` (18.12), `main` = origin/main. Deploy tartibi — `docs/runbook
   - [x] 2. Kassir: to'lov qabul qilish va chek — 19.12 (`kassir-tolov-qabul-qilish-va-chek.mp4`)
   - [x] 3. Qarzdorlarga SMS yuborish (ko'rib chiqish → tasdiqlash) — 19.12 (`rahbarlar-qarzdorlarga-sms.mp4`, 52 s)
   - [x] 4. Sinf rahbari «Mening sinfim» va markaz ustozi guruh ro'yxati — 19.12 (2 video)
-  - [ ] Deploy kutilmoqda: `8039c7b`, `6fe3fa9`, `b847c45` (sinfim tuzatishlari, qarzdorlar qidiruvi)
+  - [x] Deploy qilindi 19.12 `35808ae`: `8039c7b`, `6fe3fa9`, `b847c45` (sinfim tuzatishlari, qarzdorlar qidiruvi)
   - [x] 5. Guruhni o'chirish va «Kutayotganlar»dan joylash — 19.12 (`markaz-guruhni-ochirish-va-kutayotganlar.mp4`, 44 s)
   - [x] 5b. O'quvchini boshqa guruhga o'tkazish, qo'shimcha guruh, chiqarish — 19.12 (`markaz-oquvchini-otkazish-va-chiqarish.mp4`, 39 s, VoiceLab «Davronbek»)
   - [x] Ovoz: VoiceLab.uz (o'zbek TTS) sinaldi — founder Davronbek va Shohruxmirzo ovozlarini ma'qul ko'rdi; SMS videosi Shohruxmirzo bilan qayta yozildi (`rahbarlar-qarzdorlarga-sms-shohruxmirzo.mp4`, 42 s). Bepul kredit tugadi — keyingi videolar uchun Starter tarifi (yiliga $30) founder'da

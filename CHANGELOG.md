@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## «Mening sinfim» tuzatishlari (2026-12-19, deploy kutilmoqda)
+## «Mening sinfim» tuzatishlari (2026-12-19, deploy qilindi `35808ae`)
 - Belgi (sariq) mezoni: maktabda bir kunda bir necha dars — endi butun kun kelmagan kunlar (3+), oylik davomat 85% dan past yoki o'rtacha baho 3,5 dan past; «N kun kelmagan · N darsda yo'q» (avval har dars «marta kelmadi» sanalib, sinfning yarmi sariq bo'lardi).
 - Tungi rejimda sariq kartalar o'qiladi (shaffof sariq fon); sarlavha qirqilmaydi (sinf nomi, «Mening sinfim» — pastki qatorda).
 - Video: `ustozlar-mening-sinfim.mp4` (48 s).
