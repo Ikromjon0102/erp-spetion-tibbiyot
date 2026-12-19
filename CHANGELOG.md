@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Markaz bosh sahifasi kartalari, ro'yxatda yangi ustunlar, telefon tuzatishi (2026-12-19, deploy kutilmoqda)
+## Markaz bosh sahifasi kartalari, ro'yxatda yangi ustunlar, telefon tuzatishi (2026-12-19, prodda, 0ed85aa)
 - Markaz bosh sahifasida 4 karta (bosilsa — «O'quvchilar» ro'yxati shu filtr bilan): «Birinchi darsga kelmagan» (oxirgi 30 kunda kelgan, davomati olingan, bir marta ham «keldi» yo'q), «Birinchi to'lovni qilgan» (birinchi to'lovi shu oyda), «Shu oy ketganlar» (arxiv), «Muzlatilgan» (bugun). Shu filtrlar ro'yxatning «holat» tanlovida ham bor. `panel/student_lists.py`.
 - O'quvchilar ro'yxatida 2 ustun: «Ketma-ket» — oxirgi davomat kunlaridan orqaga ketma-ket kelmagan kunlar (sababli sanalmaydi; 1–2 sariq, 3+ qizil), «Oxirgi to'lov» sanasi (to'lov ruxsati bilan). Telefonda kartada.
 - Telefonda o'quvchi kartasidagi «Qo'shimcha guruhlar» jadvali: guruh nomi to'liq qatorda, ostida sana, holat va «Chiqarish».
