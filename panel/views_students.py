@@ -153,7 +153,17 @@ def students(request):
         'show_phone': 'sensitive.phones' in granted, 'can_change': 'students.change' in granted, 'show_state': presence is not None, 'show_debt': debts is not None,
         'has_center': branches_for(request.user).filter(organization__kind='center').exists(),     # «Kursni bitirganlar» — faqat markazda
         'new_days': student_lists.NEW_DAYS,
+        **_tg_guide(request.GET.get('holat') == 'telegramsiz', request.user),
     })
+
+
+def _tg_guide(show, user):
+    if not show:
+        return {}
+    from org.scope import orgs_for
+    from tgbot.services import bot_url, parent_guide
+    school = 'school' in set(orgs_for(user).values_list('kind', flat=True))
+    return {'tg_guide': parent_guide(school), 'tg_url': bot_url()}
 
 
 @panel_required('students.view')

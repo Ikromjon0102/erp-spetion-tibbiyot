@@ -3,6 +3,11 @@
 ## ▶ Shu yerdan davom (2026-12-09)
 Prod = `591c155` (18.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
+**Ota-onalar Telegram (20.12) — deploy kutilmoqda**
+- [ ] Deploy (founder «deploy qil» deydi), keyin sinf rahbarlariga: «Mening sinfim» → yo'riqnoma nusxasi + video `ota-onalar-telegram-botga-ulanish.mp4` sinf guruhiga
+- [ ] Bir haftadan keyin: Asosiy maktabda ulanganlar soni (20.12: 5/522), ulanmaganlarga sinf rahbari qo'ng'iroq qiladi
+- [ ] Imtihon natijasi tasdiqlanganda ota-onaga Telegram xabari (founder javob bermadi — keyin so'rash)
+
 **Tekshirildi (09.12)**
 - [x] Tibbiyot: gateway'dan keyingi birinchi o'quv kuni skanlar davomatga tushdi — 09.12 da 112/121 keldi (founder tasdiqladi)
 - [x] Bog'cha: oshxona 9-dekabrda 7-kun taomnomasini pishirdi — sikl hisobi to'g'ri (founder tasdiqladi)

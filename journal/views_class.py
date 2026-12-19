@@ -71,6 +71,9 @@ def class_page(request, gid):
         terminal = Device.objects.filter(branch_id=group.branch_id, is_active=True).exists()
         if terminal:
             came_today = set(scans_on(today).filter(student_id__in=ids).values_list('student_id', flat=True))
+    from accounts.models import Student
+    from tgbot.services import bot_url, linked_parent_ids, parent_guide
+    tg = set(Student.objects.filter(pk__in=ids, parents__in=linked_parent_ids()).values_list('pk', flat=True))
     rows = []
     for s in students:
         c = att[s.pk]
@@ -87,7 +90,7 @@ def class_page(request, gid):
         rate = round(100 * (total - absent) / total) if total else None
         rows.append({'s': s, 'name': f'{s.user.last_name} {s.user.first_name}'.strip(), 'phones': _phones(s),
                      'rate': rate, 'absent': absent, 'absent_days': absent_days, 'late': c[Attendance.Status.LATE],
-                     'avg': avg, 'n_grades': len(g), 'today': state,
+                     'avg': avg, 'n_grades': len(g), 'today': state, 'tg': s.pk in tg,
                      'flag': absent_days >= MANY_ABSENT or (rate is not None and rate < LOW_RATE) or (avg is not None and avg < LOW_GRADE)})
     lesson_today = today.weekday() < 6 and Lesson.objects.filter(Lesson.on_date_q(today), teaching__group=group, weekday=today.weekday()).exists()
     all_marks = sum((att[i] for i in ids), Counter())
@@ -98,9 +101,12 @@ def class_page(request, gid):
         'rate': round(100 * (total - all_marks[Attendance.Status.ABSENT]) / total) if total else None,
         'avg': round(sum(sum(v) for v in grades.values()) / sum(len(v) for v in grades.values()), 1) if any(grades.values()) else None,
         'flags': sum(1 for r in rows if r['flag']),
+        'tg': sum(1 for r in rows if r['tg']),
     }
+    only_tg = request.GET.get('tg') == '0'              # faqat ota-onasi botga ulanmaganlar (sinf rahbari qo'ng'iroq qiladi)
+    shown = [r for r in rows if not r['tg']] if only_tg else rows
     subjects = sorted(({'name': k, 'avg': round(sum(v) / len(v), 1), 'n': len(v)} for k, v in subj.items()), key=lambda x: x['avg'])
     return render(request, 'teacher/class.html', {
-        'group': group, 'rows': rows, 'summary': summary, 'lesson_today': lesson_today, 'subjects': subjects, 'school': school, 'terminal': terminal,
+        'group': group, 'rows': shown, 'summary': summary, 'only_tg': only_tg, 'tg_guide': parent_guide(school), 'tg_url': bot_url(), 'lesson_today': lesson_today, 'subjects': subjects, 'school': school, 'terminal': terminal,
         'month': month, 'today': today, 'homeroom': group.class_teacher_id == request.user.pk,
         'others': list(my_class_groups(request.user).exclude(pk=group.pk).order_by('name'))})

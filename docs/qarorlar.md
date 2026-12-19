@@ -254,3 +254,9 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - «Birinchi darsga kelmagan» — oxirgi 30 kunda qo'shilgan, davomati olingan, lekin bir marta ham «keldi/kechikdi» yo'q (davomat olinmagan yangilar sanalmaydi — ustoz hali belgilamagan).
 - «Birinchi to'lov» — bekor qilinmagan birinchi to'lovi shu oyda. «Shu oy ketganlar» — arxiv, tahrirlash ruxsati bilan (ro'yxatdagidek).
 - Ro'yxatdagi «Ketma-ket» — kun bo'yicha (maktabda kunda bir necha dars): kunda bir marta ham kelmagan bo'lsa — kelmagan kun; sababli kun sanalmaydi va zanjirni uzmaydi; 60 kundan orqaga qaramaydi.
+
+## 2026-12-20: ota-onalarni Telegram botga ulash (founder)
+- Founder «ertalab kirdi degan xabar ota-onaga borsin» dedi — xabar allaqachon bor (Telegram), muammo — ulanmagan ota-onalar (Asosiy 5/522).
+- Brauzer bildirishnomasi ota-onalarga qilinmaydi: saytni ochib ruxsat berish kerak, iPhone'da qo'shimcha sozlash; Telegram hammada bor.
+- Ro'yxatni sinf rahbari (o'z sinfi) va rahbarlar (hammasi) ko'radi. Sinf rahbariga shaxsiy ulash havolasi (LinkCode) berilmaydi: havola bilan ota-ona hisobiga (baholar, bot orqali parol tiklash) kirish mumkin — faqat raqam orqali ulash.
+

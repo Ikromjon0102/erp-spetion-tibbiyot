@@ -1,0 +1,24 @@
+{# Ota-onalarni botga ulash yo'riqnomasi: nusxa olib sinf guruhiga tashlanadi. Kontekst: tg_guide (matn), tg_url (bot havolasi). #}
+<div class="card tg-guide">
+  <div class="tg-head"><b>Ota-onalarga yo'riqnoma</b><span>Nusxa olib, sinf guruhiga yuboring. Ulangan ota-onaga farzandi kelgani-ketgani, baholar va e'lonlar Telegram'da keladi.</span></div>
+  <textarea readonly rows="12" id="tgGuideText">{{ tg_guide }}</textarea>
+  <div class="tg-act"><button type="button" class="btn primary" id="tgCopy">Nusxa olish</button>{% if tg_url %} <a class="btn" href="{{ tg_url }}" target="_blank" rel="noopener">Botni ochish</a>{% endif %}<span id="tgCopied" hidden>✓ Nusxa olindi</span></div>
+</div>
+<style>
+  .tg-guide { padding:12px 14px; margin-bottom:12px; display:flex; flex-direction:column; gap:8px; }
+  .tg-head { display:flex; flex-direction:column; gap:2px; } .tg-head span { font-size:13px; opacity:.75; }
+  .tg-guide textarea { width:100%; box-sizing:border-box; font:inherit; font-size:14px; line-height:1.45; padding:10px 12px; border-radius:10px; border:1px solid var(--line, #ddd); background:transparent; color:inherit; resize:vertical; }
+  .tg-act .btn { width:auto; flex:0 0 auto; padding:10px 16px; font-size:15px; }
+  .tg-act { display:flex; gap:8px; align-items:center; flex-wrap:wrap; } #tgCopied { color:#16A34A; font-weight:700; font-size:14px; }
+</style>
+<script>
+(function () {
+  var b = document.getElementById('tgCopy'), t = document.getElementById('tgGuideText'), ok = document.getElementById('tgCopied');
+  if (!b) return;
+  b.addEventListener('click', function () {
+    function done() { ok.hidden = false; setTimeout(function () { ok.hidden = true; }, 2500); }
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t.value).then(done, function () { t.select(); document.execCommand('copy'); done(); }); }
+    else { t.select(); document.execCommand('copy'); done(); }
+  });
+})();
+</script>

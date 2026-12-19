@@ -229,6 +229,7 @@ OPS_HEALTH_LOG = os.environ.get('OPS_HEALTH_LOG', '/var/lib/spetion-health/log')
 # Rasmlar joyida, noutbukdan yuklanadi (docs/qarorlar.md). Kod va API o'z joyida qoladi.
 ACCESS_AGENT_UI = os.environ.get('ACCESS_AGENT_UI', '0') == '1'
 TELEGRAM_SYNC = 'test' in sys.argv
+BOT_USERNAME = os.environ.get('BOT_USERNAME', 'spetion_robot')     # token bo'lmasa (lokal/demo) yo'riqnomadagi havola uchun
 # Brauzer bildirishnomalari (Web Push, push/services.py). Kalit juftligi: `manage.py vapid_keys` — .env ga yoziladi
 VAPID_PUBLIC_KEY = os.environ.get('VAPID_PUBLIC_KEY', '')
 VAPID_PRIVATE_KEY = os.environ.get('VAPID_PRIVATE_KEY', '')

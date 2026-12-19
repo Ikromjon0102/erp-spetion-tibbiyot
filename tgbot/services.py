@@ -86,3 +86,50 @@ def validate_init_data(init_data, max_age=24 * 3600):
         return json.loads(pairs.get('user', ''))
     except (ValueError, TypeError):
         return None
+
+
+# ---- ota-onalarni botga ulash (2026-12-20, founder: «keldi» xabari hammaga borsin) ----------------------------------------
+
+def bot_username():
+    """Botning @username'i (getMe, bir kunga keshlanadi). Token yo'q yoki tarmoq xatosi — settings.BOT_USERNAME yoki ''."""
+    from django.core.cache import cache
+    name = cache.get('tg_bot_username')
+    if name is None:
+        name = ((api('getMe') or {}).get('result') or {}).get('username') or getattr(settings, 'BOT_USERNAME', '')
+        cache.set('tg_bot_username', name, 24 * 3600 if name else 600)
+    return name
+
+
+def bot_url():
+    name = bot_username()
+    return f'https://t.me/{name}' if name else ''
+
+
+def parent_guide(school=True):
+    """Ota-onalarga yuboriladigan qisqa yo'riqnoma (sinf rahbari guruhga tashlaydi). school=False — o'quv markaz/bog'cha matni."""
+    name = bot_username()
+    link = f'https://t.me/{name}' if name else 'Telegram bot'
+    news = ("Farzandingiz maktabga kelganda va uyga ketganda Telegram'ga xabar keladi. Baholar, vazifalar va e'lonlar ham "
+            "shu yerga keladi." if school else "Farzandingizning baholari, vazifalari va e'lonlar Telegram'ga keladi.")
+    return ("Hurmatli ota-onalar!\n\n" + news + " Ulanish uchun:\n\n"
+            f"1. Botni oching: {link}\n"
+            "2. «Start» (Boshlash) tugmasini bosing.\n"
+            "3. «📱 Telefon raqamni yuborish» tugmasini bosing.\n\n"
+            "Tayyor! Bot farzandingiz ismini ko'rsatadi. Agar Telegram boshqa raqamda bo'lsa, "
+            + ("sinf rahbariga" if school else "administratorga") + " yozing.")
+
+
+def linked_parent_ids():
+    from .models import TelegramLink
+    return TelegramLink.objects.values('user_id')
+
+
+def with_telegram(students):
+    """Kamida bitta ota-onasi botga ulangan o'quvchilar."""
+    return students.filter(parents__in=linked_parent_ids()).distinct()
+
+
+def without_telegram(students):
+    """Hech bir ota-onasi botga ulanmagan o'quvchilar."""
+    from accounts.models import Student
+    return students.exclude(pk__in=Student.objects.filter(parents__in=linked_parent_ids()).values('pk'))

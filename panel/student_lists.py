@@ -40,12 +40,28 @@ def left_this_month(qs, today):
     return qs.filter(left_at__gte=today.replace(day=1), left_at__lte=today)
 
 
+def no_telegram(qs, today):
+    """Ota-onasi Telegram botga ulanmagan — «keldi/ketdi», baho va e'lon xabarlari bormaydi (2026-12-20)."""
+    from tgbot.services import without_telegram
+    return without_telegram(qs)
+
+
 # holat kodi -> (filtr, kerakli ruxsat); «ketgan» — arxivdan (views_students._filtered)
 FILTERS = {
     'birinchi_dars': (first_absent, 'students.view'),
     'birinchi_tolov': (first_paid, 'payments.view'),
     'muzlatilgan': (frozen, 'students.view'),
+    'telegramsiz': (no_telegram, 'students.view'),
 }
+
+
+def telegram_card(user):
+    """Bosh sahifa kartasi: nechta o'quvchining ota-onasi botga ulangan."""
+    from tgbot.services import with_telegram
+    from .views_core import real_students
+    active = real_students(user)
+    total = active.count()
+    return {'linked': with_telegram(active).count(), 'total': total} if total else None
 
 
 def center_cards(user, granted, today):
