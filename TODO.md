@@ -1,10 +1,11 @@
 # Qilinadigan ishlar
 
 ## ▶ Shu yerdan davom (2026-12-09)
-Prod = `2fe8d90` (21.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
+Prod = `c70c0d0` (21.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
 **Markaz dars jadvali (20.12)**
 - [x] (21.12, prod `2fe8d90`) Markaz uchun yangi jadval — founder o'zimiz chizgan namunani tanladi (edutizim tartibi emas): xonalar × vaqt, ustozlar, ro'yxat, toq/juft, bo'sh xonalar, to'qnashuv, davomat belgisi
+- [x] (21.12) Video «Xonalar va dars jadvali» (kompyuter, 57 s) + filial rahbarlariga xabar matni tayyor — founder yuboradi
 - [ ] Markaz: «7 - room asosiy» va «Offmart 6» da toq kunlarda vaqti to'qnashgan guruhlar — filial rahbari xonani to'g'rilaydi (prodda yana: Qo'g'ay toq kunlar 1-xona, IELTS zone juft kunlar 4-xona); «3-room asosiy», «6 - room asosiy» xonalarini qo'shish (edutizim'da bor)
 - [ ] Ma'lumot: markazda 58 guruhda xona yo'q, Junior filialida xonalar ro'yxati bo'sh — rahbarlar «Sozlamalar → Xonalar» da to'ldiradi
 - [x] (21.12, prod `2fe8d90`) Deploy: «Xonalar» menyuda
