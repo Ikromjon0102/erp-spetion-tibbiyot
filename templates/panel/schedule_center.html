@@ -1,0 +1,112 @@
+{% extends 'panel/base.html' %}
+{% block title %}Dars jadvali{% endblock %}
+{% block heading %}Dars jadvali{% endblock %}
+{% block actions %}<a class="btn" href="{% url 'panel:rooms' %}"><svg class="ic"><use href="#p-door"/></svg>Xonalar</a>{% if 'groups.change' in panel_can %}<a data-modal class="btn primary" href="{% url 'panel:group_add' %}"><svg class="ic"><use href="#p-plus"/></svg>Guruh qo'shish</a>{% endif %}{% endblock %}
+{% block content %}
+<style>
+  .ct-bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+  .ct-seg { display:inline-flex; background:var(--card); border:1.5px solid var(--line-strong); border-radius:12px; padding:3px; }
+  .ct-seg a { padding:6px 13px; border-radius:9px; font-weight:700; color:var(--dim); white-space:nowrap; }
+  .ct-seg a.on { background:var(--accent); color:var(--on-accent); }
+  .ct-today { margin-left:auto; color:var(--dim); font-size:13.5px; } .ct-today b { color:var(--ink); }
+  .ct-card { padding:12px 14px 14px; }
+  .ct-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .ct-grid { position:relative; min-width:1000px; }
+  .ct-row { display:flex; border-top:1px solid var(--line); }
+  .ct-rn { width:120px; flex:0 0 120px; padding:10px 8px 8px 2px; }
+  .ct-rn b { display:block; font-size:14.5px; line-height:1.25; } .ct-rn small { color:var(--faint); font-size:12px; }
+  .ct-row.warn { background:color-mix(in srgb, #E38B1F 8%, var(--card)); } .ct-row.warn .ct-rn b { color:#B26A12; }
+  .ct-tr { position:relative; flex:1; min-height:72px; }
+  .ct-head { display:flex; height:24px; } .ct-head .ct-tr { min-height:0; }
+  .ct-h { position:absolute; top:2px; transform:translateX(-50%); font:700 11px 'Space Mono',monospace; color:var(--dim); white-space:nowrap; }
+  .ct-h:first-child { transform:none; } .ct-h:last-child { transform:translateX(-100%); }
+  .ct-vl { position:absolute; top:0; bottom:0; width:1px; background:var(--line); }
+  .ct-les { position:absolute; height:58px; border-radius:10px; border:1.5px solid color-mix(in srgb, var(--c) 35%, transparent);
+            border-left:5px solid var(--c); background:linear-gradient(color-mix(in srgb, var(--c) 14%, transparent), color-mix(in srgb, var(--c) 14%, transparent)), linear-gradient(var(--card), var(--card)), var(--bg); padding:5px 8px; overflow:hidden;
+            display:flex; flex-direction:column; color:var(--ink); z-index:2; }
+  a.ct-les:hover { box-shadow:0 2px 8px #0002; z-index:3; }
+  .ct-les b { font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:12px; }
+  .ct-les span { font-size:11.5px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ct-les.clash { outline:2px solid #D93025; outline-offset:1px; }
+  .ct-dot { position:absolute; right:6px; top:8px; width:9px; height:9px; border-radius:50%; }
+  .ct-dot.ok { background:#2E9B5B; } .ct-dot.wait { background:#E38B1F; }
+  .ct-now { position:absolute; top:24px; bottom:0; width:2px; background:#E0453A; z-index:1; pointer-events:none; }
+  .ct-now:before { content:attr(data-t); position:absolute; z-index:5; top:-21px; left:-19px; background:#E0453A; color:#fff; font:700 11px 'Space Mono',monospace; padding:1px 6px; border-radius:6px; }
+  .ct-foot { display:flex; gap:8px 16px; flex-wrap:wrap; margin-top:12px; color:var(--dim); font-size:12.5px; align-items:center; }
+  .ct-lg { display:inline-flex; align-items:center; gap:6px; } .ct-lg i { width:11px; height:11px; border-radius:4px; display:inline-block; }
+  .ct-note { margin-top:12px; display:flex; gap:10px; align-items:flex-start; border-radius:12px; padding:10px 14px; font-size:14px; }
+  .ct-note.free { background:color-mix(in srgb, #2E9B5B 12%, var(--card)); border:1px solid color-mix(in srgb, #2E9B5B 30%, transparent); }
+  .ct-note.bad { background:color-mix(in srgb, #D93025 10%, var(--card)); border:1px solid color-mix(in srgb, #D93025 30%, transparent); margin:0 0 12px; }
+  .ct-list .ct-t { padding:12px 2px 4px; font:700 12px 'Space Mono',monospace; color:var(--dim); }
+  .ct-list .ct-nowline { display:flex; gap:8px; align-items:center; color:#E0453A; font:700 12px 'Space Mono',monospace; padding:10px 2px 2px; }
+  .ct-list .ct-nowline:after { content:''; flex:1; height:2px; background:#E0453A; }
+  .ct-it { display:flex; gap:10px; align-items:center; margin:6px 0; background:var(--card); border:1px solid var(--line); border-left:5px solid var(--c); border-radius:12px; padding:9px 12px; color:var(--ink); }
+  .ct-it div { flex:1; min-width:0; } .ct-it b { display:block; font-size:14.5px; } .ct-it small { color:var(--dim); font-size:12.5px; }
+  .ct-it.clash { outline:2px solid #D93025; }
+  .ct-room { font-weight:800; font-size:13px; background:var(--bg); border-radius:8px; padding:4px 8px; white-space:nowrap; }
+  .ct-room.none { background:color-mix(in srgb, #E38B1F 15%, var(--card)); color:#B26A12; }
+  .ct-it .ct-dot { position:static; flex:0 0 9px; }
+  @media (max-width:700px) { .ct-today { margin-left:0; width:100%; } .ct-seg a { padding:6px 10px; font-size:13px; } }
+</style>
+
+<div class="ct-bar">
+  <div class="ct-seg">{% for k, lbl in kinds.items %}<a class="{% if kind == k %}on{% endif %}" href="?kun={{ k }}&kor={{ view }}&filial={{ branch.pk }}">{{ lbl }}</a>{% endfor %}</div>
+  <div class="ct-seg">
+    <a class="{% if view == 'xona' %}on{% endif %}" href="?kun={{ kind }}&kor=xona&filial={{ branch.pk }}">Xonalar</a>
+    <a class="{% if view == 'ustoz' %}on{% endif %}" href="?kun={{ kind }}&kor=ustoz&filial={{ branch.pk }}">Ustozlar</a>
+    <a class="{% if view == 'royxat' %}on{% endif %}" href="?kun={{ kind }}&kor=royxat&filial={{ branch.pk }}">Ro'yxat</a>
+  </div>
+  {% if branches|length > 1 %}<div class="ct-seg">{% for b in branches %}<a class="{% if b.pk == branch.pk %}on{% endif %}" href="?kun={{ kind }}&kor={{ view }}&filial={{ b.pk }}">{{ b.name }}</a>{% endfor %}</div>{% endif %}
+  <span class="ct-today">Bugun: <b>{{ today_name }}</b>{% if today_kind %} ({{ today_kind }} kun){% endif %}{% if is_today and total %} · davomat {{ taken }}/{{ taken|add:waiting }}{% endif %}</span>
+</div>
+
+{% if clashes %}<div class="ct-note bad">⚠️ <span><b>Vaqti to'qnashgan darslar:</b> {{ clashes|join:", " }} — qizil chiziqli kartochkalar. Guruhga boshqa {% if view == 'ustoz' %}ustoz yoki vaqt{% else %}xona yoki vaqt{% endif %} tanlang.</span></div>{% endif %}
+
+{% if not total %}
+<div class="card"><div class="empty">{{ branch.name }}: bu kunlarda dars yo'q. Guruhga kunlar va vaqt «{% if 'groups.change' in panel_can %}<a href="{% url 'panel:groups' %}">Guruhlar</a>{% else %}Guruhlar{% endif %}» bo'limida kiritiladi.</div></div>
+{% elif view == 'royxat' %}
+<div class="card ct-card ct-list">
+  {% for blk in timeline %}
+    {% if blk.now_before %}<div class="ct-nowline">{{ now }} hozir</div>{% endif %}
+    <div class="ct-t">{{ blk.time }}</div>
+    {% for it in blk.items %}<{% if 'students.view' in panel_can %}a href="{% url 'panel:students' %}?sinf={{ it.group.pk }}"{% else %}div{% endif %} class="ct-it{% if it.clash %} clash{% endif %}" style="--c:{{ it.color }}">
+      <div><b>{{ it.name }}</b><small>{{ it.start }}–{{ it.end }}{% if it.teacher %} · {{ it.teacher }}{% endif %} · {{ it.n }} o'q.{% if it.days %} · faqat {{ it.days }}{% endif %}</small></div>
+      <span class="ct-room{% if not it.room %} none{% endif %}">{% if it.room %}{{ it.room_label }}{% else %}xonasiz{% endif %}</span>
+      {% if it.status %}<i class="ct-dot {{ it.status }}" title="{% if it.status == 'ok' %}davomat olindi{% else %}davomat hali olinmagan{% endif %}"></i>{% endif %}
+    </{% if 'students.view' in panel_can %}a{% else %}div{% endif %}>{% endfor %}
+  {% endfor %}
+</div>
+{% else %}
+<div class="card ct-card">
+  <div class="ct-scroll"><div class="ct-grid">
+    <div class="ct-head"><div class="ct-rn"></div><div class="ct-tr">{% for h in hours %}<span class="ct-h" style="left:{{ h.left }}%">{{ h.label }}</span>{% endfor %}</div></div>
+    {% for row in rows %}<div class="ct-row{% if row.warn %} warn{% endif %}">
+      <div class="ct-rn"><b>{% if row.color %}<i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:{{ row.color }};margin-right:5px"></i>{% endif %}{{ row.title }}</b><small>{{ row.sub }}</small></div>
+      <div class="ct-tr" style="height:calc({% widthratio row.lanes 1 64 %}px + 8px);min-height:72px">
+        {% for h in hours %}{% if not forloop.first and not forloop.last %}<i class="ct-vl" style="left:{{ h.left }}%"></i>{% endif %}{% endfor %}
+        {% for it in row.items %}<{% if 'students.view' in panel_can %}a href="{% url 'panel:students' %}?sinf={{ it.group.pk }}"{% else %}div{% endif %} class="ct-les{% if it.clash %} clash{% endif %}"
+          style="--c:{{ it.color }};left:calc({{ it.left }}% + 2px);width:calc({{ it.width }}% - 4px);top:{% widthratio it.lane 1 64 %}px;margin-top:7px"
+          title="{{ it.name }}&#10;{{ it.start }}–{{ it.end }}{% if it.subject %} · {{ it.subject }}{% endif %}&#10;{% if view == 'ustoz' %}{% if it.room %}{{ it.room_label }}{% else %}xona tanlanmagan{% endif %}{% else %}{{ it.teacher|default:'ustozsiz' }}{% endif %} · {{ it.n }} o'quvchi{% if it.days %}&#10;faqat {{ it.days }}{% endif %}">
+          <b>{{ it.name }}</b>{% if it.status %}<i class="ct-dot {{ it.status }}"></i>{% endif %}
+          <span>{{ it.start }}–{{ it.end }} · {% if view == 'ustoz' %}{% if it.room %}{{ it.room_label }}{% else %}xonasiz{% endif %}{% else %}{{ it.teacher|default:'ustozsiz' }}{% endif %}</span>
+          <span>{{ it.n }} o'quvchi{% if it.days %} · faqat {{ it.days }}{% endif %}</span>
+        </{% if 'students.view' in panel_can %}a{% else %}div{% endif %}>{% endfor %}
+      </div>
+    </div>{% endfor %}
+    {% if now_left is not None %}<div class="ct-now" data-t="{{ now }}" style="left:calc(120px + (100% - 120px) * {{ now_left }} / 100)"></div>{% endif %}
+  </div></div>
+  <div class="ct-foot">
+    {% if view != 'ustoz' %}{% for l in legend %}<span class="ct-lg"><i style="background:{{ l.color }}"></i>{{ l.name }}</span>{% endfor %}{% endif %}
+    {% if is_today %}<span class="ct-lg" style="margin-left:auto"><i style="background:#2E9B5B;border-radius:50%"></i>davomat olindi</span><span class="ct-lg"><i style="background:#E38B1F;border-radius:50%"></i>davomat hali olinmagan</span>{% endif %}
+  </div>
+  {% if free %}<div class="ct-note free">🟢 <span><b>Hozir ({{ now }}) bo'sh xonalar:</b> {% for f in free %}{{ f.room }} — {% if f.until %}{{ f.until }} gacha{% else %}kechgacha{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}</span></div>{% endif %}
+</div>
+{% endif %}
+<p class="muted" style="font-size:12.5px">Guruh vaqti, kunlari va xonasi guruh sahifasida o'zgartiriladi. Bitta guruhning haftalik jadvali: <a href="?sinf={{ first_group.pk }}">guruh bo'yicha</a>.</p>
+{% endblock %}
+{% block js %}
+<script>
+/* Telefonda — ro'yxat ko'rinishi (foydalanuvchi o'zi tanlamagan bo'lsa) */
+{% if not explicit_view %}if (window.innerWidth < 700) { var u = new URL(location.href); u.searchParams.set('kor', 'royxat'); u.searchParams.set('kun', '{{ kind }}'); u.searchParams.set('filial', '{{ branch.pk }}'); location.replace(u); }{% endif %}
+</script>
+{% endblock %}

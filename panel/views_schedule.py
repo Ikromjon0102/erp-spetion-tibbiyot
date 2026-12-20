@@ -111,6 +111,8 @@ def schedule(request):
     groups = sorted(scope_groups(Group.objects.select_related('branch__organization'), request.user), key=lambda g: _natural(g.name))
     teachers = list(teachers_active(request.user))
     sinf, ustoz = request.GET.get('sinf', ''), request.GET.get('ustoz', '')
+    if not sinf and not ustoz and groups and all(g.branch_id and g.branch.organization.kind == Organization.Kind.CENTER for g in groups):
+        return _center_schedule(request, groups, teachers)
     group = next((g for g in groups if str(g.pk) == sinf), None)
     teacher = next((t for t in teachers if str(t.pk) == ustoz), None) if not group else None
     if not group and not teacher and groups:
@@ -138,6 +140,23 @@ def schedule(request):
     return render(request, 'panel/schedule.html', {'nav': 'schedule', 'groups': groups, 'teachers': teachers, 'group': group, 'teacher': teacher,
                                                    'grid': grid, 'days': DAYS, 'total': len(lessons), 'by_time': by_time,
                                                    'unit': 'guruh' if center else 'sinf'})
+
+
+def _center_schedule(request, groups, teachers):
+    """O'quv markaz: xonalar × vaqt / ustozlar / ro'yxat (panel/center_timetable.py). Bitta guruh yoki ustozning haftalik
+    jadvali (?sinf= / ?ustoz=) avvalgidek eski ko'rinishda."""
+    from django.utils import timezone
+    from . import center_timetable as ct
+    now = timezone.localtime()
+    branches = sorted({g.branch for g in groups}, key=lambda b: (b.order, b.name))
+    branch = next((b for b in branches if str(b.pk) == request.GET.get('filial')), branches[0])
+    kind = request.GET.get('kun') if request.GET.get('kun') in ct.KINDS else (ct.kind_of(now.weekday()) or 'toq')
+    view = request.GET.get('kor') if request.GET.get('kor') in ct.VIEWS else 'xona'
+    data = ct.build([g for g in groups if g.branch_id == branch.pk], kind, view, now)
+    return render(request, 'panel/schedule_center.html', {
+        'nav': 'schedule', 'branches': branches, 'branch': branch, 'kind': kind, 'view': view, 'kinds': ct.KIND_LABEL,
+        'today_name': ct.DAY_NAMES[now.weekday()], 'today_kind': ct.kind_of(now.weekday()),
+        'explicit_view': 'kor' in request.GET, 'first_group': groups[0], **data})
 
 
 def _teaching_for(d):

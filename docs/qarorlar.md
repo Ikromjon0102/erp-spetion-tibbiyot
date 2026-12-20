@@ -260,3 +260,7 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - Brauzer bildirishnomasi ota-onalarga qilinmaydi: saytni ochib ruxsat berish kerak, iPhone'da qo'shimcha sozlash; Telegram hammada bor.
 - Ro'yxatni sinf rahbari (o'z sinfi) va rahbarlar (hammasi) ko'radi. Sinf rahbariga shaxsiy ulash havolasi (LinkCode) berilmaydi: havola bilan ota-ona hisobiga (baholar, bot orqali parol tiklash) kirish mumkin — faqat raqam orqali ulash.
 
+## 2026-12-21: o'quv markaz dars jadvali (founder)
+- Markazda maktabdagi «hafta × dars soati» jadvali o'rniga «xonalar × vaqt» (toq/juft kunlar alohida). Founder edutizim'dagi tartibni (xonalar ustunda, vaqt pastga) emas, bizning namunani (xonalar qatorda, vaqt gorizontal) tanladi.
+- Bitta guruhning haftalik jadvali va maktab jadvali o'zgarmaydi. Jadval ma'lumoti guruhdan (kunlar, vaqt, xona) — alohida kiritilmaydi.
+

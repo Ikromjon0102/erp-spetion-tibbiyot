@@ -2,6 +2,17 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## O'quv markaz uchun yangi dars jadvali (2026-12-21, deploy kutilmoqda)
+- Markaz xodimlari maktabnikidek «hafta × dars soati» jadvalini yoqtirmadi. Endi markazda «Dars jadvali»: **toq kunlar / juft kunlar**, filial tanlovi va 3 ko'rinish:
+  - **Xonalar** — qator xona, gorizontal vaqt; har guruh kartochka (nomi, vaqti, ustozi, o'quvchilar soni), rang — ustozniki; xona tanlanmagan guruhlar «Xonasiz» qatorida.
+  - **Ustozlar** — qator ustoz (kim qachon band).
+  - **Ro'yxat** — vaqt bo'yicha, telefonda o'zi shu ko'rinish ochiladi.
+- Bugungi kun: qizil «hozir» chizig'i, davomat belgisi (yashil — olingan, to'q sariq — boshlangan, hali olinmagan), «Hozir bo'sh xonalar» (qachongacha bo'shligi bilan).
+- Bir xona (yoki ustozda) vaqti to'qnashgan darslar qizil chiziq bilan va tepada ogohlantirish.
+- Bitta guruhning haftalik jadvali (`?sinf=`) va maktab jadvali avvalgidek. `panel/center_timetable.py`, `templates/panel/schedule_center.html`.
+- Testlar: `panel/test_center_timetable.py` (7).
+- edutizim bilan solishtirildi (faqat o'qish): Markaz 63 guruhidan 62 tasining kuni/vaqti/xonasi bir xil; edutizim'da faqat Markaz filiali bor. Bizda Markazda 2 xona yo'q («3-room asosiy», «6 - room asosiy»), 2 joyda xona to'qnashuvi bor (toq kunlar: «7 - room asosiy», «Offmart 6»).
+
 ## «Xonalar» menyuda (2026-12-20, deploy kutilmoqda)
 - Xonalar ro'yxati (qo'shish, nomini o'zgartirish) bor edi, lekin faqat «Dars jadvali» tepasidagi tugmada — markaz xodimlari topa olmagan. Endi «Sozlamalar → Xonalar» (telefonda «Ko'proq»). Guruh va dars formalaridagi yo'l-ko'rsatma matni ham yangilandi.
 - Prodda (ma'lumot): Qo'g'ay filialiga 2–10-xonalar qo'shildi (jami 10), zaxira `erp-before-rooms-qogay-20261220-1754.sql.gz`.
