@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Ota-onalarni Telegram botga ulash: ulanmaganlar ro'yxati va yo'riqnoma (2026-12-20, deploy kutilmoqda)
+## Ota-onalarni Telegram botga ulash: ulanmaganlar ro'yxati va yo'riqnoma (2026-12-20, prodda, 9562516)
 - Sabab: «keldi/ketdi» xabari bor, lekin Asosiy maktabda 522 ota-onadan 5 tasi botga ulangan (Tibbiyot 61/115). Hamma ota-onaning telefoni tizimda — ulash: bot → «Start» → «Telefon raqamni yuborish».
 - Panel: bosh sahifada «Telegram bot» kartasi (ota-onasi ulangan o'quvchilar / jami), bosilsa — «O'quvchilar» ro'yxati yangi holat bilan: «Ota-onasi Telegram botga ulanmagan». Shu ro'yxat tepasida ota-onalarga yo'riqnoma (nusxa olish tugmasi, bot havolasi).
 - «Mening sinfim» (sinf rahbari): «Telegram bot» kartasi (ulangan / jami), har o'quvchida «✓ Telegram» yoki «Telegram yo'q», «ulanmaganlar» filtri (`?tg=0`) va yo'riqnoma.

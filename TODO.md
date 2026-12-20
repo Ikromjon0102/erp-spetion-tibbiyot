@@ -1,10 +1,10 @@
 # Qilinadigan ishlar
 
 ## ▶ Shu yerdan davom (2026-12-09)
-Prod = `591c155` (18.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
+Prod = `9562516` (20.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
-**Ota-onalar Telegram (20.12) — deploy kutilmoqda**
-- [ ] Deploy (founder «deploy qil» deydi), keyin sinf rahbarlariga: «Mening sinfim» → yo'riqnoma nusxasi + video `ota-onalar-telegram-botga-ulanish.mp4` sinf guruhiga
+**Ota-onalar Telegram (20.12)**
+- [x] (20.12 10:12, prod `9562516`) Deploy. Endi sinf rahbarlariga: «Mening sinfim» → yo'riqnoma nusxasi + video `ota-onalar-telegram-botga-ulanish.mp4` sinf guruhiga
 - [ ] Bir haftadan keyin: Asosiy maktabda ulanganlar soni (20.12: 5/522), ulanmaganlarga sinf rahbari qo'ng'iroq qiladi
 - [ ] Imtihon natijasi tasdiqlanganda ota-onaga Telegram xabari (founder javob bermadi — keyin so'rash)
 
