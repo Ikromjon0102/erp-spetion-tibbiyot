@@ -64,8 +64,9 @@ def _counts(gids):
     return out
 
 
-def _lanes(items):
-    """Bir qatordagi darslarni yo'laklarga taqsimlaydi; ustma-ust tushganlar `clash` bo'ladi. Yo'laklar soni qaytadi."""
+def _lanes(items, check=True):
+    """Bir qatordagi darslarni yo'laklarga taqsimlaydi; ustma-ust tushganlar `clash` bo'ladi (`check=False` — «Xonasiz» /
+    «Ustozsiz» qatori: u yerda ustma-ust tushish to'qnashuv emas). Yo'laklar soni qaytadi."""
     ends = []
     for it in sorted(items, key=lambda x: (x['s'], x['e'])):
         for i, end in enumerate(ends):
@@ -76,7 +77,7 @@ def _lanes(items):
             it['lane'] = len(ends)
             ends.append(it['e'])
     for a in items:
-        a['clash'] = a.get('clash', False) or any(b is not a and a['s'] < b['e'] and b['s'] < a['e'] for b in items)
+        a['clash'] = check and any(b is not a and a['s'] < b['e'] and b['s'] < a['e'] for b in items)
     return max(len(ends), 1)
 
 
@@ -153,7 +154,7 @@ def build(groups, kind, view, now):
         if by.get(''):
             rows.append({'title': 'Xonasiz', 'sub': 'xona tanlanmagan', 'items': by[''], 'warn': True})
     for row in rows:
-        row['lanes'] = _lanes(row['items'])
+        row['lanes'] = _lanes(row['items'], check=not row.get('warn'))
         busy = sum(it['e'] - it['s'] for it in row['items'])
         row.setdefault('sub', f"{busy // 60}{',5' if busy % 60 >= 30 else ''} soat band" if busy else "bo'sh")
 

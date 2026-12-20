@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## O'quv markaz uchun yangi dars jadvali (2026-12-21, deploy kutilmoqda)
+## O'quv markaz uchun yangi dars jadvali (2026-12-21, prodda, 2fe8d90)
 - Markaz xodimlari maktabnikidek «hafta × dars soati» jadvalini yoqtirmadi. Endi markazda «Dars jadvali»: **toq kunlar / juft kunlar**, filial tanlovi va 3 ko'rinish:
   - **Xonalar** — qator xona, gorizontal vaqt; har guruh kartochka (nomi, vaqti, ustozi, o'quvchilar soni), rang — ustozniki; xona tanlanmagan guruhlar «Xonasiz» qatorida.
   - **Ustozlar** — qator ustoz (kim qachon band).
@@ -11,9 +11,10 @@ Yangi o'zgarishlar yuqoridan qo'shiladi.
 - Bir xona (yoki ustozda) vaqti to'qnashgan darslar qizil chiziq bilan va tepada ogohlantirish.
 - Bitta guruhning haftalik jadvali (`?sinf=`) va maktab jadvali avvalgidek. `panel/center_timetable.py`, `templates/panel/schedule_center.html`.
 - Testlar: `panel/test_center_timetable.py` (7).
+- Tuzatish (deploy kutilmoqda): «Xonasiz» qatorida ustma-ust tushgan guruhlar «to'qnashuv» deb ko'rsatilmaydi (prodda Junior va Qo'g'ayda noto'g'ri ogohlantirish chiqdi).
 - edutizim bilan solishtirildi (faqat o'qish): Markaz 63 guruhidan 62 tasining kuni/vaqti/xonasi bir xil; edutizim'da faqat Markaz filiali bor. Bizda Markazda 2 xona yo'q («3-room asosiy», «6 - room asosiy»), 2 joyda xona to'qnashuvi bor (toq kunlar: «7 - room asosiy», «Offmart 6»).
 
-## «Xonalar» menyuda (2026-12-20, deploy kutilmoqda)
+## «Xonalar» menyuda (2026-12-20, prodda, 2fe8d90 bilan)
 - Xonalar ro'yxati (qo'shish, nomini o'zgartirish) bor edi, lekin faqat «Dars jadvali» tepasidagi tugmada — markaz xodimlari topa olmagan. Endi «Sozlamalar → Xonalar» (telefonda «Ko'proq»). Guruh va dars formalaridagi yo'l-ko'rsatma matni ham yangilandi.
 - Prodda (ma'lumot): Qo'g'ay filialiga 2–10-xonalar qo'shildi (jami 10), zaxira `erp-before-rooms-qogay-20261220-1754.sql.gz`.
 - Asosiy maktab: ustoz «keldi» degan, lekin terminal ko'rmagan o'quvchilar hisoboti (14–19.12) — `datalar/` da (repoda emas): 9 tasi dekabrda umuman skan qilinmagan, 57 tasi haftada 3+ kun.

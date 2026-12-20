@@ -1,13 +1,13 @@
 # Qilinadigan ishlar
 
 ## ▶ Shu yerdan davom (2026-12-09)
-Prod = `9562516` (20.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
+Prod = `2fe8d90` (21.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
 **Markaz dars jadvali (20.12)**
-- [x] (21.12, kodda, deploy kutilmoqda) Markaz uchun yangi jadval — founder o'zimiz chizgan namunani tanladi (edutizim tartibi emas): xonalar × vaqt, ustozlar, ro'yxat, toq/juft, bo'sh xonalar, to'qnashuv, davomat belgisi
-- [ ] Markaz: «7 - room asosiy» va «Offmart 6» da toq kunlarda vaqti to'qnashgan guruhlar — filial rahbari xonani to'g'rilaydi; «3-room asosiy», «6 - room asosiy» xonalarini qo'shish (edutizim'da bor)
+- [x] (21.12, prod `2fe8d90`) Markaz uchun yangi jadval — founder o'zimiz chizgan namunani tanladi (edutizim tartibi emas): xonalar × vaqt, ustozlar, ro'yxat, toq/juft, bo'sh xonalar, to'qnashuv, davomat belgisi
+- [ ] Markaz: «7 - room asosiy» va «Offmart 6» da toq kunlarda vaqti to'qnashgan guruhlar — filial rahbari xonani to'g'rilaydi (prodda yana: Qo'g'ay toq kunlar 1-xona, IELTS zone juft kunlar 4-xona); «3-room asosiy», «6 - room asosiy» xonalarini qo'shish (edutizim'da bor)
 - [ ] Ma'lumot: markazda 58 guruhda xona yo'q, Junior filialida xonalar ro'yxati bo'sh — rahbarlar «Sozlamalar → Xonalar» da to'ldiradi
-- [ ] Deploy: «Xonalar» menyuda
+- [x] (21.12, prod `2fe8d90`) Deploy: «Xonalar» menyuda
 - [ ] Asosiy maktab: skansiz-lekin-keldi ro'yxatidagi 66 o'quvchini (9 + 57) qayta rasmga olish; bir haftadan keyin hisobotni qayta chiqarish
 
 **Ota-onalar Telegram (20.12)**

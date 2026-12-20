@@ -68,6 +68,14 @@ class CenterTimetableTests(TestCase):
         rows = {row['title']: row for row in r.context['rows']}
         self.assertEqual([it['name'] for it in rows['Xonasiz']['items']], ['Juft D'])
         self.assertTrue(rows['Xonasiz']['warn'])
+        e = Group.objects.create(name='Juft E', branch=self.b, weekdays='135', start_time=datetime.time(13, 30), lesson_minutes=90)
+        Teaching.objects.create(group=e, subject=Subject.objects.first(), teacher=self.t1)
+        cs.sync_lessons(e)
+        r = self.get(kun='juft')
+        rows = {row['title']: row for row in r.context['rows']}
+        self.assertEqual(rows['Xonasiz']['lanes'], 2)                       # xonasizlar ustma-ust — alohida yo'lak
+        self.assertFalse(any(it['clash'] for it in rows['Xonasiz']['items']))   # lekin to'qnashuv emas
+        self.assertEqual(r.context['clashes'], [])
         self.assertIsNone(r.context['now_left'])     # bugun toq kun — juft jadvalda «hozir» chizig'i yo'q
 
     def test_default_kind_is_today(self):
