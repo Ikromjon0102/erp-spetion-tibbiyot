@@ -41,6 +41,12 @@ class RoomTests(TestCase):
         self.assertEqual(set(Lesson.objects.filter(active=True).values_list('room', flat=True)), {'Oxford'})
         self.assertIn('Oxford', self.client.get(url).content.decode())
 
+    def test_rooms_in_menu(self):
+        # Xonalar Sozlamalar menyusida ko'rinadi (avval faqat «Dars jadvali» tepasidagi tugmada edi — topilmas edi)
+        html = self.client.get(reverse('panel:schedule')).content.decode()
+        self.assertGreaterEqual(html.count(reverse('panel:rooms')), 2)
+        self.assertEqual(self.client.get(reverse('panel:rooms')).context['nav'], 'rooms')
+
     def test_delete_used_room_only_hides(self):
         r8 = Room.objects.get(branch=self.b, name='8')
         self.client.post(reverse('panel:rooms'), {'action': 'delete', 'room': r8.pk})

@@ -389,10 +389,11 @@
   {% if 'staff.view' in panel_can or 'audit.view' in panel_can or 'devices.view' in panel_can or 'org.settings' in panel_can %}
   <button type="button" class="side-toggle bottom" id="sideToggle" aria-label="Menyuni yig'ish / ochish"><svg class="ic"><use href="#p-chev"/></svg>Yig'ish</button>
   <div class="dd" id="settingsDd">
-    <a href="#" class="item ddtrig {% if nav == 'devices' or nav == 'holidays' or nav == 'staff' or nav == 'positions' or nav == 'audit' or nav == 'system' %}on{% endif %}" id="settingsBtn" aria-haspopup="true" aria-expanded="false"><svg class="ic"><use href="#p-gear"/></svg>Sozlamalar<svg class="ic caret"><use href="#p-chev"/></svg></a>
+    <a href="#" class="item ddtrig {% if nav == 'devices' or nav == 'holidays' or nav == 'rooms' or nav == 'staff' or nav == 'positions' or nav == 'audit' or nav == 'system' %}on{% endif %}" id="settingsBtn" aria-haspopup="true" aria-expanded="false"><svg class="ic"><use href="#p-gear"/></svg>Sozlamalar<svg class="ic caret"><use href="#p-chev"/></svg></a>
     <div class="fly" role="menu">
       {% if panel_owner %}<a class="sub {% if nav == 'org' %}on{% endif %}" href="{% url 'panel:org_settings' %}"><svg class="ic"><use href="#p-gear"/></svg>Tashkilot va brend</a>{% endif %}
       {% if 'schedule.change' in panel_can %}<a class="sub {% if nav == 'holidays' %}on{% endif %}" href="{% url 'panel:holidays' %}"><svg class="ic"><use href="#p-cal"/></svg>Dam olish kunlari</a>{% endif %}
+      {% if 'schedule.view' in panel_can %}<a class="sub {% if nav == 'rooms' %}on{% endif %}" href="{% url 'panel:rooms' %}"><svg class="ic"><use href="#p-door"/></svg>Xonalar</a>{% endif %}
       {% if 'org.settings' in panel_can and not founder_lean %}<a class="sub {% if nav == 'examlink' %}on{% endif %}" href="{% url 'panel:examlink' %}"><svg class="ic"><use href="#p-book"/></svg>Exam bilan bog'lash</a>{% endif %}
       {% if 'devices.view' in panel_can and not founder_lean %}<a class="sub {% if nav == 'devices' %}on{% endif %}" href="{% url 'panel:devices' %}"><svg class="ic"><use href="#p-cam"/></svg>Qurilmalar</a>{% endif %}
       {% if 'staff.view' in panel_can %}<a class="sub {% if nav == 'staff' %}on{% endif %}" href="{% url 'panel:staff' %}"><svg class="ic"><use href="#p-staff"/></svg>Xodimlar</a>
@@ -444,7 +445,7 @@
   {% if 'payments.view' in panel_can %}<a class="{% if nav == 'finance' %}on{% endif %}" href="{% url 'panel:finance' %}"><span class="pill"><svg class="ic"><use href="#p-wallet"/></svg></span>To'lovlar</a>{% endif %}
   {% if 'announcements.view' in panel_can %}<a class="{% if nav == 'news' %}on{% endif %}" href="{% url 'panel:news' %}"><span class="pill"><svg class="ic"><use href="#p-news"/></svg></span>E'lonlar</a>{% endif %}
   {% endif %}
-  <button type="button" id="moreBtn" class="{% if nav == 'parents' or nav == 'schedule' or nav == 'devices' or nav == 'teachers' or nav == 'groups' or nav == 'staff' or nav == 'positions' or nav == 'audit' or nav == 'expenses' or nav == 'payroll' or nav == 'meals' or nav == 'gallery' or nav == 'staff_attendance' or nav == 'courses' %}on{% endif %}"><span class="pill"><svg class="ic"><use href="#p-more"/></svg></span>Ko'proq</button>
+  <button type="button" id="moreBtn" class="{% if nav == 'parents' or nav == 'schedule' or nav == 'rooms' or nav == 'devices' or nav == 'teachers' or nav == 'groups' or nav == 'staff' or nav == 'positions' or nav == 'audit' or nav == 'expenses' or nav == 'payroll' or nav == 'meals' or nav == 'gallery' or nav == 'staff_attendance' or nav == 'courses' %}on{% endif %}"><span class="pill"><svg class="ic"><use href="#p-more"/></svg></span>Ko'proq</button>
 </nav>
 {% if scope and scope.selectable %}
 <div class="msheet-ov" id="wspOv"><div class="msheet" role="dialog" aria-modal="true" aria-label="Ish maydonini tanlash">
@@ -480,6 +481,7 @@
     {% endif %}
     {% if panel_owner %}<a href="{% url 'panel:org_settings' %}"><svg class="ic"><use href="#p-gear"/></svg>Tashkilot va brend</a>{% endif %}
     {% if 'schedule.change' in panel_can %}<a href="{% url 'panel:holidays' %}"><svg class="ic"><use href="#p-cal"/></svg>Dam olish kunlari</a>{% endif %}
+    {% if 'schedule.view' in panel_can %}<a href="{% url 'panel:rooms' %}"><svg class="ic"><use href="#p-door"/></svg>Xonalar</a>{% endif %}
     {% if 'staff.view' in panel_can %}<a href="{% url 'panel:staff' %}"><svg class="ic"><use href="#p-staff"/></svg>Xodimlar</a>
     <a href="{% url 'panel:positions' %}"><svg class="ic"><use href="#p-pos"/></svg>Lavozimlar</a>{% endif %}
     {% if 'audit.view' in panel_can %}<a href="{% url 'panel:audit' %}"><svg class="ic"><use href="#p-audit"/></svg>Faoliyat jurnali</a>{% endif %}

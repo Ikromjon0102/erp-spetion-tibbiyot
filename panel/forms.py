@@ -193,10 +193,10 @@ class GroupForm(forms.ModelForm):
         if names:
             self.fields['room'] = rooms.choice_field(names, self.instance.room or '', 'Xona (ixtiyoriy)')
             self.fields['room'].help_text = ("Hamma dars kunlari uchun. Alohida kunga boshqa xona — «Dars jadvali»da o'sha darsni bosing. "
-                                             "Xonalar ro'yxati — «Dars jadvali → Xonalar»")
+                                             "Xonalar ro'yxati — «Sozlamalar → Xonalar»")
         else:
             self.fields['room'].label = 'Xona (ixtiyoriy)'
-            self.fields['room'].help_text = "Filial xonalari ro'yxatini «Dars jadvali → Xonalar» bo'limida tuzing — keyin ro'yxatdan tanlanadi"
+            self.fields['room'].help_text = "Filial xonalari ro'yxatini «Sozlamalar → Xonalar» bo'limida tuzing — keyin ro'yxatdan tanlanadi"
         self.order_fields(['branch', 'name', 'year', 'level', 'stage_started_on', 'stage_months', 'monthly_price', 'teacher', 'days', 'custom_days',
                            'start_time', 'lesson_minutes', 'room'])
 

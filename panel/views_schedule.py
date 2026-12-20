@@ -251,5 +251,5 @@ def rooms(request):
     for b in branches:
         items = sorted(Room.objects.filter(branch=b, is_active=True), key=lambda r: rm._sort_key(r.name))
         data.append({'branch': b, 'rooms': [{'r': r, 'n': usage.get((b.pk, r.name), 0)} for r in items]})
-    return render(request, 'panel/rooms.html', {'nav': 'schedule', 'data': data, 'can_change': can_change,
+    return render(request, 'panel/rooms.html', {'nav': 'rooms', 'data': data, 'can_change': can_change,
                                                 'multi_org': len({b.organization_id for b in branches}) > 1})

@@ -3,6 +3,12 @@
 ## ▶ Shu yerdan davom (2026-12-09)
 Prod = `9562516` (20.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
+**Markaz dars jadvali (20.12)**
+- [ ] Markaz xodimlari maktabnikidek jadvalni yoqtirmadi. Namuna: xonalar × vaqt (toq/juft kunlar, filial, hozirgi vaqt chizig'i, davomat belgisi, bo'sh xonalar), «Ustozlar bo'yicha», telefonda «Ro'yxat». Founder/markaz fikrini kutish, keyin qurish
+- [ ] Ma'lumot: markazda 58 guruhda xona yo'q, Junior filialida xonalar ro'yxati bo'sh — rahbarlar «Sozlamalar → Xonalar» da to'ldiradi
+- [ ] Deploy: «Xonalar» menyuda
+- [ ] Asosiy maktab: skansiz-lekin-keldi ro'yxatidagi 66 o'quvchini (9 + 57) qayta rasmga olish; bir haftadan keyin hisobotni qayta chiqarish
+
 **Ota-onalar Telegram (20.12)**
 - [x] (20.12 10:12, prod `9562516`) Deploy. Endi sinf rahbarlariga: «Mening sinfim» → yo'riqnoma nusxasi + video `ota-onalar-telegram-botga-ulanish.mp4` sinf guruhiga
 - [ ] Bir haftadan keyin: Asosiy maktabda ulanganlar soni (20.12: 5/522), ulanmaganlarga sinf rahbari qo'ng'iroq qiladi

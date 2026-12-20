@@ -2,6 +2,12 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## «Xonalar» menyuda (2026-12-20, deploy kutilmoqda)
+- Xonalar ro'yxati (qo'shish, nomini o'zgartirish) bor edi, lekin faqat «Dars jadvali» tepasidagi tugmada — markaz xodimlari topa olmagan. Endi «Sozlamalar → Xonalar» (telefonda «Ko'proq»). Guruh va dars formalaridagi yo'l-ko'rsatma matni ham yangilandi.
+- Prodda (ma'lumot): Qo'g'ay filialiga 2–10-xonalar qo'shildi (jami 10), zaxira `erp-before-rooms-qogay-20261220-1754.sql.gz`.
+- Asosiy maktab: ustoz «keldi» degan, lekin terminal ko'rmagan o'quvchilar hisoboti (14–19.12) — `datalar/` da (repoda emas): 9 tasi dekabrda umuman skan qilinmagan, 57 tasi haftada 3+ kun.
+- Markaz uchun yangi dars jadvali namunasi (xonalar × vaqt, toq/juft kunlar, ustozlar, ro'yxat) — `datalar/o'quv markaz/jadval-namuna/`, founder/markaz fikrini kutmoqda.
+
 ## Ota-onalarni Telegram botga ulash: ulanmaganlar ro'yxati va yo'riqnoma (2026-12-20, prodda, 9562516)
 - Sabab: «keldi/ketdi» xabari bor, lekin Asosiy maktabda 522 ota-onadan 5 tasi botga ulangan (Tibbiyot 61/115). Hamma ota-onaning telefoni tizimda — ulash: bot → «Start» → «Telefon raqamni yuborish».
 - Panel: bosh sahifada «Telegram bot» kartasi (ota-onasi ulangan o'quvchilar / jami), bosilsa — «O'quvchilar» ro'yxati yangi holat bilan: «Ota-onasi Telegram botga ulanmagan». Shu ro'yxat tepasida ota-onalarga yo'riqnoma (nusxa olish tugmasi, bot havolasi).

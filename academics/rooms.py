@@ -39,7 +39,7 @@ def choice_field(names, current='', label_text='Xona'):
         names.append(current)
     return forms.ChoiceField(label=label_text, required=False, initial=current,
                              choices=[('', '— xona tanlanmagan —')] + [(n, label(n)) for n in names],
-                             help_text="Ro'yxat — «Dars jadvali → Xonalar» bo'limida")
+                             help_text="Ro'yxat — «Sozlamalar → Xonalar» bo'limida")
 
 
 def busy(branch_id, weekday, start, end, room, exclude_lesson=None, exclude_group=None):
