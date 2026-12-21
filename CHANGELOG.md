@@ -2,6 +2,15 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Kassa qoldig'i va pulni ko'chirish (2026-12-21, deploy qilinmagan)
+- Qarorlar — `docs/qarorlar.md` «kassa qoldig'i» (so'rovnoma javoblari): qoldiq filial bo'yicha, tasdiqsiz, hamma tashkilotda, kvitansiya ixtiyoriy.
+- **Kassa sahifasi** tepasida «Kassadagi qoldiq — hozir»: filial × to'lov turi (naqd, to'lov tizimi, karta, bank hisob raqami) va jami. Qoldiq = boshlang'ich qoldiq + kirim − chiqim (xarajat, oylik) ± ko'chirish, boshlang'ich qoldiq kunidan bugungacha. Kiritilmagan tur — «—». Kassir va filial rahbari o'z filialini, founder va rahbariyat hammasini ko'radi (xarajatlarni ko'rish ruxsati bo'lmasa ham qoldiq ko'rinadi, xarajat qatorlari emas).
+- **Boshlang'ich qoldiq** (`/panel/tolovlar/kassa/qoldiq/`): filial, sana (shu kun ochilishidagi pul), har tur summasi; qayta kiritilsa yangisi amal qiladi.
+- **Pul ko'chirish** (`/panel/tolovlar/kassa/kochirish/`): «Ko'chirildi» — turdan turga (naqd → bank, naqd → karta, karta → bank) yoki boshqa filial kassasiga; «Qo'lda berildi» — rahbar yoki founderga (kassadan chiqadi, tushum ham xarajat ham emas). Izoh, kvitansiya rasmi. Yonida hozirgi qoldiq.
+- Ko'chirishlar Kassa ro'yxatida «⇄ ko'chirish» (kirim/chiqim summasiga qo'shilmaydi), «Faqat ko'chirish» filtri, Excel'da ham. Qabul qilgan filial ham ko'radi.
+- Bekor qilish (o'chirilmaydi, sabab majburiy): yozgan xodim shu kuni, «To'lovni bekor qilish» ruxsati borlar va founder har doim. Jurnalga yoziladi.
+- Yangi ruxsat `payments.cashbox` — to'lov qabul qiladiganlarga va Hisobchi lavozimiga o'zi qo'shiladi (panel 0016). Model `finance.CashMove` (finance 0004), hisob `finance/cashbox.py`, sahifalar `panel/views_cashmove.py`, testlar `panel/test_cashmove.py`.
+
 ## O'quv markaz uchun yangi dars jadvali (2026-12-21, prodda, 2fe8d90 + c70c0d0)
 - Markaz xodimlari maktabnikidek «hafta × dars soati» jadvalini yoqtirmadi. Endi markazda «Dars jadvali»: **toq kunlar / juft kunlar**, filial tanlovi va 3 ko'rinish:
   - **Xonalar** — qator xona, gorizontal vaqt; har guruh kartochka (nomi, vaqti, ustozi, o'quvchilar soni), rang — ustozniki; xona tanlanmagan guruhlar «Xonasiz» qatorida.

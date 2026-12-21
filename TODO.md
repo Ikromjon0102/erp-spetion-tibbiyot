@@ -75,7 +75,8 @@ Prod = `c70c0d0` (21.12), `main` = origin/main. Deploy tartibi — `docs/runbook
 **E'longa rasm qo'shish (founder 11.12)** — yuqoridagi media ishining 2-bosqichiga qo'shildi
 - [ ] `notices.Announcement` ga rasm maydoni (siqish), ota-ona/ustoz/o'quvchi sahifalarida e'lon ichida ko'rinadi, Telegram'ga rasm bilan (`sendPhoto`). Kerak: tadbir afishalari, tabriklar, jadval rasmi (~yarim kun, deploy)
 
-**Kassa: naqd pulni bankka topshirish va qoldiq (javoblar 21.12 — `docs/qarorlar.md`, qurish navbatda)**
+**Kassa: naqd pulni bankka topshirish va qoldiq (javoblar 21.12 — `docs/qarorlar.md`, 21.12 qurildi, deploy kutilmoqda)**
+- [ ] Deploy (finance 0004, panel 0016). Keyin: har filialda kassadagi pulni sanab «Boshlang'ich qoldiq»ni kiritish (founder/rahbarlarga xabar)
 - [ ] Edutizim «Moliya → Kassalar»: to'lov turi kartalarida qoldiq va «Ko'chirish» (summa, qaysi turga, izoh). Taklif: «Bankka topshirish» yozuvi (sana, summa, turdan-turga, kim, izoh, kvitansiya rasmi; kirim ham chiqim ham emas; bekor qilish sabab bilan, audit) + Kassa sahifasida turlar bo'yicha qoldiq (boshlang'ich + kirim − chiqim ± ko'chirish)
 - [x] (21.12) Founder uchun so'rovnoma sahifasi tayyor (claude.ai artifact «Kassa: bankka topshirish va qoldiq», manba `datalar/founder-sorovnoma/kassa.html`): 7 savol + izoh; javoblarni texnik admin o'zi belgiladi (21.12)
 - [x] (21.12 javob berildi) Founder savollari: 1) kassa filial bo'yichami yoki odam (kassir) bo'yicha; 2) boshlang'ich qoldiq qaysi sanadan (sanab kiritiladi); 3) topshirishni ikkinchi kishi (hisobchi) tasdiqlaydimi; 4) faqat markazmi yoki maktab/bog'cha ham

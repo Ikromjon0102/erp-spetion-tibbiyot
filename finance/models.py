@@ -188,3 +188,52 @@ class SalaryPayment(models.Model):
         ordering = ['-paid_on', '-id']
         verbose_name = "Oylik to'lovi"
         verbose_name_plural = "Oylik to'lovlari"
+
+
+class CashMove(models.Model):
+    """Kassa harakati (2026-12-21, `docs/qarorlar.md` «kassa qoldig'i»): kirim ham, xarajat ham emas — pul joyini o'zgartiradi.
+
+    - OPENING: filial kassasida bir to'lov turining boshlang'ich qoldig'i (`date` kuni boshida; shu kundagi kirim-chiqim ustiga qo'shiladi).
+      Keyinroq yangisi kiritilsa — eng oxirgisi amal qiladi.
+    - MOVE: `from_method` → `to_method`, `to_branch` bo'sh bo'lsa shu filial ichida (naqd → bank, naqd → karta, karta → bank),
+      to'lsa — boshqa filial kassasiga.
+    - HANDOVER: naqd pul rahbar yoki founderga qo'lda berildi — kassadan chiqadi, tushum ham xarajat ham emas.
+    Tasdiq yo'q (yozilishi bilan qoldiqqa ta'sir qiladi). O'chirilmaydi — sabab bilan bekor qilinadi."""
+
+    class Kind(models.TextChoices):
+        OPENING = 'opening', "Boshlang'ich qoldiq"
+        MOVE = 'move', "Ko'chirish"
+        HANDOVER = 'handover', "Qo'lda topshirildi"
+
+    METHODS = [('cash', 'Naqd'), ('terminal', "To'lov tizimi"), ('card', 'Plastik karta'), ('transfer', "Bank hisob raqami")]
+
+    kind = models.CharField('Turi', max_length=10, choices=Kind.choices)
+    branch = models.ForeignKey('org.Branch', on_delete=models.PROTECT, related_name='cash_moves', verbose_name='Filial (kassa)')
+    date = models.DateField('Sana', default=timezone.localdate)
+    amount = models.DecimalField("Summa (so'm)", max_digits=14, decimal_places=0, validators=[MinValueValidator(0)])
+    from_method = models.CharField("Qaysi turdan", max_length=10, choices=METHODS)
+    to_method = models.CharField("Qaysi turga", max_length=10, choices=METHODS, blank=True)
+    to_branch = models.ForeignKey('org.Branch', on_delete=models.PROTECT, null=True, blank=True, related_name='cash_moves_in',
+                                  verbose_name='Qaysi filial kassasiga')
+    handed_to = models.CharField('Kimga berildi', max_length=150, blank=True)
+    note = models.CharField('Izoh', max_length=300, blank=True)
+    receipt = models.ImageField('Kvitansiya rasmi', upload_to='cash_moves/', blank=True, null=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+    voided = models.BooleanField('Bekor qilingan', default=False)
+    voided_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    voided_at = models.DateTimeField(null=True, blank=True)
+    void_reason = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ['-date', '-id']
+        verbose_name = 'Kassa harakati'
+        verbose_name_plural = 'Kassa harakatlari'
+
+    def __str__(self):
+        return f'{self.date:%d.%m.%Y} {self.get_kind_display()} {self.amount}'
+
+    @property
+    def dest_branch_id(self):
+        """Pul tushgan filial (MOVE uchun): boshqa filial ko'rsatilmagan bo'lsa — o'zi."""
+        return self.to_branch_id or self.branch_id

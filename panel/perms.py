@@ -39,6 +39,7 @@ CATALOG = [
         ('reports', "Hisobotlarni yuklab olish (Excel / PDF)"),
         ('void', "To'lovni bekor qilish"),
         ('charges', "Oylik hisobni bekor qilish va tiklash (takroriy yoki xato yozilgan hisob)"),
+        ('cashbox', "Kassa qoldig'i: boshlang'ich qoldiqni kiritish va pulni ko'chirish (bankka, kartaga, rahbarga, boshqa filialga)"),
     ]),
     ('groups', "Sinflar", [
         ('view', "Ko'rish"),
@@ -121,8 +122,8 @@ PRESETS = [
     ("Zam (o'quv ishlari)", False, ['students.view', 'students.change', 'teachers.view', 'teachers.change', 'schedule.view', 'schedule.change', 'parents.view', 'sensitive.grades', 'groups.view', 'groups.change',
                                     'monitoring.view', 'announcements.view', 'announcements.add', 'announcements.change', 'exams.view', 'exams.approve']),
     ('Reception', False, ['students.view', 'teachers.view', 'parents.view', 'parents.add', 'parents.change', 'schedule.view', 'students.add', 'students.change', 'sensitive.phones', 'groups.view',
-                          'monitoring.view', 'announcements.view', 'payments.view', 'payments.accept']),
-    ('Hisobchi', False, ['students.view', 'sensitive.phones', 'payments.view', 'payments.reports', 'groups.view',
+                          'monitoring.view', 'announcements.view', 'payments.view', 'payments.accept', 'payments.cashbox']),
+    ('Hisobchi', False, ['students.view', 'sensitive.phones', 'payments.view', 'payments.reports', 'payments.cashbox', 'groups.view',
                          'announcements.view', 'expenses.view', 'expenses.add', 'expenses.change', 'expenses.manage', 'payroll.view', 'payroll.manage']),
     ('Zavxoz', False, ['schedule.view', 'devices.view', 'groups.view', 'monitoring.view', 'announcements.view', 'meals.view', 'meals.manage']),
     # Bog'chada rasm va videoga oluvchi: faqat galereya (albom, rasm yuklash, bolalarni belgilash). Qaysi filial — «Ish filiallari»

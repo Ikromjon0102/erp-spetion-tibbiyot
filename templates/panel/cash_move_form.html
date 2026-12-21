@@ -1,0 +1,52 @@
+{% extends 'panel/base.html' %}
+{% load app_extras %}
+{% block title %}Pul ko'chirish{% endblock %}
+{% block heading %}<a class="muted" href="{% url 'panel:cashbox' %}" style="font-weight:600">Kassa</a> <span class="muted">/</span> Pul ko'chirish{% endblock %}
+{% block content %}
+<style>
+  .cm-kind label { display:flex; gap:10px; align-items:flex-start; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:6px 0; cursor:pointer; }
+  .cm-kind label:has(input:checked) { border-color:var(--accent); box-shadow:0 0 0 2px var(--tint-line); }
+  .cm-kind ul { list-style:none; margin:0; padding:0; }
+  .cm-bal { font-size:13px; } .cm-bal td.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .cm-wrap { display:grid; grid-template-columns:minmax(0,560px) minmax(0,1fr); gap:14px; align-items:start; }
+  @media (max-width:900px) { .cm-wrap { grid-template-columns:minmax(0,1fr); } }
+</style>
+<div class="cm-wrap">
+<form method="post" enctype="multipart/form-data" class="card" id="cm">{% csrf_token %}
+  <div class="field cm-kind"><label style="border:0;padding:0;margin:0 0 4px;cursor:default">{{ form.kind.label }}</label>{{ form.kind }}{{ form.kind.errors }}</div>
+  {% if multi %}{% include 'panel/_field.html' with f=form.branch %}{% else %}<input type="hidden" name="branch" value="{{ form.branch.value }}">{% endif %}
+  {% include 'panel/_field.html' with f=form.date %}
+  {% include 'panel/_field.html' with f=form.from_method %}
+  {% include 'panel/_field.html' with f=form.amount %}
+  <div data-for="move">
+    {% include 'panel/_field.html' with f=form.to_method %}
+    {% include 'panel/_field.html' with f=form.to_branch %}
+  </div>
+  <div data-for="handover">{% include 'panel/_field.html' with f=form.handed_to %}</div>
+  {% include 'panel/_field.html' with f=form.note %}
+  <div class="field"><label for="{{ form.receipt.id_for_label }}">{{ form.receipt.label }} <span class="muted">(ixtiyoriy)</span></label><input type="file" name="receipt" id="{{ form.receipt.id_for_label }}" accept="image/*" capture="environment">{{ form.receipt.errors }}</div>
+  {{ form.non_field_errors }}
+  <button class="btn primary"><svg class="ic"><use href="#p-check"/></svg>Saqlash</button> <a class="btn" href="{% url 'panel:cashbox' %}"><svg class="ic"><use href="#p-x"/></svg>Bekor qilish</a>
+  <p class="muted" style="font-size:12.5px;margin:10px 0 0">Tasdiq kerak emas: saqlanishi bilan kassa qoldig'idan ayriladi. Xato bo'lsa, Kassa ro'yxatida «Bekor qilish» (shu kuni).</p>
+</form>
+<div class="card cm-bal">
+  <b>Hozirgi qoldiq</b>
+  <div class="tbl-wrap"><table class="tbl"><tbody>
+  {% for b in balances %}{% if multi %}<tr><td colspan="2"><b>{{ b.branch.name }}</b></td></tr>{% endif %}
+    {% for c in b.cells %}<tr><td>{{ c.name }}</td><td class="n">{% if c.value is None %}<span class="muted">kiritilmagan</span>{% else %}{{ c.value|money }}{% endif %}</td></tr>{% endfor %}{% endfor %}
+  </tbody></table></div>
+  <p class="muted" style="margin:6px 0 0">«Kiritilmagan» — kassadagi pul hali sanab yozilmagan: Kassa → «Boshlang'ich qoldiq».</p>
+</div>
+</div>
+<script>
+{
+  const f = document.getElementById('cm');
+  const show = () => {
+    const k = (f.querySelector('input[name=kind]:checked') || {}).value;
+    f.querySelectorAll('[data-for]').forEach(el => { el.hidden = el.dataset.for !== k; });
+  };
+  f.addEventListener('change', e => { if (e.target.name === 'kind') show(); });
+  show();
+}
+</script>
+{% endblock %}

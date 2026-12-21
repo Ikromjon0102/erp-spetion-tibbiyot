@@ -4,6 +4,7 @@
 {% block heading %}Kassa{% endblock %}
 {% block actions %}
   <a class="btn" href="{% url 'panel:finance' %}"><svg class="ic"><use href="#p-coins"/></svg>To'lov qabul qilish</a>
+  {% if can_cashbox %}<a class="btn" href="{% url 'panel:cash_move_add' %}"><svg class="ic"><use href="#p-wallet"/></svg>Pul ko'chirish</a>{% endif %}
   {% if can_expense %}<a class="btn" href="{% url 'panel:expense_add' %}"><svg class="ic"><use href="#p-plus"/></svg>Chiqim (xarajat)</a>{% endif %}
   {% if can_excel %}<a class="btn" href="?{% if qs %}{{ qs }}&{% endif %}excel=1"><svg class="ic"><use href="#p-download"/></svg>Excel</a>{% endif %}
 {% endblock %}
@@ -19,10 +20,30 @@
   .kx-sum span { border:1px solid var(--line); border-radius:10px; padding:5px 10px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .kx-in { color:var(--accent-deep); } .kx-out { color:var(--bad); }
   #kx td.n, #kx th.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .kx-mv { color:var(--ink); }
+  .kx-bal { padding:10px 14px; margin-bottom:14px; }
+  .kx-bal .head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .kx-bal td.n, .kx-bal th.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .kx-bal .neg { color:var(--bad); }
+  .kx-bal .lb { display:none; }
+  @media (max-width:900px) { .kx-bal td.n { display:flex !important; justify-content:space-between; gap:10px; } .kx-bal .lb { display:inline; color:var(--dim); } }
+  .kx-void summary { list-style:none; cursor:pointer; } .kx-void summary::-webkit-details-marker { display:none; }
+  .kx-void form { display:flex; gap:6px; margin-top:6px; } .kx-void input { min-width:140px; }
   #kx tr.void td { opacity:.55; } #kx tr.void .amt { text-decoration:line-through; }
   .kx-arrow { font-weight:800; font-size:15px; }
   @media (max-width:900px) { .kx-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 </style>
+
+{% if balances %}<div class="card kx-bal">
+  <div class="head"><b>Kassadagi qoldiq — hozir</b><span class="muted" style="font-size:12.5px">boshlang'ich qoldiqdan beri: + kirim − chiqim ± ko'chirish</span>
+    {% if can_cashbox %}<a class="btn small" style="margin-left:auto" href="{% url 'panel:cash_opening' %}">Boshlang'ich qoldiq</a>{% endif %}</div>
+  <div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Filial</th>{% for c in balances.0.cells %}<th class="n">{{ c.name }}</th>{% endfor %}<th class="n">Jami</th></tr></thead><tbody>
+  {% for b in balances %}<tr><td><b>{{ b.branch.name }}</b></td>
+    {% for c in b.cells %}<td class="n"><span class="lb">{{ c.name }}</span>{% if c.value is None %}<span class="muted" title="Boshlang'ich qoldiq kiritilmagan">—</span>{% else %}<span class="{% if c.value < 0 %}neg{% endif %}" title="{{ c.since|date:'d.m.Y' }} dan beri">{{ c.value|money }}</span>{% endif %}</td>{% endfor %}
+    <td class="n"><span class="lb">Jami</span><b>{% if b.total is None %}—{% else %}{{ b.total|money }}{% endif %}</b></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if can_cashbox %}<p class="muted" style="font-size:12.5px;margin:6px 2px 0">«—» — boshlang'ich qoldiq kiritilmagan. Kassadagi pulni sanab, «Boshlang'ich qoldiq»ga yozing; bankka, kartaga yoki rahbarga berilgan pulni «Pul ko'chirish» bilan yozing.</p>{% endif %}
+</div>{% endif %}
 
 <div class="kx-tiles">
   {% for t in tiles %}<a class="kx-tile{% if p.usul == t.key %} on{% endif %}" href="?dan={{ d1|date:'Y-m-d' }}&gacha={{ d2|date:'Y-m-d' }}{% if p.usul != t.key %}&usul={{ t.key }}{% endif %}{% if p.tur %}&tur={{ p.tur }}{% endif %}{% if branch %}&filial={{ branch.pk }}{% endif %}">
@@ -37,7 +58,7 @@
   <input type="date" name="dan" value="{{ d1|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" aria-label="Qaysi kundan">
   <span class="muted">—</span>
   <input type="date" name="gacha" value="{{ d2|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" aria-label="Qaysi kungacha">
-  {% if show_out %}<select name="tur" aria-label="Tranzaksiya"><option value="">Kirim va chiqim</option><option value="in"{% if p.tur == 'in' %} selected{% endif %}>Faqat kirim</option><option value="out"{% if p.tur == 'out' %} selected{% endif %}>Faqat chiqim</option></select>{% endif %}
+  <select name="tur" aria-label="Tranzaksiya"><option value="">{% if show_out %}Kirim, chiqim, ko'chirish{% else %}Kirim va ko'chirish{% endif %}</option><option value="in"{% if p.tur == 'in' %} selected{% endif %}>Faqat kirim</option>{% if show_out %}<option value="out"{% if p.tur == 'out' %} selected{% endif %}>Faqat chiqim</option>{% endif %}<option value="move"{% if p.tur == 'move' %} selected{% endif %}>Faqat ko'chirish</option></select>
   <select name="usul" aria-label="To'lov turi"><option value="">Hamma to'lov turi</option>{% for t in tiles %}<option value="{{ t.key }}"{% if p.usul == t.key %} selected{% endif %}>{{ t.name }}</option>{% endfor %}</select>
   {% if staff %}<select name="xodim" aria-label="Xodim"><option value="">Hamma xodim</option>{% for id, name in staff %}<option value="{{ id }}"{% if p.xodim == id|stringformat:'s' %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>{% endif %}
   {% if branches|length > 1 %}<select name="filial" aria-label="Filial"><option value="">Hamma filial</option>{% for b in branches %}<option value="{{ b.pk }}"{% if branch and b.pk == branch.pk %} selected{% endif %}>{{ b }}</option>{% endfor %}</select>{% endif %}
@@ -61,12 +82,14 @@
     <td style="white-space:nowrap">{{ r.day|date:"d.m.Y" }}{% if r.at %} <span class="muted">| {{ r.at|date:"H:i" }}</span>{% endif %}</td>
     <td>{% if r.student_id %}<a class="name" href="{% url 'panel:student' r.student_id %}">{{ r.who }}</a>{% if r.group %} <span class="muted">{{ r.group }}</span>{% endif %}{% else %}{{ r.who }}{% endif %}</td>
     <td>{{ r.title }}{% if r.voided %} <span class="badge bad">bekor</span>{% endif %}</td>
-    <td class="n amt"><b class="{% if r.kind == 'in' %}kx-in{% else %}kx-out{% endif %}">{% if r.kind == 'out' %}−{% endif %}{{ r.amount|money }}</b></td>
+    <td class="n amt"><b class="{% if r.kind == 'in' %}kx-in{% elif r.kind == 'out' %}kx-out{% else %}kx-mv{% endif %}">{% if r.kind == 'out' %}−{% endif %}{{ r.amount|money }}</b></td>
     <td>{{ r.method_name }}</td>
-    <td>{% if r.kind == 'in' %}<span class="badge">↓ kirim</span>{% else %}<span class="badge bad">↑ chiqim</span>{% endif %}</td>
+    <td>{% if r.kind == 'in' %}<span class="badge">↓ kirim</span>{% elif r.kind == 'out' %}<span class="badge bad">↑ chiqim</span>{% else %}<span class="badge">⇄ ko'chirish</span>{% endif %}</td>
     <td>{{ r.staff }}</td>
     <td class="muted" style="max-width:220px">{{ r.note|default:"" }}</td>
-    <td style="text-align:right;white-space:nowrap">{% if r.kind == 'in' %}<a class="mono" href="{% url 'receipt' r.student_id r.pk %}" title="Chek">{{ r.receipt }}</a>{% elif r.receipt %}<a class="btn small" href="{% url 'panel:expense_receipt' r.pk %}" target="_blank" rel="noopener">Chek</a>{% endif %}</td>
+    <td style="text-align:right;white-space:nowrap">{% if r.kind == 'in' %}<a class="mono" href="{% url 'receipt' r.student_id r.pk %}" title="Chek">{{ r.receipt }}</a>{% elif r.kind == 'out' %}{% if r.receipt %}<a class="btn small" href="{% url 'panel:expense_receipt' r.pk %}" target="_blank" rel="noopener">Chek</a>{% endif %}{% else %}{% if r.receipt %}<a class="btn small" href="{% url 'panel:cash_move_receipt' r.pk %}" target="_blank" rel="noopener">Kvitansiya</a>{% endif %}
+      {% if r.can_void %}<details class="kx-void" style="display:inline-block;text-align:left"><summary class="btn small">Bekor qilish</summary>
+        <form method="post" action="{% url 'panel:cash_move_void' r.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}"><input name="reason" required maxlength="200" placeholder="Sabab" aria-label="Bekor qilish sababi"><button class="btn small danger">Bekor</button></form></details>{% endif %}{% endif %}</td>
   </tr>{% empty %}<tr><td colspan="10"><div class="empty">Bu davrda tranzaksiya yo'q</div></td></tr>{% endfor %}
   </tbody></table></div>
   {% include 'panel/_pager.html' %}

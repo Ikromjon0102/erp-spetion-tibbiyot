@@ -1,0 +1,24 @@
+{% extends 'panel/base.html' %}
+{% load app_extras %}
+{% block title %}Boshlang'ich qoldiq{% endblock %}
+{% block heading %}<a class="muted" href="{% url 'panel:cashbox' %}" style="font-weight:600">Kassa</a> <span class="muted">/</span> Boshlang'ich qoldiq{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:start">
+<form method="post" class="card" style="max-width:560px">{% csrf_token %}
+  <p class="muted" style="margin:0 0 10px">Kassadagi pulni sanab yozing. Shu kundan boshlab qoldiq hisoblanadi: + kirim − chiqim ± ko'chirish. Bo'sh qoldirilgan tur o'zgarmaydi; bo'sh kassa — 0.</p>
+  {% if multi %}{% include 'panel/_field.html' with f=form.branch %}{% else %}<input type="hidden" name="branch" value="{{ form.branch.value }}">{% endif %}
+  {% include 'panel/_field.html' with f=form.date %}
+  {% for f in form.method_fields %}{% include 'panel/_field.html' with f=f %}{% endfor %}
+  {% include 'panel/_field.html' with f=form.note %}
+  {{ form.non_field_errors }}
+  <button class="btn primary"><svg class="ic"><use href="#p-check"/></svg>Saqlash</button> <a class="btn" href="{% url 'panel:cashbox' %}"><svg class="ic"><use href="#p-x"/></svg>Bekor qilish</a>
+</form>
+<div class="card">
+  <b>Hozir amaldagi boshlang'ich qoldiq</b>
+  {% for c in current %}<div style="margin-top:8px">{% if multi %}<div><b>{{ c.branch.name }}</b></div>{% endif %}
+    {% for name, o in c.rows %}<div style="display:flex;justify-content:space-between;gap:10px;font-size:13.5px"><span>{{ name }} <span class="muted">{{ o.date|date:"d.m.Y" }} dan</span></span><span style="font-variant-numeric:tabular-nums">{{ o.amount|money }}</span></div>
+    {% empty %}<div class="muted" style="font-size:13.5px">Kiritilmagan</div>{% endfor %}</div>{% endfor %}
+  <p class="muted" style="font-size:12.5px;margin:10px 0 0">Qayta kiritilsa — yangisi amal qiladi (eskisi tarixda qoladi).</p>
+</div>
+</div>
+{% endblock %}
