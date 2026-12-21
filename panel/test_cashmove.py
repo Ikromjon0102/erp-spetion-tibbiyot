@@ -84,6 +84,7 @@ class CashMoveTests(TestCase):
         self.login(self.cashier_b)
         c = self.client.get(reverse('panel:cashbox')).context
         self.assertEqual([r['kind'] for r in c['page']], ['move'])
+        self.assertEqual(c['page'][0]['who'], 'Filial A → Filial B (naqd)')
         self.assertEqual(c['income'], 0)                                           # ko'chirish kirim emas
 
     def test_validation(self):

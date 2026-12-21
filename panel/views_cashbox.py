@@ -165,7 +165,10 @@ def cashbox(request):
     d1, d2 = _period(request.GET, today)
     rows, branches, branch = transactions(request, d1, d2, show_out)
     staff = sorted({(r['staff_id'], r['staff']) for r in rows if r['staff_id']}, key=lambda x: x[1])
-    tiles = _totals(_filtered(rows, request.GET, by_method=False))['tiles']   # plitkalar to'lov turi tanlanganda ham hammasini ko'rsatadi
+    tile_params = request.GET.copy()
+    if tile_params.get('tur') == 'move':
+        tile_params.pop('tur')          # «Faqat ko'chirish»da plitkalar kirim-chiqimni ko'rsatib turadi (0 emas)
+    tiles = _totals(_filtered(rows, tile_params, by_method=False))['tiles']   # plitkalar to'lov turi tanlanganda ham hammasini ko'rsatadi
     rows = _filtered(rows, request.GET)
     if request.GET.get('excel') == '1' and 'payments.reports' in granted:
         rep = _report(rows, d1, d2, show_out)

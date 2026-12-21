@@ -9,7 +9,7 @@
   .cm-kind ul { list-style:none; margin:0; padding:0; }
   .cm-bal { font-size:13px; } .cm-bal td.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .cm-wrap { display:grid; grid-template-columns:minmax(0,560px) minmax(0,1fr); gap:14px; align-items:start; }
-  @media (max-width:900px) { .cm-wrap { grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:900px) { .cm-wrap { grid-template-columns:minmax(0,1fr); } .cm-bal { order:-1; } .cm-bal .tbl td { padding:6px 10px; } }
 </style>
 <div class="cm-wrap">
 <form method="post" enctype="multipart/form-data" class="card" id="cm">{% csrf_token %}

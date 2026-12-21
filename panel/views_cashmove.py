@@ -51,10 +51,10 @@ def describe(m):
         return f'{src} — sanab kiritildi'
     if m.kind == CashMove.Kind.HANDOVER:
         return f'{src} → {m.handed_to}'
-    text = f"{src} → {METHOD_NAMES.get(m.to_method, m.to_method)}"
-    if m.to_branch_id and m.to_branch_id != m.branch_id:
-        text += f' ({m.branch.name} → {m.to_branch.name})'
-    return text
+    dst = METHOD_NAMES.get(m.to_method, m.to_method)
+    if m.to_branch_id and m.to_branch_id != m.branch_id:      # filiallararo: ikkala tomon ham qayerdan-qayerga ekanini ko'rsin
+        return f"{m.branch.name} → {m.to_branch.name} ({src.lower()}{' → ' + dst.lower() if m.to_method != m.from_method else ''})"
+    return f'{src} → {dst}'
 
 
 class CashMoveForm(forms.ModelForm):
