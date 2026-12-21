@@ -264,3 +264,12 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - Markazda maktabdagi «hafta × dars soati» jadvali o'rniga «xonalar × vaqt» (toq/juft kunlar alohida). Founder edutizim'dagi tartibni (xonalar ustunda, vaqt pastga) emas, bizning namunani (xonalar qatorda, vaqt gorizontal) tanladi.
 - Bitta guruhning haftalik jadvali va maktab jadvali o'zgarmaydi. Jadval ma'lumoti guruhdan (kunlar, vaqt, xona) — alohida kiritilmaydi.
 
+
+## 2026-12-21: kassa qoldig'i va pulni ko'chirish (so'rovnoma javobi; texnik admin founder o'rniga belgiladi)
+- Qoldiq **filial bo'yicha** yuritiladi (kassir bo'yicha emas): har filialda bitta kassa, har to'lov turida qoldiq = boshlang'ich + kirim − chiqim ± ko'chirish.
+- Boshlang'ich qoldiq — funksiya ishga tushgan kuni kassadagi pul sanab kiritiladi.
+- Ko'chirish tasdiqsiz: yozilishi bilan qoldiqqa ta'sir qiladi, javobgarlik yozgan xodimda (jurnalda kim, qachon).
+- Hamma tashkilotda: o'quv markaz, maktablar, bog'cha.
+- Ko'chirish turlari: naqd → bank hisob raqami; naqd → plastik karta; karta / to'lov tizimi → bank; naqd → rahbar yoki founderga qo'lda (kassadan chiqadi, tushumga ham xarajatga ham kirmaydi); bir filial kassasidan boshqasiga.
+- Kvitansiya rasmi ixtiyoriy.
+- Qoldiqni ko'radi: founder va rahbariyat (hamma filial), filial rahbari va kassir — o'z filiali kassasini (qoldiq filial bo'yicha bo'lgani uchun kassirning «o'z kassasi» = o'z filiali).
