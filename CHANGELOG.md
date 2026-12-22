@@ -2,6 +2,11 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Tanlab SMS yuborish, Eskiz'dan matn qo'shish (2026-12-22, deploy qilinmagan)
+- **O'quvchilar** ro'yxatida (sinf / guruh tanlansa — shu sinf) har qatorda belgi, «Sahifadagilarni belgilash», «Tanlanganlarga SMS (N)» va «Ro'yxatdagi / Topilgan hammasiga SMS (N)» — faqat `sms.send` ruxsati borlarga. Keyin «SMS / Tanlanganlarga»: matn tanlash (shu o'quvchilar tashkilotiga mos faol matnlar), matnning o'zi, o'quvchilar soni, SMS soni va narxi, telefonsizlar, 20 soatda takrorlanganlar, boshqa tashkilot o'quvchilari (tashkilot matni ularga ketmaydi) → tasdiqlab yuborish. SMS ota-onalarga, filial yoziladi, jurnalga «Tanlab SMS yubordi». `{ism}`, `{summa}` (qarz), `{oy}`, `{tashkilot}` ishlaydi.
+- **SMS → «Eskiz'dan qo'shish»:** Eskiz kabinetidagi matnlar (`/user/templates`) — tasdiqlangan (service) va reklama belgilanadi, tashkilot va turi (qarz / darsga kelmadi / boshqa — matndan taxmin) tanlanadi; matn aynan qo'shiladi (`SmsTemplate.eskiz_id`, `eskiz_type`, sms 0003). O'zgaruvchili (%w, %d), moderatsiyadagi va rad etilgan matnlar qo'shilmaydi; tizimda borlari ko'rsatiladi, takror qo'shilmaydi.
+- `sms/campaign.py`: qarzdorlar va tanlanganlar uchun umumiy `_build`; `panel/views_sms.py` `sms_select`, `sms_import`; testlar `sms/test_select.py`.
+
 ## SMS jurnali: sinov SMS ko'rinmasdi (2026-12-22, deploy qilinmagan)
 - Sinov SMS filialga bog'lanmaydi, jurnal esa filial bo'yicha filtrlanardi — panelda ish maydoni tanlangan founder va filialli xodimlar o'z sinov SMS'ini ko'rmasdi (SMS yetkazilgan edi). Endi jurnalda o'zi yuborgan filialsiz SMS'lar ham bor (`panel/views_sms._log`).
 - Prodda: Eskiz «SPETION SCHOOL» matni (109865) tasdiqlandi — faollashtirildi, Private School va Medical School'ga alohida (SmsTemplate 4, 5). 22.12 sinov: 2 ta SMS yetkazildi.

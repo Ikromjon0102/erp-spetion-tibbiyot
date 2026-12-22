@@ -37,13 +37,22 @@
 {% if holat == 'telegramsiz' %}{% include 'tgbot/_guide.html' %}{% endif %}
 
 <div class="muted" style="margin:-4px 2px 10px;font-weight:600">{% if q or sinf or holat or rasm %}Topildi{% else %}Jami{% endif %}: {{ page.paginator.count }} ta o'quvchi{% if page.paginator.num_pages > 1 %} <span style="font-weight:500">· {{ page.start_index }}–{{ page.end_index }} ko'rsatilmoqda</span>{% endif %}</div>
+{% if can_sms and page.paginator.count %}
+<form method="post" action="{% url 'panel:sms_select' %}" id="smsSel" class="sms-bar">{% csrf_token %}<input type="hidden" name="qs" value="{{ qs }}">
+  <label class="sms-all"><input type="checkbox" id="selAll"> Sahifadagilarni belgilash</label>
+  <button class="btn small" id="selBtn" disabled><svg class="ic"><use href="#p-send"/></svg><span>Tanlanganlarga SMS <span id="selN">(0)</span></span></button>
+  <button class="btn small" name="all" value="1"><svg class="ic"><use href="#p-send"/></svg>{% if q or sinf or holat or rasm %}Topilgan{% else %}Ro'yxatdagi{% endif %} hammasiga SMS ({{ page.paginator.count }})</button>
+</form>
+<style>.sms-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 2px 10px}.sms-all{display:flex;gap:6px;align-items:center;font-weight:600;font-size:13.5px;margin-right:4px}
+.sms-bar input[type=checkbox],.tbl .sel{width:18px;height:18px;accent-color:var(--accent);vertical-align:middle;margin:0 8px 0 0}</style>
+{% endif %}
 <div class="card" style="padding:6px 10px">
   <div class="tbl-wrap"><table class="tbl stack people">
     <thead><tr><th><span style="display:inline-block;min-width:30px">№</span>O'quvchi</th><th>{{ term.Sinf }}</th><th>Ota-ona</th>{% if show_state %}<th>Bugun</th>{% endif %}<th title="Oxirgi davomat kunlaridan orqaga — ketma-ket kelmagan kunlar">Ketma-ket</th>{% if show_debt %}<th>Oxirgi to'lov</th><th>Qarz</th>{% endif %}</tr></thead>
     <tbody>
     {% for r in rows %}
       <tr>
-        <td class="c-name"><span class="muted mono" style="display:inline-block;min-width:30px;font-size:13px">{{ page.start_index|add:forloop.counter0 }}</span>{% avatar r.s.user %}<a class="name" href="{% url 'panel:student' r.s.pk %}">{{ r.s.user.last_name }} {{ r.s.user.first_name }}</a></td>
+        <td class="c-name">{% if can_sms %}<input type="checkbox" class="sel" name="ids" value="{{ r.s.pk }}" form="smsSel" aria-label="SMS uchun belgilash">{% endif %}<span class="muted mono" style="display:inline-block;min-width:30px;font-size:13px">{{ page.start_index|add:forloop.counter0 }}</span>{% avatar r.s.user %}<a class="name" href="{% url 'panel:student' r.s.pk %}">{{ r.s.user.last_name }} {{ r.s.user.first_name }}</a></td>
         <td class="c-group">{% if r.s.left_at %}{{ r.s.left_group_name|default:"—" }} <span class="muted">· {% if r.s.left_reason == 'graduated' %}bitirgan{% else %}chiqqan{% endif %} {{ r.s.left_at|date:"d.m.Y" }}</span>{% else %}{{ r.s.group|default:term.sinfsiz }}{% endif %}</td>
         <td class="c-parent">{% if r.parent %}{{ r.parent.get_full_name|default:r.parent.username }}{% if show_phone and r.parent.phone %} <span class="muted mono">{{ r.parent.phone }}</span>{% endif %}{% if r.extra_parents %} <span class="badge gray">+{{ r.extra_parents }}</span>{% endif %}{% else %}<span class="badge warn">ota-ona yo'q</span>{% endif %}</td>
         {% if show_state %}<td class="c-state">{% if r.state %}<span class="dot {{ r.state.0 }}"></span>{{ r.state.1 }}{% endif %}</td>{% endif %}
@@ -58,4 +67,15 @@
   </table></div>
   {% include 'panel/_pager.html' %}
 </div>
+{% if can_sms %}<script>
+{
+  const boxes = [...document.querySelectorAll('.tbl .sel')], all = document.getElementById('selAll'),
+        btn = document.getElementById('selBtn'), n = document.getElementById('selN');
+  const sync = () => { const k = boxes.filter(b => b.checked).length; n.textContent = '(' + k + ')'; btn.disabled = !k;
+                       if (all) all.checked = k && k === boxes.length; };
+  boxes.forEach(b => b.addEventListener('change', sync));
+  if (all) all.addEventListener('change', () => { boxes.forEach(b => { b.checked = all.checked; }); sync(); });
+  sync();
+}
+</script>{% endif %}
 {% endblock %}

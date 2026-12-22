@@ -21,6 +21,9 @@ class SmsTemplate(models.Model):
                                      verbose_name='Tashkilot', help_text="Bo'sh bo'lsa — hamma tashkilot")
     is_active = models.BooleanField('Tasdiqlangan (ishlatsa bo\'ladi)', default=True,
                                     help_text="Eskiz'da hali moderatsiyada bo'lsa — belgilamang")
+    # Eskiz'dan tanlab qo'shilgan bo'lsa (22.12): kabinetdagi matn id si va turi (service / reklama)
+    eskiz_id = models.PositiveIntegerField('Eskiz matn id', null=True, blank=True, db_index=True, editable=False)
+    eskiz_type = models.CharField('Eskiz turi', max_length=12, blank=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

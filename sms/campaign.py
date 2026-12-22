@@ -39,6 +39,24 @@ def debtors(user, template, branch_id=None, min_debt=1):
     if branch_id:
         raw = summaries(list(students))
         sums = {k: for_branches(v, [branch_id]) for k, v in raw.items() if k in sums}
+    return _build(template, students, {pk: (v or {}).get('debt') or 0 for pk, v in sums.items()}, min_debt=max(min_debt, 1))
+
+
+def selected(user, template, students):
+    """Tanlangan o'quvchilarga (o'quvchilar / sinf ro'yxatidan, 22.12) — ota-onalariga. Matn boshqa tashkilotniki bo'lsa, o'sha
+    tashkilotdan tashqaridagilar chiqarib qo'yiladi (`other_org`). {summa} bo'lsa — o'quvchining qarzi (ko'rish doirasi bo'yicha)."""
+    other = [s for s in students if template.organization_id and (not s.branch_id or s.branch.organization_id != template.organization_id)]
+    keep = {s.pk: s for s in students if s not in other}
+    debts = {}
+    if 'summa' in placeholders(template.text):
+        debts = {pk: (v or {}).get('debt') or 0 for pk, v in summaries_for(user, list(keep)).items()}
+    data = _build(template, keep, debts)
+    data['other_org'] = other
+    return data
+
+
+def _build(template, students, debts, min_debt=None):
+    """students: {pk: Student}; debts: {pk: qarz}. min_debt berilsa — qarzi undan kamlar tushib qoladi (qarzdorlar)."""
     per_child = bool(placeholders(template.text) & {'ism', 'summa'})
     since = timezone.now() - timedelta(hours=REPEAT_HOURS)
     recent = set(SmsMessage.objects.filter(template=template, created_at__gte=since).exclude(status=SmsMessage.Status.FAILED)
@@ -46,8 +64,8 @@ def debtors(user, template, branch_id=None, min_debt=1):
     month = MONTHS[timezone.localdate().month]
     rows, no_phone, repeat, seen, count = [], [], 0, set(), 0
     for pk, s in sorted(students.items(), key=lambda kv: (kv[1].user.last_name, kv[1].user.first_name)):
-        debt = (sums.get(pk) or {}).get('debt') or 0
-        if debt < max(min_debt, 1):
+        debt = debts.get(pk) or 0
+        if min_debt is not None and debt < min_debt:
             continue
         count += 1
         phones = _phones(s)

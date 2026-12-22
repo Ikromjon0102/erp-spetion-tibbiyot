@@ -93,3 +93,24 @@ def balance():
         return int(float(value))
     except (TypeError, ValueError):
         return None
+
+
+VAR_RE = __import__('re').compile(r'%[a-z]\{')     # Eskiz o'zgaruvchisi: %w{1,15}, %d{1,2}
+
+
+def templates():
+    """Kabinetdagi matnlar -> [{'id', 'text', 'status', 'vars'}] (status: service / reklama — tasdiqlangan; boshqasi — moderatsiya
+    yoki rad etilgan). Xato bo'lsa EskizError."""
+    r = _call('GET', '/user/templates')
+    if r.status_code != 200:
+        raise EskizError(f"Eskiz matnlar ro'yxatini bermadi: {_message(r)}")
+    body = r.json() or {}
+    items = body.get('result') or body.get('data') or [] if isinstance(body, dict) else body
+    if isinstance(items, dict):
+        items = items.get('data') or []
+    out = []
+    for t in items:
+        text = (t.get('template') or t.get('original_text') or '').strip()
+        if t.get('id') and text:
+            out.append({'id': int(t['id']), 'text': text, 'status': str(t.get('status') or '').lower(), 'vars': bool(VAR_RE.search(text))})
+    return out

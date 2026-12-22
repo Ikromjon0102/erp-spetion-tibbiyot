@@ -1,0 +1,39 @@
+{% extends 'panel/base.html' %}
+{% block title %}SMS — tanlanganlarga{% endblock %}
+{% block heading %}<a class="muted" href="{% url 'panel:sms' %}" style="font-weight:600">SMS</a> <span class="muted">/</span> Tanlanganlarga{% endblock %}
+{% block content %}
+<div class="card" style="max-width:760px">
+  {% if not template %}
+  <p>Bu o'quvchilar tashkiloti uchun tasdiqlangan matn yo'q. «SMS» → «Eskiz'dan qo'shish» yoki «Matn qo'shish».</p>
+  <a class="btn" href="{{ back }}">Orqaga</a>
+  {% else %}
+  <form method="post" action="{% url 'panel:sms_select' %}" id="pick">{% csrf_token %}
+    {% if all %}<input type="hidden" name="all" value="1">{% else %}{% for i in ids %}<input type="hidden" name="ids" value="{{ i }}">{% endfor %}{% endif %}
+    <input type="hidden" name="qs" value="{{ qs }}">
+    <label style="display:block;font-weight:600;margin-bottom:6px">Matn</label>
+    <select name="matn" style="width:100%" onchange="this.form.submit()">{% for t in options %}<option value="{{ t.pk }}"{% if t.pk == template.pk %} selected{% endif %}>{{ t.name }}{% if t.organization %} ({{ t.organization.label }}){% endif %}{% if t.eskiz_type == 'reklama' %} · reklama{% endif %}</option>{% endfor %}</select>
+    <noscript><button class="btn small" style="margin-top:6px">Matnni almashtirish</button></noscript>
+  </form>
+  <div style="font-size:14px;background:var(--tint);border:1px solid var(--tint-line);border-radius:12px;padding:10px 12px;margin:12px 0;white-space:pre-line">{{ template.text }}</div>
+  <ul style="line-height:1.8;margin-top:0">
+    <li>Tanlangan o'quvchilar: <b>{{ students|length }}</b>{% if all %} <span class="muted">(ro'yxatdagi hammasi)</span>{% endif %}</li>
+    <li>Yuboriladigan SMS (ota-onalarga): <b>{{ data.rows|length }}</b> ta ({{ data.parts }} qism) — taxminan <b>{{ cost|floatformat:"0g" }} so'm</b> gacha</li>
+    {% if data.other_org %}<li>Boshqa tashkilotdagi <b>{{ data.other_org|length }}</b> o'quvchiga bu matn ketmaydi (matn {{ template.organization.label }} uchun)</li>{% endif %}
+    {% if data.repeat %}<li>{{ data.repeat }} ta telefonga bu matn so'nggi 20 soatda yuborilgan — qayta yuborilmaydi</li>{% endif %}
+    {% if data.no_phone %}<li>Ota-ona telefoni yo'q: <b>{{ data.no_phone|length }}</b> ({% for s in data.no_phone|slice:":8" %}{{ s.user.last_name }} {{ s.user.first_name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if data.no_phone|length > 8 %}…{% endif %})</li>{% endif %}
+  </ul>
+  {% if not configured %}<div class="msg error">Eskiz hali ulanmagan — SMS navbatda kutadi, ulangach yuboriladi.</div>{% endif %}
+  {% if over_limit %}<div class="msg error">Kunlik chegara oshib ketadi — kamroq o'quvchi tanlang.</div>{% endif %}
+  {% if sample %}<details style="margin:10px 0 16px"><summary style="cursor:pointer;font-weight:600">Kimlarga ({{ sample|length }}{% if data.rows|length > sample|length %} / {{ data.rows|length }}{% endif %})</summary>
+    <div class="tbl-wrap"><table class="tbl"><tbody>{% for phone, text, s, b in sample %}<tr><td class="mono" style="white-space:nowrap">+{{ phone }}</td><td>{{ s.user.last_name }} {{ s.user.first_name }}</td>{% if data.per_child %}<td style="font-size:13px">{{ text }}</td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+  </details>{% endif %}
+  {% if data.rows and not over_limit %}
+  <form method="post" action="{% url 'panel:sms_select' %}" data-confirm="{{ data.rows|length }} ta SMS yuborilsinmi? Pul Eskiz balansidan yechiladi, qaytarib bo'lmaydi." data-confirm-ok="Yuborish">{% csrf_token %}
+    {% if all %}<input type="hidden" name="all" value="1">{% else %}{% for i in ids %}<input type="hidden" name="ids" value="{{ i }}">{% endfor %}{% endif %}
+    <input type="hidden" name="qs" value="{{ qs }}"><input type="hidden" name="matn" value="{{ template.pk }}"><input type="hidden" name="confirm" value="ha">
+    <button class="btn primary"><svg class="ic"><use href="#p-send"/></svg>{{ data.rows|length }} ta SMS yuborish</button>
+    <a class="btn" href="{{ back }}"><svg class="ic"><use href="#p-x"/></svg>Bekor qilish</a>
+  </form>{% else %}<a class="btn" href="{{ back }}">Orqaga</a>{% endif %}
+  {% endif %}
+</div>
+{% endblock %}

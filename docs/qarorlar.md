@@ -273,3 +273,9 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - Ko'chirish turlari: naqd → bank hisob raqami; naqd → plastik karta; karta / to'lov tizimi → bank; naqd → rahbar yoki founderga qo'lda (kassadan chiqadi, tushumga ham xarajatga ham kirmaydi); bir filial kassasidan boshqasiga.
 - Kvitansiya rasmi ixtiyoriy.
 - Qoldiqni ko'radi: founder va rahbariyat (hamma filial), filial rahbari va kassir — o'z filiali kassasini (qoldiq filial bo'yicha bo'lgani uchun kassirning «o'z kassasi» = o'z filiali).
+
+## 2026-12-22: tanlab SMS yuborish va Eskiz matnlari (texnik admin)
+- O'quvchilar ro'yxatida (sinf / guruh filtri bilan ham) o'quvchilar belgilanadi → «Tanlanganlarga SMS» yoki filtrdagi hammasiga; avval matn, kimlarga, narx ko'rsatiladi, keyin tasdiqlanadi. Hamma tashkilotda bir xil.
+- SMS ota-onalarga (2 tagacha), ota-onasi raqamsiz bo'lsa — o'quvchining o'z raqamiga (qarzdorlar SMS'idagi qoida).
+- Tugma faqat «SMS yuborish» ruxsati borlarga (sinf rahbari / ustozga berilmaydi).
+- Eskiz kabinetidagi tasdiqlangan matnlar (service va reklama) panelda tanlab qo'shiladi, tashkilotga bog'lanadi. O'zgaruvchili (%w, %d) matnlar hozircha qo'shilmaydi — keyin o'ylanadi.

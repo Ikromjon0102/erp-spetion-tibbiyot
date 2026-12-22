@@ -76,7 +76,7 @@ Prod = `c70c0d0` (21.12), `main` = origin/main. Deploy tartibi — `docs/runbook
 - [ ] `notices.Announcement` ga rasm maydoni (siqish), ota-ona/ustoz/o'quvchi sahifalarida e'lon ichida ko'rinadi, Telegram'ga rasm bilan (`sendPhoto`). Kerak: tadbir afishalari, tabriklar, jadval rasmi (~yarim kun, deploy)
 
 **Kassa: naqd pulni bankka topshirish va qoldiq (javoblar 21.12 — `docs/qarorlar.md`, 21.12 qurildi, deploy kutilmoqda)**
-- [ ] Deploy (finance 0004, panel 0016) — `debde7e` + `b4a107e` + SMS jurnali tuzatishi; foydalanuvchi: 22.12 kech 22:00 dan keyin (o'shanda «deploy qil»ni kutish). Rasmlar `datalar/kassa-rasmlar/`. Keyin: har filialda kassadagi pulni sanab «Boshlang'ich qoldiq»ni kiritish (founder/rahbarlarga xabar)
+- [ ] Deploy (finance 0004, panel 0016, sms 0003) — `debde7e` + `b4a107e` + SMS jurnali tuzatishi + tanlab SMS / Eskiz'dan matn qo'shish; foydalanuvchi: 22.12 kech 22:00 dan keyin (o'shanda «deploy qil»ni kutish). Rasmlar `datalar/kassa-rasmlar/`. Keyin: har filialda kassadagi pulni sanab «Boshlang'ich qoldiq»ni kiritish (founder/rahbarlarga xabar)
 - [ ] Edutizim «Moliya → Kassalar»: to'lov turi kartalarida qoldiq va «Ko'chirish» (summa, qaysi turga, izoh). Taklif: «Bankka topshirish» yozuvi (sana, summa, turdan-turga, kim, izoh, kvitansiya rasmi; kirim ham chiqim ham emas; bekor qilish sabab bilan, audit) + Kassa sahifasida turlar bo'yicha qoldiq (boshlang'ich + kirim − chiqim ± ko'chirish)
 - [x] (21.12) Founder uchun so'rovnoma sahifasi tayyor (claude.ai artifact «Kassa: bankka topshirish va qoldiq», manba `datalar/founder-sorovnoma/kassa.html`): 7 savol + izoh; javoblarni texnik admin o'zi belgiladi (21.12)
 - [x] (21.12 javob berildi) Founder savollari: 1) kassa filial bo'yichami yoki odam (kassir) bo'yicha; 2) boshlang'ich qoldiq qaysi sanadan (sanab kiritiladi); 3) topshirishni ikkinchi kishi (hisobchi) tasdiqlaydimi; 4) faqat markazmi yoki maktab/bog'cha ham
@@ -109,6 +109,11 @@ Prod = `c70c0d0` (21.12), `main` = origin/main. Deploy tartibi — `docs/runbook
 - [x] (18.12) Yusufjonning Matematika guruhlaridagi 4 ta IELTS zone o'quvchisi — Markazga, guruhi asosiy
 - [ ] 3 (qolgani): chiqarilgan, lekin qo'shimcha guruhi ochiq 16 o'quvchi — Junior 13, Markaz 2, Qo'g'ay 1 (o'z filialida) — rahbarlar aniqlaydi: ketganmi yoki o'qiyaptimi
 - [ ] 7 (qolgani): ~~kalit, cron~~ (bajarildi, sinov SMS yetkazildi); moderatsiyaga ism+summa bilan matn (founder) → panelga {ism}/{summa} bilan; ~~«SPETION SCHOOL» tasdiqlangach faollashtirish~~ (22.12: Eskiz 109865 tasdiqlandi, matn aynan; prodda faol, SmsTemplate 4 — Private School, 5 — Medical School; zaxira erp-before-sms-school-tpl-20261222-0513; sinov SMS — foydalanuvchi paneldan yuboradi); keyin: to'lov qabul qilinganda SMS (matn tasdiqlansa), «darsga kelmadi» (markaz)
+
+**SMS (22.12)**
+- [x] Tanlab yuborish (o'quvchilar / sinf ro'yxatidan), Eskiz'dan tasdiqlangan matnlarni tanlab qo'shish — hamma tashkilotda (deploy kutilmoqda)
+- [ ] Deploydan keyin: «SMS → Eskiz'dan qo'shish»da kerakli matnlarni tashkilotlarga bog'lash (Junior / markaz «SPETION» matnlari — markazga)
+- [ ] Keyin o'ylash: o'zgaruvchili Eskiz matnlari (%w{1,15}, %d{1,2}) — har joyga nima qo'yiladi (ism, tashkilot, qo'lda)
 
 **Navbatdagi ishlar (boshlanmagan)**
 - [x] (18.12 o'rnatildi, `hikgw_watch.sh`) Gateway rasm xizmati (`dg_pss`, 7091) qotsa — o'zi qayta ishga tushadi + Telegram

@@ -1,7 +1,7 @@
 {% extends 'panel/base.html' %}
 {% block title %}SMS{% endblock %}
 {% block heading %}SMS (Eskiz){% endblock %}
-{% block actions %}<a class="btn" href="{% url 'panel:sms_template_add' %}"><svg class="ic"><use href="#p-plus"/></svg>Matn qo'shish</a>{% endblock %}
+{% block actions %}<a class="btn" href="{% url 'panel:sms_import' %}"><svg class="ic"><use href="#p-download"/></svg>Eskiz'dan qo'shish</a><a class="btn" href="{% url 'panel:sms_template_add' %}"><svg class="ic"><use href="#p-plus"/></svg>Matn qo'shish</a>{% endblock %}
 {% block content %}
 {% if not configured %}<div class="msg error">Eskiz ulanmagan: serverdagi <span class="mono">.env</span> fayliga <span class="mono">ESKIZ_EMAIL</span> va <span class="mono">ESKIZ_PASSWORD</span> (Eskiz kabineti → SMS → SMS shlyuz) yozilishi kerak. SMS lar navbatda kutib turadi.</div>{% endif %}
 <div class="stats">
@@ -23,6 +23,12 @@
 </div>
 
 <div class="card">
+  <h2 style="margin-top:0">Tanlab yuborish</h2>
+  <p style="margin:0 0 10px">«O'quvchilar» ro'yxatida (yoki sinf / guruh ro'yxatida) o'quvchilarni belgilang va «Tanlanganlarga SMS» ni bosing — yoki filtrdagi hammasiga. SMS ota-onalarga ketadi; yuborishdan oldin matn, kimlarga va narxi ko'rsatiladi.</p>
+  <a class="btn" href="{% url 'panel:students' %}"><svg class="ic"><use href="#p-students"/></svg>O'quvchilar ro'yxatiga</a>
+</div>
+
+<div class="card">
   <h2 style="margin-top:0">Sinov SMS</h2>
   {% if active_templates %}
   <form method="post" action="{% url 'panel:sms_test' %}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">{% csrf_token %}
@@ -38,7 +44,7 @@
   <p class="muted" style="margin:4px 8px 8px;font-size:13px">Matn Eskiz'da tasdiqlangan nusxa bilan aynan bir xil bo'lishi kerak. Moderator o'zgaruvchi qilgan joylarga <span class="mono">{ism}</span>, <span class="mono">{summa}</span>, <span class="mono">{oy}</span>, <span class="mono">{tashkilot}</span> yozing.</p>
   <div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Nomi</th><th>Turi</th><th>Matn</th><th>Holat</th></tr></thead><tbody>
   {% for t in templates %}<tr><td><a href="{% url 'panel:sms_template' t.pk %}"><b>{{ t.name }}</b></a><div class="muted" style="font-size:12px">{{ t.organization.label|default:"hamma tashkilot" }}</div></td>
-    <td>{{ t.get_kind_display }}</td><td style="font-size:13px;max-width:520px">{{ t.text }}</td>
+    <td>{{ t.get_kind_display }}{% if t.eskiz_type == 'reklama' %} <span class="badge blue">reklama</span>{% endif %}</td><td style="font-size:13px;max-width:520px">{{ t.text }}</td>
     <td>{% if t.is_active %}<span class="badge">tasdiqlangan</span>{% else %}<span class="badge warn">ishlatilmaydi</span>{% endif %}</td></tr>
   {% empty %}<tr><td colspan="4" class="muted">Hali matn yo'q</td></tr>{% endfor %}
   </tbody></table></div>

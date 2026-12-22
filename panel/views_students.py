@@ -150,6 +150,7 @@ def students(request):
         'nav': 'students', 'page': page, 'rows': rows, 'groups': scope_groups(Group.objects.all(), request.user), 'q': request.GET.get('q', ''),
         'sinf': request.GET.get('sinf', ''), 'holat': request.GET.get('holat', ''), 'qs': params.urlencode(),
         'rasm': request.GET.get('rasm', ''), 'rasm_options': _rasm_options(),
+        'can_sms': 'sms.send' in granted,      # belgilab SMS yuborish (22.12)
         'show_phone': 'sensitive.phones' in granted, 'can_change': 'students.change' in granted, 'show_state': presence is not None, 'show_debt': debts is not None,
         'has_center': branches_for(request.user).filter(organization__kind='center').exists(),     # «Kursni bitirganlar» — faqat markazda
         'new_days': student_lists.NEW_DAYS,
