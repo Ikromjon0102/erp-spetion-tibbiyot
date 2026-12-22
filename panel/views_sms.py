@@ -43,9 +43,11 @@ def _templates(user):
 
 
 def _log(user):
+    """Jurnal: o'z filiallari SMS'lari + o'zi yuborgan filialsiz SMS'lar (sinov SMS filialga bog'lanmaydi — 22.12 da ish maydoni
+    tanlangan founder'ga ham ko'rinmay qolgan edi)."""
     qs = SmsMessage.objects.select_related('student__user', 'template', 'created_by')
     ids = branch_ids(user)
-    return qs if ids is None else qs.filter(branch_id__in=ids)
+    return qs if ids is None else qs.filter(Q(branch_id__in=ids) | Q(branch__isnull=True, created_by=user))
 
 
 def _branch(request, data):

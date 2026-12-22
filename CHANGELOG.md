@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## SMS jurnali: sinov SMS ko'rinmasdi (2026-12-22, deploy qilinmagan)
+- Sinov SMS filialga bog'lanmaydi, jurnal esa filial bo'yicha filtrlanardi — panelda ish maydoni tanlangan founder va filialli xodimlar o'z sinov SMS'ini ko'rmasdi (SMS yetkazilgan edi). Endi jurnalda o'zi yuborgan filialsiz SMS'lar ham bor (`panel/views_sms._log`).
+- Prodda: Eskiz «SPETION SCHOOL» matni (109865) tasdiqlandi — faollashtirildi, Private School va Medical School'ga alohida (SmsTemplate 4, 5). 22.12 sinov: 2 ta SMS yetkazildi.
+
 ## Kassa qoldig'i va pulni ko'chirish (2026-12-21, deploy qilinmagan)
 - Qarorlar — `docs/qarorlar.md` «kassa qoldig'i» (so'rovnoma javoblari): qoldiq filial bo'yicha, tasdiqsiz, hamma tashkilotda, kvitansiya ixtiyoriy.
 - **Kassa sahifasi** tepasida «Kassadagi qoldiq — hozir»: filial × to'lov turi (naqd, to'lov tizimi, karta, bank hisob raqami) va jami. Qoldiq = boshlang'ich qoldiq + kirim − chiqim (xarajat, oylik) ± ko'chirish, boshlang'ich qoldiq kunidan bugungacha. Kiritilmagan tur — «—». Kassir va filial rahbari o'z filialini, founder va rahbariyat hammasini ko'radi (xarajatlarni ko'rish ruxsati bo'lmasa ham qoldiq ko'rinadi, xarajat qatorlari emas).

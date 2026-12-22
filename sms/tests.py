@@ -119,3 +119,19 @@ class SmsTests(TestCase):
     def test_link_visible_for_founder_and_on_debtors_page(self):
         self.assertContains(self.client.get('/panel/'), 'SMS yuborish')               # rahbariyat (qisqa menyu)
         self.assertContains(self.client.get('/panel/tolovlar/qarzdorlar/'), 'Qarzdorlarga SMS')
+
+    def test_test_sms_visible_in_own_log(self):
+        """Sinov SMS filialga bog'lanmaydi — filial bilan cheklangan xodim (yoki ish maydoni tanlangan founder) jurnalida ham
+        o'zi yuborgani ko'rinadi, boshqa xodimnikisi esa yo'q."""
+        from panel.tests import make_staff
+        me = make_staff('direktor', 'Direktor', perms=['sms.send'])
+        me.branches.set([self.br])
+        other = make_staff('boshqa', 'Direktor', perms=['sms.send'])
+        other.branches.set([self.br])
+        self.client.force_login(me)
+        self.client.post('/panel/sms/sinov/', {'matn': self.tpl.pk, 'telefon': '90 123 45 67', 'ism': 'Ali', 'summa': '100 000'})
+        mine = SmsMessage.objects.get()
+        self.assertIsNone(mine.branch_id)
+        self.assertIn(mine, self.client.get('/panel/sms/').context['log'])
+        self.client.force_login(other)
+        self.assertNotIn(mine, self.client.get('/panel/sms/').context['log'])
