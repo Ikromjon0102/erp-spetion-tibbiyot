@@ -14,7 +14,7 @@ Bu hujjat parol yoki token saqlamaydi. Maxfiy qiymatlar serverdagi `.env` faylid
   git push; H=$(git rev-parse --short HEAD); git archive --format=tar.gz -o /tmp/erp-$H.tgz $H
   K="ssh -i ~/.ssh/spetion_deploy_ed25519 -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=10 root@46.101.207.23"
   $K "cat > /root/erp-$H.tgz" < /tmp/erp-$H.tgz            # keyin sha256 ni ikkala tomonda solishtiring
-  $K "cat > /root/deploy_erp.sh" < deploy/droplet/deploy_erp.sh
+  tr -d '\r' < deploy/droplet/deploy_erp.sh | $K "cat > /root/deploy_erp.sh"   # Windows nusxasida CRLF bo'lsa — 22.12 da to'xtagan
   $K "systemd-run --unit=dep-$H --collect bash -c 'bash /root/deploy_erp.sh $H > /root/dep-$H.log 2>&1; echo EXIT \$? >> /root/dep-$H.log'"
   $K "cat /root/dep-$H.log"                                # EXIT 0 chiqquncha qayta o'qing
   ```

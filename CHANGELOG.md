@@ -2,16 +2,16 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Tanlab SMS yuborish, Eskiz'dan matn qo'shish (2026-12-22, deploy qilinmagan)
+## Tanlab SMS yuborish, Eskiz'dan matn qo'shish (2026-12-22, deploy qilindi 22:32, prod `438da9b`)
 - **O'quvchilar** ro'yxatida (sinf / guruh tanlansa — shu sinf) har qatorda belgi, «Sahifadagilarni belgilash», «Tanlanganlarga SMS (N)» va «Ro'yxatdagi / Topilgan hammasiga SMS (N)» — faqat `sms.send` ruxsati borlarga. Keyin «SMS / Tanlanganlarga»: matn tanlash (shu o'quvchilar tashkilotiga mos faol matnlar), matnning o'zi, o'quvchilar soni, SMS soni va narxi, telefonsizlar, 20 soatda takrorlanganlar, boshqa tashkilot o'quvchilari (tashkilot matni ularga ketmaydi) → tasdiqlab yuborish. SMS ota-onalarga, filial yoziladi, jurnalga «Tanlab SMS yubordi». `{ism}`, `{summa}` (qarz), `{oy}`, `{tashkilot}` ishlaydi.
 - **SMS → «Eskiz'dan qo'shish»:** Eskiz kabinetidagi matnlar (`/user/templates`) — tasdiqlangan (service) va reklama belgilanadi, tashkilot va turi (qarz / darsga kelmadi / boshqa — matndan taxmin) tanlanadi; matn aynan qo'shiladi (`SmsTemplate.eskiz_id`, `eskiz_type`, sms 0003). O'zgaruvchili (%w, %d), moderatsiyadagi va rad etilgan matnlar qo'shilmaydi; tizimda borlari ko'rsatiladi, takror qo'shilmaydi.
 - `sms/campaign.py`: qarzdorlar va tanlanganlar uchun umumiy `_build`; `panel/views_sms.py` `sms_select`, `sms_import`; testlar `sms/test_select.py`.
 
-## SMS jurnali: sinov SMS ko'rinmasdi (2026-12-22, deploy qilinmagan)
+## SMS jurnali: sinov SMS ko'rinmasdi (2026-12-22, deploy qilindi 22:32, prod `438da9b`)
 - Sinov SMS filialga bog'lanmaydi, jurnal esa filial bo'yicha filtrlanardi — panelda ish maydoni tanlangan founder va filialli xodimlar o'z sinov SMS'ini ko'rmasdi (SMS yetkazilgan edi). Endi jurnalda o'zi yuborgan filialsiz SMS'lar ham bor (`panel/views_sms._log`).
 - Prodda: Eskiz «SPETION SCHOOL» matni (109865) tasdiqlandi — faollashtirildi, Private School va Medical School'ga alohida (SmsTemplate 4, 5). 22.12 sinov: 2 ta SMS yetkazildi.
 
-## Kassa qoldig'i va pulni ko'chirish (2026-12-21, deploy qilinmagan)
+## Kassa qoldig'i va pulni ko'chirish (2026-12-21, deploy qilindi 22.12 22:32, prod `438da9b`)
 - Qarorlar — `docs/qarorlar.md` «kassa qoldig'i» (so'rovnoma javoblari): qoldiq filial bo'yicha, tasdiqsiz, hamma tashkilotda, kvitansiya ixtiyoriy.
 - **Kassa sahifasi** tepasida «Kassadagi qoldiq — hozir»: filial × to'lov turi (naqd, to'lov tizimi, karta, bank hisob raqami) va jami. Qoldiq = boshlang'ich qoldiq + kirim − chiqim (xarajat, oylik) ± ko'chirish, boshlang'ich qoldiq kunidan bugungacha. Kiritilmagan tur — «—». Kassir va filial rahbari o'z filialini, founder va rahbariyat hammasini ko'radi (xarajatlarni ko'rish ruxsati bo'lmasa ham qoldiq ko'rinadi, xarajat qatorlari emas).
 - **Boshlang'ich qoldiq** (`/panel/tolovlar/kassa/qoldiq/`): filial, sana (shu kun ochilishidagi pul), har tur summasi; qayta kiritilsa yangisi amal qiladi.
