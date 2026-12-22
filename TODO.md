@@ -108,7 +108,7 @@ Prod = `c70c0d0` (21.12), `main` = origin/main. Deploy tartibi — `docs/runbook
 - [x] (18.12, deploy `4f435c2`; Tibbiyot 6 sinf va Asosiy 8-Ingliz, 8-Med rus — founder tanlaydi) 6. Sinf rahbari: `Group.class_teacher` (Asosiyda «Kelajak darsi» ustozidan avtomatik 23/25, Tibbiyotda founder tanlaydi) + ustoz sahifasida «Mening sinfim» (davomat, baholar, imtihon, telefonlar). Founder: sinf rahbari o'z sinfi telefonlarini, markaz ustozi o'z guruhi o'quvchilari telefonlarini ko'rsin
 - [x] (18.12) Yusufjonning Matematika guruhlaridagi 4 ta IELTS zone o'quvchisi — Markazga, guruhi asosiy
 - [ ] 3 (qolgani): chiqarilgan, lekin qo'shimcha guruhi ochiq 16 o'quvchi — Junior 13, Markaz 2, Qo'g'ay 1 (o'z filialida) — rahbarlar aniqlaydi: ketganmi yoki o'qiyaptimi
-- [ ] 7 (qolgani): ~~kalit, cron~~ (bajarildi, sinov SMS yetkazildi); moderatsiyaga ism+summa bilan matn (founder) → panelga {ism}/{summa} bilan; «SPETION SCHOOL» tasdiqlangach faollashtirish; keyin: to'lov qabul qilinganda SMS (matn tasdiqlansa), «darsga kelmadi» (markaz)
+- [ ] 7 (qolgani): ~~kalit, cron~~ (bajarildi, sinov SMS yetkazildi); moderatsiyaga ism+summa bilan matn (founder) → panelga {ism}/{summa} bilan; ~~«SPETION SCHOOL» tasdiqlangach faollashtirish~~ (22.12: Eskiz 109865 tasdiqlandi, matn aynan; prodda faol, SmsTemplate 4 — Private School, 5 — Medical School; zaxira erp-before-sms-school-tpl-20261222-0513; sinov SMS — foydalanuvchi paneldan yuboradi); keyin: to'lov qabul qilinganda SMS (matn tasdiqlansa), «darsga kelmadi» (markaz)
 
 **Navbatdagi ishlar (boshlanmagan)**
 - [x] (18.12 o'rnatildi, `hikgw_watch.sh`) Gateway rasm xizmati (`dg_pss`, 7091) qotsa — o'zi qayta ishga tushadi + Telegram
