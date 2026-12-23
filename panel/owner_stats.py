@@ -159,7 +159,7 @@ def build_report(user, month, today):
             'income_y': income_y[i]['s'], 'expense_y': exp_y[i]['s'], 'profit_y': income_y[i]['s'] - exp_y[i]['s'],
             'debt': debt[i], 'unpaid_payroll': unpaid[i],
             'inc_this': split[i]['this'], 'inc_old': split[i]['old'], 'inc_ahead': split[i]['ahead'],
-            'pct': round(100 * split[i]['this'] / expected[i]['s']) if expected[i]['s'] else None,     # shu oy hisobining necha foizi yopildi
+            'pct': round(100 * (expected[i]['s'] - left_by[i]) / expected[i]['s']) if expected[i]['s'] else None,   # shu oy hisobining necha foizi yopildi (oldingi oydagi avans bilan)
             'forecast': expected[i]['s'] - ex - unpaid[i], 'left': left_by[i],
         }
 
@@ -167,7 +167,7 @@ def build_report(user, month, today):
         keys = ['students', 'seats', 'no_price', 'expected', 'income_m', 'expense_m', 'salary_m', 'profit_m', 'income_y', 'expense_y', 'profit_y',
                 'debt', 'unpaid_payroll', 'forecast', 'left', 'inc_this', 'inc_old', 'inc_ahead']
         tot = {k: sum((r[k] for r in rows), ZERO) for k in keys}
-        tot['pct'] = round(100 * tot['inc_this'] / tot['expected']) if tot['expected'] else None
+        tot['pct'] = round(100 * (tot['expected'] - tot['left']) / tot['expected']) if tot['expected'] else None
         return tot
 
     orgs, seen = [], {}

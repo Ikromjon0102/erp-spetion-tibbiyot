@@ -2,10 +2,11 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Dashboard: oyda tushgan pul tarkibi (2026-12-23, prodga hali chiqmagan)
+## Dashboard: oyda tushgan pul tarkibi (2026-12-23, deploy qilindi 24.12 00:26, prod `d5d034f`)
 - Founder (Tibbiyot): «kutilgan to'lov bilan to'langan farq qilyapti, yig'ilgan kutilgandan ko'p». Sabab: «To'langan» — oyda kassaga tushgan hamma pul, unda o'tgan oylar qarzi va keyingi oy uchun oldindan to'lov ham bor (dekabr, Tibbiyot: kutilgan ≈169 mln, tushum ≈171 mln, shundan dekabr uchun ≈145 mln, eski qarz ≈23 mln, oldindan ≈2,6 mln).
 - Endi «To'langan» ostida: **shu oy uchun · eski qarzlar · oldindan**; tashkilot kartasida «shu oy uchun», filial jadvalida sichqoncha bilan ko'rsatilganda. Har o'quvchi × filial: oy ichidagi to'lov avval eski qarzni, keyin shu oy hisobini yopadi, ortgani — oldindan; oy boshidagi avans shu oy hisobini birinchi yopadi.
 - **«% yig'ildi» va «To'lanmagan»** endi faqat shu oy hisobi bo'yicha (avval eski qarz to'lovi shu oy to'lovidek sanalardi). `panel/owner_stats.py`, test `panel/test_owner.py`.
+- Prod tekshiruvi (Tibbiyot, dekabr): tushum 171 075 000 = shu oy 141 443 000 + eski qarz 27 239 000 + oldindan 2 393 000; to'lanmagan 23 944 000. Tuzatish (prodga hali chiqmagan): «%» noyabrda dekabr uchun oldindan to'langanni ham hisobga oladi (84% → 86%).
 
 ## Tanlab SMS yuborish, Eskiz'dan matn qo'shish (2026-12-22, deploy qilindi 22:32, prod `438da9b`)
 - **O'quvchilar** ro'yxatida (sinf / guruh tanlansa — shu sinf) har qatorda belgi, «Sahifadagilarni belgilash», «Tanlanganlarga SMS (N)» va «Ro'yxatdagi / Topilgan hammasiga SMS (N)» — faqat `sms.send` ruxsati borlarga. Keyin «SMS / Tanlanganlarga»: matn tanlash (shu o'quvchilar tashkilotiga mos faol matnlar), matnning o'zi, o'quvchilar soni, SMS soni va narxi, telefonsizlar, 20 soatda takrorlanganlar, boshqa tashkilot o'quvchilari (tashkilot matni ularga ketmaydi) → tasdiqlab yuborish. SMS ota-onalarga, filial yoziladi, jurnalga «Tanlab SMS yubordi». `{ism}`, `{summa}` (qarz), `{oy}`, `{tashkilot}` ishlaydi.

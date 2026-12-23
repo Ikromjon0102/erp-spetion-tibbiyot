@@ -5,7 +5,9 @@ Prod = `c70c0d0` (21.12), `main` = origin/main. Deploy tartibi — `docs/runbook
 
 **Dashboard to'lov tarkibi (23.12)**
 - [x] (23.12) «To'langan» ostida shu oy uchun / eski qarzlar / oldindan; «%» va «To'lanmagan» shu oy bo'yicha — founder savoli (Tibbiyot)
-- [ ] Deploy (rozilik bilan) va founderga qisqa javob
+- [x] (24.12 00:26, prod `d5d034f`) Deploy
+- [ ] «%» tuzatishi (oldingi oy avansi) deploy — rozilik bilan
+- [ ] Founderga qisqa javob (foydalanuvchi yuboradi)
 
 **Markaz dars jadvali (20.12)**
 - [x] (21.12, prod `2fe8d90`) Markaz uchun yangi jadval — founder o'zimiz chizgan namunani tanladi (edutizim tartibi emas): xonalar × vaqt, ustozlar, ro'yxat, toq/juft, bo'sh xonalar, to'qnashuv, davomat belgisi

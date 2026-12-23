@@ -99,7 +99,7 @@ class OwnerDashboardTests(TestCase):
         self.assertEqual(o['income_m'], 8_000_000)
         self.assertEqual((o['inc_this'], o['inc_old'], o['inc_ahead']), (4_000_000, 2_000_000, 2_000_000))
         self.assertEqual(o['left'], o['expected'] - 4_000_000 - 2_000_000)      # s2 ning avansi uning shu oyini yopgan
-        self.assertEqual(o['pct'], round(100 * 4_000_000 / o['expected']))      # faqat shu oy uchun tushgani
+        self.assertEqual(o['pct'], round(100 * 6_000_000 / o['expected']))      # shu oy uchun tushgani + o'tgan oydagi avans
         html = self.client_page()
         self.assertContains(html, 'eski qarzlar')
 
