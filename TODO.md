@@ -1,12 +1,12 @@
 # Qilinadigan ishlar
 
 ## ▶ Shu yerdan davom (2026-12-09)
-Prod = `c70c0d0` (21.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
+Prod = `9bde2fc` (24.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
 **Dashboard to'lov tarkibi (23.12)**
 - [x] (23.12) «To'langan» ostida shu oy uchun / eski qarzlar / oldindan; «%» va «To'lanmagan» shu oy bo'yicha — founder savoli (Tibbiyot)
 - [x] (24.12 00:26, prod `d5d034f`) Deploy
-- [ ] «%» va ko'rinish tuzatishi (`962e34d` + ko'rinish) deploy — rozilik bilan
+- [x] (24.12 00:35, prod `9bde2fc`) «%» va ko'rinish tuzatishi — Tibbiyot paneli toza, 86%
 - [ ] Founderga qisqa javob (foydalanuvchi yuboradi)
 
 **Markaz dars jadvali (20.12)**
