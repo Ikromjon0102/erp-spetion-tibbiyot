@@ -25,6 +25,8 @@
   .ow-kpi .s { line-height:1.35; }
   .ow-neg .v { color:var(--bad); }
   .ow-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:10px 0 4px; }
+  .ow-split { display:block; margin-top:3px; color:var(--dim); font-size:12.5px; font-weight:600; } .ow-split b { font-size:inherit; font-weight:800; color:var(--ink); }
+  .ocard .ow-sub { font-size:12.5px; font-weight:600; color:var(--dim); }
   .ow-3 small { display:block; color:var(--dim); font-size:12.5px; font-weight:600; } .ow-3 b { font-size:22px; font-weight:800; }
   .ow-prog { height:12px; border-radius:99px; background:var(--tint); overflow:hidden; margin-top:10px; }
   .ow-prog i { display:block; height:100%; background:var(--accent-grad); border-radius:99px; }
@@ -83,11 +85,12 @@
   <h2>{{ month_label }}: to'lovlar holati</h2>
   <div class="ow-3">
     <div><small>Kutilgan (shu oy uchun hisoblangan)</small><b>{{ r.grand.expected|mny }}</b></div>
-    <div><small>To'langan (shu oyda kassaga kirgan)</small><b class="pos">{{ r.grand.income_m|mny }}</b></div>
+    <div><small>To'langan (shu oyda kassaga kirgan)</small><b class="pos">{{ r.grand.income_m|mny }}</b>
+      {% if r.grand.inc_old or r.grand.inc_ahead %}<span class="ow-split">shu oy uchun <b>{{ r.grand.inc_this|mny }}</b>{% if r.grand.inc_old %} · eski qarzlar <b>{{ r.grand.inc_old|mny }}</b>{% endif %}{% if r.grand.inc_ahead %} · oldindan <b>{{ r.grand.inc_ahead|mny }}</b>{% endif %}</span>{% endif %}</div>
     <div><small>To'lanmagan (hali to'lanishi kerak)</small><b class="{% if r.grand.left %}neg{% endif %}">{{ r.grand.left|mny }}</b></div>
   </div>
   <div class="ow-prog"><i style="width:{% if r.grand.pct %}{% if r.grand.pct > 100 %}100{% else %}{{ r.grand.pct }}{% endif %}{% else %}0{% endif %}%"></i></div>
-  <div class="hint">{% if r.grand.pct is not None %}{{ r.grand.pct }}% yig'ildi.{% else %}Oylik narx belgilanmagan.{% endif %} Kutilgan = narx − chegirma (grant — 0 so'm). Jami qarz (barcha oylar bo'yicha to'lanmagan, eski oylar bilan): <b class="{% if r.grand.debt %}neg{% endif %}">{{ r.grand.debt|mny }} so'm</b>{% if r.grand.unpaid_payroll %} · to'lanmagan oyliklar: <b>{{ r.grand.unpaid_payroll|mny }}</b>{% endif %}.</div>
+  <div class="hint">{% if r.grand.pct is not None %}Shu oy hisobining {{ r.grand.pct }}% to'landi{% if r.grand.inc_old or r.grand.inc_ahead %} (kassaga tushgan pulda o'tgan oylar qarzi va keyingi oylar uchun oldindan to'lov ham bor){% endif %}.{% else %}Oylik narx belgilanmagan.{% endif %} Kutilgan = narx − chegirma (grant — 0 so'm). Jami qarz (barcha oylar bo'yicha to'lanmagan, eski oylar bilan): <b class="{% if r.grand.debt %}neg{% endif %}">{{ r.grand.debt|mny }} so'm</b>{% if r.grand.unpaid_payroll %} · to'lanmagan oyliklar: <b>{{ r.grand.unpaid_payroll|mny }}</b>{% endif %}.</div>
 </div>
 
 {% if scope.is_all and r.orgs|length > 1 %}
@@ -100,6 +103,7 @@
     <dl>
       <dt>Kutilgan</dt><dd>{{ o.total.expected|mny }}</dd>
       <dt>To'langan</dt><dd class="pos">{{ o.total.income_m|mny }}</dd>
+      {% if o.total.inc_old or o.total.inc_ahead %}<dt class="ow-sub">shu oy uchun</dt><dd class="ow-sub">{{ o.total.inc_this|mny }}</dd>{% endif %}
       <dt>Xarajat</dt><dd>{{ o.total.expense_m|mny }}</dd>
       <dt>Foyda</dt><dd class="{% if o.total.profit_m < 0 %}neg{% endif %}">{{ o.total.profit_m|mny }}</dd>
       <dt>Qarz</dt><dd class="{% if o.total.debt %}neg{% endif %}">{{ o.total.debt|mny }}</dd>
@@ -116,11 +120,11 @@
     <thead><tr><th>Filial</th><th class="n">O'quvchi</th><th class="n hm">Kutilgan</th><th class="n">To'langan</th><th class="n hm">%</th><th class="n hm">Xarajat</th><th class="n">Foyda</th><th class="n">Qarz</th></tr></thead>
     <tbody>
     {% for o in r.orgs %}{% for b in o.rows %}
-      <tr><td>{{ b.branch.name }}</td><td class="n" data-l="O'quvchi"><span>{{ b.students|money }}{% if b.seats != b.students %} <small class="muted" title="Kurs o'rinlari: asosiy + qo'shimcha guruhlar">/ {{ b.seats|money }}</small>{% endif %}</span></td><td class="n hm" data-l="Kutilgan">{{ b.expected|mny }}</td><td class="n" data-l="To'langan">{{ b.income_m|mny }}</td>
+      <tr><td>{{ b.branch.name }}</td><td class="n" data-l="O'quvchi"><span>{{ b.students|money }}{% if b.seats != b.students %} <small class="muted" title="Kurs o'rinlari: asosiy + qo'shimcha guruhlar">/ {{ b.seats|money }}</small>{% endif %}</span></td><td class="n hm" data-l="Kutilgan">{{ b.expected|mny }}</td><td class="n" data-l="To'langan" title="shu oy uchun {{ b.inc_this|mny }} · eski qarzlar {{ b.inc_old|mny }} · oldindan {{ b.inc_ahead|mny }}">{{ b.income_m|mny }}</td>
         <td class="n hm" data-l="Yig'ildi">{% if b.pct is not None %}{{ b.pct }}%{% else %}—{% endif %}</td><td class="n hm" data-l="Xarajat">{{ b.expense_m|mny }}</td>
         <td class="n {% if b.profit_m < 0 %}neg{% endif %}" data-l="Foyda">{{ b.profit_m|mny }}</td><td class="n" data-l="Qarz">{{ b.debt|mny }}</td></tr>
     {% endfor %}{% endfor %}
-    <tr class="tot"><td>Jami</td><td class="n" data-l="O'quvchi"><span>{{ r.grand.students|money }}{% if r.grand.seats != r.grand.students %} <small class="muted">/ {{ r.grand.seats|money }}</small>{% endif %}</span></td><td class="n hm" data-l="Kutilgan">{{ r.grand.expected|mny }}</td><td class="n" data-l="To'langan">{{ r.grand.income_m|mny }}</td>
+    <tr class="tot"><td>Jami</td><td class="n" data-l="O'quvchi"><span>{{ r.grand.students|money }}{% if r.grand.seats != r.grand.students %} <small class="muted">/ {{ r.grand.seats|money }}</small>{% endif %}</span></td><td class="n hm" data-l="Kutilgan">{{ r.grand.expected|mny }}</td><td class="n" data-l="To'langan" title="shu oy uchun {{ r.grand.inc_this|mny }} · eski qarzlar {{ r.grand.inc_old|mny }} · oldindan {{ r.grand.inc_ahead|mny }}">{{ r.grand.income_m|mny }}</td>
       <td class="n hm" data-l="Yig'ildi">{% if r.grand.pct is not None %}{{ r.grand.pct }}%{% else %}—{% endif %}</td><td class="n hm" data-l="Xarajat">{{ r.grand.expense_m|mny }}</td>
       <td class="n {% if r.grand.profit_m < 0 %}neg{% endif %}" data-l="Foyda">{{ r.grand.profit_m|mny }}</td><td class="n" data-l="Qarz">{{ r.grand.debt|mny }}</td></tr>
     </tbody>

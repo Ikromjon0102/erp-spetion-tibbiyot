@@ -2,6 +2,11 @@
 
 Founder taqdimotidan keyin (2026-11-21) loyiha 4 turdagi tashkilotga kengaymoqda. Bu hujjatda qarorlar va sabablari yoziladi. Yangi qaror yuqoridan qo'shiladi.
 
+## Dashboard «To'langan» tarkibi (2026-12-23)
+- Founder savoli (Tibbiyot): yig'ilgan pul kutilgandan ko'p. «To'langan» kassaga tushgan pul bo'lib qoladi (foyda shundan), lekin ostida uch qism: shu oy uchun, eski qarzlar, oldindan.
+- Taqsimot «Qaysi oy uchun» belgisiga emas, hisob-kitobga tayanadi: to'lov avval eski qarzni, keyin shu oyni yopadi (kassirlar oyni ko'p belgilamagan: noyabrda 89 dan 75 tasi belgisiz).
+- «% yig'ildi» va «To'lanmagan» — shu oy hisobidan to'langani bo'yicha.
+
 ## Tashkilotlar (qamrov)
 | Tashkilot | O'quvchi | Izoh |
 |---|---|---|

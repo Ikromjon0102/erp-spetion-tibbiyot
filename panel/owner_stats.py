@@ -3,6 +3,8 @@
 Qoidalar (founder bilan kelishilgan, 2026-11-22):
 - **Foyda = kassaga tushgan tushum − xarajatlar** (ustoz/xodimlar oyligi ham xarajatga kiradi: oylik to'lovi xarajat sifatida yoziladi).
 - **Kutilayotgan tushum** — shu oy uchun hisoblangan summa (narx − chegirma). Grantdagi o'quvchi 100% chegirma, ya'ni 0 so'm.
+- Oyda kassaga tushgan pul uch qismga bo'linadi (2026-12-23): **shu oy uchun**, **eski qarzlar**, **oldindan** (keyingi oylar);
+  «% yig'ildi» va «To'lanmagan» — faqat shu oy hisobi bo'yicha.
 - Hammasi filial bo'yicha alohida (o'quv markazning har filiali o'z qatorida), tashkilot bo'yicha jamlanadi.
 """
 from collections import defaultdict
@@ -108,15 +110,32 @@ def build_report(user, month, today):
         if left > 0:
             debt[b] += left
 
-    # shu oy to'lanmagani — har o'quvchi × filial alohida: birovning avansi (ortiqcha to'lovi) boshqaning qarzini yopmaydi
-    ch_by = {(r[0], r[1]): r[2] for r in charges_m.annotate(_b=charge_branch).values_list('student_id', '_b').annotate(s=Sum('amount'))}
-    pd_by = {(r[0], r[1]): r[2] for r in pay.filter(paid_on__year=month.year, paid_on__month=month.month).annotate(_b=pay_key)
-             .values_list('student_id', '_b').annotate(s=Sum('amount'))}
+    # shu oy tushumining tarkibi va to'lanmagani (founder, 23.12: «yig'ilgan kutilgandan ko'p» — oyda kassaga tushgan pulda
+    # o'tgan oylar qarzi va keyingi oy uchun oldindan to'lov ham bor). Har o'quvchi × filial alohida: oy ichidagi to'lov avval
+    # eski qarzni, keyin shu oy hisobini yopadi, ortgani — oldindan. Oy boshidagi avans shu oy hisobini birinchi yopadi.
+    # Birovning ortiqcha to'lovi boshqaning qarzini yopmaydi.
+    def sums(qs):
+        return {(r[0], r[1]): r[2] or ZERO for r in qs.values_list('student_id', '_b').annotate(s=Sum('amount'))}
+    ch_any = Charge.objects.filter(cancelled=False, student__in=sub_all).annotate(_b=charge_branch)
+    pay_any = pay_all.annotate(_b=pay_key)
+    ch_before, ch_now = sums(ch_any.filter(month__lt=month)), sums(ch_any.filter(month=month))
+    pd_before = sums(pay_any.filter(paid_on__lt=month))
+    pd_now = sums(pay_any.filter(paid_on__year=month.year, paid_on__month=month.month))
+    active = set(student_ids)
+    split = defaultdict(lambda: {'this': ZERO, 'old': ZERO, 'ahead': ZERO})
     left_by = defaultdict(Decimal)
-    for (sid, b), total in ch_by.items():
-        rest = (total or ZERO) - (pd_by.get((sid, b)) or ZERO)
-        if rest > 0:
-            left_by[b] += rest
+    for key in set(ch_now) | set(pd_now):
+        sid, b = key
+        balance = pd_before.get(key, ZERO) - ch_before.get(key, ZERO)     # + avans, − eski qarz
+        p = pd_now.get(key, ZERO)
+        old = min(p, max(-balance, ZERO))
+        need = max(ch_now.get(key, ZERO) - max(balance, ZERO), ZERO)      # shu oy hisobidan avans yopmagani
+        this = min(p - old, need)
+        split[b]['old'] += old
+        split[b]['this'] += this
+        split[b]['ahead'] += p - old - this
+        if sid in active:
+            left_by[b] += need - this
 
     # to'lanmagan oyliklar (shu oy hisoblangan, hali to'lanmagan qismi)
     unpaid = defaultdict(Decimal)
@@ -139,15 +158,16 @@ def build_report(user, month, today):
             'expected': expected[i]['s'], 'income_m': inc, 'expense_m': ex, 'salary_m': sal_m[i]['s'], 'profit_m': inc - ex,
             'income_y': income_y[i]['s'], 'expense_y': exp_y[i]['s'], 'profit_y': income_y[i]['s'] - exp_y[i]['s'],
             'debt': debt[i], 'unpaid_payroll': unpaid[i],
-            'pct': round(100 * inc / expected[i]['s']) if expected[i]['s'] else None,
+            'inc_this': split[i]['this'], 'inc_old': split[i]['old'], 'inc_ahead': split[i]['ahead'],
+            'pct': round(100 * split[i]['this'] / expected[i]['s']) if expected[i]['s'] else None,     # shu oy hisobining necha foizi yopildi
             'forecast': expected[i]['s'] - ex - unpaid[i], 'left': left_by[i],
         }
 
     def merge(rows):
         keys = ['students', 'seats', 'no_price', 'expected', 'income_m', 'expense_m', 'salary_m', 'profit_m', 'income_y', 'expense_y', 'profit_y',
-                'debt', 'unpaid_payroll', 'forecast', 'left']
+                'debt', 'unpaid_payroll', 'forecast', 'left', 'inc_this', 'inc_old', 'inc_ahead']
         tot = {k: sum((r[k] for r in rows), ZERO) for k in keys}
-        tot['pct'] = round(100 * tot['income_m'] / tot['expected']) if tot['expected'] else None
+        tot['pct'] = round(100 * tot['inc_this'] / tot['expected']) if tot['expected'] else None
         return tot
 
     orgs, seen = [], {}

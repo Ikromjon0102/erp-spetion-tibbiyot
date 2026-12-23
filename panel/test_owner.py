@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.core.management import call_command
@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from academics.models import Group
 from accounts.models import Student, User
-from billing.models import BillingSettings, Discount, Payment, StudentDiscount
+from billing.models import BillingSettings, Charge, Discount, Payment, StudentDiscount
 from billing.services import ensure_charges
 from finance.models import Expense, ExpenseCategory
 from org.models import Branch, Organization
@@ -86,6 +86,26 @@ class OwnerDashboardTests(TestCase):
         self.assertEqual(o['income_m'], 3_450_000)                                         # ketgan o'quvchiniki ham
         self.assertEqual(o['left'], o['debt'])                                             # avans boshqalarni yopmaydi
         self.assertEqual(o['left'], 4 * 2_000_000 + 2 * 1_800_000 + 1_500_000)
+
+    def test_income_split_old_debt_this_month_and_advance(self):
+        """Founder, 23.12 (Tibbiyot): oyda tushgan pul kutilgandan ko'p — eski qarz va oldindan to'lov ham bor."""
+        prev = (self.month - timedelta(days=1)).replace(day=1)
+        s0, s1, s2 = self.students[:3]
+        Charge.objects.create(student=s0, month=prev, base_price=2_000_000, amount=2_000_000)    # o'tgan oydan qarz
+        Payment.objects.create(student=s0, amount=4_000_000, paid_on=self.today)                 # qarz + shu oy
+        Payment.objects.create(student=s1, amount=4_000_000, paid_on=self.today)                 # shu oy + keyingi oy
+        Payment.objects.create(student=s2, amount=2_000_000, paid_on=prev)                       # o'tgan oyda oldindan to'lagan
+        o = self.org_row(self.report())['total']
+        self.assertEqual(o['income_m'], 8_000_000)
+        self.assertEqual((o['inc_this'], o['inc_old'], o['inc_ahead']), (4_000_000, 2_000_000, 2_000_000))
+        self.assertEqual(o['left'], o['expected'] - 4_000_000 - 2_000_000)      # s2 ning avansi uning shu oyini yopgan
+        self.assertEqual(o['pct'], round(100 * 4_000_000 / o['expected']))      # faqat shu oy uchun tushgani
+        html = self.client_page()
+        self.assertContains(html, 'eski qarzlar')
+
+    def client_page(self):
+        self.client.force_login(self.owner)
+        return self.client.get(reverse('panel:dashboard'))
 
     def test_debt_is_charged_minus_paid(self):
         Payment.objects.create(student=self.students[0], amount=500_000, paid_on=self.today)

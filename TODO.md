@@ -3,6 +3,10 @@
 ## ▶ Shu yerdan davom (2026-12-09)
 Prod = `c70c0d0` (21.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
+**Dashboard to'lov tarkibi (23.12)**
+- [x] (23.12) «To'langan» ostida shu oy uchun / eski qarzlar / oldindan; «%» va «To'lanmagan» shu oy bo'yicha — founder savoli (Tibbiyot)
+- [ ] Deploy (rozilik bilan) va founderga qisqa javob
+
 **Markaz dars jadvali (20.12)**
 - [x] (21.12, prod `2fe8d90`) Markaz uchun yangi jadval — founder o'zimiz chizgan namunani tanladi (edutizim tartibi emas): xonalar × vaqt, ustozlar, ro'yxat, toq/juft, bo'sh xonalar, to'qnashuv, davomat belgisi
 - [x] (21.12) Video «Xonalar va dars jadvali» (kompyuter, 57 s) + filial rahbarlariga xabar matni tayyor — founder yuboradi
