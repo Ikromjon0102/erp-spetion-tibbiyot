@@ -102,6 +102,9 @@ class OwnerDashboardTests(TestCase):
         self.assertEqual(o['pct'], round(100 * 6_000_000 / o['expected']))      # shu oy uchun tushgani + o'tgan oydagi avans
         html = self.client_page()
         self.assertContains(html, 'eski qarzlar')
+        body = html.content.decode()
+        self.assertNotRegex(body, r'title="[^"]*<')                              # atribut ichida HTML yo'q (mny emas, money)
+        self.assertIn('<span>eski qarzlar</span><b>2 000 000</b>', body)
 
     def client_page(self):
         self.client.force_login(self.owner)

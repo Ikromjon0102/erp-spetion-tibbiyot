@@ -6,7 +6,7 @@ Prod = `c70c0d0` (21.12), `main` = origin/main. Deploy tartibi — `docs/runbook
 **Dashboard to'lov tarkibi (23.12)**
 - [x] (23.12) «To'langan» ostida shu oy uchun / eski qarzlar / oldindan; «%» va «To'lanmagan» shu oy bo'yicha — founder savoli (Tibbiyot)
 - [x] (24.12 00:26, prod `d5d034f`) Deploy
-- [ ] «%» tuzatishi (oldingi oy avansi) deploy — rozilik bilan
+- [ ] «%» va ko'rinish tuzatishi (`962e34d` + ko'rinish) deploy — rozilik bilan
 - [ ] Founderga qisqa javob (foydalanuvchi yuboradi)
 
 **Markaz dars jadvali (20.12)**

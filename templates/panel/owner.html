@@ -25,7 +25,8 @@
   .ow-kpi .s { line-height:1.35; }
   .ow-neg .v { color:var(--bad); }
   .ow-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:10px 0 4px; }
-  .ow-split { display:block; margin-top:3px; color:var(--dim); font-size:12.5px; font-weight:600; } .ow-split b { font-size:inherit; font-weight:800; color:var(--ink); }
+  .ow-3 .ow-split { display:grid; grid-template-columns:auto auto; justify-content:start; gap:2px 14px; margin-top:8px; color:var(--dim); font-size:13px; font-weight:600; }
+  .ow-3 .ow-split b { font-size:13px; font-weight:700; color:var(--ink); text-align:right; font-variant-numeric:tabular-nums; }
   .ocard .ow-sub { font-size:12.5px; font-weight:600; color:var(--dim); }
   .ow-3 small { display:block; color:var(--dim); font-size:12.5px; font-weight:600; } .ow-3 b { font-size:22px; font-weight:800; }
   .ow-prog { height:12px; border-radius:99px; background:var(--tint); overflow:hidden; margin-top:10px; }
@@ -86,7 +87,7 @@
   <div class="ow-3">
     <div><small>Kutilgan (shu oy uchun hisoblangan)</small><b>{{ r.grand.expected|mny }}</b></div>
     <div><small>To'langan (shu oyda kassaga kirgan)</small><b class="pos">{{ r.grand.income_m|mny }}</b>
-      {% if r.grand.inc_old or r.grand.inc_ahead %}<span class="ow-split">shu oy uchun <b>{{ r.grand.inc_this|mny }}</b>{% if r.grand.inc_old %} · eski qarzlar <b>{{ r.grand.inc_old|mny }}</b>{% endif %}{% if r.grand.inc_ahead %} · oldindan <b>{{ r.grand.inc_ahead|mny }}</b>{% endif %}</span>{% endif %}</div>
+      {% if r.grand.inc_old or r.grand.inc_ahead %}<div class="ow-split"><span>shu oy uchun</span><b>{{ r.grand.inc_this|money }}</b>{% if r.grand.inc_old %}<span>eski qarzlar</span><b>{{ r.grand.inc_old|money }}</b>{% endif %}{% if r.grand.inc_ahead %}<span>oldindan</span><b>{{ r.grand.inc_ahead|money }}</b>{% endif %}</div>{% endif %}</div>
     <div><small>To'lanmagan (hali to'lanishi kerak)</small><b class="{% if r.grand.left %}neg{% endif %}">{{ r.grand.left|mny }}</b></div>
   </div>
   <div class="ow-prog"><i style="width:{% if r.grand.pct %}{% if r.grand.pct > 100 %}100{% else %}{{ r.grand.pct }}{% endif %}{% else %}0{% endif %}%"></i></div>
@@ -120,11 +121,11 @@
     <thead><tr><th>Filial</th><th class="n">O'quvchi</th><th class="n hm">Kutilgan</th><th class="n">To'langan</th><th class="n hm">%</th><th class="n hm">Xarajat</th><th class="n">Foyda</th><th class="n">Qarz</th></tr></thead>
     <tbody>
     {% for o in r.orgs %}{% for b in o.rows %}
-      <tr><td>{{ b.branch.name }}</td><td class="n" data-l="O'quvchi"><span>{{ b.students|money }}{% if b.seats != b.students %} <small class="muted" title="Kurs o'rinlari: asosiy + qo'shimcha guruhlar">/ {{ b.seats|money }}</small>{% endif %}</span></td><td class="n hm" data-l="Kutilgan">{{ b.expected|mny }}</td><td class="n" data-l="To'langan" title="shu oy uchun {{ b.inc_this|mny }} · eski qarzlar {{ b.inc_old|mny }} · oldindan {{ b.inc_ahead|mny }}">{{ b.income_m|mny }}</td>
+      <tr><td>{{ b.branch.name }}</td><td class="n" data-l="O'quvchi"><span>{{ b.students|money }}{% if b.seats != b.students %} <small class="muted" title="Kurs o'rinlari: asosiy + qo'shimcha guruhlar">/ {{ b.seats|money }}</small>{% endif %}</span></td><td class="n hm" data-l="Kutilgan">{{ b.expected|mny }}</td><td class="n" data-l="To'langan" title="shu oy uchun {{ b.inc_this|money }} · eski qarzlar {{ b.inc_old|money }} · oldindan {{ b.inc_ahead|money }}">{{ b.income_m|mny }}</td>
         <td class="n hm" data-l="Yig'ildi">{% if b.pct is not None %}{{ b.pct }}%{% else %}—{% endif %}</td><td class="n hm" data-l="Xarajat">{{ b.expense_m|mny }}</td>
         <td class="n {% if b.profit_m < 0 %}neg{% endif %}" data-l="Foyda">{{ b.profit_m|mny }}</td><td class="n" data-l="Qarz">{{ b.debt|mny }}</td></tr>
     {% endfor %}{% endfor %}
-    <tr class="tot"><td>Jami</td><td class="n" data-l="O'quvchi"><span>{{ r.grand.students|money }}{% if r.grand.seats != r.grand.students %} <small class="muted">/ {{ r.grand.seats|money }}</small>{% endif %}</span></td><td class="n hm" data-l="Kutilgan">{{ r.grand.expected|mny }}</td><td class="n" data-l="To'langan" title="shu oy uchun {{ r.grand.inc_this|mny }} · eski qarzlar {{ r.grand.inc_old|mny }} · oldindan {{ r.grand.inc_ahead|mny }}">{{ r.grand.income_m|mny }}</td>
+    <tr class="tot"><td>Jami</td><td class="n" data-l="O'quvchi"><span>{{ r.grand.students|money }}{% if r.grand.seats != r.grand.students %} <small class="muted">/ {{ r.grand.seats|money }}</small>{% endif %}</span></td><td class="n hm" data-l="Kutilgan">{{ r.grand.expected|mny }}</td><td class="n" data-l="To'langan" title="shu oy uchun {{ r.grand.inc_this|money }} · eski qarzlar {{ r.grand.inc_old|money }} · oldindan {{ r.grand.inc_ahead|money }}">{{ r.grand.income_m|mny }}</td>
       <td class="n hm" data-l="Yig'ildi">{% if r.grand.pct is not None %}{{ r.grand.pct }}%{% else %}—{% endif %}</td><td class="n hm" data-l="Xarajat">{{ r.grand.expense_m|mny }}</td>
       <td class="n {% if r.grand.profit_m < 0 %}neg{% endif %}" data-l="Foyda">{{ r.grand.profit_m|mny }}</td><td class="n" data-l="Qarz">{{ r.grand.debt|mny }}</td></tr>
     </tbody>
