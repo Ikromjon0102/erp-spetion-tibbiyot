@@ -3,6 +3,7 @@ from collections import defaultdict
 from datetime import date, datetime, time, timedelta
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from .models import MAX_QUESTIONS, ExamDay, ExamResult, ExamSheet
@@ -12,6 +13,7 @@ EVERY = 14
 DEADLINE_AFTER = timedelta(days=2)   # shanba → dushanba
 DEADLINE_TIME = time(17, 0)
 SCHOOL = 'school'
+ONLINE_GRADES = (8, 9, 10)
 
 
 class ExamError(Exception):
@@ -36,7 +38,66 @@ def ensure_day(org, today=None):
     d = last_scheduled(today or timezone.localdate())
     if d is None:
         return None
+    if ExamDay.objects.filter(organization=org, quarter__isnull=False, cancelled=False, date__lte=d, end_date__gte=d).exists():
+        return None                     # shu kunlar chorak imtihoni — oddiysi ochilmaydi
     day, _ = ExamDay.objects.get_or_create(organization=org, date=d, defaults={'deadline': default_deadline(d)})
+    return day
+
+
+def grades_of(name):
+    """Sinf nomidagi raqamlar: «10-Huquq» → [10], «8-9-Huquq» → [8, 9], «7-Red» → [7]."""
+    import re
+    m = re.match(r'\s*(\d+(?:\s*-\s*\d+)*)', name)
+    return [int(x) for x in re.findall(r'\d+', m.group(1))] if m else []
+
+
+def takes_online(name):
+    """Odatda platformada topshiradimi (8–10-sinflar; founder, 2026-12-25) — chorak ochilayotganda belgilab qo'yiladi, zavuch o'zgartiradi."""
+    return any(g in ONLINE_GRADES for g in grades_of(name))
+
+
+def school_groups(org):
+    from academics.models import Group
+    qs = Group.objects.filter(branch__organization=org, branch__is_active=True, teachings__isnull=False).distinct()
+    return sorted(qs, key=lambda g: _natural(g.name))
+
+
+def quarter_now(today):
+    return {9: 1, 10: 1, 11: 2, 12: 2, 1: 3, 2: 3, 3: 3}.get(today.month, 4)
+
+
+def quarter_deadline(end):
+    d = default_deadline(end)
+    return d + timedelta(days=1) if timezone.localtime(d).weekday() == 6 else d     # yakshanba — dushanbaga
+
+
+@transaction.atomic
+def save_quarter(org, quarter, start, end, online_ids, deadline=None, day=None):
+    """Chorak imtihonini ochadi (day=None) yoki tahrirlaydi. Oraliqdagi natijasiz oddiy imtihon kunlari olib tashlanadi."""
+    if quarter not in (1, 2, 3, 4):
+        raise ExamError('Chorakni tanlang')
+    if end < start:
+        raise ExamError("Oxirgi kun boshlanishidan oldin bo'lmasin")
+    if (end - start).days > 31:
+        raise ExamError("Chorak imtihoni 31 kundan uzun bo'lmaydi — sanalarni tekshiring")
+    others = ExamDay.objects.filter(organization=org).exclude(pk=day.pk if day else None)
+    if others.filter(quarter__isnull=False, cancelled=False, date__lte=end, end_date__gte=start).exists():
+        raise ExamError('Shu kunlarda chorak imtihoni allaqachon ochilgan')
+    # natijasi yo'q kunlar (oddiy yoki bekor qilingan chorak) o'rnini chorak oladi
+    others.filter(Q(quarter__isnull=True) | Q(cancelled=True), date__range=(start, end), sheets__isnull=True, approved_at__isnull=True).delete()
+    if others.filter(date=start).exists():
+        raise ExamError(f'{start:%d.%m.%Y} da natijasi kiritilgan boshqa imtihon bor — boshqa boshlanish kunini tanlang')
+    online = [g for g in school_groups(org) if g.pk in online_ids]
+    if day is not None:
+        busy = day.sheets.filter(group__in=online).select_related('group').first()
+        if busy:
+            raise ExamError(f"{busy.group.name} uchun qog'oz natija kiritilgan — uni platformaga belgilab bo'lmaydi")
+    else:
+        day = ExamDay(organization=org)
+    day.quarter, day.date, day.end_date = quarter, start, end
+    day.deadline = deadline or quarter_deadline(end)
+    day.save()
+    day.online_groups.set(online)
     return day
 
 
@@ -64,6 +125,7 @@ def teacher_pairs(user, day):
     from academics.models import Teaching
     seen, out = set(), []
     qs = (Teaching.objects.filter(teacher=user, group__branch__organization=day.organization, group__branch__is_active=True)
+          .exclude(group__in=day.online_groups.all())
           .select_related('group', 'subject').order_by('group__name', 'subject__name'))
     for t in qs:
         key = (t.group_id, t.subject_id)
@@ -80,6 +142,8 @@ def _natural(name):
 
 def can_enter(user, day, group, subject):
     from academics.models import Teaching
+    if day.online_groups.filter(pk=group.pk).exists():
+        return False
     return Teaching.objects.filter(teacher=user, group=group, subject=subject, group__branch__organization=day.organization).exists()
 
 
@@ -135,14 +199,16 @@ def sheet_stats(sheet, results=None):
 
 def day_report(day):
     """Panel: sinflar bo'yicha varaqlar va kiritilmagan fanlar (sinfdagi dars biriktirishlaridan)."""
-    from academics.models import Group, Teaching
+    from academics.models import Teaching
     sheets = list(day.sheets.select_related('group', 'subject', 'entered_by').prefetch_related('results'))
     by_group = defaultdict(list)
     for sh in sheets:
         by_group[sh.group_id].append(sh)
-    groups = Group.objects.filter(branch__organization=day.organization, branch__is_active=True, teachings__isnull=False).distinct()
+    online = set(day.online_groups.values_list('pk', flat=True))
     out = []
-    for g in sorted(groups, key=lambda g: _natural(g.name)):
+    for g in school_groups(day.organization):
+        if g.pk in online:
+            continue
         rows = []
         for sh in by_group.get(g.pk, []):
             st = sheet_stats(sh, list(sh.results.all()))
@@ -186,25 +252,26 @@ def student_points(student):
                                              absent=False, correct__isnull=False)
                    .select_related('sheet__day', 'sheet__subject').order_by('sheet__day__date', 'sheet__subject__name'))
     avgs = _class_avgs({r.sheet_id for r in results})
-    return [{'date': r.sheet.day.date.isoformat(), 'subject_name': r.sheet.subject.name, 'exam_title': f"Imtihon (qog'ozda) — {r.correct}/{r.sheet.questions}",
+    return [{'date': r.sheet.day.date.isoformat(), 'subject_name': r.sheet.subject.name, 'quarter': r.sheet.day.quarter,
+             'exam_title': f"{f'{r.sheet.day.quarter}-chorak imtihoni' if r.sheet.day.quarter else 'Imtihon'} (qog'ozda) — {r.correct}/{r.sheet.questions}",
              'percent': r.percent, 'class_percent': avgs.get(r.sheet_id), 'provisional': False,
              'correct': r.correct, 'questions': r.sheet.questions} for r in results]
 
 
 def latest_for_student(student):
-    """Oxirgi tasdiqlangan imtihon kuni natijalari: {'date', 'rows': [{subject, correct, questions, percent, absent}], 'correct', 'questions'}."""
-    last = (ExamResult.objects.filter(student=student, sheet__day__approved_at__isnull=False, sheet__day__cancelled=False)
-            .order_by('-sheet__day__date').values_list('sheet__day__date', flat=True).first())
+    """Oxirgi tasdiqlangan imtihon kuni natijalari: {'title', 'date', 'rows': [{subject, correct, questions, percent, absent}], 'correct', 'questions'}."""
+    last = (ExamDay.objects.filter(sheets__results__student=student, approved_at__isnull=False, cancelled=False)
+            .order_by('-date').first())
     if last is None:
         return None
-    results = list(ExamResult.objects.filter(student=student, sheet__day__date=last, sheet__day__approved_at__isnull=False)
+    results = list(ExamResult.objects.filter(student=student, sheet__day=last)
                    .select_related('sheet__subject').order_by('sheet__subject__name'))
     rows = [{'subject': r.sheet.subject.name, 'correct': r.correct, 'questions': r.sheet.questions, 'percent': r.percent, 'absent': r.absent}
             for r in results]
     done = [r for r in rows if not r['absent'] and r['correct'] is not None]
     total_q = sum(r['questions'] for r in done)
     total_c = sum(r['correct'] for r in done)
-    return {'date': last, 'rows': rows, 'correct': total_c, 'questions': total_q,
+    return {'title': last.title, 'date': last.date, 'rows': rows, 'correct': total_c, 'questions': total_q,
             'percent': round(100 * total_c / total_q) if total_q else None}
 
 
@@ -229,8 +296,24 @@ def dynamics(points, base=None):
     out.update({'points': pts, 'subjects': subjects,
                 'overall': {'current_percent': cur, 'delta': (cur - prev) if prev is not None else None,
                             'class_percent': avg(dates[-1], 'class_percent'), 'exams_count': len(dates)}})
-    out.setdefault('quarters', [])
+    out['quarters'] = _quarters(points, (base or {}).get('quarters') or [])
     return out
+
+
+def _quarters(points, base):
+    """«Choraklar bo'yicha» ustunlari: qog'ozdagi chorak imtihoni o'sha chorak uchun platforma foizi o'rniga olinadi (faqat oxirgi o'quv yili)."""
+    last = date.fromisoformat(max(p['date'] for p in points))
+    year_start = date(last.year if last.month >= 9 else last.year - 1, 9, 1).isoformat()
+    paper = defaultdict(list)
+    for p in points:
+        if p.get('quarter') and p['date'] >= year_start:
+            paper[p['quarter']].append(p['percent'])
+    if not paper:
+        return base
+    by_number = {q['number']: q for q in base}
+    for n, v in paper.items():
+        by_number[n] = {**by_number.get(n, {}), 'number': n, 'percent': sum(v) / len(v)}
+    return [by_number[n] for n in sorted(by_number)]
 
 
 # ---------------------------------------------------------------- Excel
@@ -252,7 +335,7 @@ def xlsx(day):
     for group in sorted(by_group, key=lambda g: _natural(g.name)):
         subs = sorted(by_group[group], key=lambda s: s.subject.name)
         ws = wb.create_sheet(group.name[:31].replace('/', '-'))
-        ws.append([f"{day.organization.name} — {group.name}, {day.date:%d.%m.%Y} imtihoni"])
+        ws.append([f"{day.organization.name} — {group.name}, {day.title}"])
         ws['A1'].font = Font(size=13, bold=True)
         ws.append([])
         ws.append(['№', "O'quvchi"] + [f'{s.subject.name} ({s.questions})' for s in subs] + ['Jami', '%'])

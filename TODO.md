@@ -3,6 +3,11 @@
 ## ▶ Shu yerdan davom (2026-12-09)
 Prod = `9bde2fc` (24.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
+**Chorak imtihoni, qog'oz variant (25.12)**
+- [x] Kod: chorak imtihonini ochish, platformadagi sinflar ustozlarga chiqmaydi
+- [ ] Deploy (migratsiya `exams/0002`) — rozilik kutilmoqda; 26.12 gacha yaxshi, chunki shu kuni oddiy 2 haftalik imtihon o'zi ochiladi
+- [ ] Deploydan keyin ikkala maktabda «Chorak imtihonini ochish» (sanalar aniqlanadi), ustozlarga xabar
+
 **Dashboard to'lov tarkibi (23.12)**
 - [x] (23.12) «To'langan» ostida shu oy uchun / eski qarzlar / oldindan; «%» va «To'lanmagan» shu oy bo'yicha — founder savoli (Tibbiyot)
 - [x] (24.12 00:26, prod `d5d034f`) Deploy

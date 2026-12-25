@@ -168,3 +168,58 @@ class ExamTests(TestCase):
         self.assertEqual(out['subjects'][0]['delta'], 30)
         self.assertEqual(out['quarters'], base['quarters'])
         self.assertIs(services.dynamics([], base), base)
+
+    # ---------------------------------------------------------------- chorak imtihoni (2026-12-25)
+
+    def test_grades(self):
+        self.assertEqual([services.takes_online(n) for n in ('10-Huquq', '8-9-Huquq', '8-Med rus', '7-Red', '1-Blue', '9-Sinf')],
+                         [True, True, True, False, False, True])
+
+    def open_quarter(self, **kw):
+        self.client.force_login(self.zavuch)
+        data = {'org': self.school.pk, 'action': 'add_quarter', 'quarter': '2', 'date': '2026-12-25', 'end_date': '2026-12-26',
+                'online': [self.g8.pk], **kw}
+        self.client.post(reverse('panel:exams'), data)
+        return ExamDay.objects.filter(quarter=2).first()
+
+    def test_quarter_replaces_regular_day_and_hides_online_classes(self):
+        Teaching.objects.create(teacher=self.t, subject=self.math, group=self.g8)
+        regular = services.ensure_day(self.school, date(2026, 12, 26))
+        day = self.open_quarter()
+        self.assertEqual(timezone.localtime(day.deadline), at(date(2026, 12, 28), 17))
+        self.assertFalse(ExamDay.objects.filter(pk=regular.pk).exists())
+        self.assertIsNone(services.ensure_day(self.school, date(2026, 12, 27)))
+        self.assertEqual(services.teacher_pairs(self.t, day), [(self.g7, self.math)])
+        now = at(date(2026, 12, 25), 15)
+        self.client.force_login(self.t)
+        with mock.patch('django.utils.timezone.now', return_value=now):
+            page = self.client.get(reverse('journal:exam_home'))
+        self.assertContains(page, '2-chorak imtihoni (25.12–26.12.2026)')
+        self.assertNotContains(page, '8-B')
+        self.assertEqual(self.post_sheet(day, {'questions': '10'}, group=self.g8, now=now).status_code, 404)
+        self.post_sheet(day, {'questions': '20', f'c_{self.kids[0].pk}': '15'}, now=now)
+        self.assertEqual([g['group'] for g in services.day_report(day)], [self.g7])
+        # natijasi bor sinfni platformaga o'tkazib bo'lmaydi
+        with self.assertRaises(services.ExamError):
+            services.save_quarter(self.school, 2, day.date, day.end_date, {self.g7.pk}, day=day)
+        # ota-ona
+        services.approve(day, self.zavuch)
+        self.assertEqual(services.latest_for_student(self.kids[0])['title'], '2-chorak imtihoni (25.12–26.12.2026)')
+        out = services.dynamics(services.student_points(self.kids[0]), {'points': [], 'quarters': [{'number': 1, 'percent': 50}, {'number': 2, 'percent': None}]})
+        self.assertEqual([(q['number'], q['percent']) for q in out['quarters']], [(1, 50), (2, 75)])
+        self.client.force_login(self.zavuch)
+        self.assertContains(self.client.get(f"{reverse('panel:exams')}?org={self.school.pk}"), 'Platformada topshiradi: 8-B')
+
+    def test_quarter_keeps_days_with_results_and_edits(self):
+        regular = services.ensure_day(self.school, date(2026, 12, 26))
+        ExamSheet.objects.create(day=regular, group=self.g7, subject=self.math, questions=5)
+        self.assertIsNone(self.open_quarter(date='2026-12-26'))                    # shu kunda natija bor — xato
+        day = self.open_quarter()
+        self.assertTrue(ExamDay.objects.filter(pk=regular.pk).exists())
+        self.assertEqual(ExamDay.objects.filter(quarter=2).count(), 1)
+        self.open_quarter()                                                        # ikkinchi marta ochilmaydi
+        self.assertEqual(ExamDay.objects.filter(quarter=2).count(), 1)
+        self.open_quarter(action='edit_quarter', kun=day.pk, end_date='2026-12-29', deadline='2026-12-30T12:00', online=[])
+        day.refresh_from_db()
+        self.assertEqual((day.end_date, day.online_groups.count()), (date(2026, 12, 29), 0))
+        self.assertEqual(timezone.localtime(day.deadline), at(date(2026, 12, 30), 12))

@@ -2,6 +2,13 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Chorak imtihoni: qog'ozdagi natijalarni kiritish (2026-12-25, deploy kutilmoqda)
+- Panel → «Imtihon natijalari» → **«Chorak imtihonini ochish»** (`exams.approve`): chorak, birinchi va oxirgi kuni, ustozlar muddati (bo'sh — oxirgi kundan 2 kun keyin 17:00, yakshanbaga tushsa dushanba) va platformada topshiradigan sinflar (8–10 oldindan belgilangan, «8-9-Huquq» ham). Keyin o'zgartirish mumkin; natijasi kiritilgan sinfni platformaga belgilab bo'lmaydi.
+- Ustozda oldingidek «Imtihon» tugmasi: faqat qog'ozda topshirgan sinflari chiqadi. Tasdiqlash va Excel oldingidek.
+- Shu kunlarga to'g'ri kelgan 2 haftalik imtihon (natijasi bo'lmasa) olib tashlanadi va qayta ochilmaydi.
+- Ota-ona: «2-chorak imtihoni (…)» sarlavhasi; «Choraklar bo'yicha» ustunida qog'ozdagi chorak foizi.
+- `ExamDay.quarter`, `end_date`, `online_groups` (migratsiya `exams/0002`), testlar `exams/tests.py`.
+
 ## Dashboard: oyda tushgan pul tarkibi (2026-12-23, deploy qilindi 24.12 00:26 va 00:35, prod `9bde2fc`)
 - Founder (Tibbiyot): «kutilgan to'lov bilan to'langan farq qilyapti, yig'ilgan kutilgandan ko'p». Sabab: «To'langan» — oyda kassaga tushgan hamma pul, unda o'tgan oylar qarzi va keyingi oy uchun oldindan to'lov ham bor (dekabr, Tibbiyot: kutilgan ≈169 mln, tushum ≈171 mln, shundan dekabr uchun ≈145 mln, eski qarz ≈23 mln, oldindan ≈2,6 mln).
 - Endi «To'langan» ostida: **shu oy uchun · eski qarzlar · oldindan**; tashkilot kartasida «shu oy uchun», filial jadvalida sichqoncha bilan ko'rsatilganda. Har o'quvchi × filial: oy ichidagi to'lov avval eski qarzni, keyin shu oy hisobini yopadi, ortgani — oldindan; oy boshidagi avans shu oy hisobini birinchi yopadi.

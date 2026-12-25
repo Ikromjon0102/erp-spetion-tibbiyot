@@ -48,14 +48,46 @@ def exams(request):
         resp['Content-Disposition'] = f'attachment; filename="imtihon-{org.pk}-{day.date:%Y-%m-%d}.xlsx"'
         return resp
     report = services.day_report(day) if day else []
+    today = timezone.localdate()
+    online = set(day.online_groups.values_list('pk', flat=True)) if day and day.quarter else set()
+    groups = services.school_groups(org)
     return render(request, 'panel/exams.html', {
+        'online_names': [g.name for g in groups if g.pk in online], 'today': today, 'quarter_now': services.quarter_now(today),
+        'edit_groups': [{'g': g, 'on': g.pk in online} for g in groups],
+        'new_groups': [{'g': g, 'on': services.takes_online(g.name)} for g in groups],
         'nav': 'exams', 'org': org, 'orgs': schools, 'days': days, 'day': day, 'report': report, 'can_approve': can_approve,
         'is_open': day is not None and services.is_open(day), 'now': timezone.now(),
         'n_sheets': sum(len(g['rows']) for g in report), 'n_classes': sum(1 for g in report if g['rows'])})
 
 
+def _save_quarter(request, org, day, edit):
+    if edit and (day is None or not day.quarter):
+        raise Http404
+    p = request.POST
+    try:
+        if edit and day.approved:
+            raise services.ExamError("Natijalar tasdiqlangan — avval tasdiqni bekor qiling")
+        try:
+            start, end = date.fromisoformat(p.get('date', '')), date.fromisoformat(p.get('end_date', ''))
+            deadline = timezone.make_aware(datetime.fromisoformat(p['deadline'])) if p.get('deadline') else None
+        except ValueError:
+            raise services.ExamError("Sanalarni to'g'ri kiriting")
+        quarter = int(p['quarter']) if p.get('quarter', '').isdigit() else None
+        online = {int(x) for x in p.getlist('online') if x.isdigit()}
+        saved = services.save_quarter(org, quarter, start, end, online, deadline, day if edit else None)
+    except services.ExamError as e:
+        messages.error(request, str(e))
+        return _back(org, day)
+    audit.log(request, "Chorak imtihonini o'zgartirdi" if edit else 'Chorak imtihonini ochdi', label=f'{org.label}: {saved.title}',
+              details={'Platformada': [g.name for g in saved.online_groups.all()]}, target_type='exams')
+    messages.success(request, f"{saved.title}: ustozlar {timezone.localtime(saved.deadline):%d.%m.%Y %H:%M} gacha kiritadi")
+    return _back(org, saved)
+
+
 def _action(request, org, day):
     action = request.POST.get('action')
+    if action in ('add_quarter', 'edit_quarter'):
+        return _save_quarter(request, org, day, action == 'edit_quarter')
     if action == 'add_day':
         try:
             d = date.fromisoformat(request.POST.get('date', ''))
@@ -71,7 +103,7 @@ def _action(request, org, day):
         return _back(org, new)
     if day is None:
         return _back(org)
-    label = f'{org.label}: {day.date:%d.%m.%Y}'
+    label = f'{org.label}: {day.title}'
     try:
         if action == 'approve':
             services.approve(day, request.user)

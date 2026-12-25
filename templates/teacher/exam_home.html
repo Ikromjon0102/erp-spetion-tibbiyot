@@ -3,12 +3,12 @@
 {% block heading %}Imtihon natijalari{% endblock %}
 {% block content %}
 {% for d in days %}
-<div class="card"><b>{{ d.day.date|date:"d.m.Y" }} imtihoni</b> <span class="muted">· {{ d.day.organization.name }}</span>
-  <div class="hint">Imtihon bo'lgan sinf va fanlarni tanlab natijani kiriting. Muddat: <b>{{ d.day.deadline|date:"d.m.Y H:i" }}</b> gacha. Zavuch tasdiqlagach ota-onalarga ko'rinadi.</div></div>
+<div class="card"><b>{{ d.day.title }}</b> <span class="muted">· {{ d.day.organization.name }}</span>
+  <div class="hint">{% if d.day.quarter %}Qog'ozda topshirgan sinflar natijasini kiriting (platformada topshirgan sinflar bu yerda yo'q).{% else %}Imtihon bo'lgan sinf va fanlarni tanlab natijani kiriting.{% endif %} Muddat: <b>{{ d.day.deadline|date:"d.m.Y H:i" }}</b> gacha. Zavuch tasdiqlagach ota-onalarga ko'rinadi.</div></div>
 {% for r in d.rows %}
 <a class="card exrow" href="{{ r.url }}"><span><b>{{ r.group.name }}</b> <span class="muted">· {{ r.subject.name }}</span></span>
   {% if r.sheet %}<span class="badge ok">{{ r.n }} ta · {{ r.sheet.questions }} savol</span>{% else %}<span class="muted">Kiritish</span>{% endif %}</a>
-{% empty %}<div class="empty">Sizga biriktirilgan sinf yo'q</div>{% endfor %}
+{% empty %}<div class="empty">{% if d.day.quarter %}Qog'ozda topshiradigan sinfingiz yo'q{% else %}Sizga biriktirilgan sinf yo'q{% endif %}</div>{% endfor %}
 {% empty %}
 <div class="empty">Hozir ochiq imtihon yo'q. Imtihon kuni (shanba) dan dushanba 17:00 gacha natija kiritish mumkin.</div>
 {% endfor %}

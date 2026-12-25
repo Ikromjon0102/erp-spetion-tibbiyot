@@ -39,7 +39,7 @@ def sheet(request, day_id, gid, sid):
         if not editable:
             messages.error(request, "Kiritish muddati tugagan yoki natijalar tasdiqlangan — o'zgartirish uchun zavuchga ayting")
             return redirect('journal:exam_sheet', day_id=day.pk, gid=gid, sid=sid)
-        label = f'{group.name}, {subject.name}: {day.date:%d.%m.%Y}'
+        label = f'{group.name}, {subject.name}: {day.title}'
         if request.POST.get('action') == 'delete':
             if current:
                 current.delete()

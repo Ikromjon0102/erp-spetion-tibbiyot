@@ -1,6 +1,8 @@
 """Maktab imtihonlari (qog'ozda olinadi, natija tizimga kiritiladi; founder, 2026-12-12).
 Imtihon kuni — tashkilot bo'yicha (har 2 haftada shanba). Ustoz o'zi dars beradigan sinf va fan uchun savollar sonini va
-har o'quvchi nechta topganini kiritadi (dushanba 17:00 gacha). Zavuch/rahbar tasdiqlagach ota-onaga ko'rinadi. Jurnalga (Grade) yozilmaydi."""
+har o'quvchi nechta topganini kiritadi (dushanba 17:00 gacha). Zavuch/rahbar tasdiqlagach ota-onaga ko'rinadi. Jurnalga (Grade) yozilmaydi.
+Chorak imtihoni (2026-12-25) — zavuch ochadigan, bir necha kunlik `ExamDay` (`quarter`, `end_date`); platformada topshiradigan sinflar
+(`online_groups`) qog'oz ro'yxatiga chiqmaydi."""
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -11,6 +13,10 @@ MAX_QUESTIONS = 200
 class ExamDay(models.Model):
     organization = models.ForeignKey('org.Organization', on_delete=models.CASCADE, related_name='exam_days', verbose_name='Tashkilot')
     date = models.DateField('Imtihon kuni')
+    quarter = models.PositiveSmallIntegerField('Chorak', null=True, blank=True, choices=[(n, f'{n}-chorak') for n in range(1, 5)],
+                                               help_text="Bo'sh — oddiy (2 haftalik) imtihon")
+    end_date = models.DateField('Oxirgi kuni', null=True, blank=True, help_text='Faqat chorak imtihoni')
+    online_groups = models.ManyToManyField('academics.Group', blank=True, related_name='+', verbose_name='Platformada topshiradigan sinflar')
     deadline = models.DateTimeField('Ustozlar kiritish muddati')
     cancelled = models.BooleanField("Imtihon bo'lmadi", default=False)
     approved_at = models.DateTimeField('Tasdiqlangan', null=True, blank=True)
@@ -23,7 +29,17 @@ class ExamDay(models.Model):
         verbose_name_plural = 'Imtihon kunlari'
 
     def __str__(self):
-        return f'{self.organization} · {self.date:%d.%m.%Y}'
+        return f'{self.organization} · {self.title}'
+
+    @property
+    def period(self):
+        if self.end_date and self.end_date != self.date:
+            return f'{self.date:%d.%m}–{self.end_date:%d.%m.%Y}'
+        return f'{self.date:%d.%m.%Y}'
+
+    @property
+    def title(self):
+        return f'{self.quarter}-chorak imtihoni ({self.period})' if self.quarter else f'{self.period} imtihoni'
 
     @property
     def approved(self):

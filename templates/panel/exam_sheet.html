@@ -2,7 +2,7 @@
 {% block title %}{{ sheet.group.name }} · {{ sheet.subject.name }}{% endblock %}
 {% block heading %}<a class="muted" href="{% url 'panel:exams' %}?org={{ sheet.day.organization_id }}&kun={{ sheet.day_id }}" style="font-weight:600">Imtihon natijalari</a> <span class="muted">/</span> {{ sheet.group.name }} · {{ sheet.subject.name }}{% endblock %}
 {% block content %}
-<div class="card">{{ sheet.day.date|date:"d.m.Y" }} imtihoni · <b>{{ sheet.questions }}</b> ta savol · kiritildi {{ stats.entered }} ta{% if stats.absent %}, {{ stats.absent }} kelmadi{% endif %}{% if stats.avg is not None %} · sinf o'rtachasi <b>{{ stats.avg }}%</b>{% endif %}
+<div class="card">{{ sheet.day.title }} · <b>{{ sheet.questions }}</b> ta savol · kiritildi {{ stats.entered }} ta{% if stats.absent %}, {{ stats.absent }} kelmadi{% endif %}{% if stats.avg is not None %} · sinf o'rtachasi <b>{{ stats.avg }}%</b>{% endif %}
   <div class="muted" style="margin-top:4px">Kiritgan: {{ sheet.entered_by.get_full_name|default:"—" }}, {{ sheet.updated_at|date:"d.m.Y H:i" }}</div></div>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>№</th><th>O'quvchi</th><th>To'g'ri</th><th>%</th></tr></thead><tbody>
 {% for x in rows %}<tr><td>{{ forloop.counter }}</td><td>{{ x.name }}</td>

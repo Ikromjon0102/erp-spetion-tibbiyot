@@ -282,7 +282,7 @@
 {% if not kindergarten %}<section class="tabpane" id="tab-grades" hidden>
   <h1 class="page">Baholar</h1>
   {% if exam_latest %}
-  <h2 class="sec">{{ exam_latest.date|date:"d.m.Y" }} imtihoni</h2>
+  <h2 class="sec">{{ exam_latest.title }}</h2>
   <div class="card xm-last">
     {% for r in exam_latest.rows %}<div class="xm-row"><span>{{ r.subject }}</span>{% if r.absent %}<span class="muted">kelmadi</span>{% else %}<span><b>{{ r.correct }}/{{ r.questions }}</b> <small class="muted">{{ r.percent }}%</small></span>{% endif %}</div>{% endfor %}
     {% if exam_latest.questions %}<div class="xm-row tot"><span>Jami</span><span><b>{{ exam_latest.correct }}/{{ exam_latest.questions }}</b> <small class="muted">{{ exam_latest.percent }}%</small></span></div>{% endif %}

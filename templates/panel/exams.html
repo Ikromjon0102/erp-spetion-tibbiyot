@@ -7,17 +7,17 @@
   {% if orgs|length > 1 %}<div><label class="muted" style="font-size:13px">Maktab</label><br>
     <select name="org" onchange="this.form.submit()">{% for o in orgs %}<option value="{{ o.pk }}"{% if o.pk == org.pk %} selected{% endif %}>{{ o.name }}</option>{% endfor %}</select></div>{% else %}<input type="hidden" name="org" value="{{ org.pk }}">{% endif %}
   <div><label class="muted" style="font-size:13px">Imtihon kuni</label><br>
-    <select name="kun" onchange="this.form.submit()">{% for d in days %}<option value="{{ d.pk }}"{% if d.pk == day.pk %} selected{% endif %}>{{ d.date|date:"d.m.Y" }}{% if d.cancelled %} — bo'lmadi{% elif d.approved %} — tasdiqlangan{% endif %}</option>{% empty %}<option>—</option>{% endfor %}</select></div>
+    <select name="kun" onchange="this.form.submit()">{% for d in days %}<option value="{{ d.pk }}"{% if d.pk == day.pk %} selected{% endif %}>{% if d.quarter %}{{ d.title }}{% else %}{{ d.period }}{% endif %}{% if d.cancelled %} — bo'lmadi{% elif d.approved %} — tasdiqlangan{% endif %}</option>{% empty %}<option>—</option>{% endfor %}</select></div>
 </form>
 
 {% if not day %}<div class="empty">Imtihon kunlari 12.12.2026 dan boshlab har 2 haftada shanba kuni o'zi ochiladi.</div>{% else %}
 <div class="card">
-  <b>{{ day.date|date:"d.m.Y" }} imtihoni</b> —
+  <b>{{ day.title }}</b> —
   {% if day.cancelled %}<span class="badge gray">bo'lmadi</span>
   {% elif day.approved %}<span class="badge">tasdiqlangan {{ day.approved_at|date:"d.m.Y H:i" }}{% if day.approved_by %}, {{ day.approved_by.get_full_name }}{% endif %}</span> <span class="muted">ota-onalarga ko'rinmoqda</span>
   {% elif is_open %}<span class="badge warn">ustozlar kiritmoqda</span> <span class="muted">muddat {{ day.deadline|date:"d.m.Y H:i" }} gacha</span>
   {% else %}<span class="badge warn">tasdiqlash kutilmoqda</span> <span class="muted">ustozlar muddati {{ day.deadline|date:"d.m.Y H:i" }} da tugagan</span>{% endif %}
-  <div class="muted" style="margin-top:6px">{{ n_classes }} ta sinfdan {{ n_sheets }} ta fan kiritilgan. Ota-onalarga faqat tasdiqlangandan keyin ko'rinadi.</div>
+  <div class="muted" style="margin-top:6px">{{ n_classes }} ta sinfdan {{ n_sheets }} ta fan kiritilgan. Ota-onalarga faqat tasdiqlangandan keyin ko'rinadi.{% if online_names %}<br>Platformada topshiradi: {{ online_names|join:", " }}.{% endif %}</div>
   {% if can_approve %}
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">
     {% if not day.cancelled %}
@@ -27,7 +27,9 @@
         <label class="muted" style="font-size:13px">Ustozlar muddati</label><input type="datetime-local" name="deadline" value="{{ day.deadline|date:'Y-m-d\TH:i' }}"><button class="btn">Saqlash</button></form>
       {% if not n_sheets %}<form method="post">{% csrf_token %}<input type="hidden" name="org" value="{{ org.pk }}"><input type="hidden" name="kun" value="{{ day.pk }}"><input type="hidden" name="action" value="cancel"><button class="btn">Bu kun imtihon bo'lmadi</button></form>{% endif %}
     {% else %}<form method="post">{% csrf_token %}<input type="hidden" name="org" value="{{ org.pk }}"><input type="hidden" name="kun" value="{{ day.pk }}"><input type="hidden" name="action" value="restore"><button class="btn">Imtihon kunini qaytarish</button></form>{% endif %}
-  </div>{% endif %}
+  </div>
+  {% if day.quarter and not day.approved and not day.cancelled %}<details style="margin-top:12px"><summary style="cursor:pointer">Kunlari va sinflarini o'zgartirish</summary>{% include 'panel/_quarter_form.html' with action='edit_quarter' d=day groups=edit_groups %}</details>{% endif %}
+  {% endif %}
 </div>
 
 {% if not day.cancelled %}
@@ -49,6 +51,7 @@
 {% endif %}
 
 {% if can_approve %}
+<details class="card" style="margin-top:14px"><summary style="cursor:pointer"><b>Chorak imtihonini ochish</b></summary>{% include 'panel/_quarter_form.html' with action='add_quarter' d=None groups=new_groups %}</details>
 <form method="post" class="card" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:620px;margin-top:14px">{% csrf_token %}<input type="hidden" name="org" value="{{ org.pk }}"><input type="hidden" name="action" value="add_day">
   <span class="muted" style="font-size:13px">Imtihon boshqa kunga surilgan bo'lsa:</span><input type="date" name="date" required><button class="btn">Imtihon kunini qo'shish</button></form>
 {% endif %}
