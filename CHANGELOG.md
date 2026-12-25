@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Chorak imtihoni: qog'ozdagi natijalarni kiritish (2026-12-25, deploy kutilmoqda)
+## Chorak imtihoni: qog'ozdagi natijalarni kiritish (2026-12-25, deploy qilindi 15:47, prod `0202e4f`)
 - Panel → «Imtihon natijalari» → **«Chorak imtihonini ochish»** (`exams.approve`): chorak, birinchi va oxirgi kuni, ustozlar muddati (bo'sh — oxirgi kuni 19:00) va platformada topshiradigan sinflar («8–10-sinflarni belgilash» tugmasi; hamma qog'ozda bo'lsa belgilanmaydi). Keyin o'zgartirish mumkin; natijasi kiritilgan sinfni platformaga belgilab bo'lmaydi.
 - Ustozda oldingidek «Imtihon» tugmasi: faqat qog'ozda topshirgan sinflari chiqadi. Tasdiqlash va Excel oldingidek.
 - Shu kunlarga yoki 7 kun yaqiniga to'g'ri kelgan 2 haftalik imtihon (natijasi bo'lmasa) olib tashlanadi va qayta ochilmaydi.

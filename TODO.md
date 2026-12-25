@@ -1,12 +1,13 @@
 # Qilinadigan ishlar
 
 ## ▶ Shu yerdan davom (2026-12-09)
-Prod = `9bde2fc` (24.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
+Prod = `0202e4f` (25.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
 **Chorak imtihoni, qog'oz variant (25.12)**
 - [x] Kod: chorak imtihonini ochish, platformadagi sinflar ustozlarga chiqmaydi
-- [ ] Deploy (migratsiya `exams/0002`) — foydalanuvchi 25.12 da «deploy qilmay tur» dedi, ruxsatini kutish; 26.12 da oddiy 2 haftalik imtihon o'zi ochiladi
-- [ ] Deploydan keyin ikkala maktabda «Chorak imtihonini ochish» (25.12, muddat 19:00; Asosiyda 8–10 platformada, Tibbiyotda hamma sinf qog'ozda), ustozlarga xabar
+- [x] (25.12 15:47, prod `0202e4f`) Deploy, migratsiya `exams/0002`
+- [x] (25.12) Ikkala maktabda 2-chorak imtihoni ochildi, muddat 19:00 (Asosiyda 8–10 platformada, Tibbiyotda hamma sinf qog'ozda)
+- [ ] Zavuchlar: muddatdan keyin natijalarni tekshirib tasdiqlaydi
 
 **Dashboard to'lov tarkibi (23.12)**
 - [x] (23.12) «To'langan» ostida shu oy uchun / eski qarzlar / oldindan; «%» va «To'lanmagan» shu oy bo'yicha — founder savoli (Tibbiyot)
