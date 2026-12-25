@@ -13,6 +13,8 @@ EVERY = 14
 DEADLINE_AFTER = timedelta(days=2)   # shanba → dushanba
 DEADLINE_TIME = time(17, 0)
 SCHOOL = 'school'
+QUARTER_DEADLINE = time(19, 0)       # chorak imtihoni: odatda oxirgi kuni 19:00 gacha (2026-12-25), zavuch o'zgartiradi
+QUARTER_GAP = timedelta(days=7)      # chorak imtihoniga shuncha yaqin rejali oddiy imtihon ochilmaydi
 ONLINE_GRADES = (8, 9, 10)
 
 
@@ -38,8 +40,9 @@ def ensure_day(org, today=None):
     d = last_scheduled(today or timezone.localdate())
     if d is None:
         return None
-    if ExamDay.objects.filter(organization=org, quarter__isnull=False, cancelled=False, date__lte=d, end_date__gte=d).exists():
-        return None                     # shu kunlar chorak imtihoni — oddiysi ochilmaydi
+    if ExamDay.objects.filter(organization=org, quarter__isnull=False, cancelled=False,
+                              date__lte=d + QUARTER_GAP, end_date__gte=d - QUARTER_GAP).exists():
+        return ExamDay.objects.filter(organization=org, date=d).first()      # chorak imtihoni yaqin — oddiysi yangidan ochilmaydi
     day, _ = ExamDay.objects.get_or_create(organization=org, date=d, defaults={'deadline': default_deadline(d)})
     return day
 
@@ -52,7 +55,7 @@ def grades_of(name):
 
 
 def takes_online(name):
-    """Odatda platformada topshiradimi (8–10-sinflar; founder, 2026-12-25) — chorak ochilayotganda belgilab qo'yiladi, zavuch o'zgartiradi."""
+    """8–10-sinfmi — formadagi «8–10-sinflarni belgilash» tugmasi uchun (Asosiyda ular platformada, Tibbiyotda hamma qog'ozda; 2026-12-25)."""
     return any(g in ONLINE_GRADES for g in grades_of(name))
 
 
@@ -67,8 +70,7 @@ def quarter_now(today):
 
 
 def quarter_deadline(end):
-    d = default_deadline(end)
-    return d + timedelta(days=1) if timezone.localtime(d).weekday() == 6 else d     # yakshanba — dushanbaga
+    return timezone.make_aware(datetime.combine(end, QUARTER_DEADLINE))
 
 
 @transaction.atomic
@@ -85,6 +87,10 @@ def save_quarter(org, quarter, start, end, online_ids, deadline=None, day=None):
         raise ExamError('Shu kunlarda chorak imtihoni allaqachon ochilgan')
     # natijasi yo'q kunlar (oddiy yoki bekor qilingan chorak) o'rnini chorak oladi
     others.filter(Q(quarter__isnull=True) | Q(cancelled=True), date__range=(start, end), sheets__isnull=True, approved_at__isnull=True).delete()
+    # yaqin orada o'zi ochilgan rejali kun (natijasiz) ham kerak emas
+    for d in others.filter(quarter__isnull=True, cancelled=False, date__range=(start - QUARTER_GAP, end + QUARTER_GAP), sheets__isnull=True, approved_at__isnull=True):
+        if (d.date - FIRST_DAY).days % EVERY == 0:
+            d.delete()
     if others.filter(date=start).exists():
         raise ExamError(f'{start:%d.%m.%Y} da natijasi kiritilgan boshqa imtihon bor — boshqa boshlanish kunini tanlang')
     online = [g for g in school_groups(org) if g.pk in online_ids]

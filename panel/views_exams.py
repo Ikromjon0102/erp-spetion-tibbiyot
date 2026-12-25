@@ -53,8 +53,8 @@ def exams(request):
     groups = services.school_groups(org)
     return render(request, 'panel/exams.html', {
         'online_names': [g.name for g in groups if g.pk in online], 'today': today, 'quarter_now': services.quarter_now(today),
-        'edit_groups': [{'g': g, 'on': g.pk in online} for g in groups],
-        'new_groups': [{'g': g, 'on': services.takes_online(g.name)} for g in groups],
+        'edit_groups': [{'g': g, 'on': g.pk in online, 'senior': services.takes_online(g.name)} for g in groups],
+        'new_groups': [{'g': g, 'on': False, 'senior': services.takes_online(g.name)} for g in groups],
         'nav': 'exams', 'org': org, 'orgs': schools, 'days': days, 'day': day, 'report': report, 'can_approve': can_approve,
         'is_open': day is not None and services.is_open(day), 'now': timezone.now(),
         'n_sheets': sum(len(g['rows']) for g in report), 'n_classes': sum(1 for g in report if g['rows'])})

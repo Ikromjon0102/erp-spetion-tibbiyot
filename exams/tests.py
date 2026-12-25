@@ -186,7 +186,7 @@ class ExamTests(TestCase):
         Teaching.objects.create(teacher=self.t, subject=self.math, group=self.g8)
         regular = services.ensure_day(self.school, date(2026, 12, 26))
         day = self.open_quarter()
-        self.assertEqual(timezone.localtime(day.deadline), at(date(2026, 12, 28), 17))
+        self.assertEqual(timezone.localtime(day.deadline), at(date(2026, 12, 26), 19))
         self.assertFalse(ExamDay.objects.filter(pk=regular.pk).exists())
         self.assertIsNone(services.ensure_day(self.school, date(2026, 12, 27)))
         self.assertEqual(services.teacher_pairs(self.t, day), [(self.g7, self.math)])
@@ -209,6 +209,21 @@ class ExamTests(TestCase):
         self.assertEqual([(q['number'], q['percent']) for q in out['quarters']], [(1, 50), (2, 75)])
         self.client.force_login(self.zavuch)
         self.assertContains(self.client.get(f"{reverse('panel:exams')}?org={self.school.pk}"), 'Platformada topshiradi: 8-B')
+
+    def test_one_day_quarter_all_on_paper(self):
+        regular = services.ensure_day(self.school, date(2026, 12, 26))
+        day = self.open_quarter(end_date='2026-12-25', online=[])
+        self.assertFalse(ExamDay.objects.filter(pk=regular.pk).exists())           # ertangi oddiy imtihon ham kerak emas
+        self.assertIsNone(services.ensure_day(self.school, date(2026, 12, 26)))
+        self.assertEqual([g['group'] for g in services.day_report(day)], [self.g7, self.g8])
+        today = date(2026, 12, 25)
+        self.assertTrue(services.is_open(day, at(today, 18, 59)))
+        self.assertFalse(services.is_open(day, at(today, 19, 1)))
+        self.client.force_login(self.zavuch)
+        self.client.post(reverse('panel:exams'), {'org': self.school.pk, 'kun': day.pk, 'action': 'deadline', 'deadline': '2026-12-25T21:00'})
+        day.refresh_from_db()
+        self.assertTrue(services.is_open(day, at(today, 20)))
+        self.assertIsNotNone(services.ensure_day(self.school, date(2027, 1, 9)))   # keyingi rejali kun odatdagidek
 
     def test_quarter_keeps_days_with_results_and_edits(self):
         regular = services.ensure_day(self.school, date(2026, 12, 26))

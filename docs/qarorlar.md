@@ -286,5 +286,6 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - Eskiz kabinetidagi tasdiqlangan matnlar (service va reklama) panelda tanlab qo'shiladi, tashkilotga bog'lanadi. O'zgaruvchili (%w, %d) matnlar hozircha qo'shilmaydi — keyin o'ylanadi.
 
 ## 2026-12-25: chorak imtihoni
-- 8–10-sinflar exam platformasida, qolgan sinflar qog'ozda topshiradi; qog'ozdagisini fan ustozi oldingi imtihondagidek kiritadi, zavuch tasdiqlaydi.
-- Chorak imtihonini zavuch/rahbar ochadi (o'zi ochilmaydi, bir necha kun davom etishi mumkin). Shu kunlarda oddiy 2 haftalik imtihon ochilmaydi (texnik qaror).
+- Asosiy maktab: 8–10-sinflar exam platformasida, qolganlari qog'ozda. Tibbiyot: hamma sinf qog'ozda; qog'ozdagisini fan ustozi oldingi imtihondagidek kiritadi, zavuch tasdiqlaydi.
+- Chorak imtihonini zavuch/rahbar ochadi (o'zi ochilmaydi, bir necha kun davom etishi mumkin). Shu kunlarda va 7 kun yaqinida oddiy 2 haftalik imtihon ochilmaydi (texnik qaror).
+- Ustozlar muddati: imtihon kuni 19:00 gacha, zavuch o'zgartira oladi.

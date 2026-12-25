@@ -3,11 +3,12 @@
   <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
     <label class="muted" style="font-size:13px">Chorak<br><select name="quarter">{% for n in '1234' %}<option value="{{ n }}"{% if d and d.quarter|stringformat:'d' == n or not d and quarter_now|stringformat:'d' == n %} selected{% endif %}>{{ n }}-chorak</option>{% endfor %}</select></label>
     <label class="muted" style="font-size:13px">Birinchi kuni<br><input type="date" name="date" required value="{% if d %}{{ d.date|date:'Y-m-d' }}{% else %}{{ today|date:'Y-m-d' }}{% endif %}"></label>
-    <label class="muted" style="font-size:13px">Oxirgi kuni<br><input type="date" name="end_date" required value="{{ d.end_date|date:'Y-m-d' }}"></label>
+    <label class="muted" style="font-size:13px">Oxirgi kuni<br><input type="date" name="end_date" required value="{% if d %}{{ d.end_date|date:'Y-m-d' }}{% else %}{{ today|date:'Y-m-d' }}{% endif %}"></label>
     <label class="muted" style="font-size:13px">Ustozlar muddati<br><input type="datetime-local" name="deadline" value="{{ d.deadline|date:'Y-m-d\TH:i' }}"></label>
   </div>
-  {% if not d %}<div class="muted" style="font-size:12.5px;margin-top:6px">Muddat bo'sh qoldirilsa — oxirgi kundan 2 kun keyin, soat 17:00.</div>{% endif %}
-  <div style="margin-top:12px"><b>Platformada topshiradigan sinflar</b> <span class="muted" style="font-size:13px">— belgilanganlari ustozlarga chiqmaydi, qolganlari qog'ozdan kiritiladi</span></div>
-  <div style="display:flex;gap:6px 16px;flex-wrap:wrap;margin:8px 0 12px">{% for x in groups %}<label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="online" value="{{ x.g.pk }}"{% if x.on %} checked{% endif %}>{{ x.g.name }}</label>{% endfor %}</div>
+  {% if not d %}<div class="muted" style="font-size:12.5px;margin-top:6px">Muddat bo'sh qoldirilsa — oxirgi kuni soat 19:00. Keyin istalgan payt o'zgartirish mumkin.</div>{% endif %}
+  <div style="margin-top:12px"><b>Platformada topshiradigan sinflar</b> <span class="muted" style="font-size:13px">— belgilanganlari ustozlarga chiqmaydi. Hamma qog'ozda topshirsa — hech birini belgilamang</span></div>
+  <button type="button" class="btn" style="margin-top:8px" onclick="this.form.querySelectorAll('[data-senior]').forEach(function(c){c.checked=true})">8–10-sinflarni belgilash</button>
+  <div style="display:flex;gap:6px 16px;flex-wrap:wrap;margin:8px 0 12px">{% for x in groups %}<label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="online" value="{{ x.g.pk }}"{% if x.senior %} data-senior{% endif %}{% if x.on %} checked{% endif %}>{{ x.g.name }}</label>{% endfor %}</div>
   <button class="btn primary">{% if d %}Saqlash{% else %}Ustozlarga ochish{% endif %}</button>
 </form>
