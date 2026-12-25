@@ -9,6 +9,11 @@ Prod = `0202e4f` (25.12), `main` = origin/main. Deploy tartibi — `docs/runbook
 - [x] (25.12) Ikkala maktabda 2-chorak imtihoni ochildi, muddat 19:00 (Asosiyda 8–10 platformada, Tibbiyotda hamma sinf qog'ozda)
 - [ ] Zavuchlar: muddatdan keyin natijalarni tekshirib tasdiqlaydi
 
+**Ota-ona va ustoz ilovasi: yangi g'oyalar (25.12, muhokamada)**
+- [ ] Xulq-atvor balli: Nizom loyihasi yozildi (Claude hujjati, havola egasida) — chorakda 100 ball, 4 daraja (−2/−5/−15/−30), rag'bat ballari. Avval maktab muhokamasi va 1–2 sinfda sinov, keyin kod (4-chorak)
+- [ ] Baho qo'yishda izoh yozish joyi (server va ota-ona sahifasi tayyor, ustoz oynasida maydon yo'q) — tasdiq kutilmoqda
+- [ ] Taklif va shikoyat bo'limi; e'longa rasm va «Ko'proq» menyusi; «Bolamni olib ketaman» — kim qabul qilishi aniqlanadi
+
 **Dashboard to'lov tarkibi (23.12)**
 - [x] (23.12) «To'langan» ostida shu oy uchun / eski qarzlar / oldindan; «%» va «To'lanmagan» shu oy bo'yicha — founder savoli (Tibbiyot)
 - [x] (24.12 00:26, prod `d5d034f`) Deploy
