@@ -20,7 +20,7 @@ Prod = `5929539` (29.12), `main` = origin/main. Deploy tartibi — `docs/runbook
 
 **Ota-ona va ustoz ilovasi: yangi g'oyalar (25.12, muhokamada)**
 - [ ] Xulq-atvor balli: Nizom loyihasi yozildi (Claude hujjati, havola egasida) — chorakda 100 ball, 4 daraja (−2/−5/−15/−30), rag'bat ballari. Avval maktab muhokamasi va 1–2 sinfda sinov, keyin kod (4-chorak)
-- [ ] Baho qo'yishda izoh yozish joyi (server va ota-ona sahifasi tayyor, ustoz oynasida maydon yo'q) — tasdiq kutilmoqda
+- Baho qo'yishda izoh maydoni — rejadan olindi (29.12, ustoz vaqtini oladi). Ota-onalardan talab bo'lsa: faqat past bahoda bir bosishli tayyor sabablar, ixtiyoriy
 - [ ] Taklif va shikoyat bo'limi; e'longa rasm va «Ko'proq» menyusi; «Bolamni olib ketaman» — kim qabul qilishi aniqlanadi
 
 **Dashboard to'lov tarkibi (23.12)**

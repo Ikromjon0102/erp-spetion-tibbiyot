@@ -293,3 +293,6 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 ## 2026-12-29: to'lovni tasdiqlash, maktabda qo'shimcha guruh (foydalanuvchi)
 - Maktab o'quvchisi faqat bitta sinfda: qo'shimcha guruhga qo'shish olib tashlandi (ko'p chalkashlik keltirgan). Prodda ochiq qo'shimcha yozuv yo'q edi.
 - To'lov yozilishidan oldin kassir summa va tafsilotni ko'rib tasdiqlaydi.
+
+## 2026-12-29: bahoga izoh (foydalanuvchi)
+- Ustoz har bahoga izoh yozmaydi: ko'p vaqt oladi. Maydon qo'shilmaydi; ota-onalardan talab bo'lsa, faqat past baho uchun tayyor sabablar ko'rib chiqiladi.
