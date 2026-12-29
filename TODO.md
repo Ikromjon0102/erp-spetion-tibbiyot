@@ -1,13 +1,13 @@
 # Qilinadigan ishlar
 
 ## ▶ Shu yerdan davom (2026-12-09)
-Prod = `d2b4c3f` (29.12 17:48), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
+Prod = `9575680` (29.12 22:18), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
 **Founder yordamchisi (29.12)** — `assistant/`, yoqish tartibi `docs/runbook.md`
 - [x] Tugmalar, 08:00 xulosa, AI qatlami, testlar; hisobotlar prod ma'lumotida o'qish rejimida tekshirildi
 - [x] (29.12 17:48, prod `d2b4c3f`) Deploy, faqat foydalanuvchiga ochildi, cron 08:00
 - [x] (29.12) Foydalanuvchi botga ulandi, 5 ta tugmani sinadi
-- [ ] «Ketishi mumkin» tuzatishini deploy qilish (terminal skani hisobga olinadi)
+- [x] (29.12 22:18, prod `9575680`) «Ketishi mumkin» tuzatishi deploy qilindi (terminal skani hisobga olinadi)
 - [ ] Ustoz «kelmadi» qo'ygan, lekin terminaldan o'tgan bolalar — davomat aniqligi, zavuchlar bilan ko'rish
 - [ ] API kaliti (foydalanuvchi) → haqiqiy savollar bilan sinash, narxini o'lchash
 - [ ] Foydalanuvchi tekshirgach — founderga ochish; keyinroq filial rahbarlariga (faqat o'z filiali)

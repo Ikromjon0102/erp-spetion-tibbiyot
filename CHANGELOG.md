@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Yordamchi: «Ketishi mumkin» tuzatildi (2026-12-29, hali deploy qilinmagan)
+## Yordamchi: «Ketishi mumkin» tuzatildi (2026-12-29, deploy qilindi 22:18, prod `9575680`)
 - Terminaldan o'tgan kun endi «kelgan» hisoblanadi, ustoz davomatda «kelmadi» qo'ygan bo'lsa ham (maktablardagi 4 boladan 3 tasi noto'g'ri tushgan edi). Ketma-ket va 30 kunlik hisob bir xil kunlardan, to'liq sababli kunlarsiz (`reports.presence_days`).
 - Bot ulanganda darhol yordamchi tugmalari chiqadi; eski «Baholar» tugmasi AI'ga savol bo'lib ketmaydi.
 
