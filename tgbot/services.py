@@ -54,7 +54,7 @@ def _send_all(chat_ids, text, path=''):
         send(cid, text, reply_markup=kb)
 
 
-def notify(users, text, path=''):
+def notify(users, text, path='', wait=False):
     """Foydalanuvchilarning bog'langan chatlariga xabar (fonda; token yo'q bo'lsa jim o'tadi)."""
     if not token():
         return
@@ -62,7 +62,7 @@ def notify(users, text, path=''):
     ids = list(TelegramLink.objects.filter(user__in=list(users)).values_list('chat_id', flat=True))
     if not ids:
         return
-    if getattr(settings, 'TELEGRAM_SYNC', False):
+    if wait or getattr(settings, 'TELEGRAM_SYNC', False):        # wait — cron: fon oqimi jarayon bilan birga o'lib qolmasin
         _send_all(ids, text, path)
     else:
         threading.Thread(target=_send_all, args=(ids, text, path), daemon=True).start()

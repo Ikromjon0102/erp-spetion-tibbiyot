@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.models import Student
 from org.scope import branch_ids, branches_for, orgs_for, scope_students
-from sms import eskiz
+from sms import eskiz, failed
 from sms.campaign import debtors, selected
 from sms.models import SmsMessage, SmsTemplate
 from sms.services import daily_limit, normalize_phone, parts, placeholders, queue, render as render_text, sent_today
@@ -199,6 +199,34 @@ def sms_select(request):
         'sample': data['rows'][:40] if data else [], 'cost': data['parts'] * PRICE_PER_PART if data else 0,
         'all': request.POST.get('all') == '1', 'qs': request.POST.get('qs', ''), 'ids': [st.pk for st in students],
         'over_limit': bool(data) and sent_today() + len(data['rows']) > daily_limit(), 'configured': eskiz.configured(), 'back': back})
+
+
+# ------------------------------------------------------------------ ketmagan SMS'lar (29.12)
+
+@panel_required('sms.send')
+def sms_failed(request):
+    """O'zi yuborgan, lekin ketmagan SMS'lar: qayta yuborish yoki yopish. Bildirishnoma shu sahifani ochadi."""
+    if request.method == 'POST' and request.POST.get('amal') == 'yopish':
+        n = failed.close(request.user)
+        audit.log(request, 'Ketmagan SMS ro\'yxatini yopdi', label=f'{n} ta', target_type='sms')
+        messages.success(request, "Ro'yxat yopildi, SMS yuborilmadi")
+        return redirect('panel:sms')
+    if request.method == 'POST':
+        data = failed.plan(request.user)
+        if sent_today() + len(data['rows']) > daily_limit():
+            messages.error(request, f"Kunlik chegara ({daily_limit()} ta) oshib ketadi — ertaga yuboring")
+            return redirect('panel:sms_failed')
+        n = failed.resend(request.user)
+        if n:
+            audit.log(request, 'Ketmagan SMS\'larni qayta yubordi', label=f'{n} ta', target_type='sms', details={'SMS': n})
+            messages.success(request, f"{n} ta SMS navbatga qo'yildi — bir necha daqiqada yuboriladi. Ketmasa, sizga yana xabar keladi.")
+        else:
+            messages.info(request, "Qayta yuboriladigan SMS yo'q")
+        return redirect('panel:sms')
+    data = failed.plan(request.user)
+    return render(request, 'panel/sms_failed.html', {
+        'nav': 'sms_failed', 'data': data, 'sample': data['rows'][:40], 'cost': sum(parts(r[1]) for r in data['rows']) * PRICE_PER_PART,
+        'balance': eskiz.balance() if data['rows'] else None, 'has_push': request.user.push_subscriptions.exists()})
 
 
 # ------------------------------------------------------------------ Eskiz'dan matn qo'shish (22.12)

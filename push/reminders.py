@@ -95,7 +95,7 @@ def send_due(today=None, dry=False):
             title = f'⏳ {len(items)} ta guruhda bosqich tugayapti'
             body = '\n'.join(f'{g.name} — {left_text(n)} ({end:%d.%m})' for g, end, n in items)
             url = '/ustoz/' if e['teacher'] else '/panel/sinflar/bosqichlar/'
-        services.send([e['user']], title, body, url, tag=f'bosqich-{today:%Y%m%d}')
+        services.send([e['user']], title, body, url, tag=f'bosqich-{today:%Y%m%d}', wait=True)      # cron: fon oqimi o'lib qolmasin
         if not e['teacher']:            # ustozlar Telegram botiga ulanmaydi; rahbar ulangan bo'lsa — u yerga ham
-            notify([e['user']], f'<b>{esc(title)}</b>\n{esc(body)}', url)
+            notify([e['user']], f'<b>{esc(title)}</b>\n{esc(body)}', url, wait=True)
     return len(due), len(per_user)

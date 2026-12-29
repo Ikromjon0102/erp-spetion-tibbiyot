@@ -1,0 +1,37 @@
+{% extends 'panel/base.html' %}
+{% block title %}Ketmagan SMS{% endblock %}
+{% block heading %}<a class="muted" href="{% url 'panel:sms' %}" style="font-weight:600">SMS</a> <span class="muted">/</span> Ketmagan SMSlar{% endblock %}
+{% block content %}
+<div class="card" style="max-width:760px">
+  {% if data.ids %}
+  <h2 style="margin-top:0">Siz yuborgan {{ data.ids|length }} ta SMS ketmadi</h2>
+  <p class="muted" style="margin-top:-6px">SMS xizmati (Eskiz) bilan aloqa bo'lmagan yoki u SMSni qabul qilmagan. Pul yechilmagan.</p>
+  <ul style="line-height:1.8;margin-top:0">
+    <li>Hozir qayta yuboriladi: <b>{{ data.rows|length }}</b> ta, taxminan <b>{{ cost|floatformat:"0g" }} so'm</b></li>
+    {% if data.paid %}<li>Qarzini to'lab bo'lgan: {{ data.paid }} ta, ularga yuborilmaydi</li>{% endif %}
+    {% if data.repeat %}<li>Shu matnni keyin olgan: {{ data.repeat }} ta, takrorlanmaydi</li>{% endif %}
+    {% if data.left %}<li>Chiqib ketgan o'quvchi: {{ data.left }} ta, yuborilmaydi</li>{% endif %}
+    {% if data.off %}<li>Matni o'chirilgan: {{ data.off }} ta, yuborilmaydi</li>{% endif %}
+  </ul>
+  {% if data.rows %}
+  {% if balance is None %}<div class="msg error">Eskiz hozir ham javob bermayapti. Birozdan keyin shu sahifani yangilab ko'ring.</div>
+  {% elif balance < cost %}<div class="msg error">Eskiz balansi {{ balance|floatformat:"0g" }} so'm, bu yetmasligi mumkin. Avval balansni to'ldiring.</div>{% endif %}
+  <details style="margin:10px 0 16px"><summary style="cursor:pointer;font-weight:600">Kimlarga ({{ sample|length }}{% if data.rows|length > sample|length %} / {{ data.rows|length }}{% endif %})</summary>
+    <div class="tbl-wrap"><table class="tbl"><tbody>{% for phone, text, s, b in sample %}<tr><td class="mono" style="white-space:nowrap">+{{ phone }}{% if s %}<div class="muted" style="font-size:12px">{{ s.user.last_name }} {{ s.user.first_name }}</div>{% endif %}</td><td style="font-size:13px">{{ text }}</td></tr>{% endfor %}</tbody></table></div>
+  </details>{% endif %}
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+  {% if data.rows %}<form method="post" data-confirm="{{ data.rows|length }} ta SMS qayta yuborilsinmi? Pul Eskiz balansidan yechiladi." data-confirm-ok="Qayta yuborish">{% csrf_token %}
+    <button class="btn primary"><svg class="ic"><use href="#p-send"/></svg>{{ data.rows|length }} ta SMSni qayta yuborish</button></form>{% endif %}
+  <form method="post" data-confirm="Ro'yxat yopilsinmi? Bu SMSlar yuborilmaydi." data-confirm-ok="Yopish">{% csrf_token %}<input type="hidden" name="amal" value="yopish">
+    <button class="btn">Yuborish shart emas, yopish</button></form>
+  </div>
+  {% elif not data.rejected %}<p style="margin:0">Ketmagan SMS yo'q. <a href="{% url 'panel:sms' %}">SMS sahifasiga</a></p>{% endif %}
+</div>
+{% if data.rejected %}<div class="card" style="max-width:760px">
+  <h2 style="margin-top:0">Eskiz yetkaza olmagan: {{ data.rejected|length }} ta</h2>
+  <p class="muted" style="margin-top:-6px">Bu SMSlar yuborilgan, lekin telefonga yetmagan: raqam eskirgan yoki o'chiq bo'lishi mumkin. Qayta yuborish foyda bermaydi, ota-onaning raqamini tekshiring.</p>
+  <div class="tbl-wrap"><table class="tbl"><tbody>{% for m in data.rejected|slice:":60" %}<tr><td class="mono" style="white-space:nowrap">+{{ m.phone }}</td><td>{% if m.student %}{{ m.student.user.last_name }} {{ m.student.user.first_name }}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  {% if not data.ids %}<form method="post" style="margin-top:12px">{% csrf_token %}<input type="hidden" name="amal" value="yopish"><button class="btn">Ko'rdim, yopish</button></form>{% endif %}
+</div>{% endif %}
+{% if not has_push %}<p class="muted" style="font-size:13px">Bunday xabar telefoningizga kelishi uchun bosh sahifada «🔔 Yoqish» ni bosing.</p>{% endif %}
+{% endblock %}

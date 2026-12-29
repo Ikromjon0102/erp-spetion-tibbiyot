@@ -9,9 +9,14 @@ Prod = `9575680` (29.12 22:18), `main` = origin/main. Deploy tartibi — `docs/r
 - [x] (29.12) Foydalanuvchi botga ulandi, 5 ta tugmani sinadi
 - [x] (29.12 22:18, prod `9575680`) «Ketishi mumkin» tuzatishi deploy qilindi (terminal skani hisobga olinadi)
 - [ ] Ustoz «kelmadi» qo'ygan, lekin terminaldan o'tgan bolalar — davomat aniqligi, zavuchlar bilan ko'rish
-- [ ] API kaliti (foydalanuvchi) → haqiqiy savollar bilan sinash, narxini o'lchash
+- [ ] (boshqa kunga qoldi, 29.12) API kaliti (foydalanuvchi) → haqiqiy savollar bilan sinash, narxini o'lchash
 - [ ] Foydalanuvchi tekshirgach — founderga ochish; keyinroq filial rahbarlariga (faqat o'z filiali)
 - [ ] 29.12 dan maktablarda o'quvchi yo'q (ta'til?) — «Dam olish kunlari»ga yozilmagan
+
+**Ketmagan SMS (29.12)** — yuborgan odam o'zi hal qiladi
+- [x] Bildirishnoma, panelda ogohlantirish, «Ketmagan SMSlar» sahifasi, testlar
+- [ ] Deploy (ruxsat bilan)
+- [ ] 22.12 va 25.12 da Eskiz rad etgan 65 ta SMS (REJECTED) sababini Eskiz'dan so'rash
 
 **Skillar (29.12)** — `.claude/skills/`: `/post`, `/deploy`, `/tekshir`, `/qarzdorlar`, `/video`, `/xabar`
 - [x] Yozildi; test, sinov deploy (serverga chiqarmasdan), ko'rik va Excel yangilash sinaldi

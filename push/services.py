@@ -45,15 +45,16 @@ def _send_all(subs, payload):
         _send_one(s, payload)
 
 
-def send(users, title, body='', url='/', tag=''):
-    """Foydalanuvchilarning barcha qurilmalariga bildirishnoma. Obunasi borlar soni qaytadi."""
+def send(users, title, body='', url='/', tag='', wait=False):
+    """Foydalanuvchilarning barcha qurilmalariga bildirishnoma. Obunasi borlar soni qaytadi.
+    `wait` — cron buyruqlari uchun: fon oqimi jarayon bilan birga o'lib qolmasin."""
     if not enabled():
         return 0
     subs = list(Subscription.objects.filter(user__in=list(users), user__is_active=True))
     if not subs:
         return 0
     payload = json.dumps({'title': title[:120], 'body': body[:400], 'url': url, 'tag': tag}, ensure_ascii=False)
-    if getattr(settings, 'PUSH_SYNC', False):
+    if wait or getattr(settings, 'PUSH_SYNC', False):
         _send_all(subs, payload)
     else:
         threading.Thread(target=_send_all, args=(subs, payload), daemon=True).start()

@@ -58,6 +58,9 @@ class SmsMessage(models.Model):
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
     created_at = models.DateTimeField(default=timezone.now, db_index=True)
     sent_at = models.DateTimeField(null=True, blank=True)
+    # ketmagan SMS (29.12, sms/failed.py): yuborgan odamga xabar berilgan va hal qilingan (qayta yuborilgan / yopilgan) vaqti
+    notified_at = models.DateTimeField(null=True, blank=True, editable=False)
+    handled_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ['-created_at', '-pk']

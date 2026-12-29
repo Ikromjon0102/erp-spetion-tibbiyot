@@ -65,6 +65,8 @@ def queue(rows, template, by=None, batch=''):
     """rows: [(telefon, matn, o'quvchi|None, filial|None)] -> yozilgan SmsMessage soni."""
     objs = [SmsMessage(phone=p, text=t, template=template, student=s, branch=b, parts=parts(t), created_by=by, batch=batch)
             for p, t, s, b in rows]
+    from .failed import close_replaced
+    close_replaced(rows, template)               # shu odamlarga oldin ketmagani — endi hal bo'ldi
     SmsMessage.objects.bulk_create(objs)
     if objs:
         kick()

@@ -62,6 +62,7 @@ urlpatterns = [
     path('qurilmalar/vip/', views_vip.vip_list, name='vip_list'),
     path('sms/', views_sms.sms_home, name='sms'),
     path('sms/qarzdorlar/', views_sms.sms_debtors, name='sms_debtors'),
+    path('sms/ketmagan/', views_sms.sms_failed, name='sms_failed'),
     path('sms/sinov/', views_sms.sms_test, name='sms_test'),
     path('sms/tanlab/', views_sms.sms_select, name='sms_select'),
     path('sms/eskiz/', views_sms.sms_import, name='sms_import'),

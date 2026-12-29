@@ -2,6 +2,13 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Ketmagan SMS: yuborgan odamga xabar va qayta yuborish (2026-12-29, hali deploy qilinmagan)
+- SMS ketmasa (Eskiz bilan aloqa yo'q, qabul qilmadi yoki rad etdi) — **yuborgan odamning o'ziga** brauzer bildirishnomasi va (ulangan bo'lsa) Telegram: «N ta SMS ketmadi». Bir marta, 08:00–21:00 orasida, urinishlar tugagach. Panelda ham hal qilinguncha ogohlantirish turadi.
+- Bosilsa — **«Ketmagan SMSlar»** (`/panel/sms/ketmagan/`): soni, narxi, balans; «Qayta yuborish» yoki «Yopish». Qarz eslatmasi bugungi qarz bo'yicha qayta tuziladi: to'lab bo'lganlarga ketmaydi, summa yangilanadi; ikki marta bosilsa ham bir marta ketadi. Odatdagi yo'l bilan qayta yuborilsa ham ro'yxat o'zi yopiladi.
+- Eskiz qabul qilib, yetkaza olmaganlari (REJECTED) alohida, qayta yuborilmaydi — raqamni tekshirish kerak. Ro'yxatda oxirgi 3 kun.
+- Har kim faqat o'zi yuborganini ko'radi. `sms/failed.py`, migratsiya `sms/0004`, testlar `sms/test_failed.py`.
+- Tuzatish: cron'dan ketadigan bosqich eslatmalari (`push/reminders.py`) endi yuborilib bo'lguncha kutadi (`wait=True`).
+
 ## Yordamchi: «Ketishi mumkin» tuzatildi (2026-12-29, deploy qilindi 22:18, prod `9575680`)
 - Terminaldan o'tgan kun endi «kelgan» hisoblanadi, ustoz davomatda «kelmadi» qo'ygan bo'lsa ham (maktablardagi 4 boladan 3 tasi noto'g'ri tushgan edi). Ketma-ket va 30 kunlik hisob bir xil kunlardan, to'liq sababli kunlarsiz (`reports.presence_days`).
 - Bot ulanganda darhol yordamchi tugmalari chiqadi; eski «Baholar» tugmasi AI'ga savol bo'lib ketmaydi.
