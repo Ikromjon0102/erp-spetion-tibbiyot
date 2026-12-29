@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Muzlatish maktablarda ham (2026-12-29, hali deploy qilinmagan)
+## Muzlatish maktablarda ham (2026-12-29, deploy qilindi 10:05, prod `0066011`)
 - O'quvchi kartasidagi «Muzlatish» endi maktablarda ham bor (oldin faqat o'quv markazda edi). Qoida bir xil: eng uzog'i 14 kun, ustma-ust bo'lmaydi, shu kunlar oylikdan chiqadi (kalendar kun); oldindan to'langan bo'lsa ortiqchasi avansga o'tadi; bekor qilinsa hisob qaytadi. Bog'chada — yo'q.
 - `Freeze.KINDS`, `Freeze.allowed_for` (`billing/models.py`), migratsiya yo'q; testlar `billing/test_joined.py`.
 
