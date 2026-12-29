@@ -1,11 +1,11 @@
 # Qilinadigan ishlar
 
 ## ▶ Shu yerdan davom (2026-12-09)
-Prod = `5929539` (29.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
+Prod = `d2b4c3f` (29.12 17:48), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
 **Founder yordamchisi (29.12)** — `assistant/`, yoqish tartibi `docs/runbook.md`
 - [x] Tugmalar, 08:00 xulosa, AI qatlami, testlar; hisobotlar prod ma'lumotida o'qish rejimida tekshirildi
-- [ ] Deploy (ruxsat bilan), foydalanuvchining o'ziga ochish, cron 08:00
+- [x] (29.12 17:48, prod `d2b4c3f`) Deploy, faqat foydalanuvchiga ochildi, cron 08:00
 - [ ] API kaliti (foydalanuvchi) → haqiqiy savollar bilan sinash, narxini o'lchash
 - [ ] Foydalanuvchi tekshirgach — founderga ochish; keyinroq filial rahbarlariga (faqat o'z filiali)
 - [ ] 29.12 dan maktablarda o'quvchi yo'q (ta'til?) — «Dam olish kunlari»ga yozilmagan

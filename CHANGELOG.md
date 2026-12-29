@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Founder yordamchisi: Telegram'da hisobot va savol-javob (2026-12-29, hali deploy qilinmagan)
+## Founder yordamchisi: Telegram'da hisobot va savol-javob (2026-12-29, deploy qilindi 17:48, prod `d2b4c3f`)
 - @spetion_robot'da faqat ro'yxatdagi odamga (`AssistantAccess`, «maktab egasi» yoki texnik admin) tugmalar: **📊 Bugun · 💰 Oylik tushum · 🔴 Qarzdorlar · ⚠️ Ketishi mumkin · 🖥 Tizim holati** (oxirgisi — texnik admin). Hammasini sayt hisoblaydi, AI kerak emas. Boshqalar uchun bot o'zgarmadi.
 - **Har kuni 08:00 xulosa** (`send_digest`): kechagi kun (dushanba — shanba va yakshanba), oy rejasi, qarz, ketishi mumkinlar soni.
 - **Erkin savol** — Claude API (`assistant/ai.py`): AI faqat tayyor hisobot funksiyalarini chaqiradi, bazaga kirmaydi, hech narsani o'zgartirmaydi. O'quvchi ismi AI'ga yuborilmaydi ([O123] belgisi, ismni sayt qo'yadi). Hisobotda yo'q raqam chiqsa ogohlantirish. Xarajat chegarasi kuniga $0,5, oyiga $5; har savol narxi bilan jurnalda (`AiQuestion`).
