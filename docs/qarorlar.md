@@ -2,6 +2,12 @@
 
 Founder taqdimotidan keyin (2026-11-21) loyiha 4 turdagi tashkilotga kengaymoqda. Bu hujjatda qarorlar va sabablari yoziladi. Yangi qaror yuqoridan qo'shiladi.
 
+## Founder yordamchisi (2026-12-29)
+- Raqamni AI emas, sayt hisoblaydi; AI savolni tushunib, tayyor hisobotni tanlaydi. Bazaga kirmaydi, hech narsani o'zgartirmaydi. Asosiy hisobotlar AI'siz tugma bilan ham bor — API to'xtasa ham ishlaydi.
+- O'zimizning serverda, oddiy Messages API bilan (Anthropic'ning tayyor agent xizmatida emas): o'quvchi ma'lumoti va suhbat tarixi o'zimizda qoladi.
+- Kompyuterda bepul model ishlatish rad etildi: mini kompyuter (i3 4-avlod, 4 GB) o'zbekcha savolga yaraydigan modelni ko'tarmaydi.
+- Avval faqat foydalanuvchining o'zida sinaladi, keyin founderga ochiladi.
+
 ## Dashboard «To'langan» tarkibi (2026-12-23)
 - Founder savoli (Tibbiyot): yig'ilgan pul kutilgandan ko'p. «To'langan» kassaga tushgan pul bo'lib qoladi (foyda shundan), lekin ostida uch qism: shu oy uchun, eski qarzlar, oldindan.
 - Taqsimot «Qaysi oy uchun» belgisiga emas, hisob-kitobga tayanadi: to'lov avval eski qarzni, keyin shu oyni yopadi (kassirlar oyni ko'p belgilamagan: noyabrda 89 dan 75 tasi belgisiz).

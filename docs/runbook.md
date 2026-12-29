@@ -147,3 +147,10 @@ gpg -d files-2026-11-23.tgz.gpg | tar -xz -C /var/www    # fayllar: avval oxirgi
 ```
 
 **Qo'lda tiklash:** `sudo -u postgres pg_restore -d erp --clean --no-owner /var/backups/spetion/erp-YYYY-MM-DD.dump`; fayllar: `tar -xzf files-YYYY-MM-DD.tgz -C /var/www`.
+
+## Founder yordamchisi (`assistant/`)
+Birinchi marta yoqish (serverda, `/var/www/erp/app`, `.env` yuklangan holda, `erp` foydalanuvchisi bilan):
+1. `manage.py assistant_access <login>` — ochish (`--off` — yopish, `--no-digest` — xulosasiz; argumentsiz — ro'yxat va xarajat). Bot ulanmagan bo'lsa: `manage.py tg_link <telefon>`.
+2. `manage.py send_digest --dry` — xulosani yubormasdan ko'rish.
+3. `/etc/cron.d/spetion` ga (UTC, Toshkent 08:00): `0 3 * * * erp cd /var/www/erp/app && set -a && . /var/www/erp/.env && set +a && /var/www/erp/venv/bin/python manage.py send_digest >> /var/www/erp/cron.log 2>&1`
+4. AI: `.env` ga `ANTHROPIC_API_KEY=...` (ekranga chiqarmasdan), `systemctl restart erp`. Kalit bo'sh — faqat tugmalar va xulosa. Chegara: `AI_DAY_USD`, `AI_MONTH_USD`; model: `AI_MODEL` (narxi `assistant/ai.py` `PRICES` da bo'lsin).

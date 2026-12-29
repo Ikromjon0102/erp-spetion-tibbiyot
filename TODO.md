@@ -3,6 +3,13 @@
 ## ▶ Shu yerdan davom (2026-12-09)
 Prod = `5929539` (29.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
+**Founder yordamchisi (29.12)** — `assistant/`, yoqish tartibi `docs/runbook.md`
+- [x] Tugmalar, 08:00 xulosa, AI qatlami, testlar; hisobotlar prod ma'lumotida o'qish rejimida tekshirildi
+- [ ] Deploy (ruxsat bilan), foydalanuvchining o'ziga ochish, cron 08:00
+- [ ] API kaliti (foydalanuvchi) → haqiqiy savollar bilan sinash, narxini o'lchash
+- [ ] Foydalanuvchi tekshirgach — founderga ochish; keyinroq filial rahbarlariga (faqat o'z filiali)
+- [ ] 29.12 dan maktablarda o'quvchi yo'q (ta'til?) — «Dam olish kunlari»ga yozilmagan
+
 **Skillar (29.12)** — `.claude/skills/`: `/post`, `/deploy`, `/tekshir`, `/qarzdorlar`, `/video`, `/xabar`
 - [x] Yozildi; test, sinov deploy (serverga chiqarmasdan), ko'rik va Excel yangilash sinaldi
 - [ ] 29.12 10:03–10:08 dagi 137 ta qarz SMS'i ketmagan (Eskiz'ga ulanish uzilgan) — qayta yuborish foydalanuvchida
@@ -115,7 +122,7 @@ Prod = `5929539` (29.12), `main` = origin/main. Deploy tartibi — `docs/runbook
 - [x] Brauzer bildirishnomasi (Web Push, `push/` ilovasi): ustoz sahifasida va panel bosh sahifasida «🔔 Yoqish» kartasi, e'lon chiqqanda darhol, panel → Ustozlar'da kim yoqqani (🔔 va filtr). iPhone — faqat bosh ekranga o'rnatilgan ilovada (iOS 16.4+). Deploy 12.12 22:45: VAPID kalit va cron qo'yildi; founder telefonida sinov xabari keldi (12.12). Qoldi: ustozlarga «Yoqish»ni bosing degan xabar (founder), bir haftadan keyin panelda nechta ustoz yoqqanini ko'rish
 - [ ] ~~Muqobil: Telegram bot ustozni qabul qilsin~~ — kerak emas (ustozlar botdan foydalanmaydi, founder 12.12)
 
-**Founder uchun AI agent (g'oya, founder 10.12 — hozir ish yo'q)**
+**Founder uchun AI agent (g'oya, founder 10.12 — 1-versiya 29.12 da yozildi, yuqorida)**
 - [ ] Founderga shaxsiy AI yordamchi: boshqaruvni osonlashtirish. Misollar: «bugun qaysi filialda nima muammo bor» (kelmaganlar, qarzdorlar, tugayotgan bosqichlar, terminal holati) — ertalabki qisqa xulosa; savolga raqam bilan javob («Markazda dekabr tushumi qancha»); rahbarlar takliflari va savollarini yig'ib berish; xavfli ishni (pul, o'chirish) o'zi qilmaydi — faqat tavsiya, tasdiq founderda
 - [ ] Rahbarlar guruhi uchun bot (shu bilan bog'liq): 1) «/taklif» — takliflar panelda ro'yxat (holati: ko'rildi/qilinadi/rad); 2) «qanday qilaman?» savollariga javob — faqat rahbarlar uchun o'zbekcha qo'llanmaga tayanib, bilmasa «adminga yuborildi»; 3) keyinroq raqamli savollar — faqat shaxsiy chatda, ERP hisobi va filial ruxsati bo'yicha
 - Shart: avval rahbarlar qo'llanmasi; shaxsiy ma'lumot faqat ruxsat doirasida; agent ma'lumot o'zgartirmaydi
@@ -147,7 +154,7 @@ Prod = `5929539` (29.12), `main` = origin/main. Deploy tartibi — `docs/runbook
 
 **Navbatdagi ishlar (boshlanmagan)**
 - [x] (18.12 o'rnatildi, `hikgw_watch.sh`) Gateway rasm xizmati (`dg_pss`, 7091) qotsa — o'zi qayta ishga tushadi + Telegram
-- [ ] Founder AI yordamchisi: reja berildi (6 tool, Telegram + 08:00 xulosa, ~3,5–4 kun, Opus 5.5 ~$25–40/oy) — founder tasdig'i, model va xarajat chegarasi kutilmoqda
+- [x] Founder AI yordamchisi: 1-versiya yozildi (29.12, yuqorida)
 - [x] (18.12 bajarildi: `hikgw_fw.py` + provayder diapazonlari) 7091-port qoidasini server o'zi yangilasin — ikkala maktabning tashqi IP'si dinamik (Asosiy 08.12 da yana o'zgargan edi, qo'lda tuzatildi). Hozirgi qoidalar: `ufw status | grep 7091`
 - [ ] Chiqib ketgan o'quvchilarni terminaldan olib tashlash (ustoz/xodim uchun 08.12 da qilindi — `FaceRemoval`; o'quvchilar uchun founder roziligi kerak)
 - [ ] Skansiz davomat/baho yo'q (3 bosqich, pastda), Markaz ro'yxati (pastda)

@@ -61,6 +61,10 @@ def handle(update):
             return send(chat_id, "Bu raqam maktabda ota-ona sifatida topilmadi. Maktab ma'muriyatiga murojaat qiling.")
         return link(chat_id, frm.get('username'), user)
 
+    if linked and not (text.startswith('/start') and ' ' in text):
+        from assistant import access as assistant_access, bot as assistant_bot
+        if assistant_access.allowed(linked.user) and assistant_bot.handle(chat_id, linked.user, text):
+            return
     if text.startswith('/start'):
         code = text.split(maxsplit=1)[1].strip() if ' ' in text else ''
         if code:

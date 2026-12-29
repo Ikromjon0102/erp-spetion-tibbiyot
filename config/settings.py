@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     'tgbot',
     'sms',
     'ops',
+    'assistant',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -219,6 +220,13 @@ SMS_DAILY_LIMIT = int(os.environ.get('SMS_DAILY_LIMIT', '3000'))
 
 # Telegram bot (token .env da)
 BOT_TOKEN = os.environ.get('BOT_TOKEN', '')
+
+# Founder yordamchisi (assistant/): kalit bo'sh bo'lsa AI o'chiq, tugmalar va 08:00 xulosa baribir ishlaydi
+ANTHROPIC_API_KEY = '' if 'test' in sys.argv else os.environ.get('ANTHROPIC_API_KEY', '')
+AI_MODEL = os.environ.get('AI_MODEL', 'claude-opus-5-6')
+AI_EFFORT = os.environ.get('AI_EFFORT', 'low')
+AI_DAY_USD = float(os.environ.get('AI_DAY_USD', '0.5'))       # xarajat chegarasi, $
+AI_MONTH_USD = float(os.environ.get('AI_MONTH_USD', '5'))
 
 # Tizim holati sahifasi (ops): kuzatiladigan xizmatlar, SSL domenlari, zaxira va healthcheck fayllari
 OPS_SERVICES = ['erp', 'exam-api', 'exam-sweep', 'nginx', 'postgresql@16-main']

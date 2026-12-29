@@ -2,6 +2,14 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Founder yordamchisi: Telegram'da hisobot va savol-javob (2026-12-29, hali deploy qilinmagan)
+- @spetion_robot'da faqat ro'yxatdagi odamga (`AssistantAccess`, «maktab egasi» yoki texnik admin) tugmalar: **📊 Bugun · 💰 Oylik tushum · 🔴 Qarzdorlar · ⚠️ Ketishi mumkin · 🖥 Tizim holati** (oxirgisi — texnik admin). Hammasini sayt hisoblaydi, AI kerak emas. Boshqalar uchun bot o'zgarmadi.
+- **Har kuni 08:00 xulosa** (`send_digest`): kechagi kun (dushanba — shanba va yakshanba), oy rejasi, qarz, ketishi mumkinlar soni.
+- **Erkin savol** — Claude API (`assistant/ai.py`): AI faqat tayyor hisobot funksiyalarini chaqiradi, bazaga kirmaydi, hech narsani o'zgartirmaydi. O'quvchi ismi AI'ga yuborilmaydi ([O123] belgisi, ismni sayt qo'yadi). Hisobotda yo'q raqam chiqsa ogohlantirish. Xarajat chegarasi kuniga $0,5, oyiga $5; har savol narxi bilan jurnalda (`AiQuestion`).
+- «Ketishi mumkin»: ketma-ket kelmagan, ko'p qoldirgan, bahosi tushgan + qarz (`reports.risk`; faqat qarzning o'zi belgi emas).
+- Maktabda deyarli hech kim kelmagan kun «Dam olish kunlari»ga yozilmagan bo'lsa — hisobotda aytiladi.
+- `.env`: `ANTHROPIC_API_KEY` (bo'sh — AI o'chiq), `AI_MODEL`, `AI_EFFORT`, `AI_DAY_USD`, `AI_MONTH_USD`. Yangi paket `anthropic`, migratsiya `assistant/0001`, testlar `assistant/tests.py`. Yoqish tartibi: `docs/runbook.md`.
+
 ## To'lovni tasdiqlash oynasi, maktabda qo'shimcha guruh yo'q (2026-12-29, deploy qilindi 10:49, prod `5929539`)
 - **To'lov qabul qilish:** tugma bosilganda to'lov darhol yozilmaydi — oynada o'quvchi, summa (raqam va so'z bilan), oy, usul, kassa, sana va to'lovdan keyingi qarz/avans chiqadi: «Yo'q, tuzataman» / «Ha, qabul qilaman». Ogohlantirish: bugun shu o'quvchidan to'lov olingan bo'lsa, summa qarzdan ko'p bo'lsa, sana bugungi bo'lmasa. Hamma tashkilotda. `templates/panel/pay.html`, `today_paid` (`panel/views_finance.py`).
 - **Maktabda «Qo'shimcha guruhlar» bo'limi yo'q** (server ham rad etadi); sinf «Tahrirlash»da almashtiriladi. Markaz va bog'chada o'zgarmadi. `Enrollment.allowed_for`; migratsiya yo'q; testlar `panel/test_pay_confirm.py`.
