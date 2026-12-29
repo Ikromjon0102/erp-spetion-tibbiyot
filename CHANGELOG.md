@@ -2,7 +2,7 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
-## Ketmagan SMS: yuborgan odamga xabar va qayta yuborish (2026-12-29, hali deploy qilinmagan)
+## Ketmagan SMS: yuborgan odamga xabar va qayta yuborish (2026-12-29, deploy qilindi 30.12 00:22, prod `fe8c491`)
 - SMS ketmasa (Eskiz bilan aloqa yo'q, qabul qilmadi yoki rad etdi) — **yuborgan odamning o'ziga** brauzer bildirishnomasi va (ulangan bo'lsa) Telegram: «N ta SMS ketmadi». Bir marta, 08:00–21:00 orasida, urinishlar tugagach. Panelda ham hal qilinguncha ogohlantirish turadi.
 - Bosilsa — **«Ketmagan SMSlar»** (`/panel/sms/ketmagan/`): soni, narxi, balans; «Qayta yuborish» yoki «Yopish». Qarz eslatmasi bugungi qarz bo'yicha qayta tuziladi: to'lab bo'lganlarga ketmaydi, summa yangilanadi; ikki marta bosilsa ham bir marta ketadi. Odatdagi yo'l bilan qayta yuborilsa ham ro'yxat o'zi yopiladi.
 - Eskiz qabul qilib, yetkaza olmaganlari (REJECTED) alohida, qayta yuborilmaydi — raqamni tekshirish kerak. Ro'yxatda oxirgi 3 kun.

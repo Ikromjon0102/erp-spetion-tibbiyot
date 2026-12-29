@@ -1,7 +1,7 @@
 # Qilinadigan ishlar
 
 ## ▶ Shu yerdan davom (2026-12-09)
-Prod = `9575680` (29.12 22:18), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
+Prod = `fe8c491` (30.12 00:22), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
 **Founder yordamchisi (29.12)** — `assistant/`, yoqish tartibi `docs/runbook.md`
 - [x] Tugmalar, 08:00 xulosa, AI qatlami, testlar; hisobotlar prod ma'lumotida o'qish rejimida tekshirildi
@@ -15,7 +15,7 @@ Prod = `9575680` (29.12 22:18), `main` = origin/main. Deploy tartibi — `docs/r
 
 **Ketmagan SMS (29.12)** — yuborgan odam o'zi hal qiladi
 - [x] Bildirishnoma, panelda ogohlantirish, «Ketmagan SMSlar» sahifasi, testlar
-- [ ] Deploy (ruxsat bilan)
+- [x] (30.12 00:22, prod `fe8c491`) Deploy; 08:00 da Azizaga birinchi bildirishnoma ketadi — kelganini tekshirish
 - [ ] 22.12 va 25.12 da Eskiz rad etgan 65 ta SMS (REJECTED) sababini Eskiz'dan so'rash
 
 **Skillar (29.12)** — `.claude/skills/`: `/post`, `/deploy`, `/tekshir`, `/qarzdorlar`, `/video`, `/xabar`
