@@ -32,6 +32,10 @@ def children_of(user):
 def link(chat_id, username, user):
     TelegramLink.objects.update_or_create(chat_id=chat_id, defaults={'user': user, 'username': username or ''})
     kids = children_of(user)
+    from assistant import access as assistant_access, bot as assistant_bot
+    if assistant_access.allowed(user):
+        send(chat_id, f'✅ Ulandi, {esc(user.get_full_name())}!')
+        return assistant_bot.reply(chat_id, user, assistant_bot.HELP)
     if not kids:          # panel xodimi (direktor, filial rahbari, hisobchi...): rahbariyat xabarlari shu yerga keladi
         return send(chat_id, f"✅ Ulandi, {esc(user.get_full_name())}!\n\nRahbariyat xabarlari endi shu yerga keladi.", reply_markup=MENU_KB)
     names = '\n'.join(f'• {esc(k.user.get_full_name())} ({esc(k.group or "—")})' for k in kids) or '—'

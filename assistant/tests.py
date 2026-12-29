@@ -97,6 +97,14 @@ class AccessTests(Base):
             self.assertIn('AI hali ulanmagan', self.say('salom')[-1])
         self.assertEqual(AiQuestion.objects.count(), 0)
 
+    def test_linking_shows_assistant_buttons(self):
+        AssistantAccess.objects.create(user=self.boss)
+        with mock.patch('assistant.ai._call') as call:
+            tgbot.handle({'message': {'chat': {'id': 7}, 'from': {'id': 7}, 'contact': {'phone_number': '998901112233', 'user_id': 7}}})
+            self.assertIn('Qarzdorlar', str(self.sent[-1][1]['reply_markup']))
+            self.assertIn('Yordamchi', self.say('📝 Baholar')[-1])
+        call.assert_not_called()
+
     def test_unlink_command_still_works(self):
         AssistantAccess.objects.create(user=self.boss)
         TelegramLink.objects.create(user=self.boss, chat_id=7)
@@ -172,6 +180,24 @@ class ReportTests(Base):
         m = self.org(reports.risk(self.boss), 'Maktab-1')
         self.assertEqual([r['oquvchi'] for r in m['royxat']], [self.st[2].pk])    # st0 qarzdor, lekin darsga keladi
         self.assertIn('6 kun ketma-ket kelmagan', m['royxat'][0]['sabab'])
+
+    def test_terminal_scan_overrides_teacher_absent(self):
+        from access.models import AccessEvent, Device
+        t = Teaching.objects.create(group=self.st[0].group, subject=Subject.objects.create(name='F'),
+                                    teacher=User.objects.create_user('u', password='x', role='teacher'))
+        ls = Lesson.objects.create(teaching=t, weekday=0, period=1, start='09:00', end='09:45')
+        ls2 = Lesson.objects.create(teaching=t, weekday=0, period=2, start='10:00', end='10:45')
+        for s in self.st[:2]:
+            for i in range(1, 7):
+                Attendance.objects.create(student=s, lesson=ls, date=self.today - timedelta(days=i), status='absent')
+                Attendance.objects.create(student=s, lesson=ls2, date=self.today - timedelta(days=i), status='excused')
+            Attendance.objects.create(student=s, lesson=ls, date=self.today - timedelta(days=7), status='excused')
+        dev = Device.objects.create(name='K', branch=self.br[0])
+        for i in range(1, 7):
+            AccessEvent.objects.create(device=dev, student=self.st[0], occurred_at=timezone.now() - timedelta(days=i))
+        found = self.org(reports.risk(self.boss), 'Maktab-1')['royxat']
+        self.assertEqual([r['oquvchi'] for r in found], [self.st[1].pk])          # st0 terminaldan o'tgan
+        self.assertEqual(found[0]['sabab'][:2], ['6 kun ketma-ket kelmagan', '30 kunda 6 dars kunidan 6 tasini qoldirgan'])
 
     def test_last_workday(self):
         from datetime import date

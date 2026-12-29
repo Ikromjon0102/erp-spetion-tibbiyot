@@ -119,14 +119,30 @@ def debtors(user, org_name=None, limit=5):
     return {'hisobot': 'qarz', 'tashkilotlar': rows, 'jami_qarzdor': sum(r['qarzdor'] for r in rows), 'jami_qarz': sum(r['qarz'] for r in rows)}
 
 
+def presence_days(students, today, back=60):
+    """{o'quvchi: {sana: kelganmi}} — ustoz davomati va terminal birga. Terminaldan o'tgan kun — kelgan, ustoz «kelmadi» qo'ygan
+    bo'lsa ham (2026-12-29: ro'yxatdagi 4 boladan 3 tasi aslida maktabda bo'lgan). To'liq sababli kun hisobga olinmaydi."""
+    from access.models import AccessEvent
+    from journal.models import Attendance
+    start, out = today - timedelta(days=back), {}
+    for sid, d, st in (Attendance.objects.filter(student__in=students, date__gte=start, date__lte=today)
+                       .exclude(status=Attendance.Status.EXCUSED).values_list('student_id', 'date', 'status')):
+        day = out.setdefault(sid, {})
+        day[d] = day.get(d, False) or st != Attendance.Status.ABSENT
+    for sid, d in (AccessEvent.objects.filter(student__in=students, occurred_at__date__gte=start, occurred_at__date__lte=today)
+                   .values_list('student_id', 'occurred_at__date').distinct()):
+        out.setdefault(sid, {})[d] = True
+    return out
+
+
 def risk(user, org_name=None, limit=5):
     """Ketib qolishi mumkin bo'lganlar: davomat, qarz va baho belgilaridan ball. Bu taxmin emas, tekshirish uchun belgi.
 
     Ketma-ket kelmagan 5+ kun — 2, 3–4 kun — 1; 30 kunda qoldirgani 40%+ — 2, 25%+ — 1; qarzi 2 oylik+ — 2, 1 oylik+ — 1;
     o'rtacha bahosi 0,7+ tushgan — 1. `RISK_MIN` balldan boshlab ro'yxatga tushadi; faqat qarz — belgi emas (kamida bitta o'qish belgisi kerak).
     """
-    from journal.models import Attendance, Grade
-    from panel.student_lists import absence_streaks, frozen
+    from journal.models import Grade
+    from panel.student_lists import frozen
     limit = max(1, min(int(limit), MAX_LIST))
     today = timezone.localdate()
     since = today - timedelta(days=30)
@@ -137,11 +153,7 @@ def risk(user, org_name=None, limit=5):
         if not info:
             continue
         sub = active.values('pk')
-        streak = absence_streaks(sub, today)
-        days = {}
-        for sid, d, st in Attendance.objects.filter(student__in=sub, date__gte=since, date__lte=today).values_list('student_id', 'date', 'status'):
-            s = days.setdefault(sid, {})
-            s[d] = s.get(d, False) or st != Attendance.Status.ABSENT
+        days = presence_days(sub, today)
         fees = dict(Charge.objects.filter(student__in=sub, cancelled=False).values('student_id').annotate(m=Max('amount')).values_list('student_id', 'm'))
         debt = summaries_for(u, info)
         q = Q(date__gte=since)
@@ -150,11 +162,16 @@ def risk(user, org_name=None, limit=5):
         found = []
         for sid in info:
             pts, why = 0, []
-            n = streak.get(sid, 0)
+            all_days = days.get(sid, {})
+            n = 0
+            for d in sorted(all_days, reverse=True):
+                if all_days[d]:
+                    break
+                n += 1
             if n >= 3:
                 pts += 2 if n >= 5 else 1
                 why.append(f'{n} kun ketma-ket kelmagan')
-            ds = days.get(sid, {})
+            ds = {d: ok for d, ok in all_days.items() if d >= since}
             missed = sum(1 for ok in ds.values() if not ok)
             if len(ds) >= 6 and missed / len(ds) >= .25:
                 pts += 2 if missed / len(ds) >= .4 else 1

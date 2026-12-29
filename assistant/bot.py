@@ -20,6 +20,7 @@ HELP = ("👋 <b>Yordamchi</b>\n\nPastdagi tugmani bosing yoki savolingizni oddi
         "Har kuni 08:00 da qisqa xulosa keladi. Yordamchi faqat ko'rsatadi, hech narsani o'zgartirmaydi.")
 LIMIT = 4000            # Telegram bitta xabarga 4096 belgi qabul qiladi
 LOCK = 180
+PARENT_BUTTONS = {'📍 Bugun', '📝 Baholar', '🔑 Parolni tiklash'}      # telefonda qolib ketgan oddiy bot tugmalari — AI'ga ketmasin
 
 
 def keyboard(user):
@@ -59,7 +60,9 @@ def _answer(chat_id, user, make, key):
 
 def handle(chat_id, user, text):
     """True — xabar shu yerda ko'rildi. Buyruqlar (/chiqish va h.k.) odatdagi botga qoladi."""
-    if text == '/start':
+    if text in PARENT_BUTTONS and user.children.exists():
+        return False
+    if text == '/start' or text in PARENT_BUTTONS:
         reply(chat_id, user, HELP)
         return True
     if not text or text.startswith('/'):

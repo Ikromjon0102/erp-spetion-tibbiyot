@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Yordamchi: «Ketishi mumkin» tuzatildi (2026-12-29, hali deploy qilinmagan)
+- Terminaldan o'tgan kun endi «kelgan» hisoblanadi, ustoz davomatda «kelmadi» qo'ygan bo'lsa ham (maktablardagi 4 boladan 3 tasi noto'g'ri tushgan edi). Ketma-ket va 30 kunlik hisob bir xil kunlardan, to'liq sababli kunlarsiz (`reports.presence_days`).
+- Bot ulanganda darhol yordamchi tugmalari chiqadi; eski «Baholar» tugmasi AI'ga savol bo'lib ketmaydi.
+
 ## Founder yordamchisi: Telegram'da hisobot va savol-javob (2026-12-29, deploy qilindi 17:48, prod `d2b4c3f`)
 - @spetion_robot'da faqat ro'yxatdagi odamga (`AssistantAccess`, «maktab egasi» yoki texnik admin) tugmalar: **📊 Bugun · 💰 Oylik tushum · 🔴 Qarzdorlar · ⚠️ Ketishi mumkin · 🖥 Tizim holati** (oxirgisi — texnik admin). Hammasini sayt hisoblaydi, AI kerak emas. Boshqalar uchun bot o'zgarmadi.
 - **Har kuni 08:00 xulosa** (`send_digest`): kechagi kun (dushanba — shanba va yakshanba), oy rejasi, qarz, ketishi mumkinlar soni.
