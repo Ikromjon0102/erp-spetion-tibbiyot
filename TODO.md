@@ -3,6 +3,11 @@
 ## ▶ Shu yerdan davom (2026-12-09)
 Prod = `0202e4f` (25.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
+**Muzlatish maktablarda (29.12)**
+- [x] Kod va testlar: maktab o'quvchisi kartasida ham «Muzlatish» (≤14 kun)
+- [ ] Deploy (rozilik kutilmoqda)
+- [ ] Aniqlashtirish: (14 kun qoladi, jiddiy sabab bo'lsa ikkinchi 14 kun ochiladi — 29.12) muzlatilgan kunlarda davomat «kelmadi» hisoblanishi
+
 **Chorak imtihoni, qog'oz variant (25.12)**
 - [x] Kod: chorak imtihonini ochish, platformadagi sinflar ustozlarga chiqmaydi
 - [x] (25.12 15:47, prod `0202e4f`) Deploy, migratsiya `exams/0002`

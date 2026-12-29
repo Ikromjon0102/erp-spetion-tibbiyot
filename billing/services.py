@@ -9,7 +9,7 @@ Qoidalar:
 - Muddati o'tgan qarz: to'lov muddati (oyning X-kuni) o'tgan, lekin to'lanmagan summa. Jarima yo'q.
 - Kelgan sana (founder qarori 2026-12-01): hisob o'quvchi kelgan oydan yoziladi; kelgan oy kalendar kunlari bo'yicha bo'linadi
   (narx x qolgan kunlar / oydagi kunlar, 1000 so'mga yaxlitlanadi). Chiqqan oy to'liq, keyingi oylar yozilmaydi.
-  Muzlatilgan kunlar (o'quv markaz, eng uzog'i 14 kun) ham hisobdan chiqadi.
+  Muzlatilgan kunlar (o'quv markaz va maktablar, eng uzog'i 14 kun) ham hisobdan chiqadi.
 """
 import calendar
 import hashlib

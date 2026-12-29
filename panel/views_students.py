@@ -252,7 +252,7 @@ def student_detail(request, pk):
     from billing.models import Freeze
     from org.models import Organization
     ctx['freezes'] = list(student.freezes.all())
-    ctx['can_freeze'] = ctx['can_change'] and bool(student.branch_id) and student.branch.organization.kind == Organization.Kind.CENTER
+    ctx['can_freeze'] = ctx['can_change'] and Freeze.allowed_for(student)
     ctx['freeze_max'] = Freeze.MAX_DAYS
     if ctx['can_change'] and student.branch_id:
         taken = {e.group_id for e in ctx['enrollments'] if e.left_on is None} | {student.group_id}
@@ -319,14 +319,13 @@ def enrollment_leave(request, pk, eid):
 @require_POST
 @panel_required('students.change')
 def freeze_add(request, pk):
-    """O'qishni muzlatish (faqat o'quv markaz): shu kunlar oylik hisobdan chiqariladi, eng uzog'i 14 kun."""
+    """O'qishni muzlatish (o'quv markaz va maktablar): shu kunlar oylik hisobdan chiqariladi, eng uzog'i 14 kun."""
     from django.utils.dateparse import parse_date
     from billing.models import Freeze
     from billing.services import rebuild_charges
-    from org.models import Organization
     student = get_object_or_404(scope_students(Student.objects.select_related('user', 'branch__organization'), request.user), pk=pk)
-    if not student.branch_id or student.branch.organization.kind != Organization.Kind.CENTER:
-        messages.error(request, "Muzlatish faqat o'quv markazda")
+    if not Freeze.allowed_for(student):
+        messages.error(request, "Muzlatish faqat o'quv markaz va maktablarda")
         return redirect('panel:student', pk=pk)
     try:
         start, end = parse_date(request.POST.get('start') or ''), parse_date(request.POST.get('end') or '')

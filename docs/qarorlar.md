@@ -126,7 +126,7 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - **Kelgan sana** (`Student.joined_on`): hisob shu oydan; oldingi oylar yozilmaydi (bor bo'lsa — «bekor qilingan», o'chirilmaydi).
 - **Chala oy — kalendar kunlari bo'yicha** (founder): narx × (oydagi kunlar − kelmagan kunlar) ÷ oydagi kunlar; 1000 so'mga yaxlitlanadi (bizning tanlov — naqd hisob qulay). Misol: 2 000 000, 5-noyabrdan → 26/30 → 1 733 000. Dars kunlari bo'yicha variant rad etildi (founder: kalendar kun oddiyroq).
 - **Chiqib ketish — chiqqan oy to'liq** (founder), keyingi oylar yozilmaydi. Istisno: ustoz «O'quvchilar» bo'limida ro'yxatdan chiqarish (xato kiritilgan) — joriy oy ham bekor.
-- **Muzlatish — faqat o'quv markaz, eng uzog'i 14 kun** (founder): shu kunlar hisobdan chiqadi; ustma-ust muzlatish taqiqlangan.
+- **Muzlatish — faqat o'quv markaz, eng uzog'i 14 kun** (founder): shu kunlar hisobdan chiqadi; ustma-ust muzlatish taqiqlangan. **O'zgardi (2026-12-29):** maktablarda ham yoqildi, qoida o'sha (14 kun, kalendar kun); bog'chada yo'q. 14 kundan oshsa — jiddiyroq sabab bilan ikkinchi 14 kunlik alohida yozuv ochiladi (ustma-ust tushmasa tizim ruxsat beradi).
 - **Mavjud o'quvchilar:** Tibbiyot — hammasi 01.11.2026 (istisnolarni direktor panelda o'zi tuzatadi — bunday o'quvchi kam), qolgan tashkilotlar — 01.12.2026; shundan keyin kelganlar — o'z sanasi (`set_joined_dates`, avval sinov hisoboti).
 - **Tekshirish:** «Oylik kutilayotgan tushum» hisoboti — oy bo'yicha kim qaysi chegirma/grantda, chala oylar va kutilayotgan jami (founder so'rovi).
 - Qo'lda bekor qilingan yoki qo'lda o'zgartirilgan to'liq oylarga qayta hisoblash tegmaydi.

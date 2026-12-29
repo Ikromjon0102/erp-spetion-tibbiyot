@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## Muzlatish maktablarda ham (2026-12-29, hali deploy qilinmagan)
+- O'quvchi kartasidagi «Muzlatish» endi maktablarda ham bor (oldin faqat o'quv markazda edi). Qoida bir xil: eng uzog'i 14 kun, ustma-ust bo'lmaydi, shu kunlar oylikdan chiqadi (kalendar kun); oldindan to'langan bo'lsa ortiqchasi avansga o'tadi; bekor qilinsa hisob qaytadi. Bog'chada — yo'q.
+- `Freeze.KINDS`, `Freeze.allowed_for` (`billing/models.py`), migratsiya yo'q; testlar `billing/test_joined.py`.
+
 ## Chorak imtihoni: qog'ozdagi natijalarni kiritish (2026-12-25, deploy qilindi 15:47, prod `0202e4f`)
 - Panel → «Imtihon natijalari» → **«Chorak imtihonini ochish»** (`exams.approve`): chorak, birinchi va oxirgi kuni, ustozlar muddati (bo'sh — oxirgi kuni 19:00) va platformada topshiradigan sinflar («8–10-sinflarni belgilash» tugmasi; hamma qog'ozda bo'lsa belgilanmaydi). Keyin o'zgartirish mumkin; natijasi kiritilgan sinfni platformaga belgilab bo'lmaydi.
 - Ustozda oldingidek «Imtihon» tugmasi: faqat qog'ozda topshirgan sinflari chiqadi. Tasdiqlash va Excel oldingidek.

@@ -142,8 +142,9 @@ class Charge(models.Model):
 
 
 class Freeze(models.Model):
-    """O'qishni muzlatish (o'quv markaz): shu kunlar oylik hisobdan chiqariladi (kalendar kun bo'yicha). Eng uzog'i 14 kun."""
+    """O'qishni muzlatish (o'quv markaz va maktablar): shu kunlar oylik hisobdan chiqariladi (kalendar kun bo'yicha). Eng uzog'i 14 kun."""
     MAX_DAYS = 14
+    KINDS = ('center', 'school')        # qaysi tashkilotlarda (Organization.Kind); maktablar — 2026-12-29
 
     student = models.ForeignKey('accounts.Student', on_delete=models.CASCADE, related_name='freezes')
     start = models.DateField('Qaysi kundan')
@@ -156,6 +157,10 @@ class Freeze(models.Model):
         ordering = ['-start']
         verbose_name = 'Muzlatish'
         verbose_name_plural = 'Muzlatishlar'
+
+    @classmethod
+    def allowed_for(cls, student):
+        return bool(student.branch_id) and student.branch.organization.kind in cls.KINDS
 
     @property
     def length(self):

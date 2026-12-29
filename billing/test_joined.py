@@ -156,11 +156,32 @@ class FreezePanelTests(TestCase):
         self.client.post(reverse('panel:freeze_delete', args=[self.s.pk, f.pk]))
         self.assertFalse(Freeze.objects.exists())
 
-    def test_school_cannot_freeze(self):
-        school = Organization.objects.create(name='Maktab', kind=Organization.Kind.SCHOOL)
-        g = Group.objects.create(name='5-B', year='2026', branch=Branch.objects.create(organization=school, name='A'))
-        self.s.group = g
+    def move_to(self, kind):
+        org = Organization.objects.create(name='Boshqa', kind=kind)
+        self.s.group = Group.objects.create(name='5-B', year='2026', branch=Branch.objects.create(organization=org, name='A'))
         self.s.save()
+        return org
+
+    def test_school_can_freeze(self):
+        """Maktabda ham muzlatiladi (2026-12-29): oylik kunlarga bo'linadi, to'langan ortiqchasi avans, bekor qilinsa — qaytadi."""
+        from .services import account
+        org = self.move_to(Organization.Kind.SCHOOL)
+        cfg = BillingSettings.get(org)
+        cfg.monthly_price, cfg.billing_start = 2_000_000, date(2026, 12, 1)
+        cfg.save()
+        today = date(2026, 12, 29)
+        Payment.objects.create(student=self.s, amount=2_000_000, paid_on=date(2026, 12, 5))
+        self.assertEqual(account(self.s, today)['charged'], 2_000_000)
+        self.assertContains(self.client.get(reverse('panel:student', args=[self.s.pk])), self.url)
+        self.client.post(self.url, {'start': '2026-12-10', 'end': '2026-12-23', 'note': 'kasal'})       # 14 kun
+        bill = account(self.s, today)
+        self.assertEqual((bill['charged'], bill['debt'], bill['advance']), (1_097_000, 0, 903_000))     # 2 mln x 17/31
+        self.client.post(reverse('panel:freeze_delete', args=[self.s.pk, Freeze.objects.get().pk]))
+        self.assertEqual(account(self.s, today)['charged'], 2_000_000)
+
+    def test_kindergarten_cannot_freeze(self):
+        self.move_to(Organization.Kind.KINDERGARTEN)
+        self.assertNotContains(self.client.get(reverse('panel:student', args=[self.s.pk])), self.url)
         self.client.post(self.url, {'start': '2026-12-01', 'end': '2026-12-05'})
         self.assertFalse(Freeze.objects.exists())
 
