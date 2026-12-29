@@ -269,7 +269,11 @@ def pay(request, pk):
         quick.append(("Muddati o'tgan", bill['overdue']))
     if monthly and monthly != bill['debt']:
         quick.append(('1 oylik', monthly))
+    # tasdiqlash oynasi uchun: shu o'quvchidan bugun olingan to'lov bo'lsa, ikkinchi marta olinmasin deb ogohlantiriladi
+    today_paid = sum(Payment.objects.filter(student=student, voided=False, created_at__date=timezone.localdate())
+                     .values_list('amount', flat=True))
     return render(request, 'panel/pay.html', {'nav': 'finance', 'student': student, 'bill': bill, 'form': form,
+                                              'today': timezone.localdate(), 'today_paid': int(today_paid),
                                               'kassa': kassa, 'kassas': kassas,
                                               'quick': [(label, int(v)) for label, v in quick],
                                               'methods': METHOD_TILES, 'method': form['method'].value() or 'cash'})

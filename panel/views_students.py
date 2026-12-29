@@ -248,13 +248,16 @@ def student_detail(request, pk):
     # qo'shimcha guruhlar (o'quv markaz: bir o'quvchi bir nechta kursda)
     from academics.models import Enrollment
     ctx['enrollments'] = list(Enrollment.objects.filter(student=student).select_related('group').order_by('left_on', 'group__name'))
+    can_enroll = Enrollment.allowed_for(student)
+    if not can_enroll:          # maktab: bo'lim yo'q; eskidan ochiq qolgani bo'lsa — faqat chiqarish uchun ko'rinadi
+        ctx['enrollments'] = [e for e in ctx['enrollments'] if e.left_on is None]
     ctx['open_other'] = next((e.group for e in ctx['enrollments'] if e.left_on is None and e.group_id != student.group_id), None)
     from billing.models import Freeze
     from org.models import Organization
     ctx['freezes'] = list(student.freezes.all())
     ctx['can_freeze'] = ctx['can_change'] and Freeze.allowed_for(student)
     ctx['freeze_max'] = Freeze.MAX_DAYS
-    if ctx['can_change'] and student.branch_id:
+    if ctx['can_change'] and can_enroll:
         taken = {e.group_id for e in ctx['enrollments'] if e.left_on is None} | {student.group_id}
         ctx['enroll_choices'] = [g for g in Group.objects.filter(branch_id=student.branch_id).order_by('name') if g.pk not in taken]
     kind = student.branch.organization.kind if student.branch_id else Organization.Kind.SCHOOL
@@ -273,6 +276,9 @@ def enrollment_add(request, pk):
     """O'quvchini qo'shimcha guruhga yozish (asosiy guruhi o'zgarmaydi). Oylik hisob shu guruh narxi bo'yicha alohida yoziladi."""
     from academics.models import Enrollment
     student = get_object_or_404(scope_students(Student.objects.select_related('user'), request.user), pk=pk)
+    if not Enrollment.allowed_for(student):
+        messages.error(request, "Maktabda qo'shimcha guruh yo'q. Sinfni «Tahrirlash»da almashtiring")
+        return redirect('panel:student', pk=pk)
     group = Group.objects.filter(pk=request.POST.get('group') or 0, branch_id=student.branch_id).first()
     if group is None or group.pk == student.group_id:
         messages.error(request, 'Guruh tanlanmadi')

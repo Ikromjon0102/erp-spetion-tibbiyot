@@ -16,6 +16,16 @@
   .mth input:checked + .box .ic, .mth input:checked + .box b { color:var(--accent-deep); }
   .mth input:focus-visible + .box { outline:2px solid var(--accent); outline-offset:2px; }
   @media (max-width:560px){ .methods { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .pc-top { text-align:center; padding-bottom:14px; border-bottom:1px dashed var(--line-strong); }
+  .pc-top .who { font-size:17px; font-weight:800; } .pc-top .who small { color:var(--dim); font-weight:600; }
+  .pc-top .sum { font-size:34px; font-weight:800; line-height:1.15; margin:8px 0 2px; color:var(--accent-deep); font-variant-numeric:tabular-nums; }
+  .pc-top .sum small { font-size:17px; } .pc-top .words { color:var(--dim); font-size:13.5px; font-weight:600; }
+  .pc-list { margin:12px 0 0; display:grid; grid-template-columns:auto 1fr; gap:7px 16px; font-size:14.5px; }
+  .pc-list dt { color:var(--dim); } .pc-list dd { margin:0; text-align:right; font-weight:700; }
+  .pc-warn { margin-top:10px; padding:9px 12px; border-radius:12px; font-size:13.5px; font-weight:600; line-height:1.4;
+    color:var(--ink); border:1.5px solid var(--bad); }
+  .pc-ask { margin:16px 0 0; text-align:center; font-weight:700; font-size:15.5px; }
+  .pc-acts { display:grid; grid-template-columns:1fr 1.4fr; gap:8px; margin-top:12px; } .pc-acts .btn { justify-content:center; min-height:46px; }
 </style>
 {% endblock %}
 {% block content %}
@@ -27,7 +37,7 @@
   <p>{% if bill.debt %}Qarz: <b style="color:var(--bad)">{{ bill.debt|money }} so'm</b>{% if bill.overdue %} (shundan muddati o'tgan: {{ bill.overdue|money }}){% endif %}
      {% elif bill.advance %}Avans: <b>{{ bill.advance|money }} so'm</b>{% else %}Qarz yo'q{% endif %}
      {% for d in bill.discounts %}<br><span class="badge">{{ d.discount.name }} −{{ d.discount.percent|floatformat:"-2" }}%</span>{% endfor %}</p>
-  <form method="post">{% csrf_token %}{% if kassa %}<input type="hidden" name="filial" value="{{ kassa.pk }}">{% endif %}
+  <form method="post" id="payForm">{% csrf_token %}{% if kassa %}<input type="hidden" name="filial" value="{{ kassa.pk }}">{% endif %}
     {% include 'panel/_field.html' with f=form.for_month %}
     {% include 'panel/_field.html' with f=form.amount %}
     {% if quick %}<div class="quick" style="display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 16px">
@@ -45,6 +55,22 @@
     <button class="btn primary"><svg class="ic"><use href="#p-check"/></svg>Qabul qilish va chek chiqarish</button> <a class="btn" href="{% url 'panel:finance' %}"><svg class="ic"><use href="#p-x"/></svg>Bekor qilish</a>
   </form>
 </div>
+<div class="mdl-ov cf-ov" id="pcOv" data-debt="{{ bill.debt|floatformat:"0u" }}" data-advance="{{ bill.advance|floatformat:"0u" }}" data-today="{{ today|date:"Y-m-d" }}" data-paid="{{ today_paid|stringformat:"d" }}">
+  <div class="mdl cf" role="alertdialog" aria-modal="true" aria-labelledby="pcAsk" aria-describedby="pcTop"><div class="cf-body">
+    <div class="pc-top" id="pcTop">
+      <div class="who">{{ student.user.last_name }} {{ student.user.first_name }}{% if student.group %} <small>· {{ student.group }}</small>{% endif %}</div>
+      <div class="sum"><span id="pcSum"></span> <small>so'm</small></div><div class="words" id="pcWords"></div>
+    </div>
+    <dl class="pc-list">
+      <dt>Qaysi oy uchun</dt><dd id="pcMonth"></dd><dt>To'lov usuli</dt><dd id="pcMethod"></dd>
+      {% if kassas %}<dt>Kassa</dt><dd>{{ kassa.name }}</dd>{% endif %}
+      <dt>Sana</dt><dd id="pcDate"></dd><dt>To'lovdan keyin</dt><dd id="pcAfter"></dd>
+    </dl>
+    <div id="pcWarns"></div>
+    <p class="pc-ask" id="pcAsk">Hammasi to'g'rimi?</p>
+    <div class="pc-acts"><button type="button" class="btn" id="pcNo">Yo'q, tuzataman</button><button type="button" class="btn primary" id="pcYes"><svg class="ic"><use href="#p-check"/></svg>Ha, qabul qilaman</button></div>
+  </div></div>
+</div>
 {% endblock %}
 {% block js %}
 <script>
@@ -61,6 +87,56 @@
   el.value = fmt(el.value);
   el.addEventListener('input', apply);
   document.querySelectorAll('[data-sum]').forEach(function(b){ b.addEventListener('click', function(){ el.value = fmt(b.dataset.sum); el.focus(); }); });
+})();
+/* Tasdiqlash (2026-12-29): to'lov yozilishidan oldin kim, qancha, qaysi oy va usul bir oynada ko'rsatiladi */
+(function(){
+  var form = document.getElementById('payForm'), ov = document.getElementById('pcOv'), $ = function(id){ return document.getElementById(id); };
+  var yes = $('pcYes'), no = $('pcNo'), ok = false, opened = 0;
+  function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  var ONE = ['', 'bir', 'ikki', 'uch', "to'rt", 'besh', 'olti', 'yetti', 'sakkiz', "to'qqiz"],
+      TEN = ['', "o'n", 'yigirma', "o'ttiz", 'qirq', 'ellik', 'oltmish', 'yetmish', 'sakson', "to'qson"], BIG = ['', 'ming', 'million', 'milliard'];
+  function words(n){
+    var out = [], i = 0;
+    for(; n > 0 && i < BIG.length; n = Math.floor(n / 1000), i++){
+      var t = n % 1000; if(!t) continue;
+      var h = Math.floor(t / 100), p = [h ? ONE[h] + ' yuz' : '', TEN[Math.floor(t / 10) % 10], ONE[t % 10], BIG[i]];
+      out.unshift(p.filter(Boolean).join(' '));
+    }
+    return n > 0 ? '' : out.join(' ');
+  }
+  function warn(text){ var d = document.createElement('div'); d.className = 'pc-warn'; d.textContent = text; $('pcWarns').appendChild(d); }
+  function close(){ ov.classList.remove('show'); form.elements.amount.focus(); }
+  form.addEventListener('submit', function(e){
+    if(ok){ ok = false; return; }
+    var sum = Number(form.elements.amount.value.replace(/\s/g, ''));
+    if(!(sum > 0)) return;                                   // xato summa — server o'zi xabar beradi
+    e.preventDefault();
+    var debt = Number(ov.dataset.debt), adv = Number(ov.dataset.advance), paid = Number(ov.dataset.paid), day = form.elements.paid_on.value;
+    var m = form.elements.for_month, tile = form.querySelector('input[name=method]:checked');
+    $('pcSum').textContent = fmt(sum);
+    var w = words(sum); $('pcWords').textContent = w ? w + " so'm" : '';
+    $('pcMonth').textContent = m.options[m.selectedIndex].text.split(' — ')[0];
+    $('pcMethod').textContent = tile ? tile.parentNode.querySelector('b').textContent : '—';
+    $('pcDate').textContent = day.split('-').reverse().join('.') + (day === ov.dataset.today ? ' (bugun)' : '');
+    $('pcAfter').textContent = sum < debt ? fmt(debt - sum) + " so'm qarz qoladi" : sum === debt ? "Qarz to'liq yopiladi" : 'Avans: ' + fmt(adv + sum - debt) + " so'm";
+    $('pcWarns').textContent = '';
+    if(paid > 0) warn("Diqqat: bu o'quvchidan bugun " + fmt(paid) + " so'm qabul qilingan. Bu yana bitta to'lovmi?");
+    if(debt > 0 && sum > debt) warn('Summa qarzdan ' + fmt(sum - debt) + " so'm ko'p. Ortgani avans bo'ladi.");
+    if(day !== ov.dataset.today) warn('Sana bugungi emas.');
+    ov.classList.add('show'); opened = Date.now(); no.focus();      // Enter ikki marta bosilsa ham to'lov o'zi o'tib ketmaydi
+  });
+  yes.onclick = function(){
+    if(Date.now() - opened < 400) return;                    // ikki marta tez bosish tasdiq emas
+    ov.classList.remove('show'); ok = true;
+    if(form.requestSubmit) form.requestSubmit(); else form.submit();
+  };
+  no.onclick = close;
+  ov.addEventListener('mousedown', function(e){ if(e.target === ov) close(); });
+  document.addEventListener('keydown', function(e){
+    if(!ov.classList.contains('show')) return;
+    if(e.key === 'Escape') close();
+    if(e.key === 'Tab'){ e.preventDefault(); (document.activeElement === no ? yes : no).focus(); }
+  });
 })();
 </script>
 {% endblock %}

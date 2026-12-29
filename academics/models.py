@@ -151,6 +151,11 @@ class Enrollment(models.Model):
     def active(self):
         return self.left_on is None
 
+    @classmethod
+    def allowed_for(cls, student):
+        """Maktabda qo'shimcha guruh yo'q (foydalanuvchi, 2026-12-29): o'quvchi bitta sinfda, sinf «Tahrirlash»da almashtiriladi."""
+        return bool(student.branch_id) and student.branch.organization.kind != 'school'
+
 
 # ---------------------------------------------------------------- o'quv markaz: kurslar va bosqichlar (docs/markaz-bosqichlar.md)
 

@@ -289,3 +289,7 @@ Muammo (Tibbiyot direktori): yangi kelgan o'quvchiga eski oylar ham yozilardi, t
 - Asosiy maktab: 8–10-sinflar exam platformasida, qolganlari qog'ozda. Tibbiyot: hamma sinf qog'ozda; qog'ozdagisini fan ustozi oldingi imtihondagidek kiritadi, zavuch tasdiqlaydi.
 - Chorak imtihonini zavuch/rahbar ochadi (o'zi ochilmaydi, bir necha kun davom etishi mumkin). Shu kunlarda va 7 kun yaqinida oddiy 2 haftalik imtihon ochilmaydi (texnik qaror).
 - Ustozlar muddati: imtihon kuni 19:00 gacha, zavuch o'zgartira oladi.
+
+## 2026-12-29: to'lovni tasdiqlash, maktabda qo'shimcha guruh (foydalanuvchi)
+- Maktab o'quvchisi faqat bitta sinfda: qo'shimcha guruhga qo'shish olib tashlandi (ko'p chalkashlik keltirgan). Prodda ochiq qo'shimcha yozuv yo'q edi.
+- To'lov yozilishidan oldin kassir summa va tafsilotni ko'rib tasdiqlaydi.

@@ -3,6 +3,10 @@
 ## ▶ Shu yerdan davom (2026-12-09)
 Prod = `0066011` (29.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
+**To'lovni tasdiqlash, maktabda qo'shimcha guruh (29.12)**
+- [x] Kod va testlar
+- [ ] Deploy (rozilik kutilmoqda)
+
 **Muzlatish maktablarda (29.12)**
 - [x] Kod va testlar: maktab o'quvchisi kartasida ham «Muzlatish» (≤14 kun)
 - [x] (29.12 10:05, prod `0066011`) Deploy

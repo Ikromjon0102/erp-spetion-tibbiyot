@@ -2,6 +2,10 @@
 
 Yangi o'zgarishlar yuqoridan qo'shiladi.
 
+## To'lovni tasdiqlash oynasi, maktabda qo'shimcha guruh yo'q (2026-12-29, hali deploy qilinmagan)
+- **To'lov qabul qilish:** tugma bosilganda to'lov darhol yozilmaydi — oynada o'quvchi, summa (raqam va so'z bilan), oy, usul, kassa, sana va to'lovdan keyingi qarz/avans chiqadi: «Yo'q, tuzataman» / «Ha, qabul qilaman». Ogohlantirish: bugun shu o'quvchidan to'lov olingan bo'lsa, summa qarzdan ko'p bo'lsa, sana bugungi bo'lmasa. Hamma tashkilotda. `templates/panel/pay.html`, `today_paid` (`panel/views_finance.py`).
+- **Maktabda «Qo'shimcha guruhlar» bo'limi yo'q** (server ham rad etadi); sinf «Tahrirlash»da almashtiriladi. Markaz va bog'chada o'zgarmadi. `Enrollment.allowed_for`; migratsiya yo'q; testlar `panel/test_pay_confirm.py`.
+
 ## Muzlatish maktablarda ham (2026-12-29, deploy qilindi 10:05, prod `0066011`)
 - O'quvchi kartasidagi «Muzlatish» endi maktablarda ham bor (oldin faqat o'quv markazda edi). Qoida bir xil: eng uzog'i 14 kun, ustma-ust bo'lmaydi, shu kunlar oylikdan chiqadi (kalendar kun); oldindan to'langan bo'lsa ortiqchasi avansga o'tadi; bekor qilinsa hisob qaytadi. Bog'chada — yo'q.
 - `Freeze.KINDS`, `Freeze.allowed_for` (`billing/models.py`), migratsiya yo'q; testlar `billing/test_joined.py`.
