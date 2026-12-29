@@ -3,6 +3,10 @@
 ## ▶ Shu yerdan davom (2026-12-09)
 Prod = `5929539` (29.12), `main` = origin/main. Deploy tartibi — `docs/runbook.md` boshida. Oxirgi ishlar: CHANGELOG.md tepasi.
 
+**Skillar (29.12)** — `.claude/skills/`: `/post`, `/deploy`, `/tekshir`, `/qarzdorlar`, `/video`, `/xabar`
+- [x] Yozildi; test, sinov deploy (serverga chiqarmasdan), ko'rik va Excel yangilash sinaldi
+- [ ] 29.12 10:03–10:08 dagi 137 ta qarz SMS'i ketmagan (Eskiz'ga ulanish uzilgan) — qayta yuborish foydalanuvchida
+
 **To'lovni tasdiqlash, maktabda qo'shimcha guruh (29.12)**
 - [x] Kod va testlar
 - [x] (29.12 10:49, prod `5929539`) Deploy; maktablarda qo'shimcha guruhdan qolgan faol hisob yo'q (tekshirildi)
